@@ -337,6 +337,7 @@ export const medianHoursToFirstOffer = (projects: ProjectRow[], offers: OfferAgg
 
 export type LiquidityKpis = {
   activeProjects: number
+  publishedProjects: number
   projectsWithUnlock: number
   projectsWithOffer: number
   offerRatePct: number
@@ -356,11 +357,14 @@ export const buildKpis = (
   offers: OfferAgg[],
   now: number = Date.now(),
 ): LiquidityKpis => {
-  const activeProjects = projects.filter(p => p.status === 'active' || p.status === 'pending').length
-  const projectsWithUnlock = new Set(unlocks.map(u => u.project_id)).size
-  const projectsWithOffer = new Set(offers.map(o => o.project_id)).size
-  const offerRatePct = activeProjects > 0
-    ? Math.round((projects.filter(p => (p.status === 'active' || p.status === 'pending') && new Set(offers.filter(o => o.project_id === p.id).map(o => o.project_id)).size > 0).length / activeProjects) * 1000) / 10
+  const activeProjects = projects.filter(p => p.status === 'active').length
+  const published = projects.filter(p => ['active', 'closed', 'completed'].includes(p.status || ''))
+  const unlockedIds = new Set(unlocks.map(u => u.project_id))
+  const offeredIds = new Set(offers.map(o => o.project_id))
+  const projectsWithUnlock = published.filter(p => unlockedIds.has(p.id)).length
+  const projectsWithOffer = published.filter(p => (p.offer_count || 0) > 0 || offeredIds.has(p.id)).length
+  const offerRatePct = published.length > 0
+    ? Math.round(projectsWithOffer / published.length * 1000) / 10
     : 0
   const cutoff = now - 30 * 24 * 3_600_000
   const supplierActivity = new Map<string, number>()
@@ -381,6 +385,7 @@ export const buildKpis = (
 
   return {
     activeProjects,
+    publishedProjects: published.length,
     projectsWithUnlock,
     projectsWithOffer,
     offerRatePct,

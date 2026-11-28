@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Check, Lock, ShieldCheck, Sparkles } from "lucide-react";
-import { trackLeadStarted } from "@/lib/analytics";
+import { trackLeadStarted, trackOnceInSession } from "@/lib/analytics";
 import { trackClick } from "@/hooks/usePageTracking";
 import ExampleOffersSection from "./ExampleOffersSection";
 
@@ -24,7 +24,9 @@ export default function HeroSection() {
 
   const pickQuickStart = (item: (typeof QUICK_STARTS)[number]) => {
     setCategory(item.category);
-    setDescription((current) => (current.trim() ? current : item.seed));
+    setDescription((current) =>
+      !current.trim() || QUICK_STARTS.some(option => option.seed.trim() === current.trim()) ? item.seed : current
+    );
     trackClick("hero_quick_start", item.label, { category: item.category });
     document.getElementById("hero-brief")?.focus();
   };
@@ -34,15 +36,14 @@ export default function HeroSection() {
     const text = description.trim();
     const params = new URLSearchParams();
     if (category) params.set("kategori", category);
-    if (text) params.set("beskrivning", text.slice(0, 2000));
-    trackLeadStarted("homepage_hero");
+    trackOnceInSession("lead_started", () => trackLeadStarted("homepage_hero"));
     trackClick("lead_started", "Få offerter", {
       source: "homepage_hero",
       has_description: Boolean(text),
       category: category || "none",
     });
     const query = params.toString();
-    navigate(query ? `/publicera?${query}` : "/publicera");
+    navigate(query ? `/publicera?${query}` : "/publicera", { state: text ? { projectBrief: text } : null });
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -68,7 +69,7 @@ export default function HeroSection() {
         <h1 id="hero-title">
           Beskriv projektet.
           <br />
-          <em>Få tre offerter från rätt byrå.</em>
+          <em>Jämför upp till tre offerter.</em>
         </h1>
         <p className="hero-description">
           Hemsida, webbshop, SEO eller AI – skriv med egna ord vad du behöver.
@@ -88,7 +89,7 @@ export default function HeroSection() {
           <textarea
             id="hero-brief"
             rows={3}
-            maxLength={2000}
+            maxLength={5000}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             onKeyDown={onKeyDown}

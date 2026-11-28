@@ -1,6 +1,6 @@
 import { categoryLabel } from '@/lib/constants'
 import { useSearchParams } from 'react-router-dom'
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { Building2, CheckCircle, ChevronDown, ChevronUp, Download, Mail, Phone, Search, Trash2, User, XCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { AdminLayout } from './AdminDashboard'
@@ -30,19 +30,24 @@ const AdminProjectsV2 = () => {
   const [projects, setProjects] = useState<any[]>([])
   const [orphans, setOrphans] = useState<AdminGuestLead[]>([])
   const [search, setSearch] = useState('')
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
+  const selectedId = params.get('uppdrag')
   const [status, setStatus] = useState(() => statuses.includes(params.get('status') || '') ? params.get('status')! : 'all')
   const [loadError, setLoadError] = useState(false)
-  const [expanded, setExpanded] = useState<string | null>(null)
+  const [expanded, setExpanded] = useState<string | null>(selectedId)
+  useEffect(() => { setExpanded(selectedId) }, [selectedId])
   const [deleteTarget, setDeleteTarget] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [deleting, setDeleting] = useState(false)
 
-  const load = async () => {
+  const requestId = useRef(0)
+  const load = useCallback(async () => {
+    const request = ++requestId.current
     setLoading(true)
     setLoadError(false)
     try {
-      const result = await loadAdminUppdrag(supabase as any)
+      const result = await loadAdminUppdrag(supabase, selectedId)
+      if (request !== requestId.current) return
       setProjects(result.projects)
       setOrphans(result.orphanGuestLeads)
       if (result.orphanError) {
@@ -50,15 +55,17 @@ const AdminProjectsV2 = () => {
         toast.error('Kunde inte hämta gästleads utan uppdrag.')
       }
     } catch (error) {
+      if (request !== requestId.current) return
       console.error(error)
       setLoadError(true)
       toast.error('Kunde inte hämta uppdragen.')
     } finally {
-      setLoading(false)
+      if (request === requestId.current) setLoading(false)
     }
-  }
+  }, [selectedId])
 
-  useEffect(() => { load() }, [])
+  const cancelLoad = useCallback(() => { requestId.current++ }, [])
+  useEffect(() => { void load(); return cancelLoad }, [load, cancelLoad])
 
   const changeStatus = async (id: string, next: 'active' | 'rejected') => {
     const project = projects.find(item => item.id === id)
@@ -101,12 +108,14 @@ const AdminProjectsV2 = () => {
 
   const needle = search.trim().toLowerCase()
   const filtered = projects.filter(project => {
+    if (selectedId && project.id !== selectedId) return false
     const buyer = getProjectBuyerContact(project)
     const haystack = [project.title, project.category, buyer?.full_name, buyer?.company_name, buyer?.email]
       .filter(Boolean).join(' ').toLowerCase()
     return (!needle || haystack.includes(needle)) && (status === 'all' || project.status === status)
   })
   const filteredOrphans = orphans.filter(lead => {
+    if (selectedId) return false
     const haystack = [lead.title, lead.category, lead.full_name, lead.company_name, lead.email]
       .filter(Boolean).join(' ').toLowerCase()
     return !needle || haystack.includes(needle)
@@ -143,6 +152,12 @@ const AdminProjectsV2 = () => {
           <Button size="sm" variant="outline" onClick={download}><Download className="h-4 w-4 mr-1" />CSV</Button>
         </div>
       </div>
+
+      {selectedId && <Button variant="outline" size="sm" className="mb-4" onClick={() => {
+        setParams(previous => { const next = new URLSearchParams(previous); next.delete('uppdrag'); next.delete('status'); return next })
+        setStatus('all')
+        setSearch('')
+      }}>Visa alla uppdrag</Button>}
 
       {filteredOrphans.length > 0 && (
         <div className="bg-card rounded-xl border overflow-x-auto mb-6">

@@ -13,7 +13,8 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { BUDGET_LABELS, CATEGORY_STYLES, MAX_OFFERS_PER_PROJECT, START_TIME_LABELS } from '@/lib/constants'
-import { timeAgo, formatPrice } from '@/lib/dateUtils'
+import { useOfferSlotRefresh } from '@/hooks/useOfferSlotRefresh'
+import { timeAgo, formatPrice, formatOfferDeadline } from '@/lib/dateUtils'
 import { PAYMENT_PLAN_LABELS } from '@/lib/agreements'
 import { clearOfferDraft, emptyOfferForm, readOfferDraft, saveOfferDraft } from '@/lib/offerDrafts'
 import { numWord } from '@/lib/numberWords'
@@ -23,6 +24,8 @@ import {
   getProjectSlotSummaries,
   getUnlockedProjectContact,
   openSlots,
+  hasReservedSlot,
+  canReceiveOffer,
   submitProjectOffer,
   unlockProject,
   uploadOfferAttachment,
@@ -116,10 +119,15 @@ const ProjectUnlock = () => {
   const [form, setForm] = useState(emptyOfferForm)
   const [slots, setSlots] = useState<SlotSummary | null>(null)
 
+  const slotRequest = useRef(0)
   const loadSlots = useCallback(async (projectId: string) => {
+    const request = ++slotRequest.current
     const summaries = await getProjectSlotSummaries([projectId])
-    if (currentProjectId.current === projectId) setSlots(summaries?.get(projectId) ?? null)
+    if (request === slotRequest.current && currentProjectId.current === projectId) setSlots(summaries?.get(projectId) ?? null)
   }, [])
+
+  const refreshSlots = useCallback(() => { if (id) void loadSlots(id) }, [id, loadSlots])
+  useOfferSlotRefresh(Date.parse(slots?.myReservedUntil || ''), refreshSlots)
 
   const loadContact = useCallback(async (projectId: string) => {
     setContactError(false)
@@ -330,13 +338,9 @@ const ProjectUnlock = () => {
   const offerCount = slots?.offerCount ?? (project.offer_count || 0)
   const freeSlots = openSlots(project, slots, MAX_OFFERS_PER_PROJECT)
   const acceptsOffers = project.status === 'active' && offerCount < maxOffers
-  const reservedUntil = slots?.myReservedUntil ? new Date(slots.myReservedUntil) : null
-  // A new agency needs a free slot. An agency that unlocked keeps its own slot
-  // for seven days; after that it can still answer while a slot is free.
-  const isClosed = !acceptsOffers || (isUnlocked ? Boolean(slots && !reservedUntil && freeSlots <= 0) : freeSlots <= 0)
+  const reservedUntil = hasReservedSlot(slots) ? slots.myReservedUntil : null
+  const isClosed = !canReceiveOffer(project, slots)
   const slotsFull = acceptsOffers && !isUnlocked && freeSlots <= 0
-  // Swedish time, since a hold ends at the exact minute it started.
-  const formatDeadline = (date: Date) => `${date.toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', timeZone: 'Europe/Stockholm' })} kl. ${date.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Stockholm' })}`
   const holdLength = hasActiveSubscription ? 'tre dagar' : 'sju dagar'
 
   return (
@@ -390,7 +394,7 @@ const ProjectUnlock = () => {
             {!existingOffer && reservedUntil && (
               <p className="mt-4 flex items-start gap-2 rounded-lg bg-primary/5 p-3 text-sm">
                 <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                <span>Er offertplats är reserverad till {formatDeadline(reservedUntil)}. Skicka offerten innan dess, annars kan platsen gå till en annan byrå.</span>
+                <span>Er offertplats är reserverad till {formatOfferDeadline(reservedUntil)}. Skicka offerten innan dess, annars kan platsen gå till en annan byrå.</span>
               </p>
             )}
             {!existingOffer && !reservedUntil && slots && !isClosed && (

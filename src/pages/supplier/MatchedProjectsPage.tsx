@@ -1,5 +1,4 @@
-import { categoryLabel } from '@/lib/constants'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, MapPin, Search, Unlock } from 'lucide-react'
 import TrialBanner from '@/components/TrialBanner'
@@ -10,10 +9,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/integrations/supabase/client'
 import type { Tables } from '@/integrations/supabase/types'
-import { BUDGET_LABELS, CATEGORIES, CATEGORY_STYLES, MAX_OFFERS_PER_PROJECT } from '@/lib/constants'
-import { timeAgo } from '@/lib/dateUtils'
+import { BUDGET_LABELS, CATEGORIES, CATEGORY_STYLES, MAX_OFFERS_PER_PROJECT, categoryLabel, resolveCategory } from '@/lib/constants'
+import { formatOfferDeadline, timeAgo } from '@/lib/dateUtils'
+import { useOfferSlotRefresh } from '@/hooks/useOfferSlotRefresh'
 import { scoreProjectMatch } from '@/lib/projectMatching'
-import { getProjectSlotSummaries, openSlots, type SlotSummary } from '@/lib/marketplaceActions'
+import { canReceiveOffer, getProjectSlotSummaries, hasReservedSlot, openSlots, type SlotSummary } from '@/lib/marketplaceActions'
 import { numWord } from '@/lib/numberWords'
 
 type Project = Tables<'projects'>
@@ -31,7 +31,9 @@ const MatchedProjectsPage = () => {
   const [reload, setReload] = useState(0)
   const [slots, setSlots] = useState<Map<string, SlotSummary> | null>(null)
   const userId = user?.id
-  // An unlock reserves a slot for seven days, so free slots can be fewer than missing offers.
+  const refresh = useCallback(() => setReload(n => n + 1), [])
+  const deadlines = [...(slots?.values() || [])].filter(hasReservedSlot).map(slot => Date.parse(slot.myReservedUntil))
+  useOfferSlotRefresh(Math.min(...deadlines), refresh)
   const remaining = (p: Project) => openSlots(p, slots?.get(p.id), MAX_OFFERS_PER_PROJECT)
 
   useEffect(() => {
@@ -64,15 +66,25 @@ const MatchedProjectsPage = () => {
     return () => { cancelled = true }
   }, [userId, reload])
 
-  const categorySet = new Set<string>(supplierProfile?.categories || [])
+  const categorySet = new Set<string>((supplierProfile?.categories || []).map(category => resolveCategory(category) || category))
   const query = search.trim().toLocaleLowerCase('sv-SE')
   // An agency's own unlocked project stays listed even when its reservation takes the last slot.
-  const available = projects.filter(p => p.status === 'active' && (unlocked.has(p.id) || remaining(p) > 0))
+  const available = projects.filter(p => canReceiveOffer(p, slots?.get(p.id)))
   const scope = view === 'unlocked' ? projects.filter(p => unlocked.has(p.id))
-    : view === 'matched' ? available.filter(p => categorySet.has(p.category)) : available
-  const visible = scope.filter(p => (filterCat === 'all' || p.category === filterCat) && (!query || [p.title, p.description, p.city, p.category].join(' ').toLocaleLowerCase('sv-SE').includes(query)))
+    : view === 'matched' ? available.filter(p => categorySet.has(resolveCategory(p.category))) : available
+  const visible = scope.filter(p => (filterCat === 'all' || resolveCategory(p.category) === filterCat) && (!query || [p.title, p.description, p.city, p.category, categoryLabel(p.category)].join(' ').toLocaleLowerCase('sv-SE').includes(query)))
     .map(project => ({ project, match: scoreProjectMatch(project, supplierProfile, profile) }))
     .sort((a,b) => (sort === 'match' ? b.match.score - a.match.score : 0) || Date.parse(b.project.created_at) - Date.parse(a.project.created_at))
+  function availabilityLabel(project: Project) {
+    const summary = slots?.get(project.id)
+    if (project.status !== 'active') return 'Tar inte emot fler offerter'
+    if (hasReservedSlot(summary)) return 'Er offertplats är reserverad till ' + formatOfferDeadline(summary.myReservedUntil)
+    if (summary && remaining(project) === 0) return 'Alla offertplatser är tagna'
+    if (unlocked.has(project.id)) return 'Upplåst av er'
+    if (!summary) return 'Tillgängligheten kontrolleras vid upplåsning'
+    const count = remaining(project)
+    return numWord(count) + (count === 1 ? ' offertplats kvar' : ' offertplatser kvar')
+  }
   const resetFilters = () => { setSearch(''); setFilterCat('all'); setView('all') }
 
   return <div className="max-w-4xl space-y-5">
@@ -99,7 +111,7 @@ const MatchedProjectsPage = () => {
         <div className="flex flex-wrap items-center justify-between gap-2"><span className={'rounded-full px-2.5 py-0.5 text-xs font-semibold ' + (CATEGORY_STYLES[p.category] || '')}>{categoryLabel(p.category)}</span><span className="text-xs text-muted-foreground">{timeAgo(p.created_at)}</span></div>
         <h2 className="mt-3 font-display text-lg font-semibold break-words"><Link to={'/dashboard/supplier/uppdrag/' + p.id} className="hover:text-primary">{p.title}</Link></h2>
         <p className="mt-2 line-clamp-3 whitespace-pre-wrap break-words text-sm text-muted-foreground">{p.description}</p>
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm"><span className="font-semibold">{BUDGET_LABELS[p.budget_range] || 'Budget diskuteras'}</span><span className="inline-flex items-center gap-1.5 text-muted-foreground"><MapPin className="h-4 w-4" />{p.city || 'Sverige'}</span><span className="text-muted-foreground">{p.status !== 'active' ? 'Tar inte emot fler offerter' : unlocked.has(p.id) ? (slots?.get(p.id)?.myReservedUntil ? 'Er offertplats är reserverad' : 'Upplåst av er') : !remaining(p) ? 'Alla offertplatser är tagna' : numWord(remaining(p)) + (remaining(p) === 1 ? ' offertplats kvar' : ' offertplatser kvar')}</span></div>
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm"><span className="font-semibold">{BUDGET_LABELS[p.budget_range] || 'Budget diskuteras'}</span><span className="inline-flex items-center gap-1.5 text-muted-foreground"><MapPin className="h-4 w-4" />{p.city || 'Sverige'}</span><span className="text-muted-foreground">{availabilityLabel(p)}</span></div>
         {match.reasons.length > 0 && <p className="mt-3 text-xs text-muted-foreground">{match.reasons.join(' · ')}</p>}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-3"><p className="text-xs text-muted-foreground">{unlocked.has(p.id) ? <span className="inline-flex items-center gap-1.5"><Unlock className="h-3.5 w-3.5" />Redan upplåst · ingen ny kredit</span> : 'Läs hela uppdraget innan du bestämmer dig'}</p><Button asChild size="sm"><Link to={'/dashboard/supplier/uppdrag/' + p.id}>{unlocked.has(p.id) ? 'Kontakt och offert' : 'Visa uppdrag'}<ArrowRight className="ml-2 h-4 w-4" /></Link></Button></div>
       </article>)}</div>}

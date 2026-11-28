@@ -83,6 +83,33 @@ const fillDescription = () => {
   })
 }
 
+describe('brief from the homepage', () => {
+  it('restores a receipt after a host redirect and only for a submission saved in this tab', () => {
+    sessionStorage.setItem('updro:project-receipt:fixture', 'sent')
+    const page = renderWizard('/publicera#mottaget-fixture')
+    expect(screen.getByRole('heading', { name: 'Ditt uppdrag är mottaget' })).toBeInTheDocument()
+    expect(screen.getByText('En bekräftelse har skickats till e-postadressen du angav.')).toBeInTheDocument()
+    page.unmount()
+    sessionStorage.removeItem('updro:project-receipt:fixture')
+    renderWizard('/publicera#mottaget-fixture')
+    expect(screen.getByLabelText(/Beskriv uppdraget/)).toHaveValue('')
+  })
+  it('takes a complete brief to budget and contact and preserves edits after reloading the same entry', () => {
+    const brief = 'Vår webbshop behöver en koppling till {lager}.\n'.repeat(60)
+    const entry = { pathname: '/publicera', search: '?kategori=E-handel', key: 'from-home', state: { projectBrief: brief } }
+    const openEntry = () => render(<MemoryRouter initialEntries={[entry]}><ProjectWizardV2 /></MemoryRouter>)
+    const first = openEntry()
+    expect(screen.getByRole('heading', { name: 'Sista detaljerna' })).toHaveFocus()
+    fireEvent.click(screen.getByRole('button', { name: 'Tillbaka' }))
+    expect(screen.getByLabelText(/Beskriv uppdraget/)).toHaveValue(brief)
+    fireEvent.change(screen.getByLabelText(/Beskriv uppdraget/), { target: { value: brief + 'Vi använder Shopify.' } })
+    first.unmount()
+    openEntry()
+    fireEvent.click(screen.getByRole('button', { name: 'Tillbaka' }))
+    expect(screen.getByLabelText(/Beskriv uppdraget/)).toHaveValue(brief + 'Vi använder Shopify.')
+  })
+})
+
 describe('ProjectWizardV2 page metadata', () => {
   it.each(['/publicera', '/publicera/seo'])('replaces inherited article metadata on %s', (path) => {
     document.title = 'En tidigare artikel'
@@ -373,6 +400,25 @@ describe('ProjectWizardV2 recovery and mobile navigation', () => {
     fireEvent.click(screen.getByRole('button', { name: /Skicka uppdrag gratis/ }))
     expect(await screen.findByText('Ditt uppdrag är mottaget')).toBeInTheDocument()
     expect(trackLeadSubmitted).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows the reason supplied by the intake service', async () => {
+    const error = 'Ett uppdrag har nyligen skickats från denna e-postadress. Vänta en stund.'
+    invokeMock.mockResolvedValueOnce({ data: null, error: {
+      message: 'Edge Function returned a non-2xx status code', context: new Response(JSON.stringify({ error }), { status: 429 }),
+    } })
+    prepareSubmission()
+    fireEvent.click(screen.getByRole('button', { name: /Skicka uppdrag gratis/ }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(error)
+  })
+
+  it('keeps a confirmed submission on the receipt if conversion tracking fails', async () => {
+    invokeMock.mockResolvedValueOnce({ data: { project_id: 'saved', email_sent: true }, error: null })
+    trackLeadSubmitted.mockImplementationOnce(() => { throw new Error('tracker unavailable') })
+    prepareSubmission()
+    fireEvent.click(screen.getByRole('button', { name: /Skicka uppdrag gratis/ }))
+    expect(await screen.findByRole('heading', { name: 'Ditt uppdrag är mottaget' })).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('does not count a success response without a persisted project as a conversion', async () => {

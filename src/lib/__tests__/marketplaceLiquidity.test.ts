@@ -154,6 +154,18 @@ describe('supplier queue', () => {
 })
 
 describe('KPIs', () => {
+  it('counts offered projects in the same published cohort, including completed assignments', () => {
+    const projects = [
+      makeProject({ id: 'open', status: 'active', offer_count: 0 }),
+      makeProject({ id: 'full', status: 'closed', offer_count: 3 }),
+      makeProject({ id: 'ended', status: 'completed', offer_count: 0 }),
+      makeProject({ id: 'waiting', status: 'pending' }),
+      makeProject({ id: 'rejected', status: 'rejected' }),
+    ]
+    const offers = ['ended', 'older-outside-sample'].map(project_id => ({ project_id, supplier_id: 'agency', created_at: null }))
+    const result = buildKpis(projects, [], [], offers, NOW)
+    expect(result).toMatchObject({ activeProjects: 1, publishedProjects: 3, projectsWithOffer: 2, offerRatePct: 66.7 })
+  })
   it('computes offer rate and median h', () => {
     const projects: ProjectRow[] = [
       makeProject({ id: 'a', created_at: new Date(NOW - 10 * 3_600_000).toISOString() }),

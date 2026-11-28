@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: mocks.user, supplierProfile: { lead_credits: 3 }, refreshProfile: mocks.refresh, hasActiveSubscription: false }) }))
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: mocks.from } }))
 vi.mock('@/lib/marketplaceActions', async importOriginal => ({
-  openSlots: (await importOriginal<typeof import('@/lib/marketplaceActions')>()).openSlots,
+  ...(await importOriginal<typeof import('@/lib/marketplaceActions')>()),
   getProjectSlotSummaries: mocks.slots,
   getUnlockedProjectContact: mocks.contact, unlockProject: mocks.unlock, submitProjectOffer: mocks.submit,
   OFFER_ATTACHMENT_ACCEPT: '.pdf', OFFER_ATTACHMENT_BUCKET: 'offer-attachments',
@@ -39,7 +39,7 @@ beforeEach(() => {
     return chain
   })
 })
-afterEach(cleanup)
+afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
 describe('supplier offer flow', () => {
   it('restores an account draft and submits only after the preview is confirmed', async () => {
@@ -88,6 +88,7 @@ describe('supplier offer flow', () => {
   it('shows how long the unlocked agency keeps its slot and lets it ask the buyer', async () => {
     mocks.unlocked = true
     mocks.contact.mockResolvedValue({ full_name: 'Testkund', company_name: null, email: null, phone: null })
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-11-06T12:00:00Z'))
     mocks.slots.mockResolvedValue(new Map([['project', { maxOffers: 3, offerCount: 2, slotsTaken: 3, myReservedUntil: '2026-11-07T12:00:00Z' }]]))
     mocks.from.mockImplementation((table: string) => {
       const chain: Record<string, any> = {}

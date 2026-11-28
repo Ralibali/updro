@@ -20,6 +20,13 @@ export function formatDate(dateStr: string): string {
   return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`
 }
 
+export function formatOfferDeadline(iso: string): string {
+  const date = new Date(iso)
+  const day = date.toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', timeZone: 'Europe/Stockholm' })
+  const time = date.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Stockholm' })
+  return day + ' kl. ' + time
+}
+
 import { formatMarketPrice } from './market'
 
 export function formatPrice(amount: number): string {

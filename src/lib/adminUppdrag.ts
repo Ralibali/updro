@@ -102,7 +102,12 @@ type SupabaseLike = {
   auth?: { getUser: () => Promise<{ data: { user: { id: string } | null } }> }
 }
 
-export const loadAdminUppdrag = async (client: SupabaseLike) => {
+export const loadAdminUppdrag = async (client: SupabaseLike, projectId?: string | null) => {
+  if (projectId) {
+    const { data, error } = await client.from('projects').select(PROJECT_SELECT).eq('id', projectId).maybeSingle()
+    if (error) throw error
+    return { projects: data ? [data as AdminProjectRow] : [], orphanGuestLeads: [], orphanError: null }
+  }
   const [projectsRes, leadsRes] = await Promise.all([
     client
       .from('projects')

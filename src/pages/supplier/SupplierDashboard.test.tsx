@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import SupplierDashboard from './SupplierDashboard'
 
-const mocks = vi.hoisted(() => ({ from: vi.fn() }))
+const mocks = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn() }))
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({
     user: { id: 'supplier' },
@@ -12,7 +12,7 @@ vi.mock('@/hooks/useAuth', () => ({
     hasActiveSubscription: false,
   }),
 }))
-vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: mocks.from } }))
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: mocks.from, rpc: mocks.rpc } }))
 vi.mock('@/components/TrialBanner', () => ({ default: () => <p>Provperiod aktiv</p> }))
 vi.mock('@/components/supplier/SupplierNotificationsList', () => ({ default: () => null }))
 vi.mock('@/components/shared/PushNotificationCard', () => ({ default: () => null }))
@@ -31,9 +31,10 @@ const rows: Record<string, unknown[]> = {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mocks.rpc.mockResolvedValue({ data: null, error: null })
   mocks.from.mockImplementation((table: string) => {
     const chain: Record<string, any> = {}
-    chain.select = chain.eq = chain.order = chain.limit = chain.in = () => chain
+    chain.select = chain.eq = chain.order = chain.range = chain.in = () => chain
     chain.then = (resolve: (value: unknown) => void) => Promise.resolve(resolve({ data: rows[table] || [], error: null }))
     return chain
   })
@@ -52,5 +53,26 @@ describe('supplier dashboard', () => {
     expect(screen.queryByText('Redan besvarat uppdrag')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Upplåst uppdrag/ })).toHaveTextContent('Upplåst · skicka offert')
     expect(screen.getByRole('link', { name: /Ny webbplats/ })).toHaveTextContent('Visa uppdrag')
+  })
+
+  it('lists a paid reservation outside the latest matches and removes a project held by other agencies', async () => {
+    const until = new Date(Date.now() + 86400000).toISOString()
+    mocks.rpc.mockResolvedValue({ error: null, data: [
+      { project_id: 'new', max_offers: 3, offer_count: 0, slots_taken: 3, my_reserved_until: null },
+      { project_id: 'older', max_offers: 3, offer_count: 2, slots_taken: 3, my_reserved_until: until },
+    ] })
+    const baseFrom = mocks.from.getMockImplementation()
+    mocks.from.mockImplementation((table: string) => {
+      if (table !== 'unlocked_leads') return baseFrom(table)
+      const chain = baseFrom(table)
+      chain.then = (resolve: (value: unknown) => void) => Promise.resolve(resolve({ error: null, data: [
+        { project_id: 'older', projects: { id: 'older', status: 'active', title: 'Offert om ny logotyp' } },
+      ] }))
+      return chain
+    })
+    render(<MemoryRouter><SupplierDashboard /></MemoryRouter>)
+    expect(await screen.findByRole('heading', { name: 'Era reserverade offertplatser' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Offert om ny logotyp/ })).toHaveAttribute('href', '/dashboard/supplier/uppdrag/older')
+    expect(screen.queryByText('Ny webbplats')).not.toBeInTheDocument()
   })
 })

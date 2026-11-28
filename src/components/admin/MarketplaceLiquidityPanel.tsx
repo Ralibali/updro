@@ -6,6 +6,8 @@ import { AlertCircle, Users, Building2 } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { timeAgo } from '@/lib/dateUtils'
+import { loadFirstOfferActivity } from '@/lib/firstOfferActivity'
+import { Button } from '@/components/ui/button'
 import {
   buildKpis,
   buildProjectQueue,
@@ -104,6 +106,7 @@ const NextStepBadge = ({ label, ready }: { label: string; ready: boolean }) => (
 
 const MarketplaceLiquidityPanel = () => {
   const { projectsQuery, suppliersQuery, unlocksQuery, offersQuery } = useLiquidityData()
+  const firstOffers = useQuery({ queryKey: ['admin-first-offer-activity'], queryFn: () => loadFirstOfferActivity() })
 
   const loading = projectsQuery.isLoading || suppliersQuery.isLoading || unlocksQuery.isLoading || offersQuery.isLoading
   const error = projectsQuery.error || suppliersQuery.error || unlocksQuery.error || offersQuery.error
@@ -129,8 +132,18 @@ const MarketplaceLiquidityPanel = () => {
         </p>
       </CardHeader>
       <CardContent>
+        <section className="mb-5 rounded-xl border bg-card p-4" aria-labelledby="first-offer-heading">
+          <h3 id="first-offer-heading" className="font-display font-semibold">Uppdrag som fått sin första offert</h3>
+          {firstOffers.isPending ? <p role="status" className="mt-2 text-sm">Hämtar offertstatistik…</p> : firstOffers.isError ? (
+            <div role="alert" className="mt-2"><p>Offertstatistiken kunde inte hämtas.</p>
+              <Button variant="outline" size="sm" className="mt-2" onClick={() => void firstOffers.refetch()}>Försök igen</Button></div>
+          ) : <div className="mt-3 flex flex-wrap items-baseline gap-x-5 gap-y-1">
+            <p><strong className="font-display text-2xl">{fmtInt(firstOffers.data.current)}</strong> senaste sju dagarna</p>
+            <p className="text-sm text-muted-foreground">{fmtInt(firstOffers.data.previous)} föregående sju dagar</p>
+          </div>}
+        </section>
         {loading ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">Hämtar liquidity-data…</p>
+          <p className="py-6 text-center text-sm text-muted-foreground">Hämtar uppdrag och byråer…</p>
         ) : error ? (
           <p className="text-sm text-destructive">Kunde inte läsa marketplace-data.</p>
         ) : (
@@ -139,8 +152,8 @@ const MarketplaceLiquidityPanel = () => {
               <KpiTile label="Aktiva projekt" value={fmtInt(kpis.activeProjects)} />
               <KpiTile label="Projekt med upplåsning" value={fmtInt(kpis.projectsWithUnlock)} />
               <KpiTile label="Projekt med offert" value={fmtInt(kpis.projectsWithOffer)} />
-              <KpiTile label="Andel aktiva med offert" value={fmtPct(kpis.offerRatePct)} />
-              <KpiTile label="Median tid till första offert" value={fmtHours(kpis.medianHoursToFirstOffer)} hint="Från created_at till första offert" />
+              <KpiTile label="Andel publicerade med offert" value={kpis.publishedProjects ? fmtPct(kpis.offerRatePct) : '—'} hint={kpis.projectsWithOffer + ' av ' + kpis.publishedProjects + ' publicerade bland de senaste 500 uppdragen'} />
+              <KpiTile label="Median tid till första offert" value={fmtHours(kpis.medianHoursToFirstOffer)} hint="Från inskickat uppdrag till första offert" />
               <KpiTile label="Aktiva byråer 30 d" value={fmtInt(kpis.activeSuppliers30d)} />
               <KpiTile label="Kompletta profiler" value={`${fmtInt(kpis.completeSupplierProfiles)} / ${fmtInt(kpis.totalSuppliers)}`} hint="Minst 80 % ifyllt" />
               <KpiTile label="Byråer med första upplåsning" value={fmtInt(kpis.suppliersWithFirstUnlock)} />
@@ -179,7 +192,7 @@ const MarketplaceLiquidityPanel = () => {
                         {projectQueue.slice(0, 50).map(p => (
                           <tr key={p.id} className="border-t border-border/50 align-top">
                             <td className="py-2 pr-3">
-                              <Link to="/admin/uppdrag" className="text-primary hover:underline" title={p.title}>
+                              <Link to={'/admin/uppdrag?uppdrag=' + encodeURIComponent(p.id)} className="text-primary hover:underline" title={p.title}>
                                 {p.title.length > 44 ? `${p.title.slice(0, 44)}…` : p.title}
                               </Link>
                               <p className="text-[10px] text-muted-foreground uppercase">{p.status}</p>

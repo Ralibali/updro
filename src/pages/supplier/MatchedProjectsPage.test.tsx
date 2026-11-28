@@ -23,7 +23,7 @@ beforeEach(() => {
     return chain
   })
 })
-afterEach(cleanup)
+afterEach(() => { cleanup(); vi.restoreAllMocks() })
 const open = () => render(<MemoryRouter><MatchedProjectsPage /></MemoryRouter>)
 describe('browsing supplier projects', () => {
   it('lets suppliers inspect available projects and keeps closed unlocked projects accessible', async () => {
@@ -31,12 +31,13 @@ describe('browsing supplier projects', () => {
     expect(await screen.findByRole('link', { name: 'Ny webbplats' })).toHaveAttribute('href', '/dashboard/supplier/uppdrag/open')
     expect(screen.queryByText('Fullt uppdrag')).not.toBeInTheDocument()
     expect(screen.queryByText('Tidigare upplåst uppdrag')).not.toBeInTheDocument()
-    expect(screen.getByText('två offertplatser kvar')).toBeInTheDocument()
+    expect(screen.getByText('Tillgängligheten kontrolleras vid upplåsning')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Upplåsta' }))
     expect(screen.getByRole('link', { name: 'Kontakt och offert' })).toHaveAttribute('href', '/dashboard/supplier/uppdrag/closed')
     expect(screen.getByText('Tar inte emot fler offerter')).toBeInTheDocument()
   })
   it('counts reserved slots, but keeps the agency’s own reserved project listed', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-11-06T12:00:00Z'))
     mocks.projectRows = [project, { ...project, id: 'held', title: 'Reserverat uppdrag' }]
     mocks.unlockedRows = [{ project_id: 'open', projects: project }]
     mocks.rpc.mockResolvedValue({ data: [
@@ -45,7 +46,7 @@ describe('browsing supplier projects', () => {
     ], error: null })
     open()
     expect(await screen.findByRole('link', { name: 'Ny webbplats' })).toBeInTheDocument()
-    expect(screen.getByText('Er offertplats är reserverad')).toBeInTheDocument()
+    expect(screen.getByText('Er offertplats är reserverad till 7 november kl. 13:00')).toBeInTheDocument()
     expect(screen.queryByText('Reserverat uppdrag')).not.toBeInTheDocument()
   })
   it('searches the current selection and resets an empty search', async () => {

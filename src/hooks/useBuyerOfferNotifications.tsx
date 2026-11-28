@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { supabase } from '@/integrations/supabase/client'
@@ -12,51 +13,36 @@ export const useBuyerOfferNotifications = () => {
   const { user } = useAuth()
   const navigate = useNavigate()
 
+  const queryClient = useQueryClient()
+  const buyerId = user?.id
   useEffect(() => {
-    if (!user?.id) return
-
-    let projectIds: string[] = []
-
-    const loadProjectIds = async () => {
-      const { data } = await supabase
-        .from('projects')
-        .select('id')
-        .eq('buyer_id', user.id)
-      projectIds = (data || []).map((p) => p.id)
-    }
-
-    loadProjectIds()
+    if (!buyerId) return
+    let active = true
 
     const channel = supabase
-      .channel(`buyer-offers-${user.id}`)
+      .channel(`buyer-offers-${buyerId}`)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'offers' },
         async (payload) => {
           const offer = payload.new as { id: string; project_id: string; supplier_id: string; title?: string }
-          // Refresh id list in case a project was just created
-          if (!projectIds.includes(offer.project_id)) {
-            await loadProjectIds()
-          }
-          if (!projectIds.includes(offer.project_id)) return
-
-          const { data: proj } = await supabase
-            .from('projects')
-            .select('title')
-            .eq('id', offer.project_id)
-            .single()
+          const { data: proj } = await supabase.from('projects').select('title')
+            .eq('id', offer.project_id).eq('buyer_id', buyerId).maybeSingle()
+          if (!active || !proj) return
+          void queryClient.invalidateQueries({ queryKey: ['buyer-projects', buyerId] })
           const { data: supplier } = await supabase
             .from('profiles')
             .select('company_name, full_name')
             .eq('id', offer.supplier_id)
             .single()
 
+          if (!active) return
           const agencyName = supplier?.company_name || supplier?.full_name || 'En byrå'
           toast.success('Ny offert! 🎉', {
             description: `${agencyName} har lämnat en offert på "${proj?.title || 'ditt uppdrag'}".`,
             action: {
               label: 'Visa',
-              onClick: () => navigate(`/dashboard/buyer/uppdrag/${offer.project_id}`),
+              onClick: () => navigate(`/dashboard/buyer/uppdrag/${offer.project_id}#offerter`),
             },
             duration: 8000,
           })
@@ -65,7 +51,8 @@ export const useBuyerOfferNotifications = () => {
       .subscribe()
 
     return () => {
+      active = false
       supabase.removeChannel(channel)
     }
-  }, [user?.id, navigate])
+  }, [buyerId, navigate, queryClient])
 }
