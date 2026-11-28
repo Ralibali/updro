@@ -61,7 +61,7 @@ describe('complete production content', () => {
     const route = byPath.get('/seo/pris')!
     expect(route.sections!.length).toBeGreaterThan(3)
     const html = renderStaticHtml(TEMPLATE, route)
-    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1])['@graph']
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/)![1])['@graph']
     const faq = graph.find((node: { '@type': string }) => node['@type'] === 'FAQPage')
     expect(faq.mainEntity).toHaveLength(route.faq!.length)
     for (const section of route.sections!) expect(html).toContain(section.heading)
@@ -90,7 +90,7 @@ describe('sharing and article schema', () => {
   it('includes organization authorship, dates, publisher and social metadata', () => {
     const article = routes.find(route => route.path.startsWith('/artiklar/'))!
     const html = renderStaticHtml(TEMPLATE, article)
-    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1])['@graph']
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/)![1])['@graph']
     const node = graph.find((item: { '@type': string }) => item['@type'] === 'Article')
     expect(node).toMatchObject({ headline: article.h1, author: { '@type': 'Organization' }, publisher: { '@id': 'https://updro.se/#organization' } })
     expect(node.datePublished).toMatch(/^\d{4}-\d{2}-\d{2}/)

@@ -90,7 +90,7 @@ describe('renderStaticHtml head-metadata', () => {
       expect(countMatches(html, /<link\s+rel="canonical"/gi), path).toBe(1)
       expect(countMatches(html, /<meta\s+name="robots"/gi), path).toBe(1)
       expect(countMatches(html, /<h1[\s>]/gi), path).toBe(1)
-      expect(countMatches(html, /<script type="application\/ld\+json">/gi), path).toBe(1)
+      expect(countMatches(html, /<script type="application\/ld\+json"[^>]*>/gi), path).toBe(1)
     }
   })
 
@@ -122,7 +122,7 @@ describe('renderStaticHtml head-metadata', () => {
   })
 
   it('sätter noindex på noindex-routes och index på indexbara', () => {
-    const noindexRoute = getNoindexSeoRoutes()[0]
+    const noindexRoute = getNoindexSeoRoutes().find(route => route.path.startsWith('/byraer/'))!
     expect(noindexRoute).toBeDefined()
     expect(renderStaticHtml(TEMPLATE, noindexRoute)).toContain('<meta name="robots" content="noindex, follow" />')
     expect(render(getIndexableSeoRoutes()[0].path)).toContain('content="index, follow')
@@ -197,7 +197,7 @@ describe('brödsmulor och BreadcrumbList', () => {
 
   it('undersidor får BreadcrumbList i JSON-LD med korrekta positioner', () => {
     const html = render('/byraer/stockholm')
-    const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)
+    const match = html.match(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)
     expect(match).toBeTruthy()
     const graph = JSON.parse(match![1])['@graph'] as { '@type': string; itemListElement?: { position: number; name: string; item: string }[] }[]
     const breadcrumbList = graph.find(node => node['@type'] === 'BreadcrumbList')

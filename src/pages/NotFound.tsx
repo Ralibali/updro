@@ -29,6 +29,7 @@ const NotFound = () => {
       document.head.appendChild(prerenderStatus)
     }
     prerenderStatus.content = '404'
+    return () => prerenderStatus.remove()
   }, [location.pathname]);
 
   const onSearch = (e: React.FormEvent) => {

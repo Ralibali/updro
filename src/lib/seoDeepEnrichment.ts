@@ -3,10 +3,7 @@
  * Nyckel = ruttens path. Slås ihop med SEO_PAGES, ARTICLES och COMPARISON_PAGES vid import.
  * Prisuppgifter är uppskattade marknadsintervall, inte offerter.
  */
-export interface DeepBlock {
-  sections: { heading: string; content: string }[]
-  faq: { q: string; a: string }[]
-}
+import { appendEditorialContent, type DeepBlock } from './editorialContent'
 
 export const DEEP_ENRICHMENT: Record<string, DeepBlock> = {
  "/webbutveckling/stockholm": {
@@ -7345,26 +7342,7 @@ export const DEEP_ENRICHMENT: Record<string, DeepBlock> = {
  }
 }
 
-/** Slår ihop befintliga sektioner/FAQ med fördjupningsinnehåll utan dubbletter. */
-export function mergeDeep<T extends { sections?: { heading: string; content: string }[]; faq?: { q: string; a: string }[] }>(
-  target: T,
-  path: string,
-): void {
-  const deep = DEEP_ENRICHMENT[path]
-  if (!deep) return
-  const norm = (s: string) => s.toLowerCase().replace(/[^a-zåäö0-9]/g, '')
-  target.sections = target.sections ?? []
-  target.faq = target.faq ?? []
-  const seenH = new Set(target.sections.map(s => norm(s.heading)))
-  for (const s of deep.sections) {
-    if (seenH.has(norm(s.heading))) continue
-    seenH.add(norm(s.heading))
-    target.sections.push(s)
-  }
-  const seenQ = new Set(target.faq.map(f => norm(f.q)))
-  for (const f of deep.faq) {
-    if (seenQ.has(norm(f.q))) continue
-    seenQ.add(norm(f.q))
-    target.faq.push(f)
-  }
+export function mergeDeep(target: Partial<DeepBlock>, path: string): void {
+  const block = DEEP_ENRICHMENT[path]
+  if (block) appendEditorialContent(target, block)
 }

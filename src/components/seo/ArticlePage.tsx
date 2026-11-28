@@ -1,3 +1,4 @@
+import { setSEOMeta, getOgImage } from '@/lib/seoHelpers'
 import ContentToc from '@/components/ContentToc'
 import React, { useEffect, useState } from 'react'
 import { renderMarkdown } from '@/lib/renderMarkdown'
@@ -12,7 +13,7 @@ import NotFound from '@/pages/NotFound'
 import AuthorBio from '@/components/shared/AuthorBio'
 import ShareButtons from '@/components/shared/ShareButtons'
 import { trackLeadStarted } from '@/lib/analytics'
-import { mergeDeep } from '@/lib/seoDeepEnrichment'
+import { editorialPage, useEditorialContent, type EditorialProps } from './editorialPage'
 
 const ArticleCTA = () => (
   <div className="rounded-xl border border-border bg-foreground text-background p-8 md:p-12 shadow-sm my-10">
@@ -35,9 +36,10 @@ const ArticleCTA = () => (
   </div>
 )
 
-const ArticlePage = () => {
+const ArticlePage = ({ enrichment }: EditorialProps) => {
   const { slug } = useParams<{ slug: string }>()
-  const [page, setPage] = useState<ArticleType | null | undefined>(undefined) // undefined = loading
+  const [source, setPage] = useState<ArticleType | null | undefined>(undefined) // undefined = loading
+  const page = useEditorialContent(source, enrichment)
   const [allArticles, setAllArticles] = useState<ArticleType[]>(ARTICLES)
 
   useEffect(() => {
@@ -101,9 +103,7 @@ const ArticlePage = () => {
 
   useEffect(() => {
     if (page) {
-      import('@/lib/seoHelpers').then(({ setSEOMeta, getOgImage }) => {
-        setSEOMeta({ title: page.metaTitle, description: page.metaDesc, canonical: `https://updro.se/artiklar/${page.slug}`, ogType: 'article', ogImage: getOgImage('artiklar') })
-      })
+      setSEOMeta({ title: page.metaTitle, description: page.metaDesc, canonical: `https://updro.se/artiklar/${page.slug}`, ogType: 'article', ogImage: getOgImage('artiklar') })
     }
     window.scrollTo(0, 0)
   }, [page])
@@ -115,7 +115,6 @@ const ArticlePage = () => {
       </div>
     )
   }
-  if (page) mergeDeep(page, `/artiklar/${page.slug}`)
 
   if (!page) return <NotFound />
 
@@ -296,4 +295,5 @@ const ArticlePage = () => {
   )
 }
 
-export default ArticlePage
+const EnrichedArticlePage = editorialPage(ArticlePage)
+export default EnrichedArticlePage

@@ -29,7 +29,11 @@ try {
   process.exit(1)
 }
 
-const routes = getAllStaticSeoRoutes()
+const { privateEntries } = await import(path.join(ROOT, 'src/lib/privateSeo.ts'))
+const routes = [
+  ...getAllStaticSeoRoutes(),
+  ...privateEntries.map(page => ({ ...page, priority: 0.1, changefreq: 'yearly', noindex: true })),
+]
 let written = 0
 const errors = []
 

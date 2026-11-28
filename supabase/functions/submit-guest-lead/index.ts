@@ -173,6 +173,7 @@ Deno.serve(async (request) => {
       .select("id", { count: "exact", head: true })
       .eq("email", email)
       .gte("created_at", tenMinutesAgo);
+    if (recent.error) throw recent.error;
     if ((recent.count || 0) > 0)
       return finish(
         respond({ error: "Ett uppdrag har nyligen skickats från denna e-postadress. Vänta en stund." }, 429),
@@ -185,6 +186,7 @@ Deno.serve(async (request) => {
       .select("id", { count: "exact", head: true })
       .eq("email", email)
       .gte("created_at", oneDayAgo);
+    if (daily.error) throw daily.error;
     if ((daily.count || 0) >= 3)
       return finish(
         respond({ error: "För många uppdrag har skickats från denna e-postadress idag." }, 429),
@@ -210,20 +212,26 @@ Deno.serve(async (request) => {
     const created = Array.isArray(createdRows) ? createdRows[0] : createdRows;
     if (!created?.lead_id || !created?.project_id) throw new Error("Guest project was not created");
 
-    // Frivillig nyhetsbrevsprenumeration (kryssruta i formuläret).
-    if (payload.newsletter_opt_in === true) {
-      const { error: newsletterError } = await admin
-        .from("newsletter_subscribers")
-        .upsert(
-          { email, full_name: fullName || null, source: "publicera", unsubscribed_at: null },
-          { onConflict: "email" },
-        );
-      if (newsletterError) console.error("Newsletter opt-in failed", newsletterError);
-    }
-
-    // Persist attribution captured by the client (first/latest UTM + referrer).
-    // Silently no-ops when the client sent no signal so organic leads work.
-    try {
+    // The project has committed. Bound the follow-up requests and report mail outcomes separately.
+    const signal = AbortSignal.timeout(6000);
+    const optional = async (label: string, run: () => Promise<void>): Promise<boolean> => {
+      try {
+        await run();
+        return true;
+      } catch (error) {
+        console.error(label, error instanceof Error ? error.name : "upstream_error");
+        return false;
+      }
+    };
+    const subscribe = async () => {
+      if (payload.newsletter_opt_in !== true) return;
+      const { error } = await admin.from("newsletter_subscribers").upsert(
+        { email, full_name: fullName || null, source: "publicera", unsubscribed_at: null },
+        { onConflict: "email" },
+      ).abortSignal(signal);
+      if (error) throw error;
+    };
+    const saveAttribution = async () => {
       const ALLOWED = new Set([
         "source",
         "medium",
@@ -263,37 +271,34 @@ Deno.serve(async (request) => {
           project_id: created.project_id,
           first_touch: first,
           latest_touch: latest,
-        });
-        if (attrError) console.error("Attribution insert failed", attrError);
+        }).abortSignal(signal);
+        if (attrError) throw attrError;
       }
-    } catch (attrErr) {
-      console.error("Attribution capture failed", attrErr);
-    }
-
-    const { data: admins, error: adminLookupError } = await admin.from("profiles").select("id").eq("role", "admin");
-    if (adminLookupError) {
-      console.error("Could not read admins for lead notification", adminLookupError);
-    } else if (admins?.length) {
+    };
+    const notifyAdmins = async () => {
+      const { data: admins, error } = await admin.from("profiles").select("id").eq("role", "admin").abortSignal(signal);
+      if (error) throw error;
+      if (!admins?.length) return;
       const { error: notificationError } = await admin.from("notifications").insert(
-        admins.map((row) => ({
+        admins.map(row => ({
           user_id: row.id,
           type: "new_guest_project",
           title: "Nytt uppdrag väntar på granskning",
           message: `${title} · ${category}`,
-          link: `/admin/uppdrag`,
+          link: "/admin/uppdrag",
         })),
-      );
-      if (notificationError) console.error("Could not create admin lead notification", notificationError);
-    }
+      ).abortSignal(signal);
+      if (notificationError) throw notificationError;
+    };
 
-    let emailSent = false;
-    let adminEmailSent = false;
     const lovableKey = Deno.env.get("LOVABLE_API_KEY");
     const resendKey = Deno.env.get("RESEND_API_KEY");
-    if (lovableKey && resendKey) {
-      const sendEmail = (to: string, subject: string, message: string, html: string) =>
-        fetch(`${gatewayUrl}/emails`, {
+    const sendEmail = async (label: string, to: string, subject: string, message: string, html: string) => {
+      if (!lovableKey || !resendKey) return false;
+      return optional(label, async () => {
+        const response = await fetch(`${gatewayUrl}/emails`, {
           method: "POST",
+          signal,
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${lovableKey}`,
@@ -301,37 +306,40 @@ Deno.serve(async (request) => {
           },
           body: JSON.stringify({ from: fromEmail, to: [to], subject, text: message, html }),
         });
-
-      const safeName = escapeHtml(fullName);
-      const greeting = fullName ? `Hej ${fullName}` : "Hej";
-      const safeGreeting = fullName ? `Hej ${safeName}` : "Hej";
-      const safeTitle = escapeHtml(title);
-      const registerUrl = `${siteUrl}/registrera?email=${encodeURIComponent(email)}&project=${encodeURIComponent(created.project_id)}`;
-      const safeRegisterUrl = escapeHtml(registerUrl);
-      const customerMessage = `${greeting}! Vi har tagit emot ditt uppdrag “${title}”. Vi granskar det nu och matchar det med relevanta byråer. Skapa ett gratis konto med samma e-postadress för att följa offerterna: ${registerUrl}`;
-      const customerResponse = await sendEmail(
+        if (!response.ok) throw new Error(`Email gateway returned HTTP ${response.status}`);
+      });
+    };
+    const safeName = escapeHtml(fullName);
+    const greeting = fullName ? `Hej ${fullName}` : "Hej";
+    const safeGreeting = fullName ? `Hej ${safeName}` : "Hej";
+    const safeTitle = escapeHtml(title);
+    const registerUrl = `${siteUrl}/registrera?email=${encodeURIComponent(email)}&project=${encodeURIComponent(created.project_id)}`;
+    const safeRegisterUrl = escapeHtml(registerUrl);
+    const customerMessage = `${greeting}! Vi har tagit emot ditt uppdrag “${title}”. Vi granskar det nu och matchar det med relevanta byråer. Skapa ett gratis konto med samma e-postadress för att följa offerterna: ${registerUrl}`;
+    const adminEmail = "info@auroramedia.se";
+    const adminProjectUrl = `${siteUrl}/admin/uppdrag`;
+    const safeCompany = escapeHtml(companyName || "Privatperson");
+    const safeEmail = escapeHtml(email);
+    const safePhone = escapeHtml(phone || "Ej angivet");
+    const [emailSent, adminEmailSent] = await Promise.all([
+      sendEmail(
+        "guest_confirmation_email",
         email,
         "Vi har tagit emot ditt uppdrag – Updro",
         customerMessage,
         `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto"><h1>Uppdraget är mottaget</h1><p>${safeGreeting}!</p><p>Vi har tagit emot ditt uppdrag <strong>${safeTitle}</strong>. Vi granskar det nu och matchar det med relevanta byråer.</p><p><a href="${safeRegisterUrl}">Skapa ett gratis konto</a> med samma e-postadress för att följa offerterna.</p><p>Vänliga hälsningar<br>Updro</p></div>`,
-      );
-      emailSent = customerResponse.ok;
-      if (!customerResponse.ok) console.error("Confirmation email failed", await customerResponse.text());
-
-      const adminEmail = "info@auroramedia.se";
-      const adminProjectUrl = `${siteUrl}/admin/uppdrag`;
-      const safeCompany = escapeHtml(companyName || "Privatperson");
-      const safeEmail = escapeHtml(email);
-      const safePhone = escapeHtml(phone || "Ej angivet");
-      const adminResponse = await sendEmail(
+      ),
+      sendEmail(
+        "admin_email",
         adminEmail,
         `Nytt Updro-uppdrag: ${title}`,
         `Nytt uppdrag väntar på granskning. ${title} · ${category} · ${email}. Öppna ${adminProjectUrl}`,
         `<div style="font-family:Arial,sans-serif;max-width:650px;margin:auto"><h1>Nytt uppdrag väntar</h1><p><strong>${safeTitle}</strong></p><p>Kategori: ${escapeHtml(category)}<br>Beställare: ${safeName || "Ej angivet"}<br>Företag: ${safeCompany}<br>E-post: ${safeEmail}<br>Telefon: ${safePhone}</p><p><a href="${adminProjectUrl}">Granska uppdraget i admin</a></p></div>`,
-      );
-      adminEmailSent = adminResponse.ok;
-      if (!adminResponse.ok) console.error("Admin lead email failed", await adminResponse.text());
-    }
+      ),
+      optional("guest_newsletter", subscribe),
+      optional("guest_attribution", saveAttribution),
+      optional("guest_admin_notification", notifyAdmins),
+    ]);
 
     return finish(
       respond(

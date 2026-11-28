@@ -13,11 +13,12 @@ import { resolveWizardCategory } from '@/lib/wizardPrefill'
 import NotFound from '@/pages/NotFound'
 import { setSEOMeta, getOgImage } from '@/lib/seoHelpers'
 import { completeMetaDescription } from '@/lib/metaDescription'
-import { mergeDeep } from '@/lib/seoDeepEnrichment'
+import { editorialPage, useEditorialContent, type EditorialProps } from './editorialPage'
 
-const PillarPage = () => {
+const PillarPage = ({ enrichment }: EditorialProps) => {
   const { category } = useParams<{ category: string }>()
-  const page = findPillarPage(category || '')
+  const source = findPillarPage(category || '')
+  const page = useEditorialContent(source, enrichment)
 
   useEffect(() => {
     if (page) {
@@ -30,8 +31,6 @@ const PillarPage = () => {
     }
     window.scrollTo(0, 0)
   }, [page])
-
-  if (page) mergeDeep(page, `/${page.categorySlug}`)
 
   if (!page) return <NotFound />
 
@@ -130,4 +129,5 @@ const PillarPage = () => {
   )
 }
 
-export default PillarPage
+const EnrichedPillarPage = editorialPage(PillarPage)
+export default EnrichedPillarPage

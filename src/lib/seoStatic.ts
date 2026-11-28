@@ -1,4 +1,5 @@
 import { categoryAdvice, categoryAgencyLabel, categoryMeta } from './agencyCategoryCopy'
+import { isPrivateRoute } from './privateSeo'
 import { getOgImage } from './seoHelpers'
 import { completeMetaDescription } from './metaDescription'
 import { mergeDeep } from './seoDeepEnrichment'
@@ -307,7 +308,7 @@ export const ogImageFor = (path: string): string => {
   return section(path) === 'comparisons' ? getOgImage('jamfor') : fallback
 }
 
-const head = (route: StaticSeoRoute) => [`<title>${esc(route.title)}</title>`, `<meta name="description" content="${esc(route.description)}" />`, `<meta name="robots" content="${route.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}" />`, `<link rel="canonical" href="${abs(route.path)}" />`, `<meta property="og:type" content="${route.article ? 'article' : 'website'}" />`, `<meta property="og:site_name" content="Updro" />`, `<meta property="og:locale" content="sv_SE" />`, `<meta property="og:url" content="${abs(route.path)}" />`, `<meta property="og:title" content="${esc(route.title)}" />`, `<meta property="og:description" content="${esc(route.description)}" />`, `<meta property="og:image" content="${ogImageFor(route.path)}" />`, `<meta name="twitter:image" content="${ogImageFor(route.path)}" />`, `<meta name="twitter:card" content="summary_large_image" />`, `<meta name="twitter:title" content="${esc(route.title)}" />`, `<meta name="twitter:description" content="${esc(route.description)}" />`, `<script type="application/ld+json">${jsonLd(route)}</script>`].join('\n    ')
+const head = (route: StaticSeoRoute) => [`<title>${esc(route.title)}</title>`, `<meta name="description" content="${esc(route.description)}" />`, `<meta name="robots" content="${route.noindex ? (isPrivateRoute(route.path) ? 'noindex, nofollow' : 'noindex, follow') : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}" />`, `<link rel="canonical" href="${abs(route.path)}" />`, `<meta property="og:type" content="${route.article ? 'article' : 'website'}" />`, `<meta property="og:site_name" content="Updro" />`, `<meta property="og:locale" content="sv_SE" />`, `<meta property="og:url" content="${abs(route.path)}" />`, `<meta property="og:title" content="${esc(route.title)}" />`, `<meta property="og:description" content="${esc(route.description)}" />`, `<meta property="og:image" content="${ogImageFor(route.path)}" />`, `<meta name="twitter:image" content="${ogImageFor(route.path)}" />`, `<meta name="twitter:card" content="summary_large_image" />`, `<meta name="twitter:title" content="${esc(route.title)}" />`, `<meta name="twitter:description" content="${esc(route.description)}" />`, `<script type="application/ld+json" data-updro-seo-route="${esc(route.path)}">${jsonLd(route)}</script>`].join('\n    ')
 
 // Crawlbar header som speglar Navbar.tsx: logotyp, huvudlänkar, samtliga
 // tjänstekategorier (samma data som nav-dropdownen) och CTA:n.
