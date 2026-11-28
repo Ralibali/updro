@@ -11,7 +11,6 @@ import { shouldIndexCityService } from '@/lib/seoCityIndexing'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import NotFound from '@/pages/NotFound'
-import SEOLeadCTA from '@/components/seo/SEOLeadCTA'
 import { ChevronRight, MapPin, Star, Clock3, FileText, TrendingUp } from 'lucide-react'
 import {
   findCategoryStats,
@@ -146,7 +145,6 @@ const AgencyCategoryPage = () => {
         </div>
       </section>
 
-      <SEOLeadCTA category={category.slug} categoryName={category.name.toLowerCase()} />
       <Footer />
     </div>
   )
