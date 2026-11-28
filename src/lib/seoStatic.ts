@@ -1,3 +1,4 @@
+import { categoryAdvice, categoryAgencyLabel, categoryMeta } from './agencyCategoryCopy'
 import { getOgImage } from './seoHelpers'
 import { completeMetaDescription } from './metaDescription'
 import { mergeDeep } from './seoDeepEnrichment'
@@ -140,26 +141,12 @@ const baseRoutes = (): StaticSeoRoute[] => [
   { path: '/integritet/prospektering', title: 'Integritetsinformation för prospektering | Updro', description: 'GDPR-information om Updros begränsade research av offentliga företagswebbplatser.', h1: 'Integritetsinformation för företagsprospektering', priority: 0.3, changefreq: 'yearly' },
 ]
 
-const CATEGORY_AGENCY_LABEL: Record<string, string> = {
-  'webbutveckling': 'Webbutvecklingsbyråer',
-  'seo': 'SEO-byråer',
-  'ehandel': 'E-handelsbyråer',
-  'digital-marknadsforing': 'Digitala marknadsföringsbyråer',
-  'apputveckling': 'Apputvecklingsbyråer',
-  'grafisk-design': 'Designbyråer',
-  'google-ads': 'Google Ads-byråer',
-  'e-postmarknadsforing': 'Byråer för e-postmarknadsföring',
-  'analys-data': 'Analys- och databyråer',
-  'ux-ui-design': 'UX- och UI-byråer',
-}
-
-const categoryAgencyLabel = (slug: string, name: string): string =>
-  CATEGORY_AGENCY_LABEL[slug] ?? `${name}-byråer`
-
 const categoryRoutes = (): StaticSeoRoute[] => SERVICE_CATEGORIES.map(category => ({
   path: `/byraer/kategori/${category.slug}`,
   title: `${categoryAgencyLabel(category.slug, category.name)} i Sverige | Updro`,
-  description: trunc(`${category.description} Beskriv projektet gratis och jämför högst tre relevanta offerter.`),
+  description: categoryMeta(category.slug, category.name),
+  sections: [{ heading: 'Så får du jämförbara offerter', content: categoryAdvice(category.slug) }],
+  cta: { label: 'Beskriv ditt projekt', href: seoLeadPath(category.slug) },
   h1: `${categoryAgencyLabel(category.slug, category.name)} i Sverige`,
   priority: 0.7,
   changefreq: 'weekly' as const,

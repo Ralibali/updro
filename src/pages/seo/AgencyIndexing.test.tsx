@@ -28,6 +28,18 @@ describe('React directory indexability', () => {
     expect(links.filter(link => /^\/byraer\//.test(link)).length).toBeGreaterThan(0)
     expect(links.filter(link => noindex.has(link))).toEqual([])
   })
+  it('uses the same SEO heading, description and buying advice before and after React renders', () => {
+    const path = '/byraer/kategori/seo'
+    const route = routes.find(item => item.path === path)!
+    render(<MemoryRouter initialEntries={[path]}><Routes>
+      <Route path="/byraer/kategori/:kategori" element={<AgencyCategoryPage />} />
+    </Routes></MemoryRouter>)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(route.h1)
+    expect(document.title).toBe(route.title)
+    expect(document.querySelector('meta[name="description"]')).toHaveAttribute('content', route.description)
+    expect(screen.getByText(route.sections![0].content)).toBeVisible()
+    expect(screen.getByRole('textbox', { name: 'Beskriv ditt projekt' })).toHaveAttribute('maxlength', '5000')
+  })
   it('keeps a thin combination noindex, follow after React renders', () => {
     const path = routes.find(route => route.noindex && route.path.startsWith('/byraer/'))!.path
     render(<MemoryRouter initialEntries={[path]}><Routes>
