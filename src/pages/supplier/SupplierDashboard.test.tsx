@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
+import { emptyOfferForm, saveOfferDraft } from '@/lib/offerDrafts'
 import SupplierDashboard from './SupplierDashboard'
 
 const mocks = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn() }))
@@ -56,6 +57,7 @@ describe('supplier dashboard', () => {
   })
 
   it('lists a paid reservation outside the latest matches and removes a project held by other agencies', async () => {
+    saveOfferDraft('supplier', 'older', { ...emptyOfferForm(), price: '1500' })
     const until = new Date(Date.now() + 86400000).toISOString()
     mocks.rpc.mockResolvedValue({ error: null, data: [
       { project_id: 'new', max_offers: 3, offer_count: 0, slots_taken: 3, my_reserved_until: null },
@@ -72,6 +74,7 @@ describe('supplier dashboard', () => {
     })
     render(<MemoryRouter><SupplierDashboard /></MemoryRouter>)
     expect(await screen.findByRole('heading', { name: 'Era reserverade offertplatser' })).toBeInTheDocument()
+    expect(screen.getByText('Fortsätt med ditt offertutkast')).toBeVisible()
     expect(screen.getByRole('link', { name: /Offert om ny logotyp/ })).toHaveAttribute('href', '/dashboard/supplier/uppdrag/older')
     expect(screen.queryByText('Ny webbplats')).not.toBeInTheDocument()
   })

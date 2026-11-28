@@ -15,9 +15,10 @@ import { CATEGORY_STYLES, BUDGET_LABELS } from '@/lib/constants'
 import { formatOfferDeadline, timeAgo } from '@/lib/dateUtils'
 import { canReceiveOffer, getProjectSlotSummaries, hasReservedSlot } from '@/lib/marketplaceActions'
 import { useOfferSlotRefresh } from '@/hooks/useOfferSlotRefresh'
+import { readOfferDraft } from '@/lib/offerDrafts'
 import { projectCategoryValues } from '@/lib/projectMatching'
 
-type Reservation = { id: string; title: string; until: string }
+type Reservation = { id: string; title: string; until: string; hasDraft: boolean }
 
 const SupplierDashboard = () => {
   const { profile, supplierProfile, user, hasActiveSubscription } = useAuth()
@@ -68,7 +69,7 @@ const SupplierDashboard = () => {
         for (const row of unanswered) {
           const slot = summaries?.get(row.project_id)
           if (row.projects?.status === 'active' && hasReservedSlot(slot))
-            held.push({ id: row.project_id, title: row.projects.title, until: slot.myReservedUntil })
+            held.push({ id: row.project_id, title: row.projects.title, until: slot.myReservedUntil, hasDraft: Boolean(readOfferDraft(userId, row.project_id)) })
         }
         held.sort((a, b) => Date.parse(a.until) - Date.parse(b.until))
         const heldIds = new Set(held.map(item => item.id))
@@ -114,7 +115,7 @@ const SupplierDashboard = () => {
       <h2 id="reserved-heading" className="font-display text-lg font-semibold">Era reserverade offertplatser</h2>
       <ul className="mt-2 divide-y">{reservations.map(item => <li key={item.id}>
         <Link to={'/dashboard/supplier/uppdrag/' + item.id} className="flex flex-wrap items-center justify-between gap-2 py-3 hover:text-primary">
-          <span className="min-w-0 break-words font-semibold">{item.title}</span>
+          <span className="min-w-0 break-words font-semibold">{item.title}{item.hasDraft && <span className="block text-sm font-normal text-primary">Fortsätt med ditt offertutkast</span>}</span>
           <span className="text-sm">Lämna offert senast <time dateTime={item.until}>{formatOfferDeadline(item.until)}</time></span>
         </Link>
       </li>)}</ul>

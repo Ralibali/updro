@@ -50,7 +50,7 @@ describe('supplier offer flow', () => {
     fireEvent.change(await screen.findByLabelText('Offert-titel *'), { target: { value: 'Mitt förslag' } })
     fireEvent.change(screen.getByLabelText('Beskrivning *'), { target: { value: 'Fem sidor med mobilanpassning och överlämning.' } })
     fireEvent.change(screen.getByLabelText('Totalpris (kr) *'), { target: { value: '24000' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Spara utkast' }))
+    expect(readOfferDraft('supplier', 'project')?.price).toBe('24000')
     expect(mocks.submit).not.toHaveBeenCalled()
     first.unmount(); renderPage()
     expect(await screen.findByLabelText('Offert-titel *')).toHaveValue('Mitt förslag')
@@ -63,6 +63,16 @@ describe('supplier offer flow', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Skicka offert' }))
     await waitFor(() => expect(mocks.submit).toHaveBeenCalledTimes(1))
     await waitFor(() => expect(readOfferDraft('supplier', 'project')).toBeNull())
+  })
+  it('autosaves a price-only draft and clears it when the field is emptied', async () => {
+    mocks.unlocked = true
+    renderPage()
+    const price = await screen.findByLabelText('Totalpris (kr) *')
+    fireEvent.change(price, { target: { value: '500' } })
+    expect(readOfferDraft('supplier', 'project')?.price).toBe('500')
+    expect(readOfferDraft('another-supplier', 'project')).toBeNull()
+    fireEvent.change(price, { target: { value: '' } })
+    expect(readOfferDraft('supplier', 'project')).toBeNull()
   })
   it('keeps a successful unlock even if loading the contact details fails', async () => {
     mocks.unlock.mockResolvedValue({ already_unlocked: false, credits_left: 2 })
