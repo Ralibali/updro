@@ -14,19 +14,23 @@ const CATEGORY_AGENCY_LABEL: Record<string, string> = {
 export const categoryAgencyLabel = (slug: string, name: string): string =>
   CATEGORY_AGENCY_LABEL[slug] ?? `${name}-byråer`
 
-const buyingAdvice: Record<string, string> = {
-  seo: 'Ange vilka tjänster och orter ni vill synas för. Be byrån skilja på tekniska åtgärder, innehållsproduktion och uppföljning av förfrågningar från sök.',
-  webbutveckling: 'Beskriv vad besökaren ska kunna göra på webbplatsen. Be om separata priser för bygge, innehållsflytt och underhåll efter lansering.',
-  ehandel: 'Ange antal produkter, plattform och kopplingar till lager och betalning. Be byrån specificera migrering, testköp och löpande avgifter.',
-  'digital-marknadsforing': 'Beskriv målgruppen och vad en ny kund är värd för er. Be om en uppdelning mellan annonsbudget, produktion och byråarvode.',
-  apputveckling: 'Lista vad användaren behöver kunna göra i den första versionen. Fråga vilka plattformar, tester och uppdateringar som ingår.',
-  'grafisk-design': 'Ange vilka format och kanaler materialet ska fungera i. Be om antal korrekturrundor, leverans av originalfiler och villkor för användning.',
-  'google-ads': 'Beskriv vad som räknas som en affär och vilken månadsbudget ni har. Be om separata belopp för annonser, spårning och byråns arbete.',
-  'e-postmarknadsforing': 'Ange er e-postplattform och vilka utskick som ska automatiseras. Fråga vem som skriver texterna och hur flödena testas före start.',
-  'analys-data': 'Lista de beslut rapporteringen ska hjälpa er fatta. Be byrån specificera datakällor, mätpunkter och hur ni kontrollerar att siffrorna stämmer.',
-  'ux-ui-design': 'Beskriv var användarna kör fast. Fråga vilka användartester, prototyper och underlag till utvecklarna som ingår i leveransen.',
+const buyingAdvice: Record<string, { brief: string; compare: string }> = {
+  seo: { brief: 'Ange vilka tjänster och orter ni vill synas för.', compare: 'Be byrån skilja på tekniska åtgärder, innehållsproduktion och uppföljning av förfrågningar från sök.' },
+  webbutveckling: { brief: 'Beskriv vad besökaren ska kunna göra på webbplatsen.', compare: 'Be om separata priser för bygge, innehållsflytt och underhåll efter lansering.' },
+  ehandel: { brief: 'Ange antal produkter, plattform och kopplingar till lager och betalning.', compare: 'Be byrån specificera migrering, testköp och löpande avgifter.' },
+  'digital-marknadsforing': { brief: 'Beskriv målgruppen och vad en ny kund är värd för er.', compare: 'Be om en uppdelning mellan annonsbudget, produktion och byråarvode.' },
+  apputveckling: { brief: 'Lista vad användaren behöver kunna göra i den första versionen.', compare: 'Fråga vilka plattformar, tester och uppdateringar som ingår.' },
+  'grafisk-design': { brief: 'Ange vilka format och kanaler materialet ska fungera i.', compare: 'Be om antal korrekturrundor, leverans av originalfiler och villkor för användning.' },
+  'google-ads': { brief: 'Beskriv vad som räknas som en affär och vilken månadsbudget ni har.', compare: 'Be om separata belopp för annonser, spårning och byråns arbete.' },
+  'e-postmarknadsforing': { brief: 'Ange er e-postplattform och vilka utskick som ska automatiseras.', compare: 'Fråga vem som skriver texterna och hur flödena testas före start.' },
+  'analys-data': { brief: 'Lista de beslut rapporteringen ska hjälpa er fatta.', compare: 'Be byrån specificera datakällor, mätpunkter och hur ni kontrollerar att siffrorna stämmer.' },
+  'ux-ui-design': { brief: 'Beskriv var användarna kör fast.', compare: 'Fråga vilka användartester, prototyper och underlag till utvecklarna som ingår i leveransen.' },
 }
 
-export const categoryAdvice = (slug: string) => buyingAdvice[slug] ?? 'Beskriv vad ni vill uppnå, vad som ska levereras och när det behöver vara klart.'
+export const categoryAdvice = (slug: string) => {
+  const advice = buyingAdvice[slug]
+  return advice ? `${advice.brief} ${advice.compare}` : 'Beskriv vad ni vill uppnå, vad som ska levereras och när det behöver vara klart.'
+}
+
 export const categoryMeta = (slug: string, name: string) =>
-  `${categoryAgencyLabel(slug, name)} i Sverige. Jämför profiler och se vad du bör ange i uppdraget. Beskriv ditt projekt gratis för att få upp till tre offerter.`
+  `${categoryAgencyLabel(slug, name)} i Sverige. ${buyingAdvice[slug]?.compare ?? 'Jämför profiler och beskriv ditt projekt gratis.'}`
