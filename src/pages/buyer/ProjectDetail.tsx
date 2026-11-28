@@ -169,7 +169,7 @@ const ProjectDetail = () => {
 
             <div id="offerter" tabIndex={-1} ref={offersRef} role="region" aria-label="Inkomna offerter" className="scroll-mt-24 rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
             {id && (
-              <OfferComparison
+              <OfferComparison key={project.id}
                 projectId={id}
                 budgetRange={project.budget_range}
                 offers={offers}
