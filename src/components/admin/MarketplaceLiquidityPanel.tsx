@@ -1,3 +1,4 @@
+import FirstOfferQueue from './FirstOfferQueue'
 import { categoryLabel } from '@/lib/constants'
 import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -142,6 +143,7 @@ const MarketplaceLiquidityPanel = () => {
             <p className="text-sm text-muted-foreground">{fmtInt(firstOffers.data.previous)} föregående sju dagar</p>
           </div>}
         </section>
+        <FirstOfferQueue />
         {loading ? (
           <p className="py-6 text-center text-sm text-muted-foreground">Hämtar uppdrag och byråer…</p>
         ) : error ? (
