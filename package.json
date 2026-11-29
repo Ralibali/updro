@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:http-routing": "node scripts/check-http-routing.mjs",
     "test:watch": "vitest",
     "verify:schema": "node scripts/verify-schema-contract.mjs",
     "seo:verify": "bun run build",
