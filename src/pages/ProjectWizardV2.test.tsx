@@ -163,6 +163,19 @@ describe('ProjectWizardV2 step 1 helper/placeholder', () => {
 })
 
 describe('ProjectWizardV2 step 1 category', () => {
+  it('behåller mobilens tjänsteval genom nästa steg och återgång till beskrivningen', () => {
+    renderWizard('/publicera')
+    const select = screen.getByRole('combobox', { name: /Kategori/ })
+    expect(select.querySelectorAll('option:not([disabled])')).toHaveLength(16)
+    fillDescription()
+    fireEvent.change(select, { target: { value: 'Google Ads' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Nästa' }))
+    expect(screen.getByRole('heading', { name: 'Sista detaljerna' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Tillbaka' }))
+    expect(screen.getByRole('combobox', { name: /Kategori/ })).toHaveValue('Google Ads')
+    expect(screen.getByRole('button', { name: 'Google Ads' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('håller Nästa inaktiverad utan kategori, även med tillräcklig beskrivning', () => {
     renderWizard('/publicera')
     fillDescription()
