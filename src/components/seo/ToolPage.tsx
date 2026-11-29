@@ -1,3 +1,4 @@
+import { setSEOMeta } from '@/lib/seoHelpers'
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { findTool, TOOLS } from '@/lib/seoTools'
@@ -15,9 +16,7 @@ const ToolPage = () => {
 
   useEffect(() => {
     if (page) {
-      import('@/lib/seoHelpers').then(({ setSEOMeta }) => {
-        setSEOMeta({ title: page.metaTitle, description: page.metaDesc, canonical: `https://updro.se/verktyg/${page.slug}` })
-      })
+      setSEOMeta({ title: page.metaTitle, description: page.metaDesc, canonical: `https://updro.se/verktyg/${page.slug}` })
     }
     window.scrollTo(0, 0)
   }, [page])

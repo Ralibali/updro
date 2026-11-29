@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { BadgeCheck, Check, Clock3, MessageCircle, Minus, Paperclip, Star, Wallet, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -50,10 +50,15 @@ const No = ({ children }: { children: ReactNode }) => (
 
 /** Puts the open offers next to each other so the buyer can decide in one place. */
 export default function OfferComparison({ projectId, budgetRange, offers, disabled = false, onAccept, onShowOffer }: OfferComparisonProps) {
+  const [hoursText, setHoursText] = useState('')
   if (offers.some(offer => offer.status === 'accepted')) return null
   const columns = comparableOffers(offers)
   if (columns.length < MIN_OFFERS_TO_COMPARE) return null
   const highlights = offerHighlights(columns)
+
+  const hasHourly = columns.some(offer => offer.payment_plan === 'hourly')
+  const hours = Number(hoursText.trim().replace(',', '.'))
+  const validHours = /^\d+(?:[,.]\d{1,2})?$/.test(hoursText.trim()) && hours > 0 && hours <= 100000
 
   const row = (label: string, render: (offer: BuyerOffer) => ReactNode) => (
     <tr className="border-t border-border">
@@ -69,6 +74,16 @@ export default function OfferComparison({ projectId, budgetRange, offers, disabl
         <p className="mt-1 text-sm text-muted-foreground">
           {columns.length} offerter sida vid sida. Pris anges exklusive moms. Läs hela förslaget innan du väljer – det billigaste är inte alltid det som ger mest.
         </p>
+        {hasHourly && <div className="mt-4">
+          <label htmlFor="comparison-hours" className="block text-sm font-medium">Räkna på antal timmar</label>
+          <input id="comparison-hours" type="text" inputMode="decimal" value={hoursText}
+            onChange={event => setHoursText(event.target.value)} placeholder="Exempelvis 40"
+            aria-describedby="comparison-hours-help" aria-invalid={Boolean(hoursText) && !validHours}
+            className="mt-1 w-40 rounded-md border bg-background px-3 py-2 text-sm" />
+          <p id="comparison-hours-help" className="mt-1 text-xs text-muted-foreground">
+            {hoursText && !validHours ? 'Ange ett positivt antal upp till 100 000 timmar med högst två decimaler.' : 'Använd din egen uppskattning för att jämföra timpris med offererade totalpriser.'}
+          </p>
+        </div>}
         {columns.length > 1 && <p className="mt-2 text-xs text-muted-foreground md:hidden" aria-hidden="true">Svep i tabellen för att se alla byråer →</p>}
       </div>
       <div className="table-scroll">
@@ -114,6 +129,12 @@ export default function OfferComparison({ projectId, budgetRange, offers, disabl
                   {offer.payment_plan === 'hourly' && <span className="block text-xs text-muted-foreground">Timpris – fråga om uppskattad totalkostnad</span>}
                 </>
               )
+            })}
+            {hasHourly && validHours && row('Vid ' + hours.toLocaleString('sv-SE') + ' timmar', offer => {
+              if (!Number.isFinite(offer.price) || offer.price <= 0) return <No>Pris saknas</No>
+              const hourly = offer.payment_plan === 'hourly'
+              return <><strong>{formatPrice(hourly ? hours * offer.price : offer.price)}</strong>
+                <span className="block text-xs text-muted-foreground">{hourly ? 'Din uppskattade kostnad' : 'Offererat totalpris'}</span></>
             })}
             {row('Betalning', offer => PAYMENT_PLAN_LABELS[offer.payment_plan || ''] || <No>Ej angivet</No>)}
             {row('Leverans', offer => offer.delivery_weeks ? `${offer.delivery_weeks} ${offer.delivery_weeks === 1 ? 'vecka' : 'veckor'}` : <No>Ej angivet</No>)}

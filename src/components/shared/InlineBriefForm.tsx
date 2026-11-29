@@ -42,11 +42,10 @@ const InlineBriefForm = ({
     const text = description.trim()
     const params = new URLSearchParams()
     if (category) params.set('kategori', category)
-    if (text) params.set('beskrivning', text.slice(0, 2000))
     trackLeadStarted(source)
     trackClick('lead_started', submitLabel, { source, has_description: Boolean(text), category: category || 'none' })
     const query = params.toString()
-    navigate(query ? `/publicera?${query}` : '/publicera')
+    navigate(query ? `/publicera?${query}` : '/publicera', { state: text ? { projectBrief: text } : null })
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -63,7 +62,7 @@ const InlineBriefForm = ({
       <textarea
         id={id}
         rows={3}
-        maxLength={2000}
+        maxLength={5000}
         value={description}
         onChange={e => {
           if (controlledDescription === undefined) setDraft(e.target.value)

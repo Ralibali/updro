@@ -1,3 +1,4 @@
+import { privatePageMeta } from '@/lib/privateSeo'
 import ResendConfirmation from '@/components/ResendConfirmation'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -31,12 +32,7 @@ const RegisterPage = () => {
   })
 
   useEffect(() => {
-    setSEOMeta({
-      title: 'Registrera dig – Skapa gratis konto | Updro',
-      description: 'Skapa ett gratis konto på Updro och börja publicera uppdrag eller registrera din byrå.',
-      canonical: 'https://updro.se/registrera',
-      noindex: true,
-    })
+    setSEOMeta(privatePageMeta('/registrera'))
   }, [])
 
   const handleSubmit = async (event: React.FormEvent) => {

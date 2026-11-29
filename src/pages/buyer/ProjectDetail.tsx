@@ -1,6 +1,6 @@
 import { categoryLabel } from '@/lib/constants'
 import { useCallback, useEffect, useState, useRef } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
+import { useParams, Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/integrations/supabase/client'
 import { Check, X, Phone, Mail, Trash2, MessageCircle } from 'lucide-react'
@@ -25,6 +25,7 @@ import ProjectRemoveDialog from '@/components/buyer/ProjectRemoveDialog'
 
 const ProjectDetail = () => {
   const { id } = useParams()
+  const { hash, key } = useLocation()
   const navigate = useNavigate()
   const { user } = useAuth()
   const [project, setProject] = useState<any>(null)
@@ -63,7 +64,14 @@ const ProjectDetail = () => {
   }, [id])
 
   const cancelPendingLoad = useCallback(() => { requestId.current++ }, [])
-  useEffect(() => { setProject(null); setOffers([]); void load(); return cancelPendingLoad }, [load, cancelPendingLoad])
+  useEffect(() => { setProject(null); setOffers([]); void load(); return cancelPendingLoad }, [load, cancelPendingLoad, key])
+  const loadedId = project?.id
+  useEffect(() => {
+    if (hash === '#offerter' && loadedId === id && offersRef.current) {
+      offersRef.current.focus({ preventScroll: true })
+      offersRef.current.scrollIntoView?.({ block: 'start' })
+    }
+  }, [hash, loadedId, id])
 
   const handleDecision = async (offerId: string, decision: 'accepted' | 'declined') => {
     if (decidingRef.current) return
@@ -159,8 +167,9 @@ const ProjectDetail = () => {
             )}
 
 
+            <div id="offerter" tabIndex={-1} ref={offersRef} role="region" aria-label="Inkomna offerter" className="scroll-mt-24 rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
             {id && (
-              <OfferComparison
+              <OfferComparison key={project.id}
                 projectId={id}
                 budgetRange={project.budget_range}
                 offers={offers}
@@ -170,9 +179,8 @@ const ProjectDetail = () => {
               />
             )}
 
-            <div ref={offersRef}>
               <h2 className="font-display text-lg font-semibold mb-4">
-                Intresserade byråer ({offers.length})
+                Inkomna offerter ({offers.length})
               </h2>
 
               {offers.length === 0 ? (

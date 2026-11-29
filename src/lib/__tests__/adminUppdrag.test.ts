@@ -27,6 +27,17 @@ const attachedLead = {
 }
 
 describe('orphan guest_lead listing', () => {
+  it('opens an older project directly from the review queue without fetching other contacts', async () => {
+    const record = { id: 'older-project', title: 'Äldre uppdrag' }
+    const client = { from(table: string) {
+      expect(table).toBe('projects')
+      return { select: () => ({ eq: (key: string, id: string) => {
+        expect([key, id]).toEqual(['id', record.id])
+        return { maybeSingle: async () => ({ data: record, error: null }) }
+      } }) }
+    } }
+    expect(await loadAdminUppdrag(client, record.id)).toEqual({ projects: [record], orphanGuestLeads: [], orphanError: null })
+  })
   it('lists guest_leads that have no matching project', () => {
     const orphans = findOrphanGuestLeads(
       [orphanLead, attachedLead],

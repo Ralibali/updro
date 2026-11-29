@@ -53,39 +53,54 @@ const CATEGORY_ICON_COMPONENTS: Record<Category, LucideIcon> = {
   'Google Ads': Target,
 }
 const SUBMISSION_KEY = 'updro:last_guest_lead_submission'
+const RECEIPT_KEY = 'updro:project-receipt:'
 
 const ProjectWizardV2 = () => {
   const { user, isAuthenticated } = useAuth()
   const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const { pathname, search, hash, state, key } = useLocation()
   const { kategori: pathKategori } = useParams<{ kategori: string }>()
   const [searchParams] = useSearchParams()
   // Sanitera förifyllnadstexten – annonslänkar kan innehålla olösta platshållare ({keyword} m.m.)
   const prefill = sanitizePrefill(searchParams.get('beskrivning'))
-  const initialDescription = prefill.text.slice(0, 5000)
+  const heroBrief = typeof state?.projectBrief === 'string' ? state.projectBrief.slice(0, 5000) : ''
+  const initialDescription = heroBrief || prefill.text.slice(0, 5000)
   const initialCategory = resolveWizardCategory(pathKategori, searchParams.get('kategori'))
+  const initialTitle = !heroBrief && prefill.hadPlaceholder ? '' : inferTitle(initialDescription)
+  const draftSource = heroBrief ? 'home:' + key : prefill.text ? JSON.stringify([initialCategory, initialDescription]) : undefined
 
-  const [step, setStep] = useState(1)
+  const [restoredDraft, setRestoredDraft] = useState(() => readProjectDraft(Date.now(), draftSource))
+  const startingCategory = draftSource && restoredDraft ? restoredDraft.category : initialCategory || restoredDraft?.category || ''
+  const startingDescription = restoredDraft?.description ?? initialDescription
+  const [receipt] = useState(() => {
+    if (typeof state?.receipt?.projectId === 'string') return state.receipt as { projectId: string; emailSent: boolean }
+    // A hosting redirect on reload may strip router state. Only restore a receipt saved in this tab.
+    const id = /^#mottaget-([a-zA-Z0-9_-]{1,100})$/.exec(hash)?.[1]
+    const delivery = id && readBrowserStorage('sessionStorage', RECEIPT_KEY + id)
+    return delivery === 'sent' || delivery === 'saved' ? { projectId: id, emailSent: delivery === 'sent' } : null
+  })
+  const [step, setStep] = useState(() => {
+    if (receipt) return 4
+    return heroBrief && startingCategory && startingDescription.trim().length >= 10 ? 2 : 1
+  })
   const [loading, setLoading] = useState(false)
   const [aiLoading, setAiLoading] = useState(false)
   const [aiSuggestion, setAiSuggestion] = useState('')
   const [emailTouched, setEmailTouched] = useState(false)
   const [website, setWebsite] = useState('')
-  const [confirmationEmailSent, setConfirmationEmailSent] = useState(false)
-  const [submittedProjectId, setSubmittedProjectId] = useState('')
+  const [confirmationEmailSent, setConfirmationEmailSent] = useState(receipt?.emailSent ?? false)
+  const [submittedProjectId, setSubmittedProjectId] = useState(receipt?.projectId || '')
   const stepHeading = useRef<HTMLHeadingElement>(null)
-  const previousStep = useRef(step)
+  const previousStep = useRef(heroBrief ? 0 : step)
+  const recordedBriefStep = useRef(false)
   const submissionInFlight = useRef(false)
   const lastSubmissionAt = useRef(0)
   const [submissionError, setSubmissionError] = useState('')
-  // A brief from the URL (ads, SEO pages) wins over an older unsent draft.
-  const [restoredDraft, setRestoredDraft] = useState(() => (prefill.text ? null : readProjectDraft()))
   const [form, setForm] = useState({
     // A category in the URL reflects the CTA the visitor just clicked.
-    category: (initialCategory || restoredDraft?.category || '') as Category | '',
-    // Hoppa över auto-titeln när förifyllnaden kom från en olöst platshållare
-    title: restoredDraft ? restoredDraft.title : prefill.hadPlaceholder ? '' : inferTitle(initialDescription),
-    description: restoredDraft?.description ?? initialDescription,
+    category: startingCategory as Category | '',
+    title: restoredDraft?.title ?? initialTitle,
+    description: startingDescription,
     budget_range: restoredDraft?.budget_range ?? 'unknown' as BudgetRange,
     start_time: restoredDraft?.start_time ?? 'flexible' as StartTime,
     is_company: restoredDraft?.is_company ?? true,
@@ -116,7 +131,9 @@ const ProjectWizardV2 = () => {
   const totalSteps = 3
 
   // Keep the unsent brief on this device. Untouched URL prefill is not a draft.
-  const draftChanged = Boolean(restoredDraft) || form.description !== initialDescription
+  const draftChanged = Boolean(restoredDraft || heroBrief) || form.description !== initialDescription
+    || form.title !== initialTitle || form.category !== initialCategory || form.budget_range !== 'unknown'
+    || form.start_time !== 'flexible' || !form.is_company
   useEffect(() => {
     if (step > totalSteps || !draftChanged) return
     saveProjectDraft({
@@ -126,18 +143,19 @@ const ProjectWizardV2 = () => {
       budget_range: form.budget_range,
       start_time: form.start_time,
       is_company: form.is_company,
-    })
-  }, [step, draftChanged, form.title, form.description, form.category, form.budget_range, form.start_time, form.is_company])
+    }, Date.now(), draftSource)
+  }, [step, draftChanged, draftSource, form.title, form.description, form.category, form.budget_range, form.start_time, form.is_company])
 
   const discardDraft = () => {
     clearProjectDraft()
+    if (heroBrief) navigate(pathname + search, { replace: true, state: null })
     setRestoredDraft(null)
     setAiSuggestion('')
     setForm(previous => ({
       ...previous,
       category: initialCategory as Category | '',
-      title: prefill.hadPlaceholder ? '' : inferTitle(initialDescription),
-      description: initialDescription,
+      title: heroBrief ? '' : initialTitle,
+      description: heroBrief ? '' : initialDescription,
       budget_range: 'unknown' as BudgetRange,
       start_time: 'flexible' as StartTime,
       is_company: true,
@@ -183,13 +201,18 @@ const ProjectWizardV2 = () => {
       toast.error('Välj en kategori.')
       return
     }
+    setStep(2)
+  }
+
+  useEffect(() => {
+    if (step !== 2 || recordedBriefStep.current) return
+    recordedBriefStep.current = true
     trackOnceInSession('lead_started', () => trackLeadStarted('project_wizard'))
     trackOnceInSession('lead_step_completed:1', () => {
       trackClick('lead_step_completed', 'Projektbeskrivning klar', { step: 1 })
     })
     trackUppdragDetailsCompleted({ category: form.category, budgetRange: form.budget_range || undefined })
-    setStep(2)
-  }
+  }, [step, form.category, form.budget_range])
 
   const submitBlockReason = (() => {
     const missing: string[] = []
@@ -201,6 +224,19 @@ const ProjectWizardV2 = () => {
     }
     return missing.length ? `Fyll i ${missing.join(', ')} för att skicka.` : ''
   })()
+
+  function confirmSubmission(id: string, emailSent: boolean, userType: 'guest' | 'buyer') {
+    clearProjectDraft()
+    setConfirmationEmailSent(emailSent)
+    setSubmittedProjectId(id)
+    setStep(4)
+    writeBrowserStorage('sessionStorage', RECEIPT_KEY + id, emailSent ? 'sent' : 'saved')
+    navigate(pathname + search + '#mottaget-' + encodeURIComponent(id), { replace: true, state: { receipt: { projectId: id, emailSent, entryKey: key } } })
+    try {
+      trackLeadSubmitted({ source: 'publicera', category: form.category, userType, budgetRange: form.budget_range })
+      trackClick('lead_submitted', userType === 'guest' ? 'Skicka uppdrag gratis' : 'Skicka in uppdrag', { category: form.category, user_type: userType })
+    } catch { /* The project has already been saved. */ }
+  }
 
   const publish = async () => {
     if (submissionInFlight.current || step !== 3) return
@@ -232,27 +268,21 @@ const ProjectWizardV2 = () => {
         }).select('id').maybeSingle()
         if (error) throw error
         if (!inserted?.id) throw new Error('Vi kunde inte bekräfta att uppdraget sparades. Försök igen eller kontakta support.')
-        const newProjectId = String(inserted?.id || '')
-        if (newProjectId && (attribution.first || attribution.latest)) {
-          const { error: attrError } = await supabase.rpc('save_project_attribution', {
+        const newProjectId = inserted.id
+        confirmSubmission(newProjectId, false, 'buyer')
+        const extras = await Promise.allSettled([
+          attribution.first || attribution.latest ? supabase.rpc('save_project_attribution', {
             p_project_id: newProjectId,
             p_first: (attribution.first ?? null) as unknown as Json,
             p_latest: (attribution.latest ?? null) as unknown as Json,
-          })
-          if (attrError && import.meta.env.DEV) console.warn('Attribution RPC failed', attrError)
+          }) : null,
+          form.newsletter_opt_in && user.email ? supabase.from('newsletter_subscribers')
+            .insert({ email: user.email.toLowerCase(), source: 'publicera' }) : null,
+        ])
+        const newsletter = extras[1]
+        if (newsletter.status === 'rejected' || (newsletter.value?.error && newsletter.value.error.code !== '23505')) {
+          toast.info('Uppdraget är sparat. Prenumerationen på nyhetsbrevet kunde inte bekräftas.')
         }
-        if (form.newsletter_opt_in && user.email) {
-          const { error: newsletterError } = await supabase
-            .from('newsletter_subscribers')
-            .insert({ email: user.email.toLowerCase(), source: 'publicera' })
-          if (newsletterError && newsletterError.code !== '23505' && import.meta.env.DEV) console.warn('Newsletter opt-in failed', newsletterError)
-        }
-        clearProjectDraft()
-        trackLeadSubmitted({ source: 'publicera', category: form.category as string, userType: 'buyer', budgetRange: form.budget_range || undefined })
-        trackClick('lead_submitted', 'Skicka in uppdrag', { category: form.category, user_type: 'buyer' })
-        setConfirmationEmailSent(false)
-        setSubmittedProjectId(newProjectId)
-        setStep(4)
         return
       }
 
@@ -277,18 +307,19 @@ const ProjectWizardV2 = () => {
           ...attributionPayload(attribution),
         },
       })
-      if (error || data?.error) throw new Error(data?.error || error?.message || 'Kunde inte skicka uppdraget.')
+      if (error || data?.error) {
+        const response = error?.context as Response | undefined
+        const details = response?.status >= 400 && response.status < 500
+          ? await response.clone().json().catch(() => null) : null
+        const message = data?.error || details?.error || (response ? null : error?.message)
+        throw new Error(typeof message === 'string' ? message : 'Uppdraget kunde inte skickas just nu. Försök igen.')
+      }
       if (!data?.project_id) throw new Error('Vi kunde inte bekräfta att uppdraget sparades. Försök igen eller kontakta support.')
 
       // The server's rate limit remains authoritative when storage is unavailable.
       lastSubmissionAt.current = Date.now()
-      clearProjectDraft()
       writeBrowserStorage('localStorage', SUBMISSION_KEY, String(lastSubmissionAt.current))
-      setConfirmationEmailSent(Boolean(data?.email_sent))
-      setSubmittedProjectId(String(data?.project_id || ''))
-      trackLeadSubmitted({ source: 'publicera', category: form.category as string, userType: 'guest', budgetRange: form.budget_range || undefined })
-      trackClick('lead_submitted', 'Skicka uppdrag gratis', { category: form.category, user_type: 'guest' })
-      setStep(4)
+      confirmSubmission(String(data.project_id), Boolean(data.email_sent), 'guest')
     } catch (error: any) {
       console.error('Lead submission error:', error)
       const message = error?.message || 'Kunde inte skicka in uppdraget. Försök igen.'
@@ -308,7 +339,10 @@ const ProjectWizardV2 = () => {
       ? ''
       : 'Välj en kategori för att fortsätta.'
 
-  const registerLink = `/registrera?email=${encodeURIComponent(form.email.trim().toLowerCase())}${submittedProjectId ? `&project=${encodeURIComponent(submittedProjectId)}` : ''}`
+  const registration = new URLSearchParams()
+  if (form.email.trim()) registration.set('email', form.email.trim().toLowerCase())
+  if (submittedProjectId) registration.set('project', submittedProjectId)
+  const registerLink = '/registrera?' + registration.toString()
 
   return (
     <div className="updro-content-page min-h-screen flex flex-col">
@@ -475,7 +509,7 @@ const ProjectWizardV2 = () => {
                 <h1 ref={stepHeading} tabIndex={-1} className="mt-4 font-display text-2xl font-bold scroll-mt-24 outline-none">Ditt uppdrag är mottaget</h1>
                 <p className="mt-2 text-muted-foreground max-w-md mx-auto">
                   {confirmationEmailSent
-                    ? <>En bekräftelse har skickats till <strong className="text-foreground">{form.email.trim().toLowerCase()}</strong>.</>
+                    ? <>En bekräftelse har skickats till {form.email.trim() ? <strong className="text-foreground">{form.email.trim().toLowerCase()}</strong> : 'e-postadressen du angav'}.</>
                     : isAuthenticated
                       ? <>Förfrågan är sparad i ditt konto.</>
                       : <>Förfrågan är sparad, men bekräftelsemejlet kunde inte skickas. Spara referensen nedan. Du behöver inte skicka uppdraget igen.</>}

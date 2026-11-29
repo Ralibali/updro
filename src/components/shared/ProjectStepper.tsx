@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { calculateCurrentStep } from '@/lib/buyerProjects'
 
 type ProjectStep = 'created' | 'published' | 'choosing' | 'agreement' | 'review' | 'closed'
 
@@ -12,16 +13,6 @@ const STEPS = [
 ]
 const STEP_ORDER: ProjectStep[] = ['created', 'published', 'choosing', 'agreement', 'review']
 const getStepIndex = (step: ProjectStep) => STEP_ORDER.indexOf(step)
-
-// eslint-disable-next-line react-refresh/only-export-components
-export function calculateCurrentStep(project: any, offers: any[]): ProjectStep {
-  if (project.status === 'completed') return 'review'
-  if (offers.some(offer => offer.status === 'accepted')) return 'agreement'
-  if (offers.some(offer => offer.status === 'pending')) return 'choosing'
-  if (project.status === 'closed' || project.status === 'rejected') return 'closed'
-  if (project.status === 'active') return 'published'
-  return 'created'
-}
 
 interface ProjectStepperProps {
   project: any

@@ -1,3 +1,4 @@
+import { privatePageMeta } from '@/lib/privateSeo'
 import ResendConfirmation from '@/components/ResendConfirmation'
 import { loginErrorMessage } from '@/lib/authMessages'
 import { useState, useEffect } from 'react'
@@ -23,13 +24,7 @@ const LoginPage = () => {
   const [loginError, setLoginError] = useState('')
 
   useEffect(() => {
-    setSEOMeta({
-      title: 'Logga in | Updro',
-      description:
-        'Logga in på ditt Updro-konto för att hantera uppdrag, offerter och meddelanden.',
-      canonical: 'https://updro.se/logga-in',
-      noindex: true
-    })
+    setSEOMeta(privatePageMeta('/logga-in'))
   }, [])
 
   // Read once: replaceState below drops the query string from the address bar.

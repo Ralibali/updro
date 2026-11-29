@@ -4,15 +4,14 @@ import { getCategoryBySlug, SEO_CITIES } from '@/lib/seoAgencyData'
 import { setSEOMeta } from '@/lib/seoHelpers'
 import { useAgencyDirectory } from '@/hooks/useAgencyDirectory'
 import DirectoryStatus from '@/components/shared/DirectoryStatus'
-import { seoLeadPath } from '@/lib/seoLeadPath'
+import InlineBriefForm from '@/components/shared/InlineBriefForm'
+import { categoryAdvice, categoryAgencyLabel, categoryMeta } from '@/lib/agencyCategoryCopy'
 import { supabase } from '@/integrations/supabase/client'
 import { shouldIndexCityService } from '@/lib/seoCityIndexing'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import NotFound from '@/pages/NotFound'
-import SEOLeadCTA from '@/components/seo/SEOLeadCTA'
-import { ChevronRight, MapPin, Star, ArrowRight, Clock3, FileText, TrendingUp } from 'lucide-react'
-import { trackLeadStarted } from '@/lib/analytics'
+import { ChevronRight, MapPin, Star, Clock3, FileText, TrendingUp } from 'lucide-react'
 import {
   findCategoryStats,
   formatResponseTime,
@@ -30,8 +29,8 @@ const AgencyCategoryPage = () => {
   useEffect(() => {
     if (category) {
       setSEOMeta({
-        title: `${category.name} – jämför byråer i Sverige | Updro`,
-        description: `Hitta byråprofiler inom ${category.name.toLowerCase()}. Få gratis offerter via Updro.`,
+        title: `${categoryAgencyLabel(category.slug, category.name)} i Sverige | Updro`,
+        description: categoryMeta(category.slug, category.name),
         canonical: `https://updro.se/byraer/kategori/${category.slug}`,
       })
     }
@@ -80,7 +79,7 @@ const AgencyCategoryPage = () => {
       </div>
 
       <section className="container py-12">
-        <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight">Hitta {category.name}-byrå i Sverige</h1>
+        <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight">{categoryAgencyLabel(category.slug, category.name)} i Sverige</h1>
         <p className="mt-4 text-lg text-muted-foreground max-w-2xl">{category.description}</p>
         {shouldShowCategoryStats(marketStats) && marketStats && (
           <div className="mt-6 flex flex-wrap gap-2.5" aria-label="Marknadstal för kategorin">
@@ -102,22 +101,13 @@ const AgencyCategoryPage = () => {
         )}
       </section>
 
-      {/* Top CTA */}
-      <section className="container pb-8">
-        <div className="rounded-xl border border-border bg-foreground text-background p-8 md:p-12 shadow-sm">
-          <h2 className="font-display text-2xl md:text-3xl font-bold">
-            Låt {category.name}-byråerna komma till dig – beskriv ditt projekt så får du upp till 3 offerter gratis
-          </h2>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              to={seoLeadPath(category.slug)}
-              onClick={() => trackLeadStarted('seo_category')}
-              className="inline-flex items-center gap-2 h-12 px-6 bg-accent text-accent-foreground font-bold font-display uppercase tracking-wide hover:bg-primary/90 transition-colors"
-            >
-              Publicera uppdrag
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+      <section className="container pb-10" aria-labelledby="category-brief-title">
+        <div className="grid gap-6 rounded-2xl border bg-muted/40 p-5 sm:p-8 lg:grid-cols-2 lg:items-center">
+          <div>
+            <h2 id="category-brief-title" className="font-display text-2xl font-semibold">Så får du jämförbara offerter</h2>
+            <p className="mt-3 max-w-prose text-muted-foreground">{categoryAdvice(category.slug)}</p>
           </div>
+          <InlineBriefForm key={category.slug} category={category.dbCategory} source="seo_category" submitLabel="Fortsätt med projektet" />
         </div>
       </section>
 
@@ -155,7 +145,6 @@ const AgencyCategoryPage = () => {
         </div>
       </section>
 
-      <SEOLeadCTA category={category.slug} categoryName={category.name.toLowerCase()} />
       <Footer />
     </div>
   )

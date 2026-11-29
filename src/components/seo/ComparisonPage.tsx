@@ -1,3 +1,4 @@
+import { setSEOMeta, getOgImage } from '@/lib/seoHelpers'
 import { useEffect } from 'react'
 import { renderMarkdown } from '@/lib/renderMarkdown'
 import { Link, useLocation } from 'react-router-dom'
@@ -9,23 +10,20 @@ import { ArrowRight, ChevronRight, Trophy } from 'lucide-react'
 import SEOLeadCTA from './SEOLeadCTA'
 import { seoLeadPath } from '@/lib/seoLeadPath'
 import NotFound from '@/pages/NotFound'
-import { mergeDeep } from '@/lib/seoDeepEnrichment'
+import { editorialPage, useEditorialContent, type EditorialProps } from './editorialPage'
 
-const ComparisonPage = () => {
+const ComparisonPage = ({ enrichment }: EditorialProps) => {
   const location = useLocation()
   const slug = location.pathname.replace(/^\//, '').replace(/\/$/, '')
-  const page = findComparisonPage(slug)
+  const source = findComparisonPage(slug)
+  const page = useEditorialContent(source, source?.reviewedAt ? undefined : enrichment)
 
   useEffect(() => {
     if (page) {
-      import('@/lib/seoHelpers').then(({ setSEOMeta, getOgImage }) => {
-        setSEOMeta({ title: page.metaTitle, description: page.metaDesc, canonical: `https://updro.se/${page.slug}`, ogImage: getOgImage(page.slug) })
-      })
+      setSEOMeta({ title: page.metaTitle, description: page.metaDesc, canonical: `https://updro.se/${page.slug}`, ogImage: getOgImage(page.slug) })
     }
     window.scrollTo(0, 0)
   }, [page])
-
-  if (page && !page.reviewedAt) mergeDeep(page, `/${page.slug}`)
 
   if (!page) return <NotFound />
 
@@ -146,4 +144,5 @@ const ComparisonPage = () => {
   )
 }
 
-export default ComparisonPage
+const EnrichedComparisonPage = editorialPage(ComparisonPage)
+export default EnrichedComparisonPage

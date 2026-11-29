@@ -16,7 +16,7 @@ export const unlockProject = async (projectId: string): Promise<UnlockResult> =>
   const parsed = z.object({
     already_unlocked: z.boolean(),
     credits_left: z.number().int().nonnegative(),
-    reserved_until: z.string().optional(),
+    reserved_until: z.string().nullish(),
   }).safeParse(data)
   if (!parsed.success) throw new Error('Upplåsningen kunde inte bekräftas. Ladda om sidan innan du försöker igen.')
   const result: UnlockResult = {
@@ -78,16 +78,19 @@ export type SlotSummary = {
  * deployed) so callers can fall back to offer counts.
  */
 export async function getProjectSlotSummaries(projectIds: string[]): Promise<Map<string, SlotSummary> | null> {
-  if (!projectIds.length) return new Map()
+  const ids = [...new Set(projectIds)]
+  const summaries = new Map<string, SlotSummary>()
   try {
-    const { data, error } = await supabase.rpc('get_project_slot_summary', { p_project_ids: projectIds.slice(0, 200) })
-    if (error || !Array.isArray(data)) return null
-    return new Map(data.map(row => [row.project_id, {
-      maxOffers: row.max_offers,
-      offerCount: row.offer_count,
-      slotsTaken: row.slots_taken,
-      myReservedUntil: row.my_reserved_until || null,
-    }]))
+    // The SQL function accepts at most 200 IDs per call.
+    for (let start = 0; start < ids.length; start += 200) {
+      const { data, error } = await supabase.rpc('get_project_slot_summary', { p_project_ids: ids.slice(start, start + 200) })
+      if (error || !Array.isArray(data)) return null
+      for (const row of data) summaries.set(row.project_id, {
+        maxOffers: row.max_offers, offerCount: row.offer_count, slotsTaken: row.slots_taken,
+        myReservedUntil: row.my_reserved_until || null,
+      })
+    }
+    return summaries
   } catch {
     return null
   }
@@ -98,6 +101,15 @@ export function openSlots(project: { max_offers?: number | null; offer_count?: n
   const max = summary?.maxOffers ?? project.max_offers ?? fallbackMax
   const taken = summary ? summary.slotsTaken : project.offer_count || 0
   return Math.max(0, max - taken)
+}
+
+export function hasReservedSlot(summary?: SlotSummary | null): summary is SlotSummary & { myReservedUntil: string } {
+  return !!summary?.myReservedUntil && Date.parse(summary.myReservedUntil) > Date.now()
+}
+
+export function canReceiveOffer(project: { status: string | null; max_offers: number | null; offer_count: number | null }, summary?: SlotSummary | null) {
+  return project.status === 'active' && (summary?.offerCount ?? project.offer_count ?? 0) < (summary?.maxOffers ?? project.max_offers ?? 3)
+    && (hasReservedSlot(summary) || openSlots(project, summary) > 0)
 }
 
 export async function decideProjectOffer(offerId: string, decision: 'accepted' | 'declined') {

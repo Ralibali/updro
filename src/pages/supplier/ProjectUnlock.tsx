@@ -13,7 +13,8 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { BUDGET_LABELS, CATEGORY_STYLES, MAX_OFFERS_PER_PROJECT, START_TIME_LABELS } from '@/lib/constants'
-import { timeAgo, formatPrice } from '@/lib/dateUtils'
+import { useOfferSlotRefresh } from '@/hooks/useOfferSlotRefresh'
+import { timeAgo, formatPrice, formatOfferDeadline } from '@/lib/dateUtils'
 import { PAYMENT_PLAN_LABELS } from '@/lib/agreements'
 import { clearOfferDraft, emptyOfferForm, readOfferDraft, saveOfferDraft } from '@/lib/offerDrafts'
 import { numWord } from '@/lib/numberWords'
@@ -23,6 +24,8 @@ import {
   getProjectSlotSummaries,
   getUnlockedProjectContact,
   openSlots,
+  hasReservedSlot,
+  canReceiveOffer,
   submitProjectOffer,
   unlockProject,
   uploadOfferAttachment,
@@ -116,10 +119,15 @@ const ProjectUnlock = () => {
   const [form, setForm] = useState(emptyOfferForm)
   const [slots, setSlots] = useState<SlotSummary | null>(null)
 
+  const slotRequest = useRef(0)
   const loadSlots = useCallback(async (projectId: string) => {
+    const request = ++slotRequest.current
     const summaries = await getProjectSlotSummaries([projectId])
-    if (currentProjectId.current === projectId) setSlots(summaries?.get(projectId) ?? null)
+    if (request === slotRequest.current && currentProjectId.current === projectId) setSlots(summaries?.get(projectId) ?? null)
   }, [])
+
+  const refreshSlots = useCallback(() => { if (id) void loadSlots(id) }, [id, loadSlots])
+  useOfferSlotRefresh(Date.parse(slots?.myReservedUntil || ''), refreshSlots)
 
   const loadContact = useCallback(async (projectId: string) => {
     setContactError(false)
@@ -241,14 +249,27 @@ const ProjectUnlock = () => {
     }
   }
 
+  const updateDraft = (changes: Partial<typeof form>) => {
+    if (!user || !id || project?.id !== id || !isUnlocked || existingOffer) return
+    const next = { ...form, ...changes }
+    setForm(next)
+    if (!next.title && !next.description && !next.price && !next.delivery_weeks && next.payment_plan === 'fixed') {
+      clearOfferDraft(user.id, id)
+      setDraftInfo('')
+      return
+    }
+    setDraftInfo(saveOfferDraft(user.id, id, next)
+      ? 'Utkastet är sparat på den här enheten.'
+      : 'Utkastet kunde inte sparas på enheten. Behåll sidan öppen eller kopiera texten.')
+  }
+
   const applyOfferTemplate = () => {
     if (!project) return
     const template = getOfferTemplate(project)
-    setForm(previous => ({
-      ...previous,
-      title: previous.title || template.title,
-      description: previous.description || template.description,
-    }))
+    updateDraft({
+      title: form.title || template.title,
+      description: form.description || template.description,
+    })
     toast.success('Offertmall ifylld')
   }
 
@@ -330,13 +351,9 @@ const ProjectUnlock = () => {
   const offerCount = slots?.offerCount ?? (project.offer_count || 0)
   const freeSlots = openSlots(project, slots, MAX_OFFERS_PER_PROJECT)
   const acceptsOffers = project.status === 'active' && offerCount < maxOffers
-  const reservedUntil = slots?.myReservedUntil ? new Date(slots.myReservedUntil) : null
-  // A new agency needs a free slot. An agency that unlocked keeps its own slot
-  // for seven days; after that it can still answer while a slot is free.
-  const isClosed = !acceptsOffers || (isUnlocked ? Boolean(slots && !reservedUntil && freeSlots <= 0) : freeSlots <= 0)
+  const reservedUntil = hasReservedSlot(slots) ? slots.myReservedUntil : null
+  const isClosed = !canReceiveOffer(project, slots)
   const slotsFull = acceptsOffers && !isUnlocked && freeSlots <= 0
-  // Swedish time, since a hold ends at the exact minute it started.
-  const formatDeadline = (date: Date) => `${date.toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', timeZone: 'Europe/Stockholm' })} kl. ${date.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Stockholm' })}`
   const holdLength = hasActiveSubscription ? 'tre dagar' : 'sju dagar'
 
   return (
@@ -390,7 +407,7 @@ const ProjectUnlock = () => {
             {!existingOffer && reservedUntil && (
               <p className="mt-4 flex items-start gap-2 rounded-lg bg-primary/5 p-3 text-sm">
                 <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                <span>Er offertplats är reserverad till {formatDeadline(reservedUntil)}. Skicka offerten innan dess, annars kan platsen gå till en annan byrå.</span>
+                <span>Er offertplats är reserverad till {formatOfferDeadline(reservedUntil)}. Skicka offerten innan dess, annars kan platsen gå till en annan byrå.</span>
               </p>
             )}
             {!existingOffer && !reservedUntil && slots && !isClosed && (
@@ -420,15 +437,15 @@ const ProjectUnlock = () => {
               <p className="mb-4 text-sm text-muted-foreground">Beskriv vad som ingår och ange priset. Granska offerten innan den skickas till beställaren.</p>
               {draftInfo && <p role="status" className="mb-4 rounded-lg bg-muted p-3 text-sm">{draftInfo}</p>}
               <form onSubmit={event => { event.preventDefault(); setPreviewOpen(true) }} className="space-y-4">
-                <div><Label htmlFor="offer-title">Offert-titel *</Label><Input id="offer-title" minLength={3} maxLength={200} value={form.title} onChange={event => setForm(previous => ({ ...previous, title: event.target.value }))} className="rounded-xl mt-1" required /></div>
-                <div><Label htmlFor="offer-description">Beskrivning *</Label><Textarea id="offer-description" minLength={20} maxLength={20000} value={form.description} onChange={event => setForm(previous => ({ ...previous, description: event.target.value }))} className="rounded-xl mt-1 min-h-[120px]" required /></div>
+                <div><Label htmlFor="offer-title">Offert-titel *</Label><Input id="offer-title" minLength={3} maxLength={200} value={form.title} onChange={event => updateDraft({ title: event.target.value })} className="rounded-xl mt-1" required /></div>
+                <div><Label htmlFor="offer-description">Beskrivning *</Label><Textarea id="offer-description" minLength={20} maxLength={20000} value={form.description} onChange={event => updateDraft({ description: event.target.value })} className="rounded-xl mt-1 min-h-[120px]" required /></div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div><Label htmlFor="offer-price">{form.payment_plan === 'hourly' ? 'Timpris (kr/timme) *' : 'Totalpris (kr) *'}</Label><Input id="offer-price" type="number" min="0.01" max="100000000" step="0.01" value={form.price} onChange={event => setForm(previous => ({ ...previous, price: event.target.value }))} className="rounded-xl mt-1" required /></div>
-                  <div><Label htmlFor="offer-weeks">Leveranstid (veckor)</Label><Input id="offer-weeks" type="number" min="1" max="520" step="1" value={form.delivery_weeks} onChange={event => setForm(previous => ({ ...previous, delivery_weeks: event.target.value }))} className="rounded-xl mt-1" /></div>
+                  <div><Label htmlFor="offer-price">{form.payment_plan === 'hourly' ? 'Timpris (kr/timme) *' : 'Totalpris (kr) *'}</Label><Input id="offer-price" type="number" min="0.01" max="100000000" step="0.01" value={form.price} onChange={event => updateDraft({ price: event.target.value })} className="rounded-xl mt-1" required /></div>
+                  <div><Label htmlFor="offer-weeks">Leveranstid (veckor)</Label><Input id="offer-weeks" type="number" min="1" max="520" step="1" value={form.delivery_weeks} onChange={event => updateDraft({ delivery_weeks: event.target.value })} className="rounded-xl mt-1" /></div>
                 </div>
                 <div>
                   <Label htmlFor="offer-payment">Betalningsmodell</Label>
-                  <Select value={form.payment_plan} onValueChange={value => setForm(previous => ({ ...previous, payment_plan: value }))}>
+                  <Select value={form.payment_plan} onValueChange={value => updateDraft({ payment_plan: value })}>
                     <SelectTrigger id="offer-payment" className="rounded-xl mt-1"><SelectValue /></SelectTrigger>
                     <SelectContent><SelectItem value="fixed">Fast pris</SelectItem><SelectItem value="hourly">Timpris</SelectItem><SelectItem value="milestone">Milstolpar</SelectItem></SelectContent>
                   </Select>
@@ -463,7 +480,7 @@ const ProjectUnlock = () => {
                     else toast.error('Utkastet kunde inte sparas på enheten. Behåll sidan öppen eller kopiera texten.')
                   }}>Spara utkast</Button>
                 </div>
-                <p className="text-xs text-muted-foreground">Ett utkast skickas inte till kunden. Det sparas bara på den här enheten.</p>
+                <p className="text-xs text-muted-foreground">Utkast sparas automatiskt i 14 dagar på den här enheten. Välj eventuell bilaga igen när du återupptar arbetet.</p>
               </form>
             </div>
           )}

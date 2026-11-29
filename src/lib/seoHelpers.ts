@@ -245,6 +245,7 @@ export const setJsonLd = (id: string, data: object) => {
   const script = document.createElement('script')
   script.id = id
   script.type = 'application/ld+json'
+  script.dataset.updroSeoRoute = window.location.pathname.replace(/\/+$/, '') || '/'
   script.text = JSON.stringify(data)
   document.head.appendChild(script)
 }

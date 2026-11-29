@@ -3,7 +3,7 @@ export type RemoveMode = 'delete' | 'close' | 'open' | 'kept'
 
 /**
  * What the buyer can see about the offers. `pending` and `accepted` are null
- * when unknown (the project list only knows the offer count).
+ * when only the total is available.
  */
 export type OfferState = { total: number; pending: number | null; accepted: boolean | null }
 

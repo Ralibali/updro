@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect } from "react";
+import RouteSeoGuard from './components/RouteSeoGuard'
+import { lazy, Suspense } from "react";
 import { MotionConfig } from "framer-motion";
 import { usePageTracking } from "@/hooks/usePageTracking";
 import { Toaster } from "@/components/ui/toaster";
@@ -114,32 +115,11 @@ const queryClient = new QueryClient();
 const PageLoader = () => <div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" /></div>;
 const PageTracker = () => { usePageTracking(); return null; };
 
-const NoindexGuard = () => {
-  const location = useLocation();
-  useEffect(() => {
-    const path = location.pathname.replace(/\/$/, '') || '/';
-    // Public SEO pages set their own robots meta (e.g. thin city/category
-    // combinations via setSEOMeta). This guard only covers private routes, so
-    // the SEO content modules stay out of the main bundle.
-    const privatePrefixes = ['/admin', '/dashboard'];
-    const privateExact = ['/kundportal', '/logga-in', '/registrera', '/registrera/byra', '/aterstall-losenord', '/landing', '/landing/byra', '/jamfor-offerter'];
-    const shouldNoindex = privateExact.includes(path) || privatePrefixes.some(prefix => path === prefix || path.startsWith(`${prefix}/`));
-    if (!shouldNoindex || typeof document === 'undefined') return;
-    const applyNoindex = () => {
-      let robots = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
-      if (!robots) { robots = document.createElement('meta'); robots.name = 'robots'; document.head.appendChild(robots); }
-      robots.content = 'noindex, nofollow';
-    };
-    applyNoindex(); window.setTimeout(applyNoindex, 0);
-  }, [location.pathname]);
-  return null;
-};
-
 const App = () => (
   <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
   <QueryClientProvider client={queryClient}>
     <TooltipProvider><Toaster /><Sonner /><BrowserRouter><AuthProvider><MotionConfig reducedMotion="user">
-      <a href="#main-content" className="skip-link">Hoppa till innehåll</a><PageTracker /><NoindexGuard />
+      <a href="#main-content" className="skip-link">Hoppa till innehåll</a><PageTracker /><RouteSeoGuard />
       <Suspense fallback={<PageLoader />}><div id="main-content"><Routes>
         <Route path="/ai-synlighet" element={<AiVisibilityPage />} />
         <Route path="/lokal-synlighet" element={<LocalVisibilityPage />} />

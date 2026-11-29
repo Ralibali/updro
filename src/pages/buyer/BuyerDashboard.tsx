@@ -1,138 +1,66 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuth } from '@/hooks/useAuth'
-import { supabase } from '@/integrations/supabase/client'
-import { Plus, ArrowRight, Hand } from 'lucide-react'
+import { ArrowRight, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { CATEGORY_STYLES, BUDGET_LABELS } from '@/lib/constants'
-import { timeAgo } from '@/lib/dateUtils'
-import ProjectStepper from '@/components/shared/ProjectStepper'
+import BuyerProjectRow from '@/components/buyer/BuyerProjectRow'
 import PushNotificationCard from '@/components/shared/PushNotificationCard'
+import { useAuth } from '@/hooks/useAuth'
+import { useBuyerProjects } from '@/hooks/useBuyerProjects'
+import { buyerDecisions } from '@/lib/buyerProjects'
 
-const BuyerDashboard = () => {
+const projectList = '/dashboard/buyer/uppdrag'
+
+export default function BuyerDashboard() {
   const { profile, user } = useAuth()
-  const [projects, setProjects] = useState<any[]>([])
-  const [offersByProject, setOffersByProject] = useState<Record<string, any[]>>({})
-  const [stats, setStats] = useState({ active: 0, interested: 0 })
-
-  useEffect(() => {
-    if (!user) return
-    const fetchData = async () => {
-      const { data: proj } = await supabase
-        .from('projects')
-        .select('*')
-        .eq('buyer_id', user.id)
-        .order('created_at', { ascending: false })
-        .limit(3)
-      if (proj) {
-        setProjects(proj)
-        const totalOffers = proj.reduce((acc: number, p: any) => acc + (p.offer_count || 0), 0)
-        setStats({
-          active: proj.filter((p: any) => p.status === 'active').length,
-          interested: totalOffers,
-        })
-
-        const projectIds = proj.map((p: any) => p.id)
-        if (projectIds.length > 0) {
-          const { data: allOffers } = await supabase
-            .from('offers')
-            .select('*')
-            .in('project_id', projectIds)
-          if (allOffers) {
-            const grouped: Record<string, any[]> = {}
-            allOffers.forEach((o: any) => {
-              if (!grouped[o.project_id]) grouped[o.project_id] = []
-              grouped[o.project_id].push(o)
-            })
-            setOffersByProject(grouped)
-          }
-        }
-      }
-    }
-    fetchData()
-  }, [user])
+  const { data: projects = [], isPending, isError, refetch } = useBuyerProjects(user?.id)
+  const decisions = buyerDecisions(projects)
+  const active = projects.filter(project => project.status === 'active').length
+  const pending = decisions.reduce((sum, item) => sum + item.count, 0)
 
   return (
-    <div className="max-w-6xl">
-      <header className="updro-dashboard-heading"><div><p className="updro-eyebrow">Ditt beställarkonto</p><h1>Översikt{profile?.full_name ? ` för ${profile.full_name.split(' ')[0]}` : ''}</h1><p className="mt-3">Dina senaste uppdrag, offerter och nästa steg.</p></div></header>
-
-      <div className="mb-6">
-        <PushNotificationCard />
-      </div>
-
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
-        <div className="updro-metric">
-          <p className="text-sm text-muted-foreground">Aktiva bland de senaste</p>
-          <p className="text-2xl font-bold font-display">{stats.active}</p>
+    <div className="max-w-5xl space-y-6">
+      <header className="updro-dashboard-heading">
+        <h1>Översikt{profile?.full_name ? ' för ' + profile.full_name.split(' ')[0] : ''}</h1>
+        <Button asChild><Link to="/publicera"><Plus className="mr-2 h-4 w-4" />Nytt uppdrag</Link></Button>
+      </header>
+      {isPending ? <p role="status">Hämtar dina uppdrag…</p> : isError ? (
+        <div role="alert" className="space-y-3 rounded-xl border p-5"><p>Dina uppdrag och offerter kunde inte hämtas.</p>
+          <Button variant="outline" onClick={() => void refetch()}>Försök igen</Button></div>
+      ) : projects.length === 0 ? (
+        <section className="rounded-xl border bg-card p-6">
+          <h2 className="font-display text-lg font-semibold">Ditt första uppdrag</h2>
+          <p className="my-3 text-sm text-muted-foreground">Beskriv vad du behöver hjälp med. När byråerna svarar hittar du offerterna här.</p>
+          <Button asChild><Link to="/publicera">Beskriv ditt projekt</Link></Button>
+        </section>
+      ) : <>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {[
+            { label: 'Öppna för offerter', count: active, url: projectList + '?visa=oppna' },
+            { label: 'Offerter att besvara', count: pending, url: projectList + '?visa=beslut' },
+            { label: 'Alla uppdrag', count: projects.length, url: projectList },
+          ].map(metric => <Link key={metric.label} className="updro-metric hover:border-primary/50" to={metric.url}>
+            <span className="text-sm text-muted-foreground">{metric.label}</span>
+            <strong className="block font-display text-2xl">{metric.count}</strong>
+          </Link>)}
         </div>
-        <div className="updro-metric">
-          <p className="text-sm text-muted-foreground">Offerter på de senaste uppdragen</p>
-          <p className="text-2xl font-bold font-display">{stats.interested}</p>
-        </div>
-        <div className="bg-card rounded-xl border p-4 col-span-2 md:col-span-1">
-          <Link to="/publicera">
-            <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl">
-              <Plus className="mr-2 h-4 w-4" /> Nytt uppdrag
-            </Button>
-          </Link>
-        </div>
-      </div>
-
-      {/* Projects */}
-      <h2 className="font-display text-lg font-semibold mb-3">Senaste uppdragen</h2>
-      {projects.length === 0 ? (
-        <div className="bg-card rounded-xl border p-8 text-center">
-          <p className="text-muted-foreground mb-4">Du har inga uppdrag ännu.</p>
-          <Link to="/publicera">
-            <Button className="bg-primary hover:bg-primary/90">Publicera ditt första uppdrag</Button>
-          </Link>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {projects.map(p => {
-            const projectOffers = offersByProject[p.id] || []
-            return (
-              <Link key={p.id} to={`/dashboard/buyer/uppdrag/${p.id}`} className="block">
-                <div className="bg-card rounded-xl border p-4 hover:shadow-md transition-all">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold mb-2 ${CATEGORY_STYLES[p.category] || ''}`}>
-                        {p.category}
-                      </span>
-                      <h3 className="font-semibold">{p.title}</h3>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        {BUDGET_LABELS[p.budget_range] || ''} · {p.city} · {timeAgo(p.created_at)}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <span className={`text-xs font-semibold rounded-full px-2 py-1 ${p.status === 'active' ? 'bg-accent/10 text-accent' : 'bg-muted text-muted-foreground'}`}>
-                        {p.status === 'active' ? 'Aktiv' : p.status === 'closed' ? 'Stängd' : p.status}
-                      </span>
-                      {(p.offer_count || 0) > 0 && (
-                        <p className="text-sm font-medium text-primary mt-1 flex items-center gap-1 justify-end">
-                          <Hand className="h-3.5 w-3.5" />
-                          {p.offer_count} intresserade {p.offer_count === 1 ? 'byrå' : 'byråer'}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  {p.status === 'active' && (
-                    <div className="mt-3 pt-3 border-t border-border/50">
-                      <ProjectStepper project={p} offers={projectOffers} compact />
-                    </div>
-                  )}
-                </div>
-              </Link>
-            )
-          })}
-          <Link to="/dashboard/buyer/uppdrag" className="text-sm text-primary hover:underline flex items-center gap-1">
-            Se alla uppdrag <ArrowRight className="h-3 w-3" />
-          </Link>
-        </div>
-      )}
+        {decisions.length > 0 && <section aria-labelledby="buyer-decisions" className="rounded-xl border bg-card p-4 sm:p-5">
+          <h2 id="buyer-decisions" className="font-display text-lg font-semibold">Väntar på ditt beslut</h2>
+          <ul className="mt-2 divide-y">{decisions.slice(0, 3).map(({ project, count }) => <li key={project.id}>
+            <Link to={projectList + '/' + project.id + '#offerter'} className="flex flex-wrap items-center justify-between gap-2 py-3 hover:text-primary">
+              <span className="min-w-0 break-words font-medium">{project.title}</span>
+              <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
+                {count === 1 ? 'Läs offerten' : 'Jämför ' + count + ' offerter'}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </span>
+            </Link>
+          </li>)}</ul>
+          {decisions.length > 3 && <Link className="text-sm font-semibold text-primary underline" to={projectList + '?visa=beslut'}>Visa alla {decisions.length} uppdrag som väntar på beslut</Link>}
+        </section>}
+        <section aria-labelledby="buyer-recent">
+          <div className="mb-3 flex items-center justify-between gap-3"><h2 id="buyer-recent" className="font-display text-lg font-semibold">Senaste uppdragen</h2>
+            <Link to={projectList} className="text-sm font-medium text-primary underline">Se alla uppdrag</Link></div>
+          <ul className="space-y-3">{projects.slice(0, 3).map(project => <BuyerProjectRow key={project.id} project={project} />)}</ul>
+        </section>
+      </>}
+      <PushNotificationCard />
     </div>
   )
 }
-
-export default BuyerDashboard

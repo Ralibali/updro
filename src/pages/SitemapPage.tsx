@@ -1,19 +1,18 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { Link } from 'react-router-dom'
 import { setSEOMeta } from '@/lib/seoHelpers'
-import { getIndexableSeoRoutes } from '@/lib/seoStatic'
+import indexablePaths from 'virtual:updro-sitemap-paths'
 import { ChevronRight } from 'lucide-react'
 
 type SitemapLink = { loc: string }
 
 const SitemapPage = () => {
-  const [entries, setEntries] = useState<SitemapLink[]>([])
+  const entries = indexablePaths.map(loc => ({ loc }))
 
   useEffect(() => {
     setSEOMeta({ title: 'Sitemap – Alla sidor | Updro', description: 'Komplett sitemap för Updro.se med alla tjänster, städer, artiklar, verktyg och jämförelser.', noindex: true })
-    setEntries(getIndexableSeoRoutes().map(route => ({ loc: route.path })))
   }, [])
 
   const grouped: Record<string, SitemapLink[]> = {}

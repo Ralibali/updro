@@ -1,4 +1,5 @@
 import type { Profile, SupplierProfile } from '@/types'
+import { CATEGORY_DEFINITIONS, resolveCategory } from '@/lib/constants'
 
 export type MatchableProject = {
   category?: string | null
@@ -13,22 +14,33 @@ const normalize = (value: string | null | undefined) =>
   (value || '')
     .toLocaleLowerCase('sv-SE')
     .normalize('NFKD')
-    .replace(/[^a-z0-9åäö]+/g, ' ')
+    .replace(/\p{M}/gu, '')
+    .replace(/[^a-z0-9]+/g, ' ')
     .trim()
+
+export function projectCategoryValues(categories: string[]) {
+  const values = new Set(categories)
+  for (const item of CATEGORY_DEFINITIONS) {
+    if (categories.some(value => resolveCategory(value) === item.value)) {
+      for (const value of [item.value, item.label, item.slug, ...item.aliases]) values.add(value)
+    }
+  }
+  return [...values]
+}
 
 export const scoreProjectMatch = (
   project: MatchableProject,
-  supplier: SupplierProfile | null,
-  profile?: Profile | null,
+  supplier: Pick<SupplierProfile, 'categories' | 'services'> | null,
+  profile?: Pick<Profile, 'city'> | null,
 ) => {
   let score = 0
   const reasons: string[] = []
-  const category = normalize(project.category)
-  const supplierCategories = (supplier?.categories || []).map(normalize)
+  const category = resolveCategory(project.category) || normalize(project.category)
+  const supplierCategories = (supplier?.categories || []).map(value => resolveCategory(value) || normalize(value))
 
   if (category && supplierCategories.includes(category)) {
     score += 60
-    reasons.push('Matchar er huvudkategori')
+    reasons.push('Matchar byråns kategorier')
   }
 
   const projectText = normalize(`${project.title || ''} ${project.description || ''}`)

@@ -40,6 +40,20 @@ describe('OfferComparison', () => {
     expect(within(table).getByRole('link', { name: 'Ställ en fråga till Kodverket' })).toHaveAttribute('href', '/dashboard/buyer/chatt?project=p1&user=s-b')
   })
 
+  it('compares estimated hours with a fixed total while preserving the original offer', () => {
+    const handlers = renderComparison([offer('a', 'Timbyrån', { price: 800, payment_plan: 'hourly' }), offers[1]])
+    const input = screen.getByLabelText('Räkna på antal timmar')
+    fireEvent.change(input, { target: { value: '12,5' } })
+    const estimate = screen.getByRole('rowheader', { name: 'Vid 12,5 timmar' }).closest('tr')!
+    expect(estimate.textContent?.replace(/\s/g, '')).toContain('10000kr')
+    expect(estimate.textContent?.replace(/\s/g, '')).toContain('62000kr')
+    fireEvent.change(input, { target: { value: '-2' } })
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.queryByText('Din uppskattade kostnad')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Välj Timbyrån' }))
+    expect(handlers.onAccept).toHaveBeenCalledWith(expect.objectContaining({ price: 800, payment_plan: 'hourly' }))
+  })
+
   it('lets the buyer choose an agency or jump to the full offer', () => {
     const handlers = renderComparison(offers)
     fireEvent.click(screen.getByRole('button', { name: 'Välj Kodverket' }))

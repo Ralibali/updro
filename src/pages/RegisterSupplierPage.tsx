@@ -1,3 +1,4 @@
+import { privatePageMeta } from '@/lib/privateSeo'
 import ResendConfirmation from '@/components/ResendConfirmation'
 import { categoryLabel } from '@/lib/constants'
 import { useEffect, useState } from 'react'
@@ -39,12 +40,7 @@ const RegisterSupplierPage = () => {
   })
 
   useEffect(() => {
-    setSEOMeta({
-      title: 'Registrera din byrå – Skapa byråkonto | Updro',
-      description: 'Registrera din byrå på Updro: 5 gratis leads, högst tre byråer per uppdrag och leadgaranti. 99 kr per lead eller 1 995 kr/mån.',
-      canonical: 'https://updro.se/registrera/byra',
-      noindex: true,
-    })
+    setSEOMeta(privatePageMeta('/registrera/byra'))
     trackAgencySignupStarted()
   }, [])
 

@@ -13,7 +13,7 @@ import AdsLandingPage from './AdsLandingPage'
 
 const LocationProbe = () => {
   const location = useLocation()
-  return <p data-testid="location">{location.pathname + location.search}</p>
+  return <p data-testid="location" data-brief={location.state?.projectBrief}>{location.pathname + location.search}</p>
 }
 
 const renderAt = (path: string) =>
@@ -32,7 +32,9 @@ describe('AdsLandingPage', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Jämför offerter på webbshop')
     fireEvent.change(screen.getByLabelText('Beskriv ditt projekt'), { target: { value: 'Shopify för klädbutik' } })
     fireEvent.click(screen.getByRole('button', { name: /Få offerter gratis/ }))
-    expect(screen.getByTestId('location')).toHaveTextContent('/publicera?kategori=E-handel&beskrivning=Shopify+f%C3%B6r+kl%C3%A4dbutik')
+    expect(screen.getByTestId('location')).toHaveAttribute('data-brief', 'Shopify för klädbutik')
+    expect(screen.getByTestId('location')).not.toHaveTextContent('beskrivning=')
+    expect(screen.getByTestId('location')).toHaveTextContent('/publicera?kategori=E-handel')
   })
 
   it('visar generell rubrik och ignorerar olösta Ads-platshållare', () => {

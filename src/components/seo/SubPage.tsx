@@ -14,12 +14,13 @@ import NotFound from '@/pages/NotFound'
 import { setSEOMeta, getOgImage } from '@/lib/seoHelpers'
 import { findCityServicePage } from '@/lib/seoCities'
 import { completeMetaDescription } from '@/lib/metaDescription'
-import { mergeDeep } from '@/lib/seoDeepEnrichment'
+import { editorialPage, useEditorialContent, type EditorialProps } from './editorialPage'
 
-const SubPage = () => {
+const SubPage = ({ enrichment }: EditorialProps) => {
   const { category, sub } = useParams<{ category: string; sub: string }>()
   const pillar = findPillarPage(category || '')
-  const page = findSubPage(category || '', sub || '')
+  const source = findSubPage(category || '', sub || '')
+  const page = useEditorialContent(source, enrichment)
   // Also check city×service pages
   const cityPage = !page ? findCityServicePage(category || '', sub || '') : null
 
@@ -108,7 +109,6 @@ const SubPage = () => {
     )
   }
 
-  if (pillar && page) mergeDeep(page, `/${pillar.categorySlug}/${page.slug}`)
 
   if (!pillar || !page) return <NotFound />
 
@@ -186,4 +186,5 @@ const SubPage = () => {
   )
 }
 
-export default SubPage
+const EnrichedSubPage = editorialPage(SubPage)
+export default EnrichedSubPage

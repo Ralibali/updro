@@ -16,6 +16,7 @@ import {
   buildOfferAttachmentPath,
   decideProjectOffer,
   getOfferAttachmentSignedUrl,
+  getProjectSlotSummaries,
   OFFER_ATTACHMENT_MAX_BYTES,
   submitProjectOffer,
   unlockProject,
@@ -37,6 +38,15 @@ afterEach(() => {
 })
 
 describe('unlockProject', () => {
+  it('reads all slot summaries even when the history exceeds the RPC batch size', async () => {
+    const ids = Array.from({ length: 205 }, (_, i) => String(i))
+    rpcMock.mockImplementation(async (_, { p_project_ids }) => ({
+      data: p_project_ids.map((project_id: string) => ({ project_id, max_offers: 3, offer_count: 0, slots_taken: 3 })), error: null,
+    }))
+    const result = await getProjectSlotSummaries([...ids, ids[0]])
+    expect(rpcMock.mock.calls.map(([,args]) => args.p_project_ids.length)).toEqual([200, 5])
+    expect(result?.get('204')?.slotsTaken).toBe(3)
+  })
   it('does not report a successful unlock when the server returns no result', async () => {
     rpcMock.mockResolvedValueOnce({ data: null, error: null })
     await expect(unlockProject('p')).rejects.toThrow('kunde inte bekräftas')
