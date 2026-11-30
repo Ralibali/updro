@@ -102,6 +102,7 @@ export default defineConfig(async ({ mode, command }) => {
       sourcemap: false,
       chunkSizeWarningLimit: 1500,
       rollupOptions: {
+        input: { index: path.resolve(__dirname, 'index.html'), app: path.resolve(__dirname, 'app.html') },
         output: {
           manualChunks: {
             // Only split libs that don't depend on React's runtime init order.
