@@ -1,3 +1,4 @@
+import { canonicalInternalHref } from '@/lib/seoRedirects'
 import { useEffect } from 'react'
 import { Link, useParams, Navigate } from 'react-router-dom'
 import { ArrowRight, Calculator, ChevronRight, AlertTriangle, Check } from 'lucide-react'
@@ -62,21 +63,9 @@ const PriceGuidePage = () => {
           <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight text-foreground">
             {guide.h1}
           </h1>
-          <p className="mt-4 text-lg text-foreground/80 leading-relaxed">{guide.intro}</p>
+          <p className="mt-4 text-lg text-foreground/80 leading-relaxed">{guide.quickAnswer}</p>
 
-          <div className="mt-8 rounded-2xl border border-border bg-card p-6 md:p-8 shadow-sm">
-            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">
-              Snabbt svar
-            </div>
-            <p className="text-foreground text-lg leading-relaxed">
-              En <span className="font-semibold">standard-{guide.serviceLabel}</span> kostar normalt{' '}
-              <span className="font-mono text-2xl md:text-3xl font-bold text-accent whitespace-nowrap">
-                {matrix.standard.range}
-              </span>{' '}
-              hos en svensk byrå.
-            </p>
-            <p className="mt-2 text-sm text-muted-foreground">{guide.quickAnswer}</p>
-          </div>
+
         </div>
       </section>
 
@@ -101,7 +90,7 @@ const PriceGuidePage = () => {
                   <tr key={row.level} className="border-t">
                     <td className="px-4 py-4 font-semibold text-foreground align-top">{row.label}</td>
                     <td className="px-4 py-4 text-foreground/80 align-top">{row.includes}</td>
-                    <td className="px-4 py-4 font-mono text-foreground align-top whitespace-nowrap">{cell.range}</td>
+                    <td className="px-4 py-4 font-mono text-foreground align-top whitespace-nowrap">{cell.range}{!cell.range.includes('/') && ' per projekt'}</td>
                     <td className="px-4 py-4 text-foreground/80 align-top whitespace-nowrap">{cell.time}</td>
                   </tr>
                 )
@@ -110,7 +99,7 @@ const PriceGuidePage = () => {
           </table>
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
-          Prisintervall baserat på offerter från granskade svenska byråer på Updro.
+          Updros riktvärden för svenska uppdrag. Be om en offert för ert projekt.
         </p>
       </section>
 
@@ -221,7 +210,7 @@ const PriceGuidePage = () => {
               {relatedArticles.map(article => (
                 <li key={article.slug}>
                   <Link
-                    to={`/artiklar/${article.slug}`}
+                    to={canonicalInternalHref(`/artiklar/${article.slug}`)}
                     className="text-foreground hover:text-accent inline-flex items-center gap-1"
                   >
                     <ArrowRight className="w-3 h-3" /> {article.h1}

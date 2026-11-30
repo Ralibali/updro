@@ -351,32 +351,7 @@ export const ARTICLES: ArticlePage[] = [
       { label: 'Bästa SEO-byrån', href: '/basta-seo-byran' },
     ]
   },
-  {
-    slug: 'vad-kostar-digital-marknadsforing',
-    metaTitle: 'Vad kostar digital marknadsföring 2026? Prisguide | Updro',
-    metaDesc: 'Komplett prisguide för digital marknadsföring 2026. SEO, Google Ads, sociala medier, content – alla priser.',
-    h1: 'Vad kostar digital marknadsföring 2026?',
-    category: 'Marknadsföring',
-    publishedDate: '2026-02-18',
-    intro: 'Digital marknadsföring omfattar allt från SEO till sociala medier. Priserna varierar enormt beroende på kanal, byrå och ambitionsnivå. Här ger vi en ärlig prisöversikt.',
-    sections: [
-      { heading: 'Priser per kanal', content: '| Kanal | Månadspris (byrå) | Annonsbudget |\n|---|---|---|\n| SEO | 5 000 – 30 000 kr | – |\n| Google Ads | 3 000 – 30 000 kr | 5 000 – 200 000 kr |\n| Meta Ads (FB/IG) | 5 000 – 20 000 kr | 5 000 – 100 000 kr |\n| LinkedIn Ads | 5 000 – 15 000 kr | 10 000 – 50 000 kr |\n| Sociala medier (organiskt) | 8 000 – 25 000 kr | – |\n| Content marketing | 8 000 – 30 000 kr | – |\n| E-postmarknadsföring | 3 000 – 15 000 kr | – |\n| Fullservice-paket | 20 000 – 80 000 kr | 10 000 – 200 000 kr |' },
-      { heading: 'Hur stor budget behöver du?', content: 'Tumregel: 5–15% av omsättningen bör gå till marknadsföring. Digitalt bör stå för minst 50–70% av total marknadsföringsbudget.\n\n| Företagsstorlek | Rekommenderad digitalbudget |\n|---|---|\n| Startup | 10 000 – 30 000 kr/mån |\n| Litet företag | 15 000 – 50 000 kr/mån |\n| Medelstort | 30 000 – 150 000 kr/mån |\n| Stort | 100 000 – 500 000+ kr/mån |' },
-    ],
-    faq: [
-      { q: 'Vilken kanal ska jag börja med?', a: 'Hemsida + SEO + Google Ads är grundpelarna. Lägg till sociala medier och content marketing i steg 2.' },
-      { q: 'Kan jag göra digital marknadsföring själv?', a: 'Grunderna ja, men en byrå levererar typiskt 2–5x bättre ROI tack vare erfarenhet och verktyg.' },
-    ],
-    relatedLinks: [
-      { label: 'Digital marknadsföring', href: '/digital-marknadsforing' },
-      { label: 'SEO pris', href: '/seo/pris' },
-      { label: 'Google Ads pris', href: '/google-ads/pris' },
-    ]
-  },
 
-  // ─────────────────────────────────────────────────────────
-  // NEWS – 2026 (color the index, signal freshness to Google)
-  // ─────────────────────────────────────────────────────────
   {
     slug: 'google-algoritm-update-mars-2026',
     metaTitle: 'Googles marsuppdatering 2026 – så påverkas svenska sajter',

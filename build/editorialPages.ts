@@ -7,7 +7,7 @@ const sitemapId = 'virtual:updro-sitemap-paths'
 const blockPrefix = 'virtual:updro-editorial:'
 
 /** Keep the full editorial catalogue in the build process. Each browser import gets one article's content. */
-export function editorialPages(): Plugin {
+export function editorialPages(paths = getIndexableSeoRoutes().map(route => route.path)): Plugin {
   return {
     name: 'updro-editorial-pages',
     resolveId(id) {
@@ -15,7 +15,7 @@ export function editorialPages(): Plugin {
     },
     load(id) {
       if (id === '\0' + sitemapId) {
-        return 'export default ' + JSON.stringify(getIndexableSeoRoutes().map(route => route.path))
+        return 'export default ' + JSON.stringify(paths)
       }
       if (id === '\0' + loadersId) {
         const entries = Object.keys(DEEP_ENRICHMENT).map(path =>

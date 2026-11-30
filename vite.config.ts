@@ -1,3 +1,6 @@
+import { canonicalRouting } from './build/canonicalRouting'
+import { prerender } from './build/prerender'
+import { fetchPublicProfiles, fetchTimelineArticle } from './build/publicContent'
 import { editorialPages } from './build/editorialPages'
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react-swc";
@@ -8,12 +11,14 @@ import {
   generateSectionSitemapXml,
   generateSitemapIndexXml,
   generateSitemapXml,
-  getIndexableSeoRoutes,
-  getNoindexSeoRoutes,
+  getAllStaticSeoRoutes,
+  type StaticSeoRoute,
+  type SitemapSection,
   SITEMAP_SECTIONS,
 } from "./src/lib/seoStatic";
 
-function seoBuildPlugin(): Plugin {
+function seoBuildPlugin(routes: StaticSeoRoute[]): Plugin {
+  const indexable = routes.filter(route => !route.noindex)
   return {
     name: 'vite-plugin-updro-seo-build',
     configureServer(s) {
@@ -24,9 +29,9 @@ function seoBuildPlugin(): Plugin {
         try {
           const name = match[1];
           let xml: string | null = null;
-          if (name === 'sitemap') xml = generateSitemapXml();
-          else if (name === 'sitemap-index') xml = generateSitemapIndexXml();
-          else xml = generateSectionSitemapXml(name.replace(/^sitemap-/, '') as any);
+          if (name === 'sitemap') xml = generateSitemapXml(indexable);
+          else if (name === 'sitemap-index') xml = generateSitemapIndexXml(indexable);
+          else xml = generateSectionSitemapXml(name.replace(/^sitemap-/, '') as SitemapSection, indexable);
           if (!xml) {
             res.statusCode = 404;
             res.end('Not found');
@@ -44,37 +49,45 @@ function seoBuildPlugin(): Plugin {
       const fs = await import('node:fs/promises');
       const distDir = path.resolve(process.cwd(), 'dist');
 
-      const flat = generateSitemapXml();
+      const flat = generateSitemapXml(indexable);
       await fs.writeFile(path.join(distDir, 'sitemap.xml'), flat, 'utf8');
 
-      const indexXml = generateSitemapIndexXml();
+      const indexXml = generateSitemapIndexXml(indexable);
       await fs.writeFile(path.join(distDir, 'sitemap-index.xml'), indexXml, 'utf8');
 
       let sectionUrlCount = 0;
       for (const section of SITEMAP_SECTIONS) {
-        const xml = generateSectionSitemapXml(section);
+        const xml = generateSectionSitemapXml(section, indexable);
         if (!xml) continue;
         await fs.writeFile(path.join(distDir, `sitemap-${section}.xml`), xml, 'utf8');
         sectionUrlCount += (xml.match(/<url>/g) || []).length;
       }
 
       const flatCount = (flat.match(/<url>/g) || []).length;
-      const noindexCount = getNoindexSeoRoutes().length;
-      const routeCount = getIndexableSeoRoutes().length + noindexCount;
+      await prerender(distDir, routes);
+      const noindexCount = routes.length - indexable.length;
+      const routeCount = routes.length;
       console.log(`✅ SEO build: sitemap generated for ${flatCount} indexable URLs, ${sectionUrlCount} section URLs, ${noindexCount} noindex programmatic URLs, ${routeCount} registered routes`);
     },
   };
 }
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(async ({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  const publicUrl = env.VITE_SUPABASE_URL || 'https://opgjoevvlwhsddscqmpe.supabase.co';
+  const publicKey = env.VITE_SUPABASE_PUBLISHABLE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9wZ2pvZXZ2bHdoc2Rkc2NxbXBlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI5NjQ4MjksImV4cCI6MjA4ODU0MDgyOX0.RzQd73CM17YP3tXgp3L9od0RvCS4oYJhyAvLP2t6fj4';
+  const [profiles, articles] = command === 'build' && mode === 'production'
+    ? await Promise.all([fetchPublicProfiles(publicUrl, publicKey), fetchTimelineArticle(publicUrl, publicKey)])
+    : [[], []];
+  const routes = getAllStaticSeoRoutes(profiles, articles);
   return {
     define: {
+      __UPDRO_LOCAL_PROFILES__: JSON.stringify(profiles),
       __BUILD_TIMESTAMP__: JSON.stringify(new Date().toISOString().slice(0, 16).replace('T', ' ')),
       __BUILD_REV__: JSON.stringify('react-chunk-fix-v2'),
-      'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(env.VITE_SUPABASE_URL || 'https://opgjoevvlwhsddscqmpe.supabase.co'),
-      'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify(env.VITE_SUPABASE_PUBLISHABLE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9wZ2pvZXZ2bHdoc2Rkc2NxbXBlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI5NjQ4MjksImV4cCI6MjA4ODU0MDgyOX0.RzQd73CM17YP3tXgp3L9od0RvCS4oYJhyAvLP2t6fj4'),
+      'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(publicUrl),
+      'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify(publicKey),
       'import.meta.env.VITE_SUPABASE_PROJECT_ID': JSON.stringify(env.VITE_SUPABASE_PROJECT_ID || 'opgjoevvlwhsddscqmpe'),
     },
     server: {
@@ -99,9 +112,10 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       react(),
+      canonicalRouting(),
       mode === "development" && componentTagger(),
-      editorialPages(),
-      seoBuildPlugin(),
+      editorialPages(routes.filter(route => !route.noindex).map(route => route.path)),
+      seoBuildPlugin(routes),
     ].filter(Boolean),
     resolve: {
       alias: {

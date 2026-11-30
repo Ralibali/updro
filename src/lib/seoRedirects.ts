@@ -3,7 +3,7 @@
  *
  * Consumed by:
  * - `src/App.tsx` – client-side `<Navigate replace>` routes, including prefixes.
- * - `scripts/prerender.mjs` – static redirects for the exact legacy paths.
+ * - `build/prerender.ts` – static redirects for the exact legacy paths.
  * - `public/_redirects` – static hosting rules. NOTE: verified 2026-08-29
  *   that the current host does NOT execute `_redirects`; the file is kept in
  *   sync with this module as documentation/config for a future host that
@@ -43,9 +43,24 @@ export const LEGACY_REDIRECTS: readonly LegacyRedirect[] = [
   { from: '/hemsida-pris-kalkylator', to: '/verktyg/hemsida-pris-kalkylator', reason: 'kalkylator flyttad under /verktyg' },
   { from: '/vad-kostar-en-hemsida-kalkylator', to: '/verktyg/hemsida-pris-kalkylator', reason: 'kalkylator flyttad under /verktyg' },
 
+  { from: '/webbdesign/goteborg', to: '/byraer/goteborg/webbutveckling', reason: 'samlad sida för samma sökintention' },
+  { from: '/webbutveckling/goteborg', to: '/byraer/goteborg/webbutveckling', reason: 'samlad sida för samma sökintention' },
+  { from: '/webbutveckling/stockholm', to: '/byraer/stockholm/webbutveckling', reason: 'samlad sida för samma sökintention' },
+  { from: '/ehandel/stockholm', to: '/byraer/stockholm/ehandel', reason: 'samlad sida för samma sökintention' },
+  { from: '/ehandel/goteborg', to: '/byraer/goteborg/ehandel', reason: 'samlad sida för samma sökintention' },
+  { from: '/grafisk-design/stockholm', to: '/byraer/stockholm/grafisk-design', reason: 'samlad sida för samma sökintention' },
+  { from: '/hitta-seo-byra', to: '/basta-seo-byran', reason: 'samlad sida för samma sökintention' },
+  { from: '/stader/umea', to: '/byraer/umea', reason: 'samlad sida för samma sökintention' },
+  { from: '/artiklar/vad-kostar-digital-marknadsforing', to: '/digital-marknadsforing/pris', reason: 'samlad sida för samma sökintention' },
+
+  { from: '/webbdesign/stockholm', to: '/byraer/stockholm/webbutveckling', reason: 'alternativ adress för samma lokala tjänst' },
+  { from: '/google-ads/vasteras', to: '/byraer/vasteras/google-ads', reason: 'alternativ adress för samma lokala tjänst' },
+  { from: '/seo/norrkoping', to: '/byraer/norrkoping/seo', reason: 'alternativ adress för samma lokala tjänst' },
+  { from: '/digital-marknadsforing/orebro', to: '/byraer/orebro/digital-marknadsforing', reason: 'alternativ adress för samma lokala tjänst' },
+
   // Old local-SEO URLs -> existing city/service pages.
-  { from: '/webbyra-stockholm', to: '/byraer/stockholm', reason: 'gammal lokal SEO-URL' },
-  { from: '/webbyra-goteborg', to: '/byraer/goteborg', reason: 'gammal lokal SEO-URL' },
+  { from: '/webbyra-stockholm', to: '/byraer/stockholm/webbutveckling', reason: 'gammal lokal SEO-URL' },
+  { from: '/webbyra-goteborg', to: '/byraer/goteborg/webbutveckling', reason: 'gammal lokal SEO-URL' },
   { from: '/webbyra-malmo', to: '/byraer/malmo', reason: 'gammal lokal SEO-URL' },
   { from: '/seo-byra-stockholm', to: '/seo/stockholm', reason: 'gammal lokal SEO-URL' },
   { from: '/seo-byra-goteborg', to: '/seo/goteborg', reason: 'gammal lokal SEO-URL' },
@@ -80,11 +95,27 @@ export const resolveLegacyRedirect = (pathname: string): string | null => {
     if (path.startsWith(`${prefix.from}/`)) {
       const rest = path.slice(prefix.from.length + 1)
       if (!rest || rest.includes('/')) return null
-      return `${prefix.to}/${rest}`
+      const target = `${prefix.to}/${rest}`
+      return LEGACY_REDIRECTS.find(redirect => redirect.from === target)?.to ?? target
     }
   }
 
   return null
+}
+
+export function canonicalInternalHref(href: string): string {
+  const path = href.split(/[?#]/, 1)[0]
+  const target = canonicalPagePath(path)
+  return target ? target + href.slice(path.length) : href
+}
+
+/** Canonical public page paths. Keep application parameters and fragments with the caller. */
+export function canonicalPagePath(path: string): string | null {
+  if (!path.startsWith('/') || /[\\\r\n]/.test(path) || path.startsWith('//')) return null
+  const target = resolveLegacyRedirect(path)
+  if (target) return target
+  const clean = normalize(path)
+  return clean && clean !== path ? clean : null
 }
 
 /** Static fallback; query parameters and fragments survive in JS-capable clients. */

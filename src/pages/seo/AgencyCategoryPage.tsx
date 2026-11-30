@@ -5,7 +5,7 @@ import { setSEOMeta } from '@/lib/seoHelpers'
 import { useAgencyDirectory } from '@/hooks/useAgencyDirectory'
 import DirectoryStatus from '@/components/shared/DirectoryStatus'
 import InlineBriefForm from '@/components/shared/InlineBriefForm'
-import { categoryAdvice, categoryAgencyLabel, categoryMeta } from '@/lib/agencyCategoryCopy'
+import { uxBuyerQuestion, categoryAdvice, categoryAgencyLabel, categoryMeta } from '@/lib/agencyCategoryCopy'
 import { supabase } from '@/integrations/supabase/client'
 import { shouldIndexCityService } from '@/lib/seoCityIndexing'
 import Navbar from '@/components/Navbar'
@@ -145,6 +145,10 @@ const AgencyCategoryPage = () => {
         </div>
       </section>
 
+      {category.slug === 'ux-ui-design' && <section className="container max-w-3xl pb-12">
+        <h2 className="font-display text-2xl font-bold">{uxBuyerQuestion.heading}</h2>
+        <p className="mt-3">{uxBuyerQuestion.content}</p>
+      </section>}
       <Footer />
     </div>
   )

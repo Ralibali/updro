@@ -103,7 +103,7 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
     relatedLinks: [
       { label: 'Webbutveckling', href: '/webbutveckling' },
       { label: 'Webbutveckling pris', href: '/webbutveckling/pris' },
-      { label: 'Webbutveckling Stockholm', href: '/webbutveckling/stockholm' },
+      { label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' },
       { label: 'Webbdesign', href: '/webbdesign' },
     ]
   },
@@ -121,7 +121,7 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
       { q: 'Är webbbyråer i Stockholm dyrare?', a: 'Ja, typiskt 10–20% högre än rikssnittet. Men kvaliteten och utbudet är också störst.' },
     ],
     relatedLinks: [
-      { label: 'Webbutveckling Stockholm', href: '/webbutveckling/stockholm' },
+      { label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' },
       { label: 'SEO Stockholm', href: '/seo/stockholm' },
       { label: 'Bästa webbyrån', href: '/basta-webbyran' },
     ]
@@ -315,7 +315,7 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
       { q: 'Är webbbyråer i Göteborg billigare än Stockholm?', a: 'Ja, generellt 10–20% lägre priser med jämförbar kvalitet. Göteborg har starka designskolor och tech-miljöer.' },
     ],
     relatedLinks: [
-      { label: 'Webbutveckling Göteborg', href: '/webbutveckling/goteborg' },
+      { label: 'Webbutveckling Göteborg', href: '/byraer/goteborg/webbutveckling' },
       { label: 'Bästa webbyrån', href: '/basta-webbyran' },
       { label: 'Bästa webbyrån Stockholm', href: '/basta-webbyran-stockholm' },
     ]
@@ -359,7 +359,7 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
     ],
     relatedLinks: [
       { label: 'Hitta webbyrå', href: '/hitta-webbyra' },
-      { label: 'Hitta SEO-byrå', href: '/hitta-seo-byra' },
+      { label: 'Hitta SEO-byrå', href: '/basta-seo-byran' },
       { label: 'Bästa webbyrån', href: '/basta-webbyran' },
       { label: 'Updro vs Hittabyrå', href: '/updro-vs-hittabyra' },
     ]

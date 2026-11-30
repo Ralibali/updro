@@ -78,7 +78,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
           { q: 'Hur hittar jag rätt webbyrå i Stockholm?', a: 'Jämför minst 3 offerter, granska byråernas portfolio, och be om referenser. Via Updro matchar vi dig automatiskt med relevanta Stockholmsbyråer.' },
         ],
         relatedLinks: [
-          { label: 'Webbutveckling Göteborg', href: '/webbutveckling/goteborg' },
+          { label: 'Webbutveckling Göteborg', href: '/byraer/goteborg/webbutveckling' },
           { label: 'Webbutveckling pris', href: '/webbutveckling/pris' },
           { label: 'SEO Stockholm', href: '/seo/stockholm' },
         ]
@@ -98,8 +98,8 @@ export const SEO_PAGES: SEOPillarPage[] = [
           { q: 'Finns det bra webbbyråer i Göteborg?', a: 'Absolut! Göteborg har en stark digital scen med många prisbelönta byråer. Jämför offerter via Updro för att hitta din matchning.' },
         ],
         relatedLinks: [
-          { label: 'Webbutveckling Stockholm', href: '/webbutveckling/stockholm' },
-          { label: 'E-handel Göteborg', href: '/ehandel/goteborg' },
+          { label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' },
+          { label: 'E-handel Göteborg', href: '/byraer/goteborg/ehandel' },
           { label: 'SEO Göteborg', href: '/seo/goteborg' },
         ]
       },
@@ -121,7 +121,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
         ],
         relatedLinks: [
           { label: 'Hjälp med hemsida – vad ska du beställa?', href: '/hjalp-med-hemsida' },
-          { label: 'Webbutveckling Stockholm', href: '/webbutveckling/stockholm' },
+          { label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' },
           { label: 'E-handel pris', href: '/ehandel/pris' },
           { label: 'SEO pris', href: '/seo/pris' },
         ]
@@ -230,7 +230,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
           { heading: 'E-handelsbyråer i Stockholm', content: 'Stockholm har ett brett utbud av e-handelsspecialister – från Shopify-experter till enterprise-konsulter. Priserna är högre än rikssnittet men kvaliteten är konsekvent hög.' },
         ],
         faq: [{ q: 'Hur väljer jag e-handelsbyrå i Stockholm?', a: 'Jämför upp till tre offerter via Updro, granska portfolios och be om kundrekommendationer.' }],
-        relatedLinks: [{ label: 'Webbutveckling Stockholm', href: '/webbutveckling/stockholm' }, { label: 'SEO Stockholm', href: '/seo/stockholm' }]
+        relatedLinks: [{ label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' }, { label: 'SEO Stockholm', href: '/seo/stockholm' }]
       },
       {
         slug: 'utveckling', title: 'E-handelsutveckling – Bygg webbutik | Updro', h1: 'E-handelsutveckling – Guide till din webbutik', metaDesc: 'Allt du behöver veta om e-handelsutveckling. Från val av plattform till lansering och optimering.',
@@ -278,11 +278,11 @@ export const SEO_PAGES: SEOPillarPage[] = [
         intro: 'Stockholm har Sveriges bredaste utbud av marknadsföringsbyråer. Jämför offerter och hitta rätt partner.',
         sections: [{ heading: 'Marknadsföringsbyråer i Stockholm', content: 'Från små nischade specialister till stora fullservice-byråer – Stockholm har allt. De vanligaste tjänsterna inkluderar SEO, Google Ads, sociala medier och content marketing.' }],
         faq: [{ q: 'Vad kostar en marknadsföringsbyrå i Stockholm?', a: 'Räkna med 10 000–40 000 kr/månad beroende på tjänsteomfattning.' }],
-        relatedLinks: [{ label: 'SEO Stockholm', href: '/seo/stockholm' }, { label: 'Webbutveckling Stockholm', href: '/webbutveckling/stockholm' }]
+        relatedLinks: [{ label: 'SEO Stockholm', href: '/seo/stockholm' }, { label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' }]
       },
       {
         slug: 'pris', title: 'Digital marknadsföring pris 2026 | Updro', h1: 'Vad kostar digital marknadsföring?', metaDesc: 'Prisguide för digital marknadsföring 2026. Se kostnader för SEO, Google Ads och sociala medier.',
-        intro: 'Priserna för digital marknadsföring varierar kraftigt. Här ger vi dig en tydlig översikt.',
+        intro: 'Budgetera ungefär 5 000–25 000 kr per månad för en enskild kanal och 20 000–60 000 kr per månad för ett bredare uppdrag. Beloppen är riktvärden. Vid annonsering tillkommer köpt media.',
         sections: [{ heading: 'Prisöversikt', content: '| Tjänst | Månadspris |\n|---|---|\n| SEO-grundpaket | 5 000 – 15 000 kr |\n| Google Ads-hantering | 5 000 – 20 000 kr |\n| Social media-paket | 8 000 – 25 000 kr |\n| Content marketing | 5 000 – 20 000 kr |\n| Komplett digital strategi | 20 000 – 60 000 kr |' }],
         faq: [{ q: 'Vad bör jag lägga i annonsbudget?', a: 'Minst lika mycket som du betalar byrån, gärna mer. En rimlig start är 5 000–10 000 kr/månad i annonsbudget.' }],
         relatedLinks: [{ label: 'SEO pris', href: '/seo/pris' }, { label: 'Webbutveckling pris', href: '/webbutveckling/pris' }]
@@ -326,14 +326,14 @@ export const SEO_PAGES: SEOPillarPage[] = [
         intro: 'Stockholm har Sveriges största utbud av SEO-byråer. Jämför offerter och hitta rätt partner för din sökmotoroptimering.',
         sections: [{ heading: 'SEO-byråer i Stockholm', content: 'Stockholms SEO-marknad erbjuder allt från freelancers till enterprise-byråer. Priserna ligger på 8 000–40 000 kr/månad beroende på omfattning.' }],
         faq: [{ q: 'Vad kostar SEO i Stockholm?', a: 'SEO-byråer i Stockholm tar vanligtvis 8 000–30 000 kr/månad.' }],
-        relatedLinks: [{ label: 'Webbutveckling Stockholm', href: '/webbutveckling/stockholm' }, { label: 'Digital marknadsföring Stockholm', href: '/digital-marknadsforing/stockholm' }]
+        relatedLinks: [{ label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' }, { label: 'Digital marknadsföring Stockholm', href: '/digital-marknadsforing/stockholm' }]
       },
       {
         slug: 'goteborg', title: 'SEO Göteborg – Hitta SEO-byrå | Updro', h1: 'SEO i Göteborg', metaDesc: 'Hitta SEO-byråer i Göteborg. Jämför offerter för sökmotoroptimering i Göteborg.',
         intro: 'Göteborg har ett växande utbud av SEO-specialister. Jämför offerter via Updro och hitta rätt byrå.',
         sections: [{ heading: 'SEO i Göteborg', content: 'SEO-byråer i Göteborg erbjuder ofta bra pris-kvalitet. Priserna ligger vanligtvis 5 000–25 000 kr/månad.' }],
         faq: [{ q: 'Finns det bra SEO-byråer i Göteborg?', a: 'Ja, Göteborg har flera duktiga SEO-specialister med starka resultat.' }],
-        relatedLinks: [{ label: 'SEO Stockholm', href: '/seo/stockholm' }, { label: 'Webbutveckling Göteborg', href: '/webbutveckling/goteborg' }]
+        relatedLinks: [{ label: 'SEO Stockholm', href: '/seo/stockholm' }, { label: 'Webbutveckling Göteborg', href: '/byraer/goteborg/webbutveckling' }]
       },
       {
         slug: 'pris', title: 'SEO pris 2026 – Vad kostar SEO? | Updro', h1: 'Vad kostar SEO 2026?', metaDesc: 'Komplett prisguide för SEO i Sverige 2026. Se kostnader för sökmotoroptimering.',
@@ -376,7 +376,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
     subPages: [
       { slug: 'ux', title: 'UX-design – Hitta UX-byrå | Updro', h1: 'UX-design', metaDesc: 'Hitta UX-designbyråer i Sverige. Jämför offerter för användarupplevelse och gränssnittsdesign.', intro: 'UX-design handlar om att skapa digitala upplevelser som är intuitiva, effektiva och engagerande.', sections: [{ heading: 'Vad är UX-design?', content: 'UX (User Experience) fokuserar på användarens hela upplevelse med en produkt. Det inkluderar research, prototyper, användartester och iterativ design.' }], faq: [{ q: 'Vad kostar UX-design?', a: '20 000–100 000 kr beroende på projektets omfattning.' }], relatedLinks: [{ label: 'Webbdesign', href: '/webbdesign' }, { label: 'Webbutveckling', href: '/webbutveckling' }] },
       { slug: 'logotyp', title: 'Logotypdesign – Hitta designer | Updro', h1: 'Logotypdesign', metaDesc: 'Hitta logotypdesigners i Sverige. Jämför offerter för professionell logotypdesign.', intro: 'En stark logotyp är grunden för ditt varumärke. Jämför offerter och hitta rätt designer.', sections: [{ heading: 'Så skapar du en bra logotyp', content: 'En bra logotyp är:\n- Enkel och minnesvärd\n- Skalbar (fungerar i alla storlekar)\n- Tidlös\n- Relevant för ditt varumärke' }], faq: [{ q: 'Hur lång tid tar det?', a: 'Vanligtvis 2–4 veckor inklusive revideringsrundor.' }], relatedLinks: [{ label: 'Grafisk profil', href: '/grafisk-design' }, { label: 'Varumärke & PR', href: '/varumarke-pr' }] },
-      { slug: 'stockholm', title: 'Grafisk design Stockholm | Updro', h1: 'Grafisk design i Stockholm', metaDesc: 'Hitta designbyråer i Stockholm. Jämför offerter för grafisk design.', intro: 'Stockholm har ett rikt utbud av designbyråer. Jämför offerter och hitta din matchning.', sections: [{ heading: 'Designbyråer i Stockholm', content: 'Stockholms designscen är en av Nordens mest kreativa med allt från boutique-studios till prisbelönta fullservice-byråer.' }], faq: [{ q: 'Vad kostar design i Stockholm?', a: 'Priserna ligger vanligtvis 10–20% över rikssnittet.' }], relatedLinks: [{ label: 'Webbutveckling Stockholm', href: '/webbutveckling/stockholm' }] },
+      { slug: 'stockholm', title: 'Grafisk design Stockholm | Updro', h1: 'Grafisk design i Stockholm', metaDesc: 'Hitta designbyråer i Stockholm. Jämför offerter för grafisk design.', intro: 'Stockholm har ett rikt utbud av designbyråer. Jämför offerter och hitta din matchning.', sections: [{ heading: 'Designbyråer i Stockholm', content: 'Stockholms designscen är en av Nordens mest kreativa med allt från boutique-studios till prisbelönta fullservice-byråer.' }], faq: [{ q: 'Vad kostar design i Stockholm?', a: 'Priserna ligger vanligtvis 10–20% över rikssnittet.' }], relatedLinks: [{ label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' }] },
       { slug: 'pris', title: 'Grafisk design pris 2026 | Updro', h1: 'Vad kostar grafisk design?', metaDesc: 'Prisguide för grafisk design i Sverige 2026.', intro: 'Priserna för grafisk design varierar. Här ger vi dig en översikt.', sections: [{ heading: 'Prisöversikt', content: '| Tjänst | Pris |\n|---|---|\n| Logotyp | 5 000 – 30 000 kr |\n| Grafisk profil | 15 000 – 60 000 kr |\n| Visitkort | 1 000 – 3 000 kr |\n| Broschyr | 3 000 – 10 000 kr |' }], faq: [{ q: 'Kan jag designa själv?', a: 'Med verktyg som Canva kan du göra enklare material, men professionell design ger ett helt annat resultat.' }], relatedLinks: [{ label: 'Webbutveckling pris', href: '/webbutveckling/pris' }] },
     ],
     relatedCategories: [
@@ -402,7 +402,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
       { q: 'Webbdesign vs webbutveckling?', a: 'Webbdesign fokuserar på det visuella och användarupplevelsen. Webbutveckling handlar om den tekniska implementationen. Ofta samarbetar designers och utvecklare.' },
     ],
     subPages: [
-      { slug: 'stockholm', title: 'Webbdesign Stockholm | Updro', h1: 'Webbdesign i Stockholm', metaDesc: 'Hitta webbdesigners i Stockholm.', intro: 'Jämför offerter från Stockholms bästa webbdesigners.', sections: [{ heading: 'Webbdesigners i Stockholm', content: 'Stockholm har ett brett utbud av webbdesigners med olika specialiteter och prisnivåer.' }], faq: [], relatedLinks: [{ label: 'Webbutveckling Stockholm', href: '/webbutveckling/stockholm' }] },
+      { slug: 'stockholm', title: 'Webbdesign Stockholm | Updro', h1: 'Webbdesign i Stockholm', metaDesc: 'Hitta webbdesigners i Stockholm.', intro: 'Jämför offerter från Stockholms bästa webbdesigners.', sections: [{ heading: 'Webbdesigners i Stockholm', content: 'Stockholm har ett brett utbud av webbdesigners med olika specialiteter och prisnivåer.' }], faq: [], relatedLinks: [{ label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' }] },
       { slug: 'pris', title: 'Webbdesign pris 2026 | Updro', h1: 'Vad kostar webbdesign?', metaDesc: 'Prisguide för webbdesign i Sverige 2026.', intro: 'Priserna varierar beroende på komplexitet och byrå.', sections: [{ heading: 'Prisöversikt', content: 'Enkel webbdesign: 10 000–30 000 kr. Avancerad UX/UI-design: 30 000–100 000 kr.' }], faq: [], relatedLinks: [{ label: 'Webbutveckling pris', href: '/webbutveckling/pris' }] },
       { slug: 'ui-ux', title: 'UI/UX-design | Updro', h1: 'UI/UX-design', metaDesc: 'Hitta UI/UX-designers i Sverige.', intro: 'UI/UX-design skapar digitala produkter som användare älskar.', sections: [{ heading: 'UI vs UX', content: 'UI (User Interface) handlar om det visuella gränssnittet. UX (User Experience) handlar om hela användarupplevelsen. Tillsammans skapar de produkter som är både vackra och funktionella.' }], faq: [], relatedLinks: [{ label: 'Grafisk design', href: '/grafisk-design' }] },
       { slug: 'foretag', title: 'Webbdesign för företag | Updro', h1: 'Webbdesign för företag', metaDesc: 'Professionell webbdesign för företag.', intro: 'En professionell webbdesign stärker ditt varumärke och konverterar besökare.', sections: [{ heading: 'Krav för företagsdesign', content: 'En företagswebbplats bör ha konsekvent branding, tydliga CTA:er, responsiv design och snabb laddtid.' }], faq: [], relatedLinks: [{ label: 'Webbutveckling för företag', href: '/webbutveckling/foretag' }] },
@@ -434,7 +434,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
       { slug: 'ios', title: 'iOS-utveckling | Updro', h1: 'iOS-apputveckling', metaDesc: 'Hitta iOS-utvecklare i Sverige.', intro: 'Bygg en native iOS-app med Swift för bästa upplevelse på iPhone och iPad.', sections: [{ heading: 'iOS-utveckling', content: 'iOS-appar byggs med Swift och Xcode. Apple har stränga kvalitetskrav som säkerställer hög standard.' }], faq: [], relatedLinks: [{ label: 'Android-utveckling', href: '/app-utveckling/android' }] },
       { slug: 'android', title: 'Android-utveckling | Updro', h1: 'Android-apputveckling', metaDesc: 'Hitta Android-utvecklare i Sverige.', intro: 'Android dominerar den globala marknaden. Bygg din Android-app med Kotlin.', sections: [{ heading: 'Android-utveckling', content: 'Android-appar byggs med Kotlin och Android Studio. Google Play Store har lägre inträdesbarriärer än App Store.' }], faq: [], relatedLinks: [{ label: 'iOS-utveckling', href: '/app-utveckling/ios' }] },
       { slug: 'pris', title: 'App-utveckling pris 2026 | Updro', h1: 'Vad kostar apputveckling?', metaDesc: 'Prisguide för apputveckling 2026.', intro: 'Apputveckling varierar kraftigt i pris. Här ger vi dig en realistisk bild.', sections: [{ heading: 'Prisöversikt', content: '| Typ | Pris |\n|---|---|\n| MVP / Enkel app | 50 000 – 150 000 kr |\n| Medelstor | 150 000 – 500 000 kr |\n| Enterprise | 500 000 – 2 000 000+ kr |' }], faq: [], relatedLinks: [{ label: 'Webbutveckling pris', href: '/webbutveckling/pris' }] },
-      { slug: 'stockholm', title: 'App-utveckling Stockholm | Updro', h1: 'App-utveckling i Stockholm', metaDesc: 'Hitta apputvecklare i Stockholm.', intro: 'Stockholm är Nordens ledande hub för apputveckling med många duktiga byråer.', sections: [{ heading: 'Apputvecklare i Stockholm', content: 'Från startups till enterprise – Stockholms apputvecklare levererar i världsklass.' }], faq: [], relatedLinks: [{ label: 'Webbutveckling Stockholm', href: '/webbutveckling/stockholm' }] },
+      { slug: 'stockholm', title: 'App-utveckling Stockholm | Updro', h1: 'App-utveckling i Stockholm', metaDesc: 'Hitta apputvecklare i Stockholm.', intro: 'Stockholm är Nordens ledande hub för apputveckling med många duktiga byråer.', sections: [{ heading: 'Apputvecklare i Stockholm', content: 'Från startups till enterprise – Stockholms apputvecklare levererar i världsklass.' }], faq: [], relatedLinks: [{ label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' }] },
     ],
     relatedCategories: [
       { label: 'Webbutveckling', href: '/webbutveckling' },
@@ -513,7 +513,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
       { q: 'När behöver jag en IT-konsult?', a: 'När du saknar intern kompetens, behöver en oberoende granskning eller har ett tidsbegränsat projekt.' },
     ],
     subPages: [
-      { slug: 'stockholm', title: 'IT-konsult Stockholm | Updro', h1: 'IT-konsulter i Stockholm', metaDesc: 'Hitta IT-konsulter i Stockholm.', intro: 'Stockholm har Sveriges största utbud av IT-konsulter.', sections: [{ heading: 'IT-konsulter i Stockholm', content: 'Allt från frilansare till stora konsultbolag som Accenture, Sigma och Knowit.' }], faq: [], relatedLinks: [{ label: 'Webbutveckling Stockholm', href: '/webbutveckling/stockholm' }] },
+      { slug: 'stockholm', title: 'IT-konsult Stockholm | Updro', h1: 'IT-konsulter i Stockholm', metaDesc: 'Hitta IT-konsulter i Stockholm.', intro: 'Stockholm har Sveriges största utbud av IT-konsulter.', sections: [{ heading: 'IT-konsulter i Stockholm', content: 'Allt från frilansare till stora konsultbolag som Accenture, Sigma och Knowit.' }], faq: [], relatedLinks: [{ label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' }] },
       { slug: 'pris', title: 'IT-konsult pris 2026 | Updro', h1: 'Vad kostar en IT-konsult?', metaDesc: 'Prisguide för IT-konsulter 2026.', intro: 'IT-konsultpriser varierar beroende på erfarenhet och specialisering.', sections: [{ heading: 'Timpriser', content: 'Junior: 600–900 kr/h. Medior: 900–1 300 kr/h. Senior: 1 200–1 800 kr/h.' }], faq: [], relatedLinks: [{ label: 'IT-support pris', href: '/it-support' }] },
       { slug: 'foretag', title: 'IT-konsult för företag | Updro', h1: 'IT-konsulting för företag', metaDesc: 'IT-konsulttjänster för företag.', intro: 'Få experthjälp med era IT-utmaningar.', sections: [{ heading: 'Företagskonsulting', content: 'Strategisk IT-rådgivning, systemimplementation och digital transformation.' }], faq: [], relatedLinks: [{ label: 'Mjukvaruutveckling', href: '/mjukvaruutveckling' }] },
     ],

@@ -7,12 +7,27 @@
 # OBS: Nuvarande hosting exekverar INTE denna fil (verifierat live
 # 2026-08-29: samtliga 301-regler svarar 200 utan Location-header).
 # Tills hosting byts till en plattform som stödjer regelfilen
-# (Netlify/Cloudflare Pages/edge worker) sköts alla redirects client-side
-# via React Router i src/App.tsx.
+# (Netlify/Cloudflare Pages/edge worker) används statisk HTML och React Router som reserv.
+# edge/canonical-redirects.ts kan ge 301 framför en sådan origin.
 # =====================================================================
 
 # 301: dubblett-landningssida
 /landing/byra  /for-byraer  301
+
+/webbdesign/goteborg  /byraer/goteborg/webbutveckling  301
+/webbutveckling/goteborg  /byraer/goteborg/webbutveckling  301
+/webbutveckling/stockholm  /byraer/stockholm/webbutveckling  301
+/ehandel/stockholm  /byraer/stockholm/ehandel  301
+/ehandel/goteborg  /byraer/goteborg/ehandel  301
+/grafisk-design/stockholm  /byraer/stockholm/grafisk-design  301
+/hitta-seo-byra  /basta-seo-byran  301
+/stader/umea  /byraer/umea  301
+/artiklar/vad-kostar-digital-marknadsforing  /digital-marknadsforing/pris  301
+
+/webbdesign/stockholm  /byraer/stockholm/webbutveckling  301
+/google-ads/vasteras  /byraer/vasteras/google-ads  301
+/seo/norrkoping  /byraer/norrkoping/seo  301
+/digital-marknadsforing/orebro  /byraer/orebro/digital-marknadsforing  301
 
 # 301: gamla innehålls-namnrymder
 /guider  /artiklar  301
@@ -31,8 +46,8 @@
 /vad-kostar-en-hemsida-kalkylator  /verktyg/hemsida-pris-kalkylator  301
 
 # 301: gamla lokal-SEO-URL:er → befintliga stads- och tjänstesidor
-/webbyra-stockholm  /byraer/stockholm  301
-/webbyra-goteborg  /byraer/goteborg  301
+/webbyra-stockholm  /byraer/stockholm/webbutveckling  301
+/webbyra-goteborg  /byraer/goteborg/webbutveckling  301
 /webbyra-malmo  /byraer/malmo  301
 /seo-byra-stockholm  /seo/stockholm  301
 /seo-byra-goteborg  /seo/goteborg  301

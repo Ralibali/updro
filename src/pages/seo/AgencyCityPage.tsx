@@ -1,11 +1,12 @@
-import { categoryLabel } from '@/lib/constants'
+import LocalAgencyList from '@/components/shared/LocalAgencyList'
+import { useLocalAgencies } from '@/hooks/useLocalAgencies'
+import { localAgencies } from '@/lib/localAgencies'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getCityBySlug, SEO_AGENCY_CATEGORIES } from '@/lib/seoAgencyData'
+import { getCityBySlug } from '@/lib/seoAgencyData'
 import { CITIES, SERVICE_CATEGORIES, getNearbyCities } from '@/lib/seoCities'
 import { getCityDeep } from '@/lib/seoCityContent'
 import { setSEOMeta, setJsonLd, setBreadcrumb } from '@/lib/seoHelpers'
-import { useAgencyDirectory } from '@/hooks/useAgencyDirectory'
 import DirectoryStatus from '@/components/shared/DirectoryStatus'
 import { shouldIndexCityService } from '@/lib/seoCityIndexing'
 import Navbar from '@/components/Navbar'
@@ -14,7 +15,7 @@ import NotFound from '@/pages/NotFound'
 import SEOLeadCTA from '@/components/seo/SEOLeadCTA'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { ArrowRight, ChevronRight, MapPin, Search, Star, Calendar, Check } from 'lucide-react'
+import { ArrowRight, ChevronRight, MapPin, Search, Calendar, Check } from 'lucide-react'
 
 const LAST_UPDATED = '2026-09-06'
 
@@ -23,14 +24,14 @@ const AgencyCityPage = () => {
   const city = getCityBySlug(stad || '')
   const cityData = CITIES.find(c => c.slug === stad)
   const deep = getCityDeep(stad || '')
-  const { agencies, loading, error, retry } = useAgencyDirectory()
+  const { listings, error, retry } = useLocalAgencies(stad || '')
   const [search, setSearch] = useState('')
 
   useEffect(() => {
     if (!city) return
     const url = `https://updro.se/byraer/${city.slug}`
     setSEOMeta({
-      title: `Digitala byråer i ${city.name} – jämför offerter 2026 | Updro`,
+      title: `Digitala byråer i ${city.name} – jämför offerter | Updro`,
       description: `Hitta digitala byråer i ${city.name}. Webbutveckling, SEO, e-handel, Google Ads, design – jämför offerter kostnadsfritt. Högst tre byråer kan lämna offert.`,
       canonical: url,
     })
@@ -68,11 +69,10 @@ const AgencyCityPage = () => {
 
   if (!city) return <NotFound />
 
-  const localAgencies = agencies.filter(a => a.profiles?.city?.toLocaleLowerCase('sv') === city.name.toLocaleLowerCase('sv'))
-  const filtered = localAgencies.filter(a => (a.profiles?.company_name || '').toLocaleLowerCase('sv').includes(search.toLocaleLowerCase('sv')))
+  const filtered = listings.filter(agency => agency.name.toLocaleLowerCase('sv').includes(search.trim().toLocaleLowerCase('sv')))
 
   const nearby = getNearbyCities(city.slug, 8)
-  const nearbyWithAgencies = nearby.filter(c => agencies.some(a => a.profiles?.city?.toLocaleLowerCase('sv') === c.name.toLocaleLowerCase('sv')))
+  const nearbyWithAgencies = nearby.filter(c => localAgencies(c.slug).length > 0)
 
   return (
     <div className="updro-content-page min-h-screen flex flex-col">
@@ -97,7 +97,7 @@ const AgencyCityPage = () => {
             </span>
           </div>
           <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight">
-            Digitala byråer i {city.name} – jämför offerter 2026
+            Digitala byråer i {city.name}
           </h1>
 
 
@@ -122,46 +122,10 @@ const AgencyCityPage = () => {
         </div>
       </section>
 
-      {/* Agency list */}
-      <section className="container pb-16">
-        <h2 className="font-display text-xl font-semibold mb-6">
-          {loading || error ? `Byråprofiler i ${city.name}` : filtered.length > 0
-            ? `${filtered.length} byråer i ${city.name}`
-            : `Byråprofiler i ${city.name}`}
-        </h2>
-        {loading || error ? <DirectoryStatus loading={loading} error={error} retry={retry} /> : filtered.length === 0 ? (
-          <div className="bg-surface-alt border rounded-xl p-8 max-w-2xl">
-            <p className="text-muted-foreground">
-              {search ? 'Ingen byråprofil matchar din sökning.' : `Just nu visas inga verifierade byråprofiler med ${city.name} som ort.`}
-              Byråer i andra delar av Sverige kan också hjälpa dig på distans.
-            </p>
-            <Button className="rounded-xl" asChild><Link to="/publicera" className="inline-block mt-4">Publicera uppdrag <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-            <div className="mt-5 flex flex-wrap gap-4">
-              {nearbyWithAgencies.map(c => <Link key={c.slug} to={`/byraer/${c.slug}`} className="text-primary underline">Byråer i {c.name}</Link>)}
-              <Link to="/byraer" className="text-primary underline">Se byråer i hela Sverige</Link>
-            </div>
-          </div>
-        ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filtered.map(a => (
-              <Link key={a.id} to={`/byra/${a.slug}`} className="bg-card rounded-xl border p-5 hover:shadow-md transition-shadow">
-                <h3 className="font-display font-semibold">{a.profiles?.company_name || a.profiles?.full_name || 'Byrå'}</h3>
-                <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
-                  <MapPin className="h-3 w-3" /> {a.profiles?.city || city.name}
-                  {(a.avg_rating || 0) > 0 && <><Star className="h-3 w-3 ml-2 text-amber-500" /> {a.avg_rating}</>}
-                </div>
-                {a.categories && a.categories.length > 0 && (
-                  <div className="flex flex-wrap gap-1 mt-3">
-                    {a.categories.slice(0, 3).map((c: string) => (
-                      <span key={c} className="text-[10px] px-2 py-0.5 rounded-full bg-muted">{categoryLabel(c)}</span>
-                    ))}
-                  </div>
-                )}
-              </Link>
-            ))}
-          </div>
-        )}
-      </section>
+      {search && !filtered.length
+        ? <p className="container pb-8" role="status">Ingen byrå matchar din sökning.</p>
+        : <LocalAgencyList agencies={filtered} heading={'Byråer i ' + city.name} />}
+      {error && <div className="container pb-6"><DirectoryStatus loading={false} error retry={retry} /></div>}
       <section className="container pb-10 max-w-3xl">          <p className="mt-5 text-lg text-muted-foreground leading-relaxed">
             {deep?.intro || `${cityData?.techDescription || city.description} Via Updro jämför du offerter från kvalitetssäkrade byråer i ${city.name} – kostnadsfritt och utan förpliktelser.`}
           </p>
@@ -174,7 +138,7 @@ const AgencyCityPage = () => {
             <Link key={cat.slug} to={`/byraer/${city.slug}/${cat.slug}`}
               className="group bg-card border rounded-xl p-4 hover:border-primary/30 hover:shadow-md transition-all">
               <h3 className="font-display font-semibold group-hover:text-primary transition-colors">
-                {cat.name} i {city.name}
+                {city.slug === 'orebro' && cat.slug === 'digital-marknadsforing' ? 'Digital byrå i Örebro' : cat.name + ' i ' + city.name}
               </h3>
               <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
                 {cat.shortName.charAt(0).toUpperCase() + cat.shortName.slice(1)} i {city.name} – jämför offerter

@@ -1,0 +1,74 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import AgencyCityCategoryPage from '@/pages/seo/AgencyCityCategoryPage'
+import { localAgencies, type PublicProfile } from './localAgencies'
+import { shouldIndexCityService } from './seoCityIndexing'
+import { getAllStaticSeoRoutes, generateSitemapXml, renderStaticHtml } from './seoStatic'
+import { getNearbyCities } from './seoCities'
+
+vi.mock('@/components/Navbar', () => ({ default: () => null }))
+vi.mock('@/components/Footer', () => ({ default: () => null }))
+vi.mock('@/hooks/useAgencyDirectory', () => ({ useAgencyDirectory: () => ({ agencies: [], loading: false, error: false }) }))
+vi.stubGlobal('scrollTo', vi.fn())
+afterEach(() => { cleanup(); vi.restoreAllMocks() })
+
+const profile = (slug: string, name: string, city = 'Solna'): PublicProfile => ({
+  slug, company_name: name, city, categories: ['Google Ads'], bio: 'Sökannonser och uppföljning.',
+})
+const routes = getAllStaticSeoRoutes()
+const template = '<html><head></head><body><div id="root"></div></body></html>'
+
+describe('local directory in static HTML and the app', () => {
+  it.each([
+    ['vasteras/google-ads', 'Google Ads-byrå i Västerås'],
+    ['goteborg/webbutveckling', 'Webbyrå i Göteborg'],
+    ['orebro/digital-marknadsforing', 'Digital byrå i Örebro'],
+    ['goteborg/ehandel', 'E-handelsbyrå i Göteborg'],
+    ['stockholm/ehandel', 'E-handelsbyrå i Stockholm'],
+    ['norrkoping/seo', 'SEO-byrå i Norrköping'],
+  ])('keeps the directory, price table, metadata and four questions on %s', (key, h1) => {
+    const path = '/byraer/' + key
+    const route = routes.find(item => item.path === path)!
+    const doc = new DOMParser().parseFromString(renderStaticHtml(template, route), 'text/html')
+    const graph = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent!)['@graph']
+    expect(route.noindex).toBe(false)
+    expect(route.title.length).toBeLessThanOrEqual(60)
+    expect(route.description.length).toBeLessThanOrEqual(155)
+    expect(doc.querySelector('h1')?.textContent).toBe(h1)
+    expect(doc.querySelector('main table tbody tr')).toBeTruthy()
+    expect(doc.querySelector('link[rel=canonical]')?.getAttribute('href')).toBe('https://updro.se' + path)
+    expect(graph.find((node: { '@type': string }) => node['@type'] === 'FAQPage').mainEntity).toHaveLength(4)
+    render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/byraer/:stad/:kategori" element={<AgencyCityCategoryPage />} /></Routes></MemoryRouter>)
+    expect(document.title).toBe(route.title)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(h1)
+    expect(screen.getByRole('table')).toBeVisible()
+    for (const entry of route.directory!.agencies) {
+      expect([...doc.querySelectorAll('main a')].some(a => a.getAttribute('href') === entry.href)).toBe(true)
+      expect(screen.getByRole('link', { name: entry.name + ', byråns webbplats' })).toHaveAttribute('href', entry.href)
+    }
+    const [city, service] = key.split('/')
+    expect(route.nearbyLinks?.map(link => link.href)).toEqual(getNearbyCities(city, 3).map(other => '/byraer/' + other.slug + '/' + service))
+    expect(route.faq).toHaveLength(4)
+    expect(document.querySelectorAll('summary')).toHaveLength(4)
+    if (city === 'vasteras') expect(doc.querySelector('main')!.textContent!.split(/\s+/).length).toBeGreaterThan(600)
+  })
+
+  it('counts distinct businesses, includes real profiles and excludes thin pages from the sitemap', () => {
+    const two = [profile('ett', 'Ett'), profile('tva', 'Två'), profile('tva-ab', 'Två AB'), profile('annan', 'Annan ort', 'Lund')]
+    const three = [...two, profile('tre', 'Tre')]
+    const path = '/byraer/solna/google-ads'
+    expect(shouldIndexCityService('solna', 'google-ads', two)).toBe(false)
+    expect(shouldIndexCityService('solna', 'google-ads', three)).toBe(true)
+    for (const [profiles, index] of [[two, false], [three, true]] as const) {
+      const inventory = getAllStaticSeoRoutes(profiles)
+      expect(generateSitemapXml(inventory.filter(route => !route.noindex)).includes('<loc>https://updro.se' + path + '</loc>')).toBe(index)
+      const route = inventory.find(item => item.path === path)!
+      expect(route.noindex).toBe(!index)
+      expect(renderStaticHtml(template, route)).toContain('href="/byra/ett"')
+    }
+    const duplicate = localAgencies('vasteras', 'google-ads', [profile('quicknet', 'QuickNet AB', ' Västerås ')])
+    expect(duplicate).toHaveLength(3)
+    expect(duplicate.filter(item => item.profile).map(item => item.href)).toEqual(['/byra/quicknet'])
+  })
+})

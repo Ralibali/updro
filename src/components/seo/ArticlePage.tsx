@@ -1,3 +1,5 @@
+import { withTimelineAnswer } from '@/lib/seoTimeline'
+import { canonicalInternalHref, resolveLegacyRedirect } from '@/lib/seoRedirects'
 import { setSEOMeta, getOgImage } from '@/lib/seoHelpers'
 import ContentToc from '@/components/ContentToc'
 import React, { useEffect, useState } from 'react'
@@ -55,7 +57,7 @@ const ArticlePage = ({ enrichment }: EditorialProps) => {
           .maybeSingle()
         if (cancelled) return
         if (data) {
-          setPage({
+          setPage(withTimelineAnswer({
             slug: data.slug,
             metaTitle: data.meta_title,
             metaDesc: data.meta_desc,
@@ -66,7 +68,7 @@ const ArticlePage = ({ enrichment }: EditorialProps) => {
             sections: (data.sections as any) || [],
             faq: (data.faq as any) || [],
             relatedLinks: (data.related_links as any) || [],
-          })
+          }))
           return
         }
       } catch (e) {
@@ -90,7 +92,7 @@ const ArticlePage = ({ enrichment }: EditorialProps) => {
       .order('published_date', { ascending: false })
       .then(({ data }) => {
         if (cancelled || !data) return
-        const dbArticles: ArticleType[] = data.map((a: any) => ({
+        const dbArticles: ArticleType[] = data.filter(a => !resolveLegacyRedirect('/artiklar/' + a.slug)).map((a: any) => ({
           slug: a.slug, metaTitle: '', metaDesc: '', h1: a.h1, category: a.category,
           publishedDate: a.published_date, intro: '', sections: [], faq: [], relatedLinks: [],
         }))
@@ -264,7 +266,7 @@ const ArticlePage = ({ enrichment }: EditorialProps) => {
           <h2 className="font-display text-xl font-bold mb-4">Relaterade sidor</h2>
           <div className="flex flex-wrap gap-3">
             {page.relatedLinks.map(link => (
-              <Link key={link.href} to={link.href}
+              <Link key={link.href} to={canonicalInternalHref(link.href)}
                 className="bg-muted rounded-xl px-4 py-2 text-sm font-medium hover:bg-primary/10 hover:text-primary transition-colors">
                 {link.label}
               </Link>
@@ -277,7 +279,7 @@ const ArticlePage = ({ enrichment }: EditorialProps) => {
         <h2 className="font-display text-xl font-bold mb-4">Fler artiklar</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {allArticles.filter(a => a.slug !== page.slug).slice(0, 6).map(a => (
-            <Link key={a.slug} to={`/artiklar/${a.slug}`}
+            <Link key={a.slug} to={canonicalInternalHref(`/artiklar/${a.slug}`)}
               className="bg-card border rounded-xl p-5 hover:border-primary/30 hover:shadow-md transition-shadow group">
               <span className="text-xs text-primary font-semibold">{a.category}</span>
               <h3 className="font-display font-semibold mt-1 group-hover:text-primary transition-colors line-clamp-2">{a.h1}</h3>

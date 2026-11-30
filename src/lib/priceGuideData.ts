@@ -698,3 +698,15 @@ export const PRICE_GUIDES: PriceGuide[] = [
 ]
 
 export const findPriceGuide = (slug: string) => PRICE_GUIDES.find((g) => g.slug === slug)
+
+export function guidePriceTable(guide: PriceGuide): string {
+  return [
+    '| Nivå | Vad ingår | Prisintervall | Leveranstid |',
+    '|---|---|---|---|',
+    ...guide.levels.map(row => {
+      const cell = PRICE_MATRIX[guide.matrixKey][row.level]
+      const price = cell.range.includes('/') ? cell.range : cell.range + ' per projekt'
+      return '| ' + [row.label, row.includes, price, cell.time].join(' | ') + ' |'
+    }),
+  ].join('\n')
+}

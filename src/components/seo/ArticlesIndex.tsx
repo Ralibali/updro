@@ -1,3 +1,4 @@
+import { canonicalInternalHref, resolveLegacyRedirect } from '@/lib/seoRedirects'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ARTICLES, ARTICLE_TYPE_LABEL, type ArticlePage, type ArticleType } from '@/lib/seoArticles'
@@ -49,7 +50,7 @@ const ArticlesIndex = () => {
       .order('published_date', { ascending: false })
       .then(({ data }) => {
         if (cancelled || !data) return
-        const dbArticles: ArticlePage[] = data.map((a: any) => ({
+        const dbArticles: ArticlePage[] = data.filter(a => !resolveLegacyRedirect('/artiklar/' + a.slug)).map((a: any) => ({
           slug: a.slug,
           metaTitle: a.meta_title,
           metaDesc: a.meta_desc,
@@ -218,7 +219,7 @@ const ArticlesIndex = () => {
       {featured && (
         <section className="container pb-10">
           <Link
-            to={`/artiklar/${featured.slug}`}
+            to={canonicalInternalHref(`/artiklar/${featured.slug}`)}
             className="block bg-card border rounded-xl p-8 md:p-12 hover:border-primary/40 hover:shadow-lg transition-all group"
           >
             <div className="flex flex-wrap items-center gap-3 mb-4">
@@ -257,7 +258,7 @@ const ArticlesIndex = () => {
             {restCards.map(a => (
               <Link
                 key={a.slug}
-                to={`/artiklar/${a.slug}`}
+                to={canonicalInternalHref(`/artiklar/${a.slug}`)}
                 className="bg-card border rounded-2xl p-5 hover:border-primary/30 hover:shadow-md transition-all group flex flex-col"
               >
                 <div className="flex items-center gap-2 mb-3">

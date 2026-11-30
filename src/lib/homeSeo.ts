@@ -4,6 +4,8 @@
  * seoStatic.ts under build (prerender).
  */
 
+export const BRAND_DESCRIPTION = 'Updro är en svensk marknadsplats där företag kan jämföra upp till tre offerter från digitala byråer.'
+
 export const HOME_TITLE = 'Jämför digitala byråer och offerter – max tre svar | Updro'
 export const HOME_DESCRIPTION = 'Beskriv projektet en gång och jämför högst tre relevanta offerter från svenska digitala byråer. Briefen granskas och tjänsten är gratis för beställare.'
 export const HOME_H1 = 'Beskriv projektet. Jämför upp till tre offerter.'

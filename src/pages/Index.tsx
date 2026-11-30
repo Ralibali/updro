@@ -9,7 +9,7 @@ import HowItWorksSection from '@/components/home/HowItWorksSection'
 import ComparisonSection from '@/components/home/ComparisonSection'
 import AgencyShowcaseSection from '@/components/home/AgencyShowcaseSection'
 import { setSEOMeta, setJsonLd, setBreadcrumb } from '@/lib/seoHelpers'
-import { HOME_TITLE, HOME_DESCRIPTION, HOME_CANONICAL, HOME_FAQ } from '@/lib/homeSeo'
+import { BRAND_DESCRIPTION, HOME_TITLE, HOME_DESCRIPTION, HOME_CANONICAL, HOME_FAQ } from '@/lib/homeSeo'
 
 const PriceCalculatorSection = lazy(() => import('@/components/home/PriceCalculatorSection'))
 const FAQSection = lazy(() => import('@/components/home/FAQSection'))
@@ -49,7 +49,7 @@ const organizationSchema = {
   name: 'Updro',
   url: 'https://updro.se',
   logo: 'https://updro.se/logo-updro.png',
-  description: 'Svensk marknadsplats för digitala uppdrag med granskade projektbriefar och högst tre offerter per uppdrag.',
+  description: BRAND_DESCRIPTION,
   founder: { '@type': 'Organization', name: 'Aurora Media AB' },
   contactPoint: {
     '@type': 'ContactPoint',

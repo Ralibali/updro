@@ -1,3 +1,4 @@
+import { canonicalInternalHref } from '@/lib/seoRedirects'
 import { setSEOMeta, getOgImage } from '@/lib/seoHelpers'
 import { useEffect } from 'react'
 import { renderMarkdown } from '@/lib/renderMarkdown'
@@ -130,7 +131,7 @@ const ComparisonPage = ({ enrichment }: EditorialProps) => {
         <h2 className="font-display text-xl font-bold mb-4">Relaterade sidor</h2>
         <div className="flex flex-wrap gap-3">
           {page.relatedLinks.map(link => (
-            <Link key={link.href} to={link.href}
+            <Link key={link.href} to={canonicalInternalHref(link.href)}
               className="bg-muted rounded-xl px-4 py-2 text-sm font-medium hover:bg-primary/10 hover:text-primary transition-colors">
               {link.label}
             </Link>

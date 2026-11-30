@@ -163,7 +163,11 @@ export const setSEOMeta = (meta: SEOMeta) => {
   setOrCreateMeta('description', description)
 
   // Canonical (always present, never removed)
-  const canonicalUrl = canonical || `${SITE_URL}${path}`
+  const pageUrl = new URL(canonical || path, SITE_URL)
+  pageUrl.pathname = pageUrl.pathname.replace(/\/+$/, '') || '/'
+  pageUrl.search = ''
+  pageUrl.hash = ''
+  const canonicalUrl = pageUrl.href
   setOrCreateLink('canonical', canonicalUrl)
 
   // Robots — ALWAYS present, never removed
@@ -240,6 +244,13 @@ function setOrCreateMetaProperty(property: string, content: string) {
  */
 export const setJsonLd = (id: string, data: object) => {
   if (typeof document === 'undefined') return
+  const staticSchema = document.getElementById('updro-static-schema')
+  const type = (data as { '@type'?: string })['@type']
+  if (staticSchema?.textContent && type) {
+    const graph = JSON.parse(staticSchema.textContent)
+    graph['@graph'] = graph['@graph'].filter((node: { '@type': string }) => node['@type'] !== type)
+    staticSchema.textContent = JSON.stringify(graph)
+  }
   const existing = document.getElementById(id)
   if (existing) existing.remove()
   const script = document.createElement('script')

@@ -1,3 +1,4 @@
+import { canonicalInternalHref } from '@/lib/seoRedirects'
 import { useEffect } from 'react'
 import { renderMarkdown } from '@/lib/renderMarkdown'
 import { Link, useParams } from 'react-router-dom'
@@ -99,7 +100,7 @@ const SubPage = ({ enrichment }: EditorialProps) => {
           <h2 className="font-display text-xl font-bold mb-4">Relaterade sidor</h2>
           <div className="flex flex-wrap gap-3">
             {cityPage.relatedLinks.map(link => (
-              <Link key={link.href} to={link.href} className="bg-muted rounded-xl px-4 py-2 text-sm font-medium hover:bg-primary/10 hover:text-primary transition-colors">{link.label}</Link>
+              <Link key={link.href} to={canonicalInternalHref(link.href)} className="bg-muted rounded-xl px-4 py-2 text-sm font-medium hover:bg-primary/10 hover:text-primary transition-colors">{link.label}</Link>
             ))}
             <Link to={`/${pillar.categorySlug}`} className="bg-muted rounded-xl px-4 py-2 text-sm font-medium hover:bg-primary/10 hover:text-primary transition-colors">← Tillbaka till {pillar.categoryName}</Link>
           </div>
@@ -174,7 +175,7 @@ const SubPage = ({ enrichment }: EditorialProps) => {
           <h2 className="font-display text-xl font-bold mb-4">Relaterade sidor</h2>
           <div className="flex flex-wrap gap-3">
             {page.relatedLinks.map(link => (
-              <Link key={link.href} to={link.href} className="bg-muted rounded-xl px-4 py-2 text-sm font-medium hover:bg-primary/10 hover:text-primary transition-colors">{link.label}</Link>
+              <Link key={link.href} to={canonicalInternalHref(link.href)} className="bg-muted rounded-xl px-4 py-2 text-sm font-medium hover:bg-primary/10 hover:text-primary transition-colors">{link.label}</Link>
             ))}
             <Link to={`/${pillar.categorySlug}`} className="bg-muted rounded-xl px-4 py-2 text-sm font-medium hover:bg-primary/10 hover:text-primary transition-colors">← Tillbaka till {pillar.categoryName}</Link>
           </div>

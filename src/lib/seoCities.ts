@@ -162,12 +162,29 @@ export const getCityHubData = (citySlug: string): CityHubData | undefined => {
 export const getAllCityHubs = (): CityHubData[] => CITIES.map(c => getCityHubData(c.slug)!)
 
 /** Find nearby cities (same region first, then by population) */
+const neighbouringCities: Record<string, string[]> = {
+  stockholm: ['solna', 'sodertalje', 'uppsala'], goteborg: ['boras', 'halmstad', 'jonkoping'],
+  malmo: ['lund', 'helsingborg', 'kristianstad'], uppsala: ['stockholm', 'vasteras', 'gavle'],
+  linkoping: ['norrkoping', 'jonkoping', 'orebro'], vasteras: ['eskilstuna', 'uppsala', 'orebro'],
+  orebro: ['eskilstuna', 'vasteras', 'karlstad'], norrkoping: ['linkoping', 'eskilstuna', 'orebro'],
+  helsingborg: ['lund', 'halmstad', 'malmo'], jonkoping: ['boras', 'vaxjo', 'linkoping'],
+  umea: ['skelleftea', 'sundsvall', 'lulea'], lund: ['malmo', 'helsingborg', 'kristianstad'],
+  gavle: ['uppsala', 'vasteras', 'sundsvall'], sundsvall: ['gavle', 'umea', 'uppsala'],
+  eskilstuna: ['vasteras', 'sodertalje', 'orebro'], halmstad: ['helsingborg', 'goteborg', 'lund'],
+  karlstad: ['orebro', 'vasteras', 'eskilstuna'], vaxjo: ['kalmar', 'jonkoping', 'kristianstad'],
+  sodertalje: ['stockholm', 'solna', 'eskilstuna'], lulea: ['skelleftea', 'umea', 'sundsvall'],
+  boras: ['goteborg', 'jonkoping', 'halmstad'], kristianstad: ['lund', 'helsingborg', 'malmo'],
+  solna: ['stockholm', 'sodertalje', 'uppsala'], skelleftea: ['umea', 'lulea', 'sundsvall'],
+  kalmar: ['vaxjo', 'kristianstad', 'jonkoping'],
+}
+
 export const getNearbyCities = (citySlug: string, limit = 6): CityData[] => {
   const city = CITIES.find(c => c.slug === citySlug)
   if (!city) return []
   const sameRegion = CITIES.filter(c => c.slug !== city.slug && c.region === city.region)
   const others = CITIES.filter(c => c.slug !== city.slug && c.region !== city.region)
-  return [...sameRegion, ...others].slice(0, limit)
+  const nearby = (neighbouringCities[citySlug] || []).flatMap(slug => CITIES.filter(item => item.slug === slug))
+  return [...new Set([...nearby, ...sameRegion, ...others])].slice(0, limit)
 }
 
 // ───────────────────────────────────────────────────────

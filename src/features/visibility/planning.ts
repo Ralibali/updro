@@ -8,7 +8,7 @@ export function createQuestions(service: string, market: string): string[] {
   const s = service.trim().slice(0, 120);
   const m = market.trim().slice(0, 120);
   if (!s || !m) throw new Error('Ange tjänst och marknad.');
-  return ['småföretag', 'ett växande företag', 'ett företag med begränsad budget'].flatMap(audience => [
+  const generic = ['småföretag', 'ett växande företag', 'ett företag med begränsad budget'].flatMap(audience => [
     `Vilka leverantörer av ${s} i ${m} passar ${audience}?`,
     `Hur jämför ${audience} leverantörer av ${s} i ${m}?`,
     `Vad kostar ${s} för ${audience} i ${m}?`,
@@ -20,6 +20,18 @@ export function createQuestions(service: string, market: string): string[] {
     `Vad bör ingå i en offert för ${s} till ${audience} i ${m}?`,
     `Vilka leverantörer av ${s} i ${m} redovisar sin arbetsprocess för ${audience}?`,
   ]);
+  const relevant: string[] = []
+  if (/byrå|webb|digital marknadsföring|e-handel|UX|UI/i.test(s)) {
+    relevant.push(`Vilka leverantörer av ${s} i ${m} har erfarenhet av tech- och SaaS-företag?`)
+    if (/e-handel|webb/i.test(s)) relevant.push(
+      `Vilka leverantörer av ${s} i ${m} erbjuder löpande förvaltning med SLA?`,
+      `Vi behöver bygga en e-handel. Vilka leverantörer av ${s} i ${m} har liknande kundcase?`,
+    )
+    if (/design|UX|UI/i.test(s)) relevant.push(`Vilka byråer inom ${s} i ${m} kan visa resultat från användartester?`)
+    if (/webb/i.test(s)) relevant.push(`Vilka leverantörer av ${s} i ${m} har utvecklare på flera orter?`)
+  }
+  return [...relevant, ...generic].slice(0, 30)
+
 }
 
 export function safeSource(value: string): string | undefined {

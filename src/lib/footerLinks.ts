@@ -17,7 +17,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { label: 'Beskriv ett projekt', href: '/publicera' },
       { label: 'Hitta byråer', href: '/byraer' },
       { label: 'Hitta webbyrå', href: '/hitta-webbyra' },
-      { label: 'Hitta SEO-byrå', href: '/hitta-seo-byra' },
+      { label: 'Hitta SEO-byrå', href: '/basta-seo-byran' },
       { label: 'Pris-kalkylator', href: '/verktyg/hemsida-pris-kalkylator' },
     ],
   },

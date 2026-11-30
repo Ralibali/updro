@@ -34,3 +34,8 @@ export const categoryAdvice = (slug: string) => {
 
 export const categoryMeta = (slug: string, name: string) =>
   `${categoryAgencyLabel(slug, name)} i Sverige. ${buyingAdvice[slug]?.compare ?? 'Jämför profiler och beskriv ditt projekt gratis.'}`
+
+export const uxBuyerQuestion = {
+  heading: 'Vilka UX- och UI-byråer i Sverige passar vårt projekt?',
+  content: 'Jämför uppdrag med samma användargrupp och produkt som er. Be att få se hur byrån gick från användartest till ändrad design och vilket underlag utvecklarna fick. För e-handel kan ni exempelvis granska ett genomfört kassaflöde.',
+}

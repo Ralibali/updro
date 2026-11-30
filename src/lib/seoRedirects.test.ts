@@ -46,7 +46,7 @@ describe('resolveLegacyRedirect', () => {
     expect(resolveLegacyRedirect('/updro-vs-swivrr')).toBe('/swivrr-alternativ')
     expect(resolveLegacyRedirect('/hemsida-pris-kalkylator')).toBe('/verktyg/hemsida-pris-kalkylator')
     expect(resolveLegacyRedirect('/vad-kostar-en-hemsida-kalkylator')).toBe('/verktyg/hemsida-pris-kalkylator')
-    expect(resolveLegacyRedirect('/webbyra-stockholm')).toBe('/byraer/stockholm')
+    expect(resolveLegacyRedirect('/webbyra-stockholm')).toBe('/byraer/stockholm/webbutveckling')
     expect(resolveLegacyRedirect('/seo-byra-malmo')).toBe('/seo/malmo')
   })
 

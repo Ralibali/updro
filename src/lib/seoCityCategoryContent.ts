@@ -16,6 +16,76 @@ export interface CityCategoryDeepContent {
 }
 
 export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
+  'goteborg/ehandel': {
+    title: 'E-handelsbyrå i Göteborg – Shopify, WooCommerce, Magento',
+    h1: 'E-handelsbyrå i Göteborg',
+    metaDesc: 'Jämför e-handelsbyråer i Göteborg. Se vilka som bygger webbutiker, vad olika projekt kostar och vad du bör fråga om drift, integrationer och support.',
+    intro: 'Ta med antal produkter, affärssystem och vilken plattform ni använder i dag när ni ber om offert.',
+    sections: [
+      { heading: 'Shopify', paragraphs: ['Be byrån visa hur ert sortiment ser ut i en testbutik. Gå igenom vad som går att ändra i temat, vilka appar som krävs och vilka månadsavgifter som följer med. Testa en vanlig order och en retur tillsammans.'] },
+      { heading: 'WooCommerce', paragraphs: ['Har ni redan en WordPress-webbplats kan WooCommerce låta butik och innehåll dela samma redaktörsmiljö. Be om en plan för drift, säkerhetskopior och test av tillägg före uppdateringar.'] },
+      { heading: 'Magento och Adobe Commerce', paragraphs: ['Har ni flera butiker, separata prislistor eller företagskunder med egna avtal? Be om en demonstration med ert eget orderflöde. Jämför kostnaderna för licens, integrationer och löpande förvaltning innan ni väljer plattform.'] },
+      { heading: 'Vilken e-handelsbyrå i Göteborg passar vår butik?', paragraphs: ['För en WooCommerce-butik i Göteborg kan ni jämföra Solvds arbete med drift och prestanda med AV Groups arbete med produktflöden. Grebban är ett annat lokalt exempel om uppdraget också omfattar butikens design. Fråga vem som tar ansvar om lagerstatus eller betalning slutar fungera under en kampanj. Be den som ska förvalta butiken delta i offertmötet.'] },
+      { heading: 'Vilken förvaltning kan vi avtala om med SLA?', paragraphs: ['Be om ett serviceavtal som skiljer mellan svarstid och tid till åtgärd. Skriv in kontaktväg, bemannade tider, pris för beredskap och hur en utebliven order skiljs från ett fel som stoppar alla köp.'] },
+    ],
+    faq: [
+      { q: 'Kan en webbyrå i Göteborg bygga en e-handel?', a: 'Ja. Se byrålistan och be om ett exempel som använder samma betalsätt, frakt och lagersystem som ni. Be gärna om att få tala med butikens förvaltare.' },
+      { q: 'Vad blir butikens löpande kostnad?', a: 'Räkna med plattform eller drift, eventuella appar, support och avgifter vid försäljning. Be om en separat kalkyl för ett normalår och en månad med hög trafik.' },
+      { q: 'Vad behöver flyttas vid ett plattformsbyte?', a: 'Inventera produkter, bilder, kunder, orderhistorik och gamla webbadresser. Bestäm vad som ska följa med och gör testorder innan domänen flyttas.' },
+      { q: 'Hur jämför vi offerterna?', a: 'Ge alla byråer samma lista över integrationer och köpflöden. Jämför därefter vem som testar, vad lanseringen omfattar och vilken hjälp som ingår efteråt.' },
+    ],
+  },
+  'norrkoping/seo': {
+    title: 'SEO-byrå i Norrköping – jämför byråer och priser',
+    h1: 'SEO-byrå i Norrköping',
+    metaDesc: 'Jämför SEO-byråer i Norrköping. Se pris för lokal SEO, vad en SEO-analys bör innehålla och vad som ingår i ett löpande månadsuppdrag.',
+    intro: 'Börja med att skilja kostnaden för en första analys från arbetet med att genomföra förslagen.',
+    sections: [
+      { heading: 'Vad kostar en SEO-analys i Norrköping?', paragraphs: [
+        'För en engångsanalys kan ni begära fast pris på en genomgång av de sidor som säljer era tjänster. Be om en prioriterad åtgärdslista, uppskattad arbetsinsats och en genomgång med den som ska göra ändringarna. Ett månadspris går först att jämföra när ni vet vem som utför arbetet efter analysen.',
+        'Ett publicerat exempel för Norrköping är från 4 995 kr per månad för arbete med lokal synlighet och från 7 995 kr per månad för ett bredare SEO-uppdrag. Leverantören använder samma priser nationellt. [Se paketen hos Seowebbyrån](https://seowebbyran.se/seo-byra/norrkoping).',
+      ] },
+      { heading: 'Vilka sökningar i Östergötland ger kunder?', paragraphs: [
+        'Om ni tar uppdrag både i Norrköping och Linköping, följ upp orterna var för sig. Ett företag som gör installationer kan mäta offertförfrågningar inom sitt serviceområde. För en butik kan butiksbesök och samtal om lagersaldo ge en bättre bild av efterfrågan.',
+      ] },
+    ],
+    faq: [
+      { q: 'Vad ska ingå i en SEO-analys?', a: 'Be om en genomgång av indexering, sökfrågor, viktiga landningssidor och interna länkar. För varje åtgärd bör det stå vem som kan genomföra den och hur ni följer upp den.' },
+      { q: 'Ska jag välja engångsanalys eller månadsavtal?', a: 'En analys kan räcka om ni har ett eget webbteam. Om byrån även behöver publicera innehåll och rätta tekniska fel kan ni begära ett månadsförslag med specificerad arbetstid.' },
+      { q: 'Hur mäter vi lokal SEO i Norrköping?', a: 'Spara nuläget i Search Console för de viktigaste tjänsterna. Följ därefter klick, förfrågningar och bokningar och anteckna när varje sida ändrades.' },
+      { q: 'Kan en byrå garantera förstaplatsen?', a: 'Google bestämmer ordningen i sökresultaten. Be byrån visa vilka leveranser den ansvarar för och hur ni kan kontrollera effekten tillsammans.' },
+    ],
+  },
+  'vasteras/google-ads': {
+    title: 'Google Ads-byrå i Västerås – jämför byråer och priser',
+    h1: 'Google Ads-byrå i Västerås',
+    metaDesc: 'Jämför lokala Google Ads-byråer i Västerås. Se vilka som arbetar med annonsering, vad byråarvodet täcker och hur du räknar ut din totala månadsbudget.',
+    intro: 'Arvodet är en del av kostnaden. Lägg även in det belopp du vill betala till Google och eventuell hjälp med att mäta samtal, bokningar eller köp.',
+    sections: [
+      { heading: 'Ska annonserna nå Västerås eller hela Mälardalen?', paragraphs: [
+        'Utgå från var ni faktiskt kan leverera. Ett företag som gör hembesök kan börja med Västerås och de postorter som ryms i arbetsdagen. En leverantör som redan skickar varor eller gör installationer i hela Mälardalen kan behöva separata kampanjer för exempelvis Västerås och Eskilstuna. Be byrån beskriva hur ni kan följa kostnaden och antalet kunder för varje område.',
+        'Be att få se vilka geografiska inställningar byrån tänker använda. Någon som befinner sig i Västerås kan behöva boka en tjänst i dag, medan en person i en annan stad kan planera en framtida flytt. Båda sökningarna kan innehålla samma ortsnamn men kräva olika annonser och olika landningssidor. Er bokningshistorik hjälper er att välja vilken kundgrupp ni vill börja med.',
+      ] },
+      { heading: 'Räkna från affär till annonsbudget', paragraphs: [
+        'Sätt ett tak för vad en affär får kosta att vinna. Om ni kan lägga 2 000 kronor på att vinna en kund och var fjärde relevant förfrågan leder till affär är utrymmet 500 kronor per förfrågan. Ska arvodet rymmas inom samma tak behöver ni dra av det innan ni bestämmer annonsbudgeten. Räkna med er egen marginal och andel vunna affärer.',
+        'Be varje byrå räkna på samma exempel. Om 10 000 kronor går till annonser och arvodet är 6 000 kronor blir månadens kostnad 16 000 kronor före eventuella engångsposter. Med åtta relevanta förfrågningar blir kostnaden 2 000 kronor per förfrågan när arvodet räknas med. Det gör det lättare att jämföra en fast månadsavgift med en offert där en andel av annonsbudgeten går till byrån.',
+      ] },
+      { heading: 'Vilka sökningar leder till en förfrågan?', paragraphs: [
+        'Be om exempel på vilka söktermer byrån skulle köpa och vilka den skulle utesluta. För en installatör kan en sökning efter en offert på installation i Västerås vara värdefull. En sökning efter utbildning till installatör har ett annat syfte. Den som tar emot förfrågningarna i ert företag vet ofta vilka ord kunderna använder när de är redo att boka.',
+        'Om ni säljer till andra företag kan en beställning komma flera månader efter det första samtalet. Bestäm redan vid start vem som återkopplar till byrån om vilka förfrågningar som blev offerter och vilka som blev affärer. Då kan ni bedöma sökord som ger få förfrågningar men stora beställningar. För en webbutik kan samma diskussion i stället handla om ordervärde, marginal och returer.',
+      ] },
+      { heading: 'Vad ska byrån visa vid första uppföljningen?', paragraphs: [
+        'Be att få gå igenom ett faktiskt kundflöde tillsammans. Fungerar formuläret på telefonen? Registreras samma förfrågan flera gånger om kunden laddar om bekräftelsesidan? Går samtalet till rätt mottagare när företaget har stängt? Skriv upp vem som åtgärdar fel och hur mycket av månadsarbetet som finns kvar till annonserna.',
+        'Be också om åtkomst till kontot och ett exempel på månadsrapporten. Ni ska kunna se annonskostnad, arvode och vilka ändringar byrån gjorde under perioden. Bestäm ett datum då ni tar ställning till om kampanjen ska fortsätta, om budgeten ska flyttas mellan orter eller om någon del av erbjudandet måste förtydligas för besökaren.',
+      ] },
+    ],
+    faq: [
+      { q: 'Vad ingår i priset för Google-annonsering i Västerås?', a: 'Ett löpande arvode kan täcka sökordsarbete, annonser, optimering och rapportering. Be om separata belopp för startarbete, månadsarvode och pengar som går till Google. Då kan du jämföra totalkostnaden för samma tidsperiod.' },
+      { q: 'Är Google AdWords och Google Ads samma tjänst?', a: 'Ja. Google AdWords är det tidigare namnet på Google Ads. Har ni redan ett annonskonto kan byrån börja med att gå igenom dess historik tillsammans med er.' },
+      { q: 'Hur jämför vi två byråer med olika prismodeller?', a: 'Ge båda samma annonsbudget och be om kostnaden för de första tre månaderna. Lägg till uppstart och mätning. Fråga hur arvodet ändras om ni höjer eller sänker budgeten.' },
+      { q: 'Vem ska äga annonskontot om vi byter byrå?', a: 'Låt ert företag ha administratörsåtkomst och ge byrån den åtkomst uppdraget kräver. Skriv in i offerten hur annonser, spårning och rapporter lämnas över när samarbetet avslutas.' },
+    ],
+  },
   'malmo/digital-marknadsforing': {
     title: 'Digital marknadsföringsbyrå Malmö – jämför offerter | Updro',
     metaDesc: 'Hitta digital marknadsföringsbyrå i Malmö. Jämför offerter från upp till tre granskade byråer – kostnadsfritt och utan förpliktelser.',
@@ -89,38 +159,19 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
   },
 
   'orebro/digital-marknadsforing': {
-    title: 'Digital marknadsföringsbyrå Örebro – jämför gratis | Updro',
-    metaDesc: 'Hitta digital marknadsföringsbyrå i Örebro. Jämför offerter från upp till tre granskade byråer – helt gratis och utan förpliktelser.',
-    h1: 'Digital marknadsföringsbyrå i Örebro',
-    intro: 'Örebro ligger mitt i Sveriges logistiska centrum och har ett näringsliv dominerat av handel, transport och tillverkning. Det gör att stadens marknadsföringsbyråer är vana vid konkreta, mätbara uppdrag – mindre varumärkesflum, mer leads och försäljning. För dig som köpare är det en hälsosam utgångspunkt.',
+    title: 'Digital byrå i Örebro – SEO, SEM och kommunikation',
+    h1: 'Digital byrå i Örebro',
+    metaDesc: 'Jämför digitala byråer i Örebro inom SEO, SEM och kommunikation. Se lokala byråer, exempel på månadsbudget och frågor att ställa inför offert.',
+    intro: 'Välj utifrån det arbete som ska göras. Sökannonsering, webbanalys och produktion av budskap kräver olika kompetenser.',
     sections: [
-      {
-        heading: 'Byråmarknaden i Örebro',
-        paragraphs: [
-          'Örebros läge som logistiknav – med stora distributionscentraler och ett tätt e-handelsnärande – har format en byråscen med stark kompetens inom just e-handelsmarknadsföring: Google Shopping, produktflöden, konverteringsoptimering och e-postautomation. Runt Örebro universitet växer dessutom nya digitala bolag fram i rask takt.',
-          'Marknaden är lagom stor: tillräckligt många byråer för att du ska kunna jämföra, tillräckligt få för att de slåss om uppdragen. Det håller både priserna och servicenivån på en bra nivå för dig som kund.',
-        ],
-      },
-      {
-        heading: 'Prisnivåer i Örebro',
-        paragraphs: [
-          'Löpande SEO-arbete i Örebro kostar typiskt 7 000–16 000 kr i månaden för små och medelstora företag. Förvaltning av Google Ads ligger ofta på 3 000–7 000 kr i månaden utöver annonsbudgeten. Timpriser för seniora specialister brukar landa på 850–1 150 kr – klart under Stockholmsnivå.',
-          'Eftersom många Örebroföretag driver e-handel eller återförsäljarhandel är det vanligt att byråer erbjuder paketpriser kopplade till försäljningsmål. Det kan vara ett bra upplägg – men se till att nyckeltalen definieras skriftligt innan du skriver på.',
-        ],
-      },
-      {
-        heading: 'Det här bör du ställa krav på',
-        paragraphs: [
-          'Krav nummer ett: transparent rapportering. Du ska kunna logga in i dina egna verktyg när som helst och se exakt vad pengarna gör. Krav nummer två: ägarskap. Annonskonton, spårningskoder och material ska ligga på dig – aldrig hos byrån.',
-          'Fråga också om byråns erfarenhet av din bransch. En byrå som drivit e-handel i tio år är inte automatiskt rätt val för ett konsultbolag som behöver B2B-leads – och tvärtom. De bästa byråerna i Örebro är ärliga med var deras spets ligger.',
-        ],
-      },
+      { heading: 'När ska du anlita en SEM-byrå i Örebro?', paragraphs: ['Om kunderna redan söker efter er tjänst kan en SEM-byrå testa annonser på ett avgränsat område. Be om separata budgetar för annonsköp och optimering. Följ upp vilka söktermer som faktiskt ger offertförfrågningar och vad varje ny kund kostar.'] },
+      { heading: 'Vad gör en kommunikationsbyrå i Örebro?', paragraphs: ['En kommunikationsbyrå kan hjälpa er formulera erbjudandet och ta fram text, bild och kampanjmaterial. Be att få se ett exempel där samma budskap har fungerat både på en landningssida och i annonser. Fråga vilka originalfiler ni får och vem som ansvarar för nästa kampanj.'] },
     ],
     faq: [
-      { q: 'Vad kostar en digital marknadsföringsbyrå i Örebro?', a: 'För löpande arbete ligger de flesta upplägg på 7 000–18 000 kr i månaden. Projekt som kampanjstarter eller SEO-genomlysningar kostar ofta 10 000–25 000 kr. Örebro är generellt 15–25 procent billigare än Stockholm för samma tjänster.' },
-      { q: 'Vilken typ av marknadsföring passar mitt företag?', a: 'Det beror på var dina kunder finns. E-handlare i Örebro får oftast mest ut av Google Ads och SEO. Lokala tjänsteföretag bör prioritera lokal synlighet i Google Maps och sök. B2B-bolag bör satsa på LinkedIn-innehåll och sökannonsering. En bra byrå hjälper dig prioritera utifrån data, inte magkänsla.' },
-      { q: 'Hur vet jag att byrån levererar?', a: 'Ställ krav på månadsrapporter med tre siffror: vad som gjordes, vad det kostade och vad det gav. Om byrån inte kan koppla sitt arbete till förfrågningar, trafik eller försäljning ska du byta. All spårning ska ligga i verktyg som du äger och kan granska själv.' },
-      { q: 'Kan en Örebrobyrå hantera kunder utanför regionen?', a: 'Absolut – digital marknadsföring är distansarbete till sin natur. Många Örebrobyråer har kunder i hela landet. Det viktiga är upplägg, kommunikation och mätbarhet, inte postnummer.' },
+      { q: 'Vad skiljer SEO, SEM och kommunikation åt?', a: 'SEO gäller de organiska sökresultaten. I en annonsoffert brukar SEM avse köpt synlighet i sökmotorer. Kommunikation handlar om vilket budskap kunden möter och vilket material som ska produceras.' },
+      { q: 'Hur jämför jag digitalbyråer i Örebro?', a: 'Skicka samma beskrivning av målgrupp, budget och önskat resultat till varje byrå. Be om namn på de personer som ska göra arbetet och ett relevant genomfört uppdrag.' },
+      { q: 'Ingår annonsbudgeten i byråarvodet?', a: 'Be om separata belopp för produktion, byråns arbete och köpt media. Ange även vem som betalar Google eller Meta direkt så att samma kostnad bara räknas en gång.' },
+      { q: 'Vilka resultat ska vi följa?', a: 'Utgå från vad ni säljer. Ett lokalt tjänsteföretag kan följa bokningar från Örebro medan en B2B-leverantör kan följa hur många förfrågningar som leder till ett säljmöte.' },
     ],
   },
 
@@ -485,9 +536,9 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
   },
 
   'stockholm/webbutveckling': {
-    title: 'Webbyrå Stockholm – jämför tre offerter | Updro',
+    title: 'Webbyrå i Stockholm – jämför byråer och priser',
     metaDesc: 'Webbyrå Stockholm: jämför offerter på webbutveckling i Stockholm från upp till tre granskade byråer. Kostnadsfritt och utan förpliktelser.',
-    h1: 'Webbyrå Stockholm – webbutveckling Stockholm',
+    h1: 'Webbyrå i Stockholm',
     intro: 'Stockholm har Sveriges djupaste utvecklarmarknad och samtidigt landets högsta timpriser. Här samsas techkonsultbolag med hundratals anställda, produktnära designstudios i Södermalms- och Hammarby-kvarteren och en lång svans av små specialistteam. Det gör att samma kravspec kan generera offerter som skiljer sig med en faktor tre – därför är jämförelsen viktigare i Stockholm än någon annanstans i landet.',
     sections: [
       {
@@ -593,38 +644,19 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
   },
 
   'goteborg/webbutveckling': {
-    title: 'Webbyrå Göteborg – jämför tre offerter | Updro',
-    metaDesc: 'Webbyrå Göteborg: jämför offerter på webbutveckling i Göteborg från upp till tre granskade byråer. Gratis och utan förpliktelser.',
-    h1: 'Webbyrå Göteborg – webbutveckling Göteborg',
-    intro: 'Göteborgs webbmarknad är starkt präglad av regionens industri, fordonskluster och logistikbolag. Många byråer här är vana vid projekt där webben ska prata med affärssystem, produktdatabaser och orderflöden snarare än att bara se bra ut. Det gör Göteborg till en särskilt stark marknad för B2B-sajter och integrationstunga projekt.',
+    title: 'Webbyrå i Göteborg – jämför offerter gratis',
+    metaDesc: 'Jämför webbyråer i Göteborg. Se lokala byråer, läs om pris för en webbplats och jämför offerter för design, webbutveckling och förvaltning.',
+    h1: 'Webbyrå i Göteborg',
+    intro: 'I Göteborg arbetar exempelvis AV Group med produktdata och konfiguratorer, medan Solvd fokuserar på WooCommerce. Ska en besökare läsa om en tjänst, beräkna ett pris eller slutföra ett köp? Svaret avgör vilka tidigare arbeten som är relevanta att titta på.',
     sections: [
-      {
-        heading: 'Prisnivå för webbutveckling i Göteborg',
-        paragraphs: [
-          'Timpriserna ligger vanligtvis på 950–1 400 kr för seniora utvecklare, alltså något under Stockholm men över mindre orter. En företagssajt hamnar oftast på 50 000–180 000 kr, medan projekt med integration mot affärssystem eller produktdata börjar högre eftersom kravarbetet i sig tar tid.',
-          'Vid integrationsprojekt är den vanligaste kostnadsdrivaren inte designen utan datakvaliteten i källsystemet. Be byrån prissätta en förstudie separat så slipper du budgetöverraskningar mitt i bygget.',
-        ],
-      },
-      {
-        heading: 'Vilka webbyråer finns i Göteborg',
-        paragraphs: [
-          'Här finns tekniktunga konsultbolag med rötter i fordons- och industrisektorn, designdrivna studios kring Lindholmen och centrala Göteborg, samt mindre byråer som bygger på WordPress och Webflow för lokala företag. Många av de större arbetar även med förvaltningsavtal, vilket passar om du saknar intern teknisk kompetens.',
-          'Fråga efter referenser från din egen bransch. En byrå som byggt handelssajter har annan erfarenhet än en som levererat kundportaler åt industribolag, även om båda kallar sig webbyrå.',
-        ],
-      },
-      {
-        heading: 'Så skiljer sig Göteborg från Stockholm',
-        paragraphs: [
-          'Utbudet är mindre men prisnivån är typiskt 15–25 procent lägre för motsvarande kompetens, och tillgängligheten är ofta bättre – kortare startsträcka och mer direktkontakt med de som faktiskt utvecklar.',
-          'Kulturellt är Göteborgsmarknaden mer långsiktig: förvaltningsavtal och fleråriga samarbeten är vanligare än snabba projektköp. Det är en fördel om du vill ha en teknisk partner över tid, men det gör också att du bör granska uppsägningsvillkoren extra noga.',
-        ],
-      },
+      { heading: 'Vilken webbyrå passar en företagssajt med produktkatalog?', paragraphs: ['Ta med en produkt som finns i flera utföranden och visa var priser, lagerstatus och bilder lagras. Be byrån skissa hur en ändring i affärssystemet når webbplatsen. En sådan genomgång ger ett bättre offertunderlag än en uppräkning av önskade sidor.'] },
+      { heading: 'Vad ska ni kunna göra själva efter lansering?', paragraphs: ['Be en redaktör hos er prova att lägga till en tjänst, ersätta en bild och publicera en ny språkversion. Ta med de momenten i leveranstestet. Fråga vilken hjälp som ingår första månaden och vad som händer om formuläret eller orderflödet slutar fungera.'] },
     ],
     faq: [
-      { q: 'Vad kostar en webbyrå i Göteborg?', a: 'Seniora utvecklare ligger normalt på 950–1 400 kr i timmen. En företagssajt kostar oftast 50 000–180 000 kr och integrationsprojekt mer, beroende på hur många system som ska kopplas ihop och hur väl strukturerad datan är i dem.' },
-      { q: 'Behöver jag en förstudie?', a: 'Om webben ska hämta data från affärssystem, PIM eller lager: ja. En förstudie på några dagar ger ett realistiskt pris i stället för en gissning, och kostnaden dras ofta av om du sedan lägger hela projektet hos samma byrå.' },
-      { q: 'Vad skiljer Göteborgspriserna från Stockholm?', a: 'För likvärdig kompetens ligger Göteborg typiskt 15–25 procent lägre. Skillnaden beror mer på lokala lönenivåer och lägre omkostnader än på kvalitet – flera Göteborgsbyråer levererar till nationella kunder.' },
-      { q: 'Ska jag välja förvaltningsavtal eller löpande timmar?', a: 'Förvaltningsavtal ger snabbare svarstider och planerade uppdateringar, men bind inte upp fler timmar än du faktiskt använder. Har du få ändringar per år är löpande timmar billigare. Be om båda alternativen i offerten.' },
+      { q: 'Vad kostar en ny hemsida i Göteborg?', a: 'Använd prisexemplen ovan för att planera. Be om pris på just era sidmallar, integrationer och innehållsflytt samt ett separat pris för drift och förvaltning.' },
+      { q: 'Vad behöver byrån för att ge fast pris?', a: 'Beskriv vad en besökare ska kunna göra och vilka system webbplatsen ska prata med. Skicka en innehållsförteckning och ett exempel på data som ska flyttas.' },
+      { q: 'Hur kan vi jämföra två webbyråer i Göteborg?', a: 'Be båda visa ett projekt med liknande funktioner. Fråga vem som utvecklade lösningen, vem som förvaltar den i dag och hur kunden själv kan uppdatera innehållet.' },
+      { q: 'Kan vi behålla våra adresser vid ett byte?', a: 'Ja. Inventera adresser med trafik och länkar före lanseringen. Behåll dem där det går och skriv in test av permanenta omdirigeringar i beställningen.' },
     ],
   },
 
@@ -737,38 +769,22 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
   },
 
   'stockholm/ehandel': {
-    title: 'E-handelsbyrå Stockholm – jämför tre offerter | Updro',
-    metaDesc: 'E-handelsbyrå Stockholm: jämför offerter på e-handel i Stockholm från upp till tre granskade byråer. Kostnadsfritt och utan förpliktelser.',
-    h1: 'E-handelsbyrå Stockholm – e-handel Stockholm',
-    intro: 'Stockholm är navet för svensk e-handel, med de flesta större plattformspartner, betalleverantörer och logistikaktörer inom samma region. Det gör det enkelt att hitta byråer som redan byggt mot Shopify, Centra, Litium eller Woo och som kan koppla ihop butiken med affärssystem, PIM och lagerhantering – men det är också en marknad där prislappen sällan är den lägsta i landet.',
+    title: 'E-handelsbyrå i Stockholm – jämför byråer och priser',
+    h1: 'E-handelsbyrå i Stockholm',
+    metaDesc: 'Jämför e-handelsbyråer i Stockholm. Se vilka som bygger webbutiker, vad olika projekt kostar och vad du bör fråga om drift, integrationer och support.',
+    intro: 'Ta med antal produkter, affärssystem och vilken plattform ni använder i dag när ni ber om offert.',
     sections: [
-      {
-        heading: 'Prisnivå för e-handel i Stockholm',
-        paragraphs: [
-          'En butik på en standardplattform med anpassad design landar oftast på 100 000–400 000 kr, medan lösningar med integrationer mot affärssystem, komplexa prislistor eller B2B-flöden ligger klart högre. Löpande förvaltning och optimering prissätts vanligen som ett månadsåtagande i intervallet 10 000–40 000 kr.',
-          'Kostnaden styrs av antalet integrationer, sortimentets komplexitet och hur mycket produktdata som ska struktureras om. Migrering av gammal data är nästan alltid underskattad i offerter – be om att den posten specificeras.',
-        ],
-      },
-      {
-        heading: 'Vilka e-handelsbyråer finns i Stockholm',
-        paragraphs: [
-          'Här finns certifierade plattformspartner som arbetar djupt i en enda plattform, fullservicebyråer som även tar marknadsföring och konvertering, samt tekniska konsulthus specialiserade på integrationer och huvudlösa lösningar.',
-          'Plattformsvalet binder dig hårdare än byråvalet. Låt därför byrån motivera plattformen utifrån ditt sortiment och dina flöden, inte utifrån vilket partnerskap de själva har.',
-        ],
-      },
-      {
-        heading: 'Så skiljer sig Stockholm från övriga landet',
-        paragraphs: [
-          'Tillgången på specialister inom betalning, logistikintegration och konverteringsoptimering är störst här, vilket är avgörande när butiken passerat de första miljonerna i omsättning.',
-          'Priserna är samtidigt högst i landet. För en mindre butik med standardbehov kan en byrå utanför regionen ge samma resultat billigare – skillnaden gör sig framför allt gällande vid komplexa integrationer.',
-        ],
-      },
+      { heading: 'Shopify', paragraphs: ['Be byrån visa hur ert sortiment ser ut i en testbutik. Gå igenom vad som går att ändra i temat, vilka appar som krävs och vilka månadsavgifter som följer med. Testa en vanlig order och en retur tillsammans.'] },
+      { heading: 'WooCommerce', paragraphs: ['Har ni redan en WordPress-webbplats kan WooCommerce låta butik och innehåll dela samma redaktörsmiljö. Be om en plan för drift, säkerhetskopior och test av tillägg före uppdateringar.'] },
+      { heading: 'Magento och Adobe Commerce', paragraphs: ['Har ni flera butiker, separata prislistor eller företagskunder med egna avtal? Be om en demonstration med ert eget orderflöde. Jämför kostnaderna för licens, integrationer och löpande förvaltning innan ni väljer plattform.'] },
+      { heading: 'Vilken e-handelsbyrå i Stockholm passar vår butik?', paragraphs: ['Oxys bygger och förvaltar webbplatser och e-handel. Camido arbetar med WordPress och Wilson Creative kombinerar UX och utveckling. Be de team ni vill träffa visa en butik med samma prislistor, betalsätt eller lagersystem som ni använder. Fråga vem som tar ansvar om lagerstatus eller betalning slutar fungera under en kampanj. Be den som ska förvalta butiken delta i offertmötet.'] },
+      { heading: 'Vilken förvaltning kan vi avtala om med SLA?', paragraphs: ['Be om ett serviceavtal som skiljer mellan svarstid och tid till åtgärd. Skriv in kontaktväg, bemannade tider, pris för beredskap och hur en utebliven order skiljs från ett fel som stoppar alla köp.'] },
     ],
     faq: [
-      { q: 'Vad kostar en e-handelsbyrå i Stockholm?', a: 'En butik med anpassad design på standardplattform hamnar oftast på 100 000–400 000 kr, och löpande förvaltning på 10 000–40 000 kr i månaden. Integrationer mot affärssystem och lager är den enskilt största kostnadsdrivaren.' },
-      { q: 'Vilken plattform ska jag välja?', a: 'Shopify passar de flesta B2C-butiker med standardflöden, Centra och Litium är vanliga vid varumärkes- respektive B2B-handel, och WooCommerce fungerar för mindre sortiment. Utgå från dina integrationer och prislogik – de avgör mer än butikens utseende.' },
-      { q: 'Hur lång tid tar det att bygga en webbutik?', a: 'En standardbutik med anpassad design tar normalt sex till tolv veckor. Ska butiken kopplas mot affärssystem, PIM eller lager bör du räkna med betydligt längre tid, där mycket går åt till att strukturera produktdatan.' },
-      { q: 'Vad ingår i löpande förvaltning?', a: 'Vanligtvis uppdateringar, buggfixar, mindre förbättringar och support med avtalad svarstid. Kontrollera hur många timmar som ingår och om konverteringsarbete räknas in eller faktureras separat – det skiljer mycket mellan byråer.' },
+      { q: 'Kan en webbyrå i Stockholm bygga en e-handel?', a: 'Ja. Se byrålistan och be om ett exempel som använder samma betalsätt, frakt och lagersystem som ni. Be gärna om att få tala med butikens förvaltare.' },
+      { q: 'Vad blir butikens löpande kostnad?', a: 'Räkna med plattform eller drift, eventuella appar, support och avgifter vid försäljning. Be om en separat kalkyl för ett normalår och en månad med hög trafik.' },
+      { q: 'Vad behöver flyttas vid ett plattformsbyte?', a: 'Inventera produkter, bilder, kunder, orderhistorik och gamla webbadresser. Bestäm vad som ska följa med och gör testorder innan domänen flyttas.' },
+      { q: 'Hur jämför vi offerterna?', a: 'Ge alla byråer samma lista över integrationer och köpflöden. Jämför därefter vem som testar, vad lanseringen omfattar och vilken hjälp som ingår efteråt.' },
     ],
   },
 

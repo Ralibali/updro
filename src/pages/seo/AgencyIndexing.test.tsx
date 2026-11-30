@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import AgencyCityCategoryPage from './AgencyCityCategoryPage'
 import AgencyCityPage from './AgencyCityPage'
@@ -18,7 +18,7 @@ const routes = getAllStaticSeoRoutes()
 const noindex = new Set(routes.filter(route => route.noindex).map(route => route.path))
 
 describe('React directory indexability', () => {
-  it.each(['/byraer/stockholm', '/byraer/kategori/seo', '/byraer/stockholm/seo'])('keeps contextual links out of noindex pages on %s', path => {
+  it.each(['/byraer/stockholm', '/byraer/kategori/seo', '/byraer/stockholm/seo'])('limits links to sparse pages to the nearby service navigation on %s', path => {
     render(<MemoryRouter initialEntries={[path]}><Routes>
       <Route path="/byraer/:stad" element={<AgencyCityPage />} />
       <Route path="/byraer/kategori/:kategori" element={<AgencyCategoryPage />} />
@@ -26,7 +26,9 @@ describe('React directory indexability', () => {
     </Routes></MemoryRouter>)
     const links = screen.getAllByRole('link').map(link => link.getAttribute('href')!)
     expect(links.filter(link => /^\/byraer\//.test(link)).length).toBeGreaterThan(0)
-    expect(links.filter(link => noindex.has(link))).toEqual([])
+    const nearby = screen.queryByRole('navigation', { name: 'Samma tjänst i närliggande städer' })
+    const allowed = nearby ? within(nearby).getAllByRole('link').map(link => link.getAttribute('href')) : []
+    expect(links.filter(link => noindex.has(link) && !allowed.includes(link))).toEqual([])
   })
   it('uses the same SEO heading, description and buying advice before and after React renders', () => {
     const path = '/byraer/kategori/seo'

@@ -1,3 +1,4 @@
+import { canonicalInternalHref } from '@/lib/seoRedirects'
 import CategoryAgencies from '@/components/shared/CategoryAgencies'
 import { useEffect } from 'react'
 import { renderMarkdown } from '@/lib/renderMarkdown'
@@ -80,7 +81,7 @@ const PillarPage = ({ enrichment }: EditorialProps) => {
           <h2 className="font-display text-2xl font-bold mb-6">Utforska mer om {page.categoryName.toLowerCase()}</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {page.subPages.map(sub => (
-              <Link key={sub.slug} to={`/${page.categorySlug}/${sub.slug}`}
+              <Link key={sub.slug} to={canonicalInternalHref(`/${page.categorySlug}/${sub.slug}`)}
                 className="bg-card border rounded-xl p-5 hover:border-primary/30 hover:shadow-md transition-all group">
                 <h3 className="font-display font-semibold group-hover:text-primary transition-colors">{sub.h1}</h3>
                 <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{sub.metaDesc}</p>

@@ -12,7 +12,7 @@ import { ThemeProvider } from "next-themes";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import CookieConsent from "@/components/CookieConsent";
 import { COMPARISON_SLUGS } from "./lib/seoComparisonSlugs";
-import { LEGACY_REDIRECTS, resolveLegacyRedirect } from "./lib/seoRedirects";
+import { canonicalPagePath } from "./lib/seoRedirects";
 
 import Index from "./pages/Index";
 
@@ -47,13 +47,11 @@ const MetodPage = lazy(() => import("./pages/MetodPage"));
 const AdminContentPlanner = lazy(() => import("./pages/admin/AdminContentPlanner"));
 const PriceGuidePage = lazy(() => import("./pages/PriceGuidePage"));
 
-// Generic client-side redirect for legacy aliases. The mapping itself lives in
-// src/lib/seoRedirects.ts (single source of truth, mirrored in public/_redirects).
-const LegacyAliasRedirect = () => {
-  const location = useLocation();
-  return <Navigate to={`${resolveLegacyRedirect(location.pathname) ?? '/'}${location.search}${location.hash}`} replace />;
-};
-
+function CanonicalRoutes({ children }: { children: React.ReactNode }) {
+  const location = useLocation()
+  const target = canonicalPagePath(location.pathname)
+  return target ? <Navigate to={{ pathname: target, search: location.search, hash: location.hash }} replace /> : <>{children}</>
+}
 
 const PillarPage = lazy(() => import("./components/seo/PillarPage"));
 const SubPage = lazy(() => import("./components/seo/SubPage"));
@@ -70,7 +68,6 @@ const AgencyCityCategoryPage = lazy(() => import("./pages/seo/AgencyCityCategory
 const AgencyCategoryPage = lazy(() => import("./pages/seo/AgencyCategoryPage"));
 const ServicePage = lazy(() => import("./pages/seo/ServicePage"));
 const HittaWebbbyraPage = lazy(() => import("./pages/seo/SEOLandingPages").then(m => ({ default: m.HittaWebbbyraPage })));
-const HittaSeoByraPage = lazy(() => import("./pages/seo/SEOLandingPages").then(m => ({ default: m.HittaSeoByraPage })));
 const HittaDigitalByraPage = lazy(() => import("./pages/seo/SEOLandingPages").then(m => ({ default: m.HittaDigitalByraPage })));
 const HjalpMedHemsidaPage = lazy(() => import("./pages/seo/HjalpMedHemsidaPage"));
 const PartnaAlternativPage = lazy(() => import("./pages/seo/PartnaAlternativPage"));
@@ -120,7 +117,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider><Toaster /><Sonner /><BrowserRouter><AuthProvider><MotionConfig reducedMotion="user">
       <a href="#main-content" className="skip-link">Hoppa till innehåll</a><PageTracker /><RouteSeoGuard />
-      <Suspense fallback={<PageLoader />}><div id="main-content"><Routes>
+      <Suspense fallback={<PageLoader />}><div id="main-content"><CanonicalRoutes><Routes>
         <Route path="/ai-synlighet" element={<AiVisibilityPage />} />
         <Route path="/lokal-synlighet" element={<LocalVisibilityPage />} />
         <Route path="/" element={<Index />} />
@@ -145,17 +142,11 @@ const App = () => (
         <Route path="/aterstall-losenord" element={<PlaceholderPage title="Återställ lösenord" />} />
         <Route path="/sitemap" element={<SitemapPage />} />
         <Route path="/landing" element={<LandingPage />} />
-        {/* /landing/byra redirecteras till /for-byraer via LEGACY_REDIRECTS nedan */}
         <Route path="/for-byraer" element={<SupplierLandingPage />} />
         <Route path="/jamfor-offerter" element={<AdsLandingPage />} />
-        {/* Legacy-alias redirects – källa till sanning: src/lib/seoRedirects.ts */}
-        {LEGACY_REDIRECTS.map(redirect => <Route key={redirect.from} path={redirect.from} element={<Navigate to={redirect.to} replace />} />)}
-        <Route path="/guider/:slug" element={<LegacyAliasRedirect />} />
-        <Route path="/kunskapsbank/:artikel" element={<LegacyAliasRedirect />} />
         <Route path="/redaktionell-policy" element={<EditorialPolicyPage />} />
         <Route path="/metod" element={<MetodPage />} />
         <Route path="/hitta-webbyra" element={<HittaWebbbyraPage />} />
-        <Route path="/hitta-seo-byra" element={<HittaSeoByraPage />} />
         <Route path="/hitta-digital-byra" element={<HittaDigitalByraPage />} />
         <Route path="/hjalp-med-hemsida" element={<HjalpMedHemsidaPage />} />
         <Route path="/partna-alternativ" element={<PartnaAlternativPage />} />
@@ -166,7 +157,6 @@ const App = () => (
         <Route path="/verktyg" element={<ToolsIndex />} />
         <Route path="/verktyg/:slug" element={<ToolPage />} />
         <Route path="/stader" element={<CitiesIndex />} />
-        <Route path="/stader/:city" element={<LegacyAliasRedirect />} />
         <Route path="/jamfor" element={<ComparisonsIndex />} />
         <Route path="/byraer/kategori/:kategori" element={<AgencyCategoryPage />} />
         <Route path="/byraer/:stad/:kategori" element={<AgencyCityCategoryPage />} />
@@ -199,7 +189,7 @@ const App = () => (
         <Route path="/:category" element={<PillarPage />} />
         <Route path="/:category/:sub" element={<SubPage />} />
         <Route path="*" element={<NotFound />} />
-      </Routes></div></Suspense><CookieConsent />
+      </Routes></CanonicalRoutes></div></Suspense><CookieConsent />
     </MotionConfig></AuthProvider></BrowserRouter></TooltipProvider>
   </QueryClientProvider></ThemeProvider>
 );

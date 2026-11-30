@@ -4,7 +4,7 @@ import { SEO_PAGES } from './seoData'
 import { ARTICLES } from './seoArticles'
 import { COMPARISON_PAGES } from './seoComparisons'
 import { mergeDeep } from './seoDeepEnrichment'
-import { LEGACY_REDIRECTS, renderLegacyRedirectHtml } from './seoRedirects'
+import { LEGACY_REDIRECTS, resolveLegacyRedirect, renderLegacyRedirectHtml } from './seoRedirects'
 
 const routes = getAllStaticSeoRoutes()
 const byPath = new Map(routes.map(route => [route.path, route]))
@@ -22,8 +22,10 @@ const internalLinks = rendered.flatMap(({ path, html }) =>
 )
 
 describe('production static link graph', () => {
-  it('has no links to noindex pages, including enriched content, navigation and footers', () => {
-    expect(internalLinks.filter(link => noindex.has(link.to))).toEqual([])
+  it('links to sparse pages only from the three neighbouring directories for the same service', () => {
+    const nearby = new Set(routes.flatMap(route => (route.nearbyLinks || []).map(link => route.path + '>' + link.href)))
+    expect(internalLinks.filter(link => noindex.has(link.to) && !nearby.has(link.from + '>' + link.to))).toEqual([])
+    expect(internalLinks.filter(link => resolveLegacyRedirect(link.to))).toEqual([])
   })
   it('gives every indexable page an inbound link', () => {
     const linked = new Set(internalLinks.filter(link => link.from !== link.to).map(link => link.to))
@@ -50,7 +52,7 @@ describe('complete production content', () => {
     ...COMPARISON_PAGES.map(page => ({ path: `/${page.slug}`, page, enrich: !page.reviewedAt })),
   ]
   it('preserves all React sections and FAQ, including questions after the fifth', () => {
-    for (const { path, page, enrich } of sources) {
+    for (const { path, page, enrich } of sources.filter(source => !resolveLegacyRedirect(source.path))) {
       const expected = { sections: [...page.sections], faq: [...page.faq] }
       if (enrich) mergeDeep(expected, path)
       expect(byPath.get(path)?.sections, path).toEqual(expected.sections)
