@@ -4,6 +4,7 @@
  * Consumed by:
  * - `src/App.tsx` – client-side `<Navigate replace>` routes, including prefixes.
  * - `build/prerender.ts` – static redirects for the exact legacy paths.
+ * - `vercel.ts` – HTTP redirects for Vercel deployments.
  * - `public/_redirects` – static hosting rules. NOTE: verified 2026-08-29
  *   that the current host does NOT execute `_redirects`; the file is kept in
  *   sync with this module as documentation/config for a future host that

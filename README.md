@@ -52,7 +52,7 @@ GitHub Actions kör samma kontroller automatiskt vid push och pull request mot `
 
 Stad- och tjänstesidor visar offentliga Updro-profiler och redaktionellt listade företag med källänk. Minst tre olika lokala byråer krävs för att en sådan sida ska ingå i sitemapen. Om katalogen inte kan läsas avbryts produktionsbygget före publicering.
 
-Omdirigeringarna finns i `src/lib/seoRedirects.ts`. Vites förhandsvisning och `public/_redirects` på värdar som stöder den ger HTTP 301. På en CDN med stöd för Workers kan `edge/canonical-redirects.ts` kopplas till rutten `updro.se/*` framför befintlig origin. Enbart en Git-push aktiverar ingen sådan CDN-regel. Den statiska leveransen innehåller också HTML-omdirigeringar för gamla adresser.
+Omdirigeringarna i `src/lib/seoRedirects.ts` används av Vites förhandsvisning och Vercels `vercel.ts` för att svara med HTTP 301. Statiska värdar med stöd för `_redirects` använder filen från bygget. På en CDN med stöd för Workers kan `edge/canonical-redirects.ts` kopplas till rutten `updro.se/*` framför befintlig origin. Den statiska leveransen innehåller också HTML-omdirigeringar för gamla adresser.
 
 Privata sidor under `/admin`, `/dashboard`, registrering, inloggning och lösenordsåterställning får `noindex`.
 
