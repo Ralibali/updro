@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import * as Dialog from '@radix-ui/react-dialog'
 import { Link } from 'react-router-dom'
 import { Menu, X, Sparkles, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -20,26 +21,18 @@ const Navbar = ({ projectHref = '/publicera' }: { projectHref?: string }) => {
   const initials = (profile?.full_name || 'U').slice(0, 2).toUpperCase()
 
   useEffect(() => {
-    document.body.classList.toggle('overflow-hidden', mobileOpen)
-    return () => document.body.classList.remove('overflow-hidden')
-  }, [mobileOpen])
-
-  useEffect(() => {
     if (!mobileOpen) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMobileOpen(false)
-        document.querySelector<HTMLButtonElement>('[aria-controls="mobile-menu"]')?.focus()
-      }
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    const closeOnDesktop = () => { if (desktop.matches) setMobileOpen(false) }
+    closeOnDesktop()
+    desktop.addEventListener('change', closeOnDesktop)
+    return () => desktop.removeEventListener('change', closeOnDesktop)
   }, [mobileOpen])
 
   const closeMobile = () => setMobileOpen(false)
 
   return (
-    <>
+    <Dialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
       <header className="updro-site-nav sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
         <div className="container flex min-h-16 items-center justify-between gap-3 py-2">
           <Logo />
@@ -110,73 +103,78 @@ const Navbar = ({ projectHref = '/publicera' }: { projectHref?: string }) => {
             )}
           </div>
 
-          <button
-            type="button"
-            className="lg:hidden min-h-12 min-w-12 inline-flex items-center justify-center rounded-xl text-foreground relative z-[60] active:bg-muted"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label={mobileOpen ? 'Stäng meny' : 'Öppna meny'}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-menu"
-          >
-            {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
+          <div className="flex items-center gap-1 lg:hidden">
+            <Button asChild variant="ghost" size="sm" className="min-h-11">
+              <Link to={isAuthenticated ? dashboardLink : '/logga-in'}>{isAuthenticated ? 'Min arbetsyta' : 'Logga in'}</Link>
+            </Button>
+            <Dialog.Trigger asChild>
+              <button type="button" aria-label="Öppna meny" className="flex h-12 w-12 items-center justify-center rounded-xl hover:bg-muted">
+                <Menu className="h-6 w-6" aria-hidden="true" />
+              </button>
+            </Dialog.Trigger>
+          </div>
         </div>
       </header>
 
-      {mobileOpen && (
-        <div id="mobile-menu" className="lg:hidden fixed inset-x-0 top-16 bottom-0 z-[9999] bg-background overflow-y-auto overscroll-contain border-t">
-          <nav className="flex flex-col p-4 gap-2 pb-[calc(2rem+env(safe-area-inset-bottom))]" aria-label="Mobilnavigation">
-            <Link to="/byraer" className="min-h-12 flex items-center rounded-xl px-3 text-lg font-medium text-foreground active:bg-muted" onClick={closeMobile}>
-              Hitta byrå
-            </Link>
-            <Link to="/for-byraer" className="min-h-12 flex items-center rounded-xl px-3 text-lg font-medium text-foreground active:bg-muted" onClick={closeMobile}>
-              För byråer
-            </Link>
-            <Link to="/om-oss" className="min-h-12 flex items-center rounded-xl px-3 text-lg font-medium text-foreground active:bg-muted" onClick={closeMobile}>
-              Om Updro
-            </Link>
-
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mt-5 px-3">Kategorier</p>
-            <div className="grid grid-cols-1 gap-1">
-              {categoryLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  to={link.href}
-                  className="min-h-11 flex items-center rounded-xl px-3 text-base text-foreground active:bg-muted"
-                  onClick={closeMobile}
-                >
-                  {link.label}
-                </Link>
-              ))}
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-[9998] bg-background" />
+        <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-[9999] flex flex-col bg-background text-foreground">
+          <div className="border-b">
+            <div className="container flex min-h-16 items-center justify-between">
+              <Dialog.Title className="font-display text-xl font-semibold">Meny</Dialog.Title>
+              <Dialog.Close asChild>
+                <button type="button" aria-label="Stäng meny" className="flex h-12 w-12 items-center justify-center rounded-xl hover:bg-muted">
+                  <X className="h-6 w-6" aria-hidden="true" />
+                </button>
+              </Dialog.Close>
             </div>
-
-            <div className="border-t pt-4 mt-4 flex flex-col gap-3">
-              <div className="flex items-center justify-between px-3 min-h-12">
-                <span className="text-sm text-muted-foreground">Tema</span>
-                <ThemeToggle />
-              </div>
-              {isAuthenticated ? (
-                <>
-                  <Button asChild variant="outline" className="w-full min-h-12 rounded-xl">
+          </div>
+          <nav aria-label="Mobilnavigation" className="overflow-y-auto overscroll-contain pb-[calc(2rem+env(safe-area-inset-bottom))]">
+            <div className="container">
+              <div className="grid gap-2 border-b py-4">
+                {isAuthenticated ? (
+                  <Button asChild className="min-h-12 rounded-xl">
                     <Link to={dashboardLink} onClick={closeMobile}>Min arbetsyta</Link>
                   </Button>
-                  <Button variant="ghost" className="w-full min-h-12 rounded-xl text-destructive" onClick={() => { signOut(); closeMobile() }}>Logga ut</Button>
-                </>
-              ) : (
-                <>
-                  <Button asChild variant="outline" className="w-full min-h-12 rounded-xl">
-                    <Link to="/logga-in" onClick={closeMobile}>Logga in</Link>
-                  </Button>
-                  <Button asChild className="w-full min-h-12 rounded-xl bg-blue-700 hover:bg-blue-800 text-white">
-                    <Link to={projectHref} onClick={closeMobile}>Beskriv ditt projekt</Link>
-                  </Button>
-                </>
-              )}
+                ) : (
+                  <>
+                    <Button asChild className="min-h-12 rounded-xl bg-blue-700 text-white hover:bg-blue-800">
+                      <Link to={projectHref} onClick={closeMobile}>Beskriv ditt projekt</Link>
+                    </Button>
+                    <Button asChild variant="outline" className="min-h-12 rounded-xl">
+                      <Link to="/logga-in" onClick={closeMobile}>Logga in</Link>
+                    </Button>
+                  </>
+                )}
+              </div>
+              <div className="grid gap-1 py-3">
+                <Link to="/byraer" className="flex min-h-12 items-center rounded-lg px-2 font-medium hover:bg-muted" onClick={closeMobile}>Hitta byrå</Link>
+                <details className="group">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between rounded-lg px-2 font-medium hover:bg-muted [&::-webkit-details-marker]:hidden">
+                    Kategorier <ChevronDown className="h-4 w-4 group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <div className="ml-2 grid border-l pl-3 sm:grid-cols-2">
+                    {categoryLinks.map(link => (
+                      <Link key={link.href} to={link.href} onClick={closeMobile} className="flex min-h-11 items-center rounded-lg px-2 text-sm hover:bg-muted">
+                        {link.label}
+                      </Link>
+                    ))}
+                  </div>
+                </details>
+                <Link to="/for-byraer" className="flex min-h-12 items-center rounded-lg px-2 font-medium hover:bg-muted" onClick={closeMobile}>För byråer</Link>
+                <Link to="/om-oss" className="flex min-h-12 items-center rounded-lg px-2 font-medium hover:bg-muted" onClick={closeMobile}>Om Updro</Link>
+              </div>
+              <div className="border-t py-3">
+                <div className="flex min-h-12 items-center justify-between pl-2 text-sm text-muted-foreground">
+                  Tema <ThemeToggle />
+                </div>
+                {isAuthenticated && <Button variant="ghost" className="min-h-12 text-destructive" onClick={() => { void signOut(); closeMobile() }}>Logga ut</Button>}
+              </div>
             </div>
           </nav>
-        </div>
-      )}
-    </>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }
 

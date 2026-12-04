@@ -5,6 +5,8 @@ export interface DirectoryAgency {
   id: string
   slug: string | null
   bio: string | null
+  logo_url?: string | null
+  services?: string[] | null
   categories: string[] | null
   avg_rating: number | null
   review_count: number | null

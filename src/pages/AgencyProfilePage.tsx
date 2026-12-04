@@ -1,13 +1,12 @@
-import { categoryLabel } from '@/lib/constants'
+import { CATEGORY_STYLES, categoryLabel, resolveCategory } from '@/lib/constants'
 import { useEffect, useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { supabase } from '@/integrations/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { CATEGORY_STYLES } from '@/lib/constants'
-import { Star, MapPin, CheckCircle, Globe, ArrowRight, Building2, FolderOpen, ExternalLink, CalendarDays } from 'lucide-react'
+import { Star, MapPin, CheckCircle, Globe, ArrowLeft, ArrowRight, Building2, FolderOpen, ExternalLink, CalendarDays } from 'lucide-react'
 import { timeAgo } from '@/lib/dateUtils'
 import RatingDisplay from '@/components/shared/RatingDisplay'
 import VerificationChecklist from '@/components/shared/VerificationChecklist'
@@ -19,6 +18,8 @@ import NotFound from '@/pages/NotFound'
 
 const AgencyProfilePage = () => {
   const { slug } = useParams()
+  const { state } = useLocation()
+  const directoryParams = new URLSearchParams(typeof state?.directorySearch === 'string' ? state.directorySearch : '')
   const [agency, setAgency] = useState<any>(null)
   const [profile, setProfile] = useState<any>(null)
   const [error, setError] = useState(false)
@@ -99,6 +100,9 @@ const AgencyProfilePage = () => {
   if (!agency) return <NotFound />
 
   const services = [...new Set<string>([...(agency.categories || []).map(categoryLabel), ...(agency.services || [])])]
+  const selectedService = resolveCategory(directoryParams.get('kategori'))
+  const leadCategory = selectedService && services.some(service => resolveCategory(service) === selectedService)
+    ? selectedService : agency.categories?.[0] || agency.services?.[0]
   const stats = [
     ...(agency.review_count > 0 && agency.avg_rating > 0 ? [{ label: 'Betyg', value: `${Number(agency.avg_rating).toFixed(1)} / 5` }, { label: 'Omdömen', value: agency.review_count }] : []),
     ...(agency.completed_projects > 0 ? [{ label: 'Uppdrag via Updro', value: agency.completed_projects }] : []),
@@ -109,8 +113,13 @@ const AgencyProfilePage = () => {
     <div className="updro-content-page min-h-screen flex flex-col">
       <Navbar />
       <main className="flex-1">
-        {/* Cover */}
-        <div className="h-20 bg-primary" />
+        <div className="border-b bg-surface-alt">
+          <div className="container py-1">
+            <Link to={{ pathname: '/byraer', search: directoryParams.toString() }} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Till byråkatalogen
+            </Link>
+          </div>
+        </div>
 
         <div className="container pt-5 mb-16">
           {/* Header */}
@@ -141,9 +150,9 @@ const AgencyProfilePage = () => {
                 />
             </div>
             <div className="col-span-2 flex flex-wrap gap-2 lg:col-span-1">
-              <Button className="min-h-11 bg-accent hover:bg-brand-mint-hover text-accent-foreground rounded-xl" asChild><Link to={`/publicera?kategori=${(agency.categories || [])[0] || ''}`}>
-                  Skicka förfrågan <ArrowRight className="ml-2 h-4 w-4" />
-                </Link></Button>
+              <Button className="min-h-11 rounded-xl" asChild>
+                <Link to={seoLeadPath(leadCategory)}>Jämför offerter <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+              </Button>
               {agency.website_url && (
                 <Button variant="outline" className="min-h-11 rounded-xl" asChild><a href={agency.website_url} target="_blank" rel="noopener noreferrer"><Globe className="mr-1 h-4 w-4" /> Hemsida</a></Button>
               )}

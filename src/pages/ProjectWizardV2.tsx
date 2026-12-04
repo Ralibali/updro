@@ -1,4 +1,3 @@
-import { categoryLabel } from '@/lib/constants'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Building2, Check, CheckCircle2, History, Loader2, Sparkles, User, Wand2, Code2, Search, ShoppingCart, Megaphone, Palette, Smartphone, Monitor, Camera, ChartNoAxesCombined, Bot, Wrench, Globe, PenTool, Newspaper, Rocket, Target, type LucideIcon } from 'lucide-react'
@@ -23,7 +22,7 @@ import { readBrowserStorage, writeBrowserStorage } from '@/lib/browserStorage'
 import { clearProjectDraft, readProjectDraft, saveProjectDraft } from '@/lib/projectDrafts'
 import { descriptionHelpMessage, PROJECT_DESCRIPTION_EXAMPLE, resolveWizardCategory } from '@/lib/wizardPrefill'
 import type { Json } from '@/integrations/supabase/types'
-import { BUDGET_OPTIONS, CATEGORIES, START_TIME_OPTIONS } from '@/lib/constants'
+import { BUDGET_OPTIONS, CATEGORIES, START_TIME_OPTIONS, categoryLabel, resolveCategory } from '@/lib/constants'
 import type { BudgetRange, Category, StartTime } from '@/types'
 
 const inferTitle = (description: string) => {
@@ -192,6 +191,11 @@ const ProjectWizardV2 = () => {
     }
   }
 
+  const chooseCategory = (category: Category | '') => {
+    setForm(previous => ({ ...previous, category }))
+    if (category) trackCategorySelected(category)
+  }
+
   const goToDetails = () => {
     if (!descriptionReady) {
       toast.error(`Skriv minst ${10 - descriptionLength} tecken till.`)
@@ -347,7 +351,7 @@ const ProjectWizardV2 = () => {
   return (
     <div className="updro-content-page min-h-screen flex flex-col">
       <Navbar />
-      <main className="flex-1 bg-surface-alt py-10 md:py-14 px-4">
+      <main className="flex-1 bg-surface-alt px-4 py-5 sm:py-10 md:py-14">
         <div className={step <= totalSteps ? 'mx-auto grid max-w-5xl gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12' : 'max-w-2xl mx-auto'}>
           <div className="min-w-0 rounded-xl border bg-card p-5 sm:p-8">
           {step <= totalSteps && (
@@ -356,7 +360,7 @@ const ProjectWizardV2 = () => {
                 <span>Steg {step} av {totalSteps}</span>
                 <span>Gratis · ingen bindning</span>
               </div>
-              <Progress aria-label="Steg i publiceringen" value={(step / totalSteps) * 100} className="mb-8 h-2" />
+              <Progress aria-label="Steg i publiceringen" value={(step / totalSteps) * 100} className="mb-5 h-2 sm:mb-8" />
             </>
           )}
 
@@ -381,7 +385,8 @@ const ProjectWizardV2 = () => {
                   onChange={event => setForm(previous => ({ ...previous, description: event.target.value }))}
                   placeholder={PROJECT_DESCRIPTION_EXAMPLE}
                   maxLength={5000}
-                  className="rounded-xl mt-1 min-h-[180px]"
+                  required
+                  className="mt-1 min-h-28 rounded-xl sm:min-h-[180px]"
                   aria-describedby="project-description-help"
                   aria-invalid={descriptionLength > 0 && !descriptionReady}
                 />
@@ -389,18 +394,27 @@ const ProjectWizardV2 = () => {
               </div>
               <div>
                 <Label htmlFor="project-title">Rubrik (valfritt)</Label>
-                <Input id="project-title" value={form.title} onChange={event => setForm(previous => ({ ...previous, title: event.target.value }))} placeholder="Skapas automatiskt om du lämnar tomt" maxLength={100} className="rounded-xl mt-1" />
+                <Input id="project-title" value={form.title} onChange={event => setForm(previous => ({ ...previous, title: event.target.value }))} placeholder="Skapas automatiskt" maxLength={100} className="rounded-xl mt-1" />
               </div>
               <div>
-                <Label>Kategori *</Label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2">
-                  {CATEGORIES.map(category => (
-                    <button key={category} type="button" aria-pressed={form.category === category} onClick={() => { setForm(previous => ({ ...previous, category })); trackCategorySelected(category) }} className={`relative flex flex-col items-center gap-1.5 min-h-11 min-w-11 p-3 rounded-xl border text-sm font-medium transition-colors ${form.category === category ? 'border-primary bg-primary/5 text-primary ring-1 ring-primary' : 'border-border hover:border-primary/40'}`}>
-                      {(() => { const Icon = CATEGORY_ICON_COMPONENTS[category] || Code2; return <Icon className="h-6 w-6" aria-hidden="true" /> })()}
-                      <span className="text-xs text-center">{categoryLabel(category)}</span>
-                      {form.category === category && <Check className="absolute right-2 top-2 h-3.5 w-3.5" aria-hidden="true" />}
-                    </button>
-                  ))}
+                <Label id="project-category-label" htmlFor="project-category">Kategori *</Label>
+                <select id="project-category" required value={form.category} onChange={event => chooseCategory(resolveCategory(event.target.value))}
+                  className="updro-select mt-1 block h-12 w-full rounded-xl border border-input bg-card pl-3 pr-10 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:hidden">
+                  <option value="" disabled>Välj en tjänst</option>
+                  {CATEGORIES.map(category => <option key={category} value={category}>{categoryLabel(category)}</option>)}
+                </select>
+                <div role="group" aria-labelledby="project-category-label" className="mt-2 hidden gap-2 sm:grid sm:grid-cols-4">
+                  {CATEGORIES.map(category => {
+                    const Icon = CATEGORY_ICON_COMPONENTS[category]
+                    return (
+                      <button key={category} type="button" aria-pressed={form.category === category} onClick={() => chooseCategory(category)}
+                        className={`relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1.5 py-2 text-sm font-medium transition-colors ${form.category === category ? 'border-primary bg-primary/5 text-primary ring-1 ring-primary' : 'border-border hover:border-primary/40'}`}>
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                        <span className="text-center text-xs">{categoryLabel(category)}</span>
+                        {form.category === category && <Check className="absolute right-2 top-2 h-3.5 w-3.5" aria-hidden="true" />}
+                      </button>
+                    )
+                  })}
                 </div>
               </div>
               <div>
@@ -571,7 +585,12 @@ const ProjectWizardV2 = () => {
 const DescriptionHelp = ({ length }: { length: number }) => {
   const message = descriptionHelpMessage(length)
   const tone = length >= 40 ? 'text-primary' : 'text-muted-foreground'
-  return <p id="project-description-help" className={`text-xs mt-1 ${tone}`}>{message} · {length}/5000</p>
+  return (
+    <p id="project-description-help" className={`mt-1 flex flex-wrap justify-between gap-x-2 text-xs ${tone}`}>
+      <span className={length === 0 ? 'sr-only' : undefined}>{message}</span>
+      <span className="ml-auto text-muted-foreground">{length}/5000</span>
+    </p>
+  )
 }
 
 const ChoiceGrid = ({ label, options, value, onSelect, twoColumns = false }: { label: string; options: readonly { value: string; label: string }[]; value: string; onSelect: (value: string) => void; twoColumns?: boolean }) => (

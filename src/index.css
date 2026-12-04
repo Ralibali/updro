@@ -298,8 +298,9 @@
   .updro-auth-aside > p { @apply mt-5 text-base leading-relaxed text-muted-foreground; }
   .updro-auth-panel { @apply mx-auto w-full max-w-lg rounded-xl border bg-card p-6 shadow-sm md:p-9; }
   .updro-auth-panel h1 { @apply text-3xl font-medium; }
-  .updro-directory-card { @apply h-full border bg-card p-6 transition-colors group-hover:border-primary/50; border-radius: var(--radius); }
-  .updro-directory-filters { @apply flex flex-wrap gap-3 rounded-xl border bg-card p-5; }
+  .updro-directory-card {
+    @apply flex h-full flex-col rounded-xl border bg-card p-5 transition-colors hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
+  }
   .updro-dashboard-heading { @apply mb-8 flex flex-wrap items-start justify-between gap-4; }
   .updro-dashboard-heading p { @apply text-base text-muted-foreground; }
   .updro-dashboard-heading h1 { @apply mt-2; }
