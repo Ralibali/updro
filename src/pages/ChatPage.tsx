@@ -275,7 +275,8 @@ const ChatPage = () => {
                   }}
                   onKeyDown={handleKeyDown}
                   aria-label="Ditt meddelande"
-                  placeholder="Skriv ett meddelande… (Skift + Enter för ny rad)"
+                  aria-describedby="chat-compose-hint"
+                  placeholder="Skriv meddelande…"
                   rows={1}
                   className="rounded-[22px] min-h-[44px] max-h-40 resize-none"
                   disabled={sending}
@@ -284,6 +285,7 @@ const ChatPage = () => {
                   {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                 </Button>
               </div>
+              <p id="chat-compose-hint" className="sr-only md:not-sr-only md:mt-2 md:text-xs md:text-muted-foreground">Enter skickar · Skift + Enter ger en ny rad</p>
               {remaining < 500 && <p className="mt-1 text-xs text-muted-foreground" aria-live="polite">{numWord(remaining)} tecken kvar</p>}
             </div>
           </>
