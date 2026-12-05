@@ -10,6 +10,7 @@ import {
   type StaticSeoRoute,
 } from './seoStatic'
 import { FOOTER_CITY_LINKS, FOOTER_COLUMNS, FOOTER_LEGAL_LINKS } from './footerLinks'
+import { STRIPE_PRODUCTS, TRIAL_LEADS } from './constants'
 import { HOME_H1, HOME_TITLE } from './homeSeo'
 
 const TEMPLATE = `<!doctype html>
@@ -39,6 +40,17 @@ const internalLinks = (html: string) => countMatches(html, /<a\s[^>]*href="\/(?!
 const render = (path: string) => renderStaticHtml(TEMPLATE, route(path))
 
 describe('substantive crawlable content', () => {
+  it('renders the agency prices, trial and break-even point in the public price page', () => {
+    const html = render('/priser').replace(/\u00a0/g, ' ')
+    const { lead, monthly } = STRIPE_PRODUCTS
+    expect(html).toContain(`${lead.price} kr per uppdrag`)
+    expect(html).toContain(`${monthly.price.toLocaleString('sv-SE').replace(/\u00a0/g, ' ')} kr i månaden`)
+    expect(html).toContain(`${TRIAL_LEADS} lead-krediter`)
+    expect(html).toContain(`${Math.floor(monthly.price / lead.price) + 1} betalda upplåsningar`)
+    expect(html).toContain('Byråpriserna är exklusive moms')
+    expect(html).toContain('href="/registrera/byra"')
+  })
+
   it('renders the reviewed SEO buying guide and source before JavaScript runs', () => {
     const html = render('/basta-seo-byran')
     expect(html).toContain('Sex frågor som gör offerterna jämförbara')

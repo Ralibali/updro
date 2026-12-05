@@ -1,4 +1,5 @@
 import { uxBuyerQuestion, categoryAdvice, categoryAgencyLabel, categoryMeta } from './agencyCategoryCopy'
+import { pricingHeading, pricingIntro, pricingQuestions, pricingTitle } from './publicPricing'
 import { isPrivateRoute } from './privateSeo'
 import { getOgImage } from './seoHelpers'
 import { completeMetaDescription } from './metaDescription'
@@ -81,7 +82,17 @@ const baseRoutes = (): StaticSeoRoute[] => [
   { path: '/publicera', title: 'Publicera uppdrag – få offerter från digitala byråer | Updro', description: 'Beskriv ditt digitala projekt gratis. Briefen granskas och högst tre relevanta byråer kan lämna offert.', h1: 'Beskriv ditt uppdrag och jämför offerter', priority: 0.9, changefreq: 'weekly' },
   { path: '/publicera/webbutveckling', title: 'Publicera webbutvecklingsuppdrag – jämför webbyråer | Updro', description: 'Beskriv webbutvecklingsuppdraget gratis. Briefen granskas och högst tre relevanta webbyråer kan lämna offert.', h1: 'Publicera ett webbuppdrag och jämför byråer', priority: 0.9, changefreq: 'weekly' },
   { path: '/byraer', title: 'Hitta digitala byråer i Sverige | Updro', description: 'Jämför webbyråer, SEO-byråer, e-handelsbyråer och digitala specialister i Sverige.', h1: 'Hitta rätt digital byrå', priority: 0.9, changefreq: 'weekly' },
-  { path: '/priser', title: 'Priser för byråer – pay per lead eller månadskort | Updro', description: 'Se Updros transparenta priser för byråer och prisnivåer för digitala tjänster innan du jämför offerter.', h1: 'Priser för byråer och digitala tjänster', priority: 0.8, changefreq: 'weekly' },
+  {
+    path: '/priser',
+    title: pricingTitle,
+    description: pricingIntro,
+    h1: pricingHeading,
+    priority: 0.8,
+    changefreq: 'weekly',
+    faq: pricingQuestions,
+    cta: { label: 'Skapa byråkonto', href: '/registrera/byra' },
+    links: [{ label: 'Beskriv ett projekt gratis', href: '/publicera' }],
+  },
   {
     path: '/for-byraer',
     title: 'Få fler kunder som webbyrå – digitala leads utan provision | Updro',

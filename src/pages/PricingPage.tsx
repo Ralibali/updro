@@ -4,6 +4,7 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { Button } from '@/components/ui/button'
 import { STRIPE_PRODUCTS, TRIAL_LEADS, TRIAL_DAYS } from '@/lib/constants'
+import { monthlyComparison, pricingHeading, pricingIntro, pricingQuestions, pricingTitle } from '@/lib/publicPricing'
 import { PRICE_GUIDES } from '@/lib/priceGuideData'
 import { Check, Gift, ArrowRight, RotateCcw, Eye, UsersRound, HandCoins } from 'lucide-react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
@@ -44,17 +45,14 @@ const supplierPlans = [
   },
 ]
 
-/** Antal leads per månad där månadskortet blir billigare än pay per lead. */
-const MONTHLY_BREAK_EVEN_LEADS = Math.floor(STRIPE_PRODUCTS.monthly.price / STRIPE_PRODUCTS.lead.price) + 1
-
 const PricingPage = () => {
   const [allGuides, setAllGuides] = useState(false)
   const [tab, setTab] = useState<'supplier' | 'buyer'>('supplier')
 
   useEffect(() => {
     setSEOMeta({
-      title: 'Priser – Updro | Pay per lead eller månadskort',
-      description: `Updro kostar ${STRIPE_PRODUCTS.lead.price} kr per valt lead eller ${STRIPE_PRODUCTS.monthly.price.toLocaleString('sv-SE')} kr/mån. ${TRIAL_LEADS} gratis leads och 0 % provision på vunna projekt.`,
+      title: pricingTitle,
+      description: pricingIntro,
       canonical: 'https://updro.se/priser',
     })
   }, [])
@@ -65,9 +63,8 @@ const PricingPage = () => {
       <main className="flex-1">
         <section className="updro-page-heading py-14 md:py-20 text-center mb-10">
           <div className="container">
-            <span className="inline-block bg-accent/10 text-accent rounded-full px-4 py-1.5 text-sm font-semibold mb-4">Tydligt från början</span>
-            <h1 className="font-display text-4xl md:text-5xl font-bold">Tydliga priser. Ditt val.</h1>
-            <p className="text-muted-foreground mt-3 max-w-xl mx-auto">Välj bara uppdrag som passar. Inga dolda avgifter, ingen bindningstid och 0 % provision på projektvärdet när ni vinner.</p>
+            <h1 className="font-display text-4xl md:text-5xl font-bold">{pricingHeading}</h1>
+            <p className="text-muted-foreground mt-3 max-w-xl mx-auto">{pricingIntro}</p>
 
             <div className="flex justify-center mt-8">
               <div className="inline-flex bg-muted rounded-xl p-1">
@@ -100,9 +97,9 @@ const PricingPage = () => {
                     <p className="mt-2 text-sm text-muted-foreground min-h-[42px]">{plan.description}</p>
                     <div className="mt-5 mb-5">
                       <span className="text-4xl font-bold">{plan.price.toLocaleString('sv-SE')}</span>
-                      <span className="text-muted-foreground ml-1">kr{plan.per}</span>
+                      <span className="text-muted-foreground ml-1">kr{plan.per} exkl. moms</span>
                     </div>
-                    {plan.id === 'monthly' && <p className="text-sm text-muted-foreground mb-4 -mt-2">Lönar sig från {MONTHLY_BREAK_EVEN_LEADS} leads i månaden jämfört med pay per lead. Tillgänglig leadvolym varierar mellan kategorier.</p>}
+                    {plan.id === 'monthly' && <p className="text-sm text-muted-foreground mb-4 -mt-2">{monthlyComparison}</p>}
                     <ul className="space-y-2.5 mb-7 flex-1">
                       {plan.features.map(feature => (
                         <li key={feature} className="flex items-start gap-2 text-sm"><Check className="h-4 w-4 text-accent mt-0.5 flex-shrink-0" /><span>{feature}</span></li>
@@ -129,14 +126,7 @@ const PricingPage = () => {
             <section className="container mb-16 max-w-2xl mx-auto">
               <h2 className="font-display text-2xl font-bold text-center mb-8">Vanliga frågor</h2>
               <Accordion type="single" collapsible className="space-y-2">
-                {[
-                  ['Tar Updro provision när vi vinner ett projekt?', 'Nej. Updro tar ingen procent av offert- eller projektvärdet när beställaren väljer er. Ni betalar enligt vald lead- eller abonnemangsmodell.'],
-                  ['Vad innebär månadskortet?', `Månadskortet kostar ${STRIPE_PRODUCTS.monthly.price.toLocaleString('sv-SE')} kr/mån och ger obegränsade lead-upplåsningar medan abonnemanget är aktivt. Antalet tillgängliga uppdrag varierar över tid och mellan kategorier.`],
-                  ['Hur fungerar pay per lead?', `Ni betalar ${STRIPE_PRODUCTS.lead.price} kr för varje lead ni själva väljer att låsa upp. Brief, kategori, budget och tidsram visas innan beslutet.`],
-                  ['Vad händer om kontaktuppgifterna är fel?', 'Ni kan skicka in en begäran om kreditprövning vid ogiltig kontakt, falsk förfrågan, dubblett eller tydligt felaktigt scope. Updro granskar ärendet innan krediten återförs.'],
-                  ['Hur fungerar de kostnadsfria krediterna?', `Ett nytt byråkonto får ${TRIAL_LEADS} lead-krediter som kan användas under den ${TRIAL_DAYS} dagar långa provperioden.`],
-                  ['Kan abonnemanget avslutas?', 'Ja. Månadskortet kan hanteras och avslutas via Stripe Billing Portal och har ingen uppsägningstid.'],
-                ].map(([question, answer]) => (
+                {pricingQuestions.map(({ q: question, a: answer }) => (
                   <AccordionItem key={question} value={question} className="bg-card rounded-xl border px-4">
                     <AccordionTrigger className="text-sm font-medium">{question}</AccordionTrigger>
                     <AccordionContent className="text-sm text-muted-foreground">{answer}</AccordionContent>
@@ -160,7 +150,7 @@ const PricingPage = () => {
 
             <div className="max-w-3xl mx-auto mt-10">
               <h3 className="font-display text-xl font-bold mb-2">Vad bör projektet kosta?</h3>
-              <p className="text-sm text-muted-foreground mb-5">Våra prisguider visar vad svenska byråer faktiskt tar – innan du skickar din förfrågan.</p>
+              <p className="text-sm text-muted-foreground mb-5">Se uppskattade prisintervall och vad som påverkar kostnaden för ditt projekt.</p>
               <div className="grid sm:grid-cols-2 gap-3 text-left">
                 {(allGuides ? PRICE_GUIDES : PRICE_GUIDES.slice(0, 6)).map(guide => (
                   <Link
