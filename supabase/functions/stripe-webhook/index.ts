@@ -1,3 +1,4 @@
+import { activePlan, verifyBillingCustomer } from "../_shared/stripe-customer.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.99.0";
 import { BillingConfigError, getSubscriptionPriceIds, isBillingPlanId } from "../_shared/billing-plans.ts";
@@ -65,9 +66,10 @@ Deno.serve(async request => {
         .eq("id", metadataUserId)
         .maybeSingle();
       if (data?.id) {
-        if (customerId) {
-          await admin.from("supplier_profiles").update({ stripe_customer_id: customerId }).eq("id", data.id);
-        }
+        if (!customerId) return null;
+        await verifyBillingCustomer(stripe, customerId, data.id);
+        const { error } = await admin.from("supplier_profiles").update({ stripe_customer_id: customerId }).eq("id", data.id);
+        if (error) throw error;
         return data.id as string;
       }
     }
@@ -78,7 +80,10 @@ Deno.serve(async request => {
         .select("id")
         .eq("stripe_customer_id", customerId)
         .maybeSingle();
-      if (data?.id) return data.id as string;
+      if (data?.id) {
+        await verifyBillingCustomer(stripe, customerId, data.id);
+        return data.id as string;
+      }
     }
 
     return null;
@@ -89,10 +94,9 @@ Deno.serve(async request => {
       const session = event.data.object as Stripe.Checkout.Session;
       const customerId = typeof session.customer === "string" ? session.customer : session.customer?.id || null;
       const purchaseType = session.metadata?.purchase_type;
+      if (!isBillingPlanId(purchaseType)) return json({ received: true });
       const supplierId = await resolveSupplierId(customerId, session.metadata?.user_id || session.client_reference_id);
-
       if (!supplierId) throw new Error("Supplier could not be resolved for checkout session");
-      if (!isBillingPlanId(purchaseType)) throw new Error("Unknown purchase type");
 
       const paymentReady = session.payment_status === "paid" || session.payment_status === "no_payment_required";
       if (paymentReady) {
@@ -116,19 +120,17 @@ Deno.serve(async request => {
         event.type === "customer.subscription.deleted") {
       const subscription = event.data.object as Stripe.Subscription;
       const customerId = typeof subscription.customer === "string" ? subscription.customer : subscription.customer.id;
+      if (!subscription.items.data.some(item => subscriptionPriceIds.has(item.price.id))) return json({ received: true });
       const supplierId = await resolveSupplierId(customerId, subscription.metadata?.user_id);
       if (!supplierId) throw new Error("Supplier could not be resolved for subscription");
-
-      const hasSubscriptionPrice = subscription.items.data.some(item => subscriptionPriceIds.has(item.price.id));
-      const active = hasSubscriptionPrice && (subscription.status === "active" || subscription.status === "trialing");
-
+      const current = await activePlan(stripe, customerId, subscriptionPriceIds);
 
       const { error } = await admin.rpc("apply_stripe_subscription_state", {
         p_event_id: event.id,
         p_event_type: event.type,
         p_supplier_id: supplierId,
-        p_active: active,
-        p_subscription_id: active ? subscription.id : null,
+        p_active: Boolean(current),
+        p_subscription_id: current?.id ?? null,
       });
       if (error) throw error;
     }
