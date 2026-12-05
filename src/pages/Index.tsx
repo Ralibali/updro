@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react'
+import './homeEdition.css'
 import PageErrorBoundary from '@/components/PageErrorBoundary'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
@@ -6,7 +7,6 @@ import HeroSection from '@/components/home/HeroSection'
 import MobileStickyCTA from '@/components/home/MobileStickyCTA'
 import CategoriesSection from '@/components/home/CategoriesSection'
 import HowItWorksSection from '@/components/home/HowItWorksSection'
-import ComparisonSection from '@/components/home/ComparisonSection'
 import AgencyShowcaseSection from '@/components/home/AgencyShowcaseSection'
 import { setSEOMeta, setJsonLd, setBreadcrumb } from '@/lib/seoHelpers'
 import { BRAND_DESCRIPTION, HOME_TITLE, HOME_DESCRIPTION, HOME_CANONICAL, HOME_FAQ } from '@/lib/homeSeo'
@@ -108,14 +108,13 @@ const Index = () => {
   }, [])
 
   return (
-    <div className="updro-home min-h-screen flex flex-col pb-20 md:pb-0">
+    <div className="updro-home updro-edition min-h-screen flex flex-col pb-20 md:pb-0">
       <Navbar />
       <main className="flex-1">
         <HeroSection />
+        <HowItWorksSection />
         <CategoriesSection />
         <AgencyShowcaseSection />
-        <HowItWorksSection />
-        <ComparisonSection />
         <BelowFold />
       </main>
       <Footer />

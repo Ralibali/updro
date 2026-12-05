@@ -1,0 +1,245 @@
+.updro-home .studio-hero {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  padding: clamp(2.65rem, 5.1vw, 5.3rem) 0 clamp(2.5rem, 5vw, 5rem);
+}
+
+.studio-hero .studio-hero-inner {
+  width: min(1200px, calc(100% - 64px));
+  margin-inline: auto;
+}
+
+.studio-hero .studio-hero-intro {
+  text-align: center;
+}
+
+.updro-home .studio-hero .studio-hero-title {
+  margin: 0;
+  font: 550 clamp(3.25rem, 6.8vw, 6.5rem)/1.03 "Manrope Variable", Arial, sans-serif;
+  letter-spacing: -.072em;
+  text-wrap: balance;
+}
+
+.studio-hero .studio-hero-copy {
+  max-width: 36rem;
+  margin: 1.25rem auto 0;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+
+.studio-hero .studio-hero-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .55rem;
+  margin-top: 1.4rem;
+}
+
+.studio-hero .studio-hero-links a,
+.studio-hero .updro-brief-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.15rem;
+  min-height: 46px;
+  border-radius: 999px;
+  padding: .66rem 1.1rem;
+  font: 600 .95rem/1.25 "DM Sans", Arial, sans-serif;
+  text-decoration: none;
+}
+
+.studio-hero .studio-hero-start {
+  color: hsl(var(--primary-foreground));
+  background: hsl(var(--primary));
+}
+
+.studio-hero .studio-hero-start:hover,
+.studio-hero .updro-brief-submit:hover {
+  background: hsl(var(--primary-hover));
+}
+
+.studio-hero .studio-hero-browse {
+  color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--input));
+  background: transparent;
+}
+
+.studio-hero .studio-hero-browse:hover {
+  background: hsl(var(--card));
+  border-color: hsl(var(--foreground));
+}
+
+.studio-hero .studio-hero-links svg,
+.studio-hero .updro-brief-submit svg {
+  width: 18px;
+  height: 18px;
+}
+
+.studio-hero .studio-hero-start svg,
+.studio-hero .updro-brief-submit svg {
+  color: hsl(var(--primary-detail));
+}
+
+.studio-hero .studio-hero-media {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: start;
+  align-items: center;
+  min-height: clamp(435px, 38vw, 535px);
+  margin-top: clamp(1.8rem, 3.5vw, 3.3rem);
+  padding: clamp(1.15rem, 2.7vw, 2.4rem);
+  border-radius: 22px;
+  background: #bbb1a5;
+}
+
+.studio-hero .studio-hero-photo {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: inherit;
+}
+
+.studio-hero .updro-brief {
+  display: grid;
+  gap: .9rem;
+  width: min(100%, 380px);
+  border-radius: 19px;
+  padding: 1.25rem;
+  background: hsl(var(--surface-2));
+  color: hsl(var(--foreground));
+  box-shadow: 0 3px 16px rgb(31 23 14 / 8%);
+}
+
+.studio-hero .updro-brief-heading {
+  display: flex;
+  gap: .85rem;
+  align-items: center;
+}
+
+.studio-hero .updro-brief-thumb {
+  height: 51px;
+  width: 51px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 9px;
+}
+
+.studio-hero .updro-brief-title {
+  margin: 0;
+  font: 650 clamp(1.35rem, 1.65vw, 1.65rem)/1.15 "Manrope Variable", Arial, sans-serif;
+  letter-spacing: -.045em;
+}
+
+.studio-hero .updro-brief-note {
+  margin: .2rem 0 0;
+  font: 400 .86rem/1.35 "DM Sans", Arial, sans-serif;
+  color: hsl(var(--muted-foreground));
+}
+
+.studio-hero .updro-brief-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .38rem;
+}
+
+.studio-hero .updro-brief-choice {
+  color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--input));
+  border-radius: 999px;
+  background: transparent;
+  padding: .35rem .68rem;
+  min-height: 32px;
+  font: 550 .82rem/1.25 "DM Sans", Arial, sans-serif;
+}
+
+.studio-hero .updro-brief-choice[aria-pressed="true"] {
+  color: #191715;
+  background: hsl(var(--lime));
+  border-color: #777c3d;
+}
+
+.studio-hero .updro-brief-choice:hover {
+  border-color: hsl(var(--foreground));
+}
+
+.studio-hero .updro-brief-input {
+  display: block;
+  width: 100%;
+  min-height: 5.4rem;
+  resize: vertical;
+  border: 1px solid hsl(var(--input));
+  border-radius: 10px;
+  padding: .7rem .8rem;
+  color: hsl(var(--foreground));
+  background: hsl(var(--card));
+  font: 400 1rem/1.4 "DM Sans", Arial, sans-serif;
+}
+
+.studio-hero .updro-brief-input::placeholder {
+  color: hsl(var(--muted-foreground));
+  opacity: 1;
+}
+
+.studio-hero .updro-brief-submit {
+  width: 100%;
+  color: hsl(var(--primary-foreground));
+  background: hsl(var(--primary));
+}
+
+.studio-hero :is(a, button, textarea):focus-visible {
+  outline: 3px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .studio-hero .studio-hero-inner {
+    width: calc(100% - 32px);
+  }
+
+  .updro-home .studio-hero .studio-hero-title {
+    font-size: clamp(2.7rem, 9vw, 4.5rem);
+    letter-spacing: -.065em;
+  }
+
+  .studio-hero .studio-hero-copy {
+    max-width: 29rem;
+    margin-top: .9rem;
+  }
+
+  .studio-hero .studio-hero-media {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    border-radius: 16px;
+    background: none;
+  }
+
+  .studio-hero .studio-hero-photo {
+    display: block;
+    position: static;
+    aspect-ratio: 1.9;
+    height: auto;
+    object-position: 65% center;
+  }
+
+  .studio-hero .updro-brief {
+    position: relative;
+    width: calc(100% - 20px);
+    max-width: 34rem;
+    margin: -1.25rem auto 0;
+    padding: 1.1rem;
+    border-radius: 15px;
+  }
+
+  .studio-hero .updro-brief-choice {
+    min-height: 38px;
+  }
+}

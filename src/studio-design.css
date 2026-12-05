@@ -1367,9 +1367,6 @@
 .updro-home .updro-site-nav > .container {
   min-height: 90px;
 }
-.updro-home .updro-footer {
-  background: white;
-}
 @media (max-width: 760px) {
   .updro-home .updro-site-nav > .container {
     min-height: 76px;
@@ -1423,9 +1420,6 @@
     .project-heading span
   ) {
   color: #adbed2;
-}
-.dark .updro-home .updro-footer {
-  background: #111c2a;
 }
 .dark .updro-home .service-card:hover {
   background: #1b2a3f;

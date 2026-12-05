@@ -20,16 +20,17 @@ interface Notif {
 const NotificationBell = () => {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const userId = user?.id
   const [notifications, setNotifications] = useState<Notif[]>([])
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    if (!user) return
+    if (!userId) return
     const fetch = async () => {
       const { data } = await supabase
         .from('notifications')
         .select('*')
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .order('created_at', { ascending: false })
         .limit(10)
       if (data) setNotifications(data as Notif[])
@@ -37,14 +38,14 @@ const NotificationBell = () => {
     fetch()
 
     const channel = supabase
-      .channel('notif-' + user.id)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${user.id}` }, (payload) => {
+      .channel('notif-' + userId)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, (payload) => {
         setNotifications(prev => [payload.new as Notif, ...prev.slice(0, 9)])
       })
       .subscribe()
 
     return () => { supabase.removeChannel(channel) }
-  }, [user])
+  }, [userId])
 
   const unread = notifications.filter(n => !n.is_read).length
 
@@ -66,7 +67,7 @@ const NotificationBell = () => {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-80 p-0" align="end">
+      <PopoverContent className="w-[min(20rem,calc(100vw-2rem))] p-0" align="end">
         <div className="p-3 border-b font-display font-semibold text-sm">Notiser</div>
         <div className="max-h-80 overflow-y-auto">
           {notifications.length === 0 ? (

@@ -89,12 +89,12 @@ const RegisterPage = () => {
           </div>
 
           <div className="grid grid-cols-2 gap-4 mb-6">
-            <div className="bg-card rounded-2xl border-2 border-brand-blue p-5 text-center" aria-current="true">
-              <User className="h-8 w-8 mx-auto mb-2 text-brand-blue" />
+            <div className="bg-card rounded-2xl border-2 border-primary p-5 text-center" aria-current="true">
+              <User className="h-8 w-8 mx-auto mb-2 text-primary" />
               <h2 className="font-display font-semibold text-sm">Beställare</h2>
               <p className="text-xs text-muted-foreground mt-1">Publicera uppdrag gratis</p>
             </div>
-            <Link to="/registrera/byra" className="bg-card rounded-2xl border p-5 text-center hover:border-brand-blue transition-colors">
+            <Link to="/registrera/byra" className="bg-card rounded-2xl border p-5 text-center hover:border-primary transition-colors">
               <Building2 className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
               <h2 className="font-display font-semibold text-sm">Byrå</h2>
               <p className="text-xs text-muted-foreground mt-1">Få 5 gratis leads</p>
@@ -102,8 +102,8 @@ const RegisterPage = () => {
           </div>
 
           {linkedProject && (
-            <div className="mb-4 rounded-xl border border-brand-blue/30 bg-brand-blue/5 p-4 text-sm">
-              <p className="font-semibold text-brand-blue">Du har en offert som väntar</p>
+            <div className="mb-4 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
+              <p className="font-semibold text-primary">Följ ditt uppdrag</p>
               <p className="text-muted-foreground mt-1">Använd samma e-postadress som du angav när du publicerade uppdraget. Uppdraget kopplas efter att du har bekräftat e-postadressen och loggat in.</p>
             </div>
           )}
@@ -127,8 +127,8 @@ const RegisterPage = () => {
               <div className="flex items-start gap-2 pt-2">
                 <Checkbox id="buyer-terms" checked={form.acceptedTerms} onCheckedChange={value => setForm(prev => ({ ...prev, acceptedTerms: value === true }))} />
                 <label htmlFor="buyer-terms" className="text-xs text-muted-foreground leading-tight cursor-pointer">
-                  Jag godkänner <Link to="/villkor" className="text-brand-blue hover:underline">villkoren</Link> och{' '}
-                  <Link to="/integritetspolicy" className="text-brand-blue hover:underline">integritetspolicyn</Link> *
+                  Jag godkänner <Link to="/villkor" className="text-primary hover:underline">villkoren</Link> och{' '}
+                  <Link to="/integritetspolicy" className="text-primary hover:underline">integritetspolicyn</Link> *
                 </label>
               </div>
 
@@ -139,7 +139,7 @@ const RegisterPage = () => {
                 </label>
               </div>
 
-              <Button type="submit" disabled={loading} className="w-full bg-brand-blue hover:bg-brand-blue-hover text-primary-foreground rounded-xl py-5">
+              <Button type="submit" disabled={loading} className="w-full rounded-full py-5">
                 {loading ? 'Skapar konto...' : 'Skapa beställarkonto'}
               </Button>
             </form>
@@ -147,7 +147,7 @@ const RegisterPage = () => {
           </div>
 
           <p className="text-center text-sm text-muted-foreground mt-6">
-            Har du konto? <Link to="/logga-in" className="text-brand-blue hover:underline font-medium">Logga in</Link>
+            Har du konto? <Link to="/logga-in" className="text-primary hover:underline font-medium">Logga in</Link>
           </p>
         </div>
       </main>

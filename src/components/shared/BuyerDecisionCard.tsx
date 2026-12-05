@@ -42,9 +42,9 @@ const BuyerDecisionCard = ({ project, offers, onScrollToOffers, onProjectClosed 
   }
 
   return (
-    <div className="bg-blue-50 border border-blue-200 rounded-2xl p-5 mb-6">
+    <div className="bg-card border border-border rounded-2xl p-5 mb-6">
       <h4 className="font-bold text-foreground mb-1">
-        Har du bestämt dig? 🤔
+        Har du bestämt dig?
       </h4>
       <p className="text-sm text-muted-foreground mb-4">
         Du har fått {numWord(offers.length)} {offers.length === 1 ? 'intresserad byrå' : 'intresserade byråer'}. Meddela byråerna ditt beslut
@@ -55,21 +55,21 @@ const BuyerDecisionCard = ({ project, offers, onScrollToOffers, onProjectClosed 
           onClick={onScrollToOffers}
           className="text-left text-sm font-semibold text-primary hover:underline flex items-center gap-2"
         >
-          ✅ Välj en byrå att gå vidare med
+          Välj en byrå att gå vidare med
         </button>
         <button
           disabled={closing}
           onClick={() => handleClose('external')}
           className="text-left text-sm font-semibold text-primary hover:underline flex items-center gap-2"
         >
-          🔄 Jag valde ett företag utanför Updro
+          Jag valde ett företag utanför Updro
         </button>
         <button
           disabled={closing}
           onClick={() => handleClose('cancelled')}
           className="text-left text-sm font-semibold text-muted-foreground hover:underline flex items-center gap-2"
         >
-          ❌ Uppdraget kommer inte att utföras
+          Uppdraget kommer inte att utföras
         </button>
       </div>
     </div>

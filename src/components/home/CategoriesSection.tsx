@@ -1,66 +1,34 @@
-import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  Code2,
-  ShoppingBag,
-  ChartNoAxesCombined,
-  Diamond,
-} from "lucide-react";
+import { Link } from 'react-router-dom'
+import { ChevronRight } from 'lucide-react'
+
 const services = [
-  {
-    icon: Code2,
-    title: "Webb & utveckling",
-    description: "Från första hemsidan till nästa digitala tjänst.",
-    link: "Hitta en webbyrå",
-    href: "/webbutveckling",
-  },
-  {
-    icon: ShoppingBag,
-    title: "E-handel",
-    description: "Gör det enklare för dina besökare att bli kunder.",
-    link: "Hitta e-handelskompetens",
-    href: "/ehandel",
-  },
-  {
-    icon: ChartNoAxesCombined,
-    title: "Digital marknadsföring",
-    description: "Nå rätt människor med SEO, annonser och innehåll.",
-    link: "Hitta en tillväxtpartner",
-    href: "/digital-marknadsforing",
-  },
-  {
-    icon: Diamond,
-    title: "Design & varumärke",
-    description: "Skapa en identitet som känns och en upplevelse som fungerar.",
-    link: "Hitta en designbyrå",
-    href: "/grafisk-design",
-  },
-];
+  { slug: 'webbutveckling', title: 'Webbutveckling', description: 'Hemsidor, kundportaler och integrationer.' },
+  { slug: 'ehandel', title: 'E-handel', description: 'Webbutiker, produktkataloger och betalningar.' },
+  { slug: 'seo', title: 'Sökmotoroptimering (SEO)', description: 'Teknisk SEO, sökordsanalys och innehåll som kunder söker efter.' },
+  { slug: 'digital-marknadsforing', title: 'Digital marknadsföring', description: 'Annonsering i sök och sociala medier, kampanjer och uppföljning.' },
+  { slug: 'grafisk-design', title: 'Design & identitet', description: 'Logotyper, grafiska profiler och användarupplevelser.' },
+]
+
 export default function CategoriesSection() {
   return (
-    <section className="services container" aria-labelledby="services-title">
-      <div className="section-heading">
-        <div>
-          <div className="eyebrow">Kompetens för ditt nästa steg</div>
-          <h2 id="services-title">Vad vill du få att hända?</h2>
-        </div>
-        <Link to="/byraer" className="text-link">
-          Se alla kompetenser <ArrowRight />
-        </Link>
-      </div>
-      <div className="service-grid">
-        {services.map((service) => (
-          <Link to={service.href} key={service.href} className="service-card">
-            <service.icon className="service-icon" />
-            <h3>{service.title}</h3>
-            <p>{service.description}</p>
-            <span>
-              {service.link}
-              <ArrowRight />
-            </span>
-          </Link>
-        ))}
+    <section id="utforska" className="studio-categories" aria-labelledby="services-title">
+      <div className="studio-section-inner">
+        <h2 id="services-title" className="studio-section-title">Utforska byråer</h2>
+        <ul className="studio-category-list" role="list">
+          {services.map(service => (
+            <li key={service.slug}>
+              <Link to={'/byraer/kategori/' + service.slug} className="studio-category">
+                <div>
+                  <h3>{service.title}</h3>
+                  <p>{service.description}</p>
+                </div>
+                <ChevronRight aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Link to="/byraer" className="studio-section-button">Se alla byråer</Link>
       </div>
     </section>
-  );
+  )
 }

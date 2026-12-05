@@ -27,15 +27,14 @@ const PriceCalculatorSection = ({ defaultTypeId }: PriceCalculatorSectionProps) 
   const publishUrl = `/publicera?kategori=${encodeURIComponent(projectType.category)}&beskrivning=${encodeURIComponent(briefSeed)}`
 
   return (
-    <section id="prisindikator" className="py-16 md:py-20 bg-surface-alt border-b border-border" aria-labelledby="priskalkylator-rubrik">
+    <section id="prisindikator" className="edition-prices py-16 md:py-20 border-b border-border" aria-labelledby="priskalkylator-rubrik">
       <div className="container">
         <div className="max-w-3xl mx-auto text-center">
-          <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Prisindikator</p>
           <h2 id="priskalkylator-rubrik" className="mt-3 font-display text-3xl md:text-5xl font-bold tracking-tight text-foreground [text-wrap:balance]">
-            Få ett prisankare – <span className="text-accent">innan offerterna.</span>
+            Vad kan ditt projekt kosta?
           </h2>
           <p className="mt-4 text-muted-foreground leading-relaxed">
-            Välj projekttyp och omfattning för ett första riktvärde från Updros prisguider. Det är ett planeringsunderlag, inte en offert eller prisgaranti.
+            Välj vad du vill göra och hur stort projektet är. Då får du ett uppskattat pris och en tidsplan från Updros prisguider.
           </p>
         </div>
 

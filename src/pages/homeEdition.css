@@ -1,0 +1,60 @@
+.updro-home.updro-edition {
+  --ink: hsl(var(--foreground));
+  --muted: hsl(var(--muted-foreground));
+  --line: hsl(var(--border));
+  --blue: hsl(var(--primary));
+  background: hsl(var(--background));
+  color: var(--ink);
+}
+
+.updro-home.updro-edition .container {
+  width: min(1140px, calc(100% - clamp(2rem, 8vw, 6rem)));
+}
+
+.updro-edition :is(a, button, textarea, summary):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.updro-home.updro-edition .updro-site-nav {
+  background: hsl(var(--background) / .97);
+}
+
+.updro-home.updro-edition .updro-site-nav > .container {
+  min-height: 4rem;
+}
+
+.updro-edition .edition-prices {
+  background: hsl(var(--surface-alt));
+}
+.updro-edition .edition-prices .shadow-lg {
+  box-shadow: none;
+}
+
+.updro-edition .edition-prices h2,
+.updro-edition .edition-faq .updro-section-title,
+.updro-edition .agency-showcase .section-heading h2 {
+  margin: 0;
+  font: 550 clamp(2.15rem, 4.5vw, 3.85rem)/1.05 var(--heading);
+  letter-spacing: -.065em;
+}
+
+.updro-edition .edition-faq {
+  padding-block: clamp(3.75rem, 8vw, 6.75rem);
+}
+
+.updro-edition .edition-resources {
+  display: grid;
+  justify-items: start;
+  gap: .65rem;
+  margin-top: 1.6rem;
+}
+
+.updro-edition .edition-resources a {
+  font-size: .95rem;
+  text-decoration: underline;
+  text-underline-offset: .28em;
+}
+.updro-edition .edition-resources a:hover {
+  text-decoration-thickness: 2px;
+}
