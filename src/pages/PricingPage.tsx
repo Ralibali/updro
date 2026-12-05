@@ -83,7 +83,7 @@ const PricingPage = () => {
                   <Gift className="h-5 w-5 text-accent" />
                   <span className="font-display font-bold text-lg">Testa innan ni betalar</span>
                 </div>
-                <p className="text-muted-foreground mb-4">Nya byråer får {TRIAL_LEADS} gratis leads under {TRIAL_DAYS} dagar. Inget kreditkort krävs.</p>
+                <p className="text-muted-foreground mb-4">I standarderbjudandet får nya byråer {TRIAL_LEADS} gratis leads under {TRIAL_DAYS} dagar. Inget kreditkort krävs.</p>
                 <Button className="bg-accent hover:bg-brand-mint-hover text-accent-foreground rounded-full px-6" asChild><Link to="/registrera/byra">Skapa byråkonto <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
               </div>
             </section>

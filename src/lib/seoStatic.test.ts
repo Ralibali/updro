@@ -42,9 +42,10 @@ const render = (path: string) => renderStaticHtml(TEMPLATE, route(path))
 describe('substantive crawlable content', () => {
   it('renders the agency prices, trial and break-even point in the public price page', () => {
     const html = render('/priser').replace(/\u00a0/g, ' ')
-    const { lead, monthly } = STRIPE_PRODUCTS
+    const { lead, monthly, yearly } = STRIPE_PRODUCTS
     expect(html).toContain(`${lead.price} kr per uppdrag`)
     expect(html).toContain(`${monthly.price.toLocaleString('sv-SE').replace(/\u00a0/g, ' ')} kr i månaden`)
+    expect(html).toContain(`${yearly.price.toLocaleString('sv-SE').replace(/\u00a0/g, ' ')} kr per år exkl. moms`)
     expect(html).toContain(`${TRIAL_LEADS} lead-krediter`)
     expect(html).toContain(`${Math.floor(monthly.price / lead.price) + 1} betalda upplåsningar`)
     expect(html).toContain('Byråpriserna är exklusive moms')
