@@ -1,3 +1,4 @@
+import { verifyBillingCustomer } from "../_shared/stripe-customer.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.99.0";
 import { isBillingPlanId } from "../_shared/billing-plans.ts";
@@ -55,6 +56,7 @@ Deno.serve(async request => {
 
     const customerId = typeof session.customer === "string" ? session.customer : session.customer?.id || null;
     if (customerId) {
+      await verifyBillingCustomer(stripe, customerId, userData.user.id);
       const { error } = await admin
         .from("supplier_profiles")
         .update({ stripe_customer_id: customerId })

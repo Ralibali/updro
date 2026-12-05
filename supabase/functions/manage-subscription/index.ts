@@ -1,3 +1,4 @@
+import { verifyBillingCustomer, activePlan } from "../_shared/stripe-customer.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.99.0";
@@ -71,15 +72,8 @@ serve(async req => {
     if (!supplier?.stripe_customer_id) return json({ error: "Inget kundkonto hittades." }, 404);
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
-    const subs = await stripe.subscriptions.list({
-      customer: supplier.stripe_customer_id,
-      status: "all",
-      limit: 20,
-    });
-    const active = subs.data.find(s =>
-      (s.status === "active" || s.status === "trialing") &&
-      s.items.data.some(i => i.price.id === monthlyPriceId || i.price.id === yearlyPriceId)
-    );
+    await verifyBillingCustomer(stripe, supplier.stripe_customer_id, user.id);
+    const active = await activePlan(stripe, supplier.stripe_customer_id, new Set([monthlyPriceId, yearlyPriceId]));
     if (!active) return json({ error: "Inget aktivt abonnemang hittades." }, 404);
 
     const snapshot = (sub: any) => {
