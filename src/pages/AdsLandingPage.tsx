@@ -160,6 +160,12 @@ const AdsLandingPage = () => {
               </AccordionItem>
             ))}
           </Accordion>
+          <p className="mt-5 text-sm text-muted-foreground">
+            Har du redan fått offerter?{' '}
+            <Link to="/verktyg/jamfor-byraofferter" className="font-medium text-primary underline underline-offset-2">
+              Jämför vad de kostar första året
+            </Link>.
+          </p>
         </section>
 
         {/* Avslutande CTA */}
