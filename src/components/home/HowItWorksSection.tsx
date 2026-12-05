@@ -1,73 +1,43 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, ShieldCheck } from 'lucide-react'
+import './juiceSections.css'
+
 const steps = [
   {
-    number: '01',
-    title: 'Beskriv behovet',
-    description:
-      'Berätta vad ni vill uppnå, vilken budget ni har och när projektet behöver starta. Du behöver inte ha alla svar från början.'
+    title: 'Beskriv ditt projekt',
+    text: 'Skriv vad du vill göra. Lägg gärna till budget och önskad start så att byråerna kan föreslå ett upplägg som passar.',
   },
   {
-    number: '02',
-    title: 'Vi granskar underlaget',
-    description:
-      'Förfrågan granskas innan den öppnas. Högst tre relevanta byråer kan sedan välja att lämna offert.'
+    title: 'Vi granskar din förfrågan',
+    text: 'Updro går igenom underlaget. Sedan kan högst tre relevanta byråer välja att lämna offert.',
   },
   {
-    number: '03',
-    title: 'Jämför och ta dialogen',
-    description:
-      'Gå igenom pris, omfattning och arbetssätt. Ställ frågor och välj själv om du vill gå vidare med någon av byråerna.'
-  }
+    title: 'Jämför och välj',
+    text: 'Se vad som ingår i priset, när byrån kan börja och hur den vill arbeta. Du väljer själv om du vill gå vidare.',
+  },
 ]
+
 export default function HowItWorksSection() {
   return (
-    <section
-      className="updro-section bg-surface-alt border-y"
-      id="hur-det-fungerar"
-    >
-      <div className="container">
-        <div className="updro-section-heading">
+    <section id="hur-det-fungerar" className="studio-process" aria-labelledby="studio-process-title">
+      <div className="studio-section-inner">
+        <div className="studio-process-intro">
+          <h2 id="studio-process-title" className="studio-section-title">Så går byråvalet till.</h2>
           <div>
-            <p className="updro-eyebrow">Från idé till rätt samarbete</p>
-            <h2>
-              Du har projektet.
-              <br />
-              Vi gör byråvalet enklare.
-            </h2>
+            <p className="studio-process-lead">En projektbeskrivning räcker för att flera byråer ska kunna räkna på samma uppdrag.</p>
+            <Link to="/metod" className="studio-method-link">Så granskar vi förfrågningar</Link>
           </div>
-          <p>
-            En tydlig process för både beställare och byrå. Du behåller
-            kontrollen över nästa steg.
-          </p>
         </div>
-        <div className="grid md:grid-cols-3 gap-8 md:gap-12">
-          {steps.map((step) => (
-            <article key={step.number}>
-              <div className="flex items-center gap-5 text-sm text-primary">
-                <span>{step.number}</span>
-                <span className="h-px flex-1 bg-border" />
+        <ol className="studio-steps" role="list">
+          {steps.map((step, index) => (
+            <li key={step.title} className="studio-step">
+              <span aria-hidden="true" className="studio-step-number">{index + 1}</span>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
               </div>
-              <h3 className="mt-6 text-xl font-semibold">{step.title}</h3>
-              <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-                {step.description}
-              </p>
-            </article>
+            </li>
           ))}
-        </div>
-        <div className="mt-10 pt-6 border-t flex flex-wrap items-start gap-3">
-          <ShieldCheck className="h-5 w-5 text-primary shrink-0" />
-          <p className="text-sm text-muted-foreground flex-1 min-w-48">
-            Dina kontaktuppgifter visas inte öppet. En byrå behöver aktivt låsa
-            upp ditt uppdrag för att få tillgång till dem.
-          </p>
-          <Link
-            to="/metod"
-            className="inline-flex items-center gap-2 text-sm font-medium text-primary"
-          >
-            Läs om granskningen <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
+        </ol>
       </div>
     </section>
   )

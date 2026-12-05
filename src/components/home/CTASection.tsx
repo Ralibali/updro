@@ -1,19 +1,16 @@
-import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { Link } from 'react-router-dom'
+
 export default function CTASection() {
   return (
-    <section className="final-cta container" aria-labelledby="slut-cta-rubrik">
-      <div className="cta-orbit" aria-hidden="true" />
-      <div className="eyebrow">Från ”vi borde” till ”nu kör vi”</div>
-      <h2 id="slut-cta-rubrik">
-        Ge din nästa idé
-        <br />
-        rätt förutsättningar.
-      </h2>
-      <Link className="button button-white" to="/publicera">
-        Beskriv ditt projekt gratis <ArrowRight />
-      </Link>
-      <p>En förfrågan. Upp till tre offerter. Ditt val.</p>
+    <section className="studio-contact" aria-labelledby="slut-cta-rubrik">
+      <div className="studio-section-inner">
+        <div className="studio-contact-copy">
+          <h2 id="slut-cta-rubrik" className="studio-section-title">Vad vill du bygga?</h2>
+          <p>Berätta vad du har i åtanke. Det är gratis att skicka en förfrågan och du kan börja utan konto.</p>
+          <Link to="/publicera" className="studio-section-button">Beskriv ditt projekt</Link>
+        </div>
+      </div>
+      <img src="/images/home/studio-team.webp" alt="" loading="lazy" width="720" height="880" className="studio-contact-photo" />
     </section>
-  );
+  )
 }
