@@ -1,3 +1,4 @@
+import { verifyBillingCustomer, newBillingCustomer } from "../_shared/stripe-customer.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.99.0";
@@ -72,23 +73,16 @@ serve(async req => {
     let customerId = supplier.stripe_customer_id as string | null;
 
     if (!customerId) {
-      const customers = await stripe.customers.list({ email: user.email, limit: 1 });
-      if (customers.data[0]) {
-        customerId = customers.data[0].id;
-      } else {
-        const customer = await stripe.customers.create({
-          email: user.email,
-          name: user.user_metadata?.full_name || undefined,
-          metadata: { user_id: user.id },
-        });
-        customerId = customer.id;
-      }
+      const customer = await newBillingCustomer(stripe, user.id, user.email!);
+      customerId = customer.id;
 
       const { error: customerSaveError } = await admin
         .from("supplier_profiles")
         .update({ stripe_customer_id: customerId })
         .eq("id", user.id);
       if (customerSaveError) throw customerSaveError;
+    } else {
+      await verifyBillingCustomer(stripe, customerId, user.id);
     }
 
     const metadata = { user_id: user.id, purchase_type: planId };

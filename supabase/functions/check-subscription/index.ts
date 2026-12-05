@@ -1,3 +1,4 @@
+import { verifyBillingCustomer, activePlan } from "../_shared/stripe-customer.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.99.0";
@@ -82,47 +83,21 @@ serve(async req => {
 
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
-    let customerId = supplier.stripe_customer_id as string | null;
+    const customerId = supplier.stripe_customer_id as string | null;
 
     if (!customerId) {
-      const customers = await stripe.customers.list({ email: user.email, limit: 1 });
-      customerId = customers.data[0]?.id || null;
-      if (customerId) {
-        const { error } = await admin.from("supplier_profiles").update({ stripe_customer_id: customerId }).eq("id", user.id);
-        if (error) throw error;
-      }
-    }
-
-    if (!customerId) {
-      if (supplier.plan === "monthly") {
-        await admin.from("supplier_profiles").update({
-          plan: "payg",
-          stripe_subscription_id: null,
-          lead_credits: (supplier.lead_credits || 0) > 100 ? 0 : (supplier.lead_credits || 0),
-        }).eq("id", user.id);
-      }
       return json({ subscribed: false, plan: "payg", subscription_end: null, credits: creditsBlock });
 
     }
 
-    const subscriptions = await stripe.subscriptions.list({
-      customer: customerId,
-      status: "all",
-      limit: 20,
-    });
-
-    const activeSubscription = subscriptions.data.find(subscription =>
-      (subscription.status === "active" || subscription.status === "trialing") &&
-      subscription.items.data.some(item => subscriptionPriceIds.has(item.price.id))
-    );
-
+    await verifyBillingCustomer(stripe, customerId, user.id);
+    const activeSubscription = await activePlan(stripe, customerId, subscriptionPriceIds);
 
     if (!activeSubscription) {
       if (supplier.plan === "monthly" || supplier.stripe_subscription_id) {
         const { error } = await admin.from("supplier_profiles").update({
           plan: "payg",
           stripe_subscription_id: null,
-          lead_credits: (supplier.lead_credits || 0) > 100 ? 0 : (supplier.lead_credits || 0),
         }).eq("id", user.id);
         if (error) throw error;
       }
