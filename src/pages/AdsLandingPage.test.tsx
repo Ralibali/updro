@@ -41,6 +41,7 @@ describe('AdsLandingPage', () => {
     renderAt('/jamfor-offerter?tjanst=okand&utm_term={keyword}')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Jämför offerter från rätt webbyråer')
     expect(screen.getByLabelText('Beskriv ditt projekt')).toHaveValue('')
+    expect(screen.getByRole('link', { name: 'Jämför vad de kostar första året' })).toHaveAttribute('href', '/verktyg/jamfor-byraofferter')
   })
 
   it('förifyller briefen från sökordet', () => {

@@ -14,7 +14,7 @@ import { SEO_PAGES, getCategoryNavLinks } from './seoData'
 import { CITIES, SERVICE_CATEGORIES } from './seoCities'
 import { COMPARISON_PAGES } from './seoComparisons'
 import { ARTICLES, type ArticlePage } from './seoArticles'
-import { TOOLS } from './seoTools'
+import { TOOLS, toolsIndexSeo } from './seoTools'
 import { PRICE_GUIDES, guidePriceTable } from './priceGuideData'
 import { cityServiceGuide } from './cityServiceGuide'
 import { localAgencies, type PublicProfile, type LocalAgency } from './localAgencies'
@@ -116,7 +116,7 @@ const baseRoutes = (): StaticSeoRoute[] => [
   },
   { path: '/om-oss', title: 'Om Updro – marknadsplatsen för digitala uppdrag', description: 'Updro hjälper företag att hitta rätt digital byrå genom granskade briefar, högst tre offerter och tydligare beslutsunderlag.', h1: 'Om Updro', priority: 0.6, changefreq: 'monthly' },
   { path: '/artiklar', title: 'Artiklar och guider om digitala projekt | Updro', description: 'Guider om webb, SEO, e-handel, annonsering och digitala byråval för dig som ska köpa digitala tjänster.', h1: 'Artiklar och guider', priority: 0.8, changefreq: 'weekly', links: ARTICLES.map(article => ({ label: article.h1, href: `/artiklar/${article.slug}` })) },
-  { path: '/verktyg', title: 'Gratis verktyg för digitala projekt | Updro', description: 'Kalkylatorer, mallar och beslutsstöd som hjälper dig planera och jämföra digitala projekt.', h1: 'Gratis verktyg', priority: 0.8, changefreq: 'weekly' },
+  { path: '/verktyg', ...toolsIndexSeo, intro: toolsIndexSeo.description, priority: 0.8, changefreq: 'weekly' },
   { path: '/stader', title: 'Hitta digitala byråer per stad | Updro', description: 'Utforska digitala byråer per stad och jämför offerter från lokala och nationella specialister.', h1: 'Digitala byråer per stad', priority: 0.8, changefreq: 'weekly' },
   { path: '/jamfor', title: 'Jämför byråer och alternativ | Updro', description: 'Jämförelser av byråer, plattformar och alternativ för digitala projekt.', h1: 'Jämför alternativ', priority: 0.8, changefreq: 'weekly' },
   { path: '/hitta-webbyra', title: 'Hitta webbyrå – jämför upp till tre offerter | Updro', description: 'Hitta rätt webbyrå för hemsida, webbapp eller redesign. Beskriv projektet gratis och jämför upp till tre relevanta offerter.', h1: 'Hitta rätt webbyrå utan massutskick', priority: 0.9, changefreq: 'weekly' },
@@ -209,7 +209,11 @@ const cityRoutes = (profiles?: PublicProfile[]): StaticSeoRoute[] => CITIES.flat
 const contentRoutes = (articles: ArticlePage[]): StaticSeoRoute[] => [
   ...COMPARISON_PAGES.map((page: any) => ({ path: `/${page.slug}`, title: page.metaTitle || page.title || `${words(page.slug)} | Updro`, description: trunc(page.metaDesc || page.description || `Jämför ${words(page.slug)}.`), h1: page.h1 || page.title || words(page.slug), intro: page.intro, sections: page.sections, sources: page.sources, cta: { label: "Jämför offerter gratis", href: seoLeadPath(page.category) }, priority: 0.8, changefreq: 'monthly' as const, links: [{ label: 'Alla jämförelser', href: '/jamfor' }, ...(page.relatedLinks || [])], faq: page.faq, lastmod: page.reviewedAt, article: page.reviewedAt ? { modified: page.reviewedAt } : undefined })),
   ...articles.map(article => ({ path: `/artiklar/${article.slug}`, title: article.metaTitle, description: article.metaDesc, h1: article.h1, intro: article.intro, sections: article.sections, faq: article.faq, sources: article.sources, priority: 0.7, changefreq: 'monthly' as const, lastmod: article.updatedDate || article.publishedDate, article: { published: article.publishedDate, modified: article.updatedDate || article.publishedDate }, links: [{ label: 'Alla artiklar', href: '/artiklar' }, ...article.relatedLinks], cta: { label: 'Beskriv ditt projekt', href: '/publicera' } })),
-  ...TOOLS.map((tool: any) => ({ path: `/verktyg/${tool.slug}`, title: tool.metaTitle || tool.title || `${words(tool.slug)} | Updro`, description: trunc(tool.metaDesc || tool.description || `Använd Updros kostnadsfria verktyg för ${words(tool.slug)}.`), h1: tool.h1 || tool.title || words(tool.slug), priority: 0.7, changefreq: 'monthly' as const, links: [{ label: 'Alla verktyg', href: '/verktyg' }] })),
+  ...TOOLS.map(tool => ({
+    path: `/verktyg/${tool.slug}`, title: tool.metaTitle, description: trunc(tool.metaDesc),
+    h1: tool.h1, intro: tool.intro, sections: tool.sections, priority: 0.7, changefreq: 'monthly' as const,
+    links: [{ label: 'Alla verktyg', href: '/verktyg' }, ...tool.relatedLinks],
+  })),
   ...PRICE_GUIDES.map(guide => ({ path: `/priser/${guide.slug}`, title: guide.title, description: trunc(guide.metaDescription), h1: guide.h1, intro: guide.quickAnswer, sections: [{ heading: 'Prisintervall per nivå', content: guidePriceTable(guide) }, { heading: 'Vad påverkar priset?', content: guide.drivers.map(driver => '- ' + driver).join('\n') }], priority: 0.8, changefreq: 'monthly' as const, links: [{ label: 'Alla prisguider', href: '/priser' }, ...PRICE_GUIDES.filter(other => other.slug !== guide.slug).map(other => ({ label: other.h1, href: `/priser/${other.slug}` }))], faq: guide.faq })),
 ]
 

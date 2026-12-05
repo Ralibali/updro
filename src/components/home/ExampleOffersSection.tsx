@@ -53,8 +53,8 @@ export default function ExampleOffersSection() {
           <p>
             Jämför pris, upplägg och kompetens. Hitta samarbetet som passar dig.
           </p>
-          <Link to="/byraer" className="text-link">
-            Utforska byråer <ArrowRight />
+          <Link to="/verktyg/jamfor-byraofferter" className="text-link">
+            Jämför första årets kostnad <ArrowRight />
           </Link>
         </div>
         <div className="offer-grid">

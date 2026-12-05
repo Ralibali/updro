@@ -1,14 +1,20 @@
 import { setSEOMeta } from '@/lib/seoHelpers'
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { findTool, TOOLS } from '@/lib/seoTools'
+import { findTool } from '@/lib/seoTools'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
-import { Button } from '@/components/ui/button'
-import { ArrowRight, ChevronRight, Calculator } from 'lucide-react'
+import { renderMarkdown } from '@/lib/renderMarkdown'
+import { ChevronRight, Calculator } from 'lucide-react'
 import SEOLeadCTA from './SEOLeadCTA'
 import NotFound from '@/pages/NotFound'
 import WebsitePriceCalculator from './WebsitePriceCalculator'
+import QuoteComparison from './QuoteComparison'
+
+const toolComponents = {
+  'hemsida-pris-kalkylator': WebsitePriceCalculator,
+  'jamfor-byraofferter': QuoteComparison,
+}
 
 const ToolPage = () => {
   const { slug } = useParams<{ slug: string }>()
@@ -22,6 +28,7 @@ const ToolPage = () => {
   }, [page])
 
   if (!page) return <NotFound />
+  const Tool = toolComponents[page.slug]
 
   return (
     <div className="updro-content-page min-h-screen flex flex-col">
@@ -49,20 +56,19 @@ const ToolPage = () => {
       </section>
 
       <section className="container pb-12">
-        {page.slug === 'hemsida-pris-kalkylator' ? (
-          <WebsitePriceCalculator />
-        ) : (
-          <div className="max-w-2xl mx-auto bg-card border-2 border-dashed rounded-2xl p-12 text-center">
-            <Calculator className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-            <h2 className="font-display text-xl font-bold mb-2">Verktyget laddas snart</h2>
-            <p className="text-muted-foreground mb-6">{page.description}</p>
-            <p className="text-sm text-muted-foreground mb-6">Under tiden kan du jämföra riktiga offerter kostnadsfritt via Updro.</p>
-            <Button size="lg" className="rounded-xl shadow-blue" asChild><Link to="/publicera">
-                Jämför offerter gratis <ArrowRight className="ml-2 h-4 w-4" />
-              </Link></Button>
-          </div>
-        )}
+        <Tool />
       </section>
+
+      {page.sections && (
+        <div className="container space-y-10 pb-12">
+          {page.sections.map(section => (
+            <section key={section.heading} className="max-w-3xl">
+              <h2 className="mb-4 font-display text-2xl font-bold">{section.heading}</h2>
+              <div className="text-muted-foreground">{renderMarkdown(section.content)}</div>
+            </section>
+          ))}
+        </div>
+      )}
 
       <SEOLeadCTA categoryName="digitala tjänster" />
 

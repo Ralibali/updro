@@ -40,6 +40,17 @@ const internalLinks = (html: string) => countMatches(html, /<a\s[^>]*href="\/(?!
 const render = (path: string) => renderStaticHtml(TEMPLATE, route(path))
 
 describe('substantive crawlable content', () => {
+  it('links to the offer comparison and renders its worked example in the first response', () => {
+    const path = '/verktyg/jamfor-byraofferter'
+    expect(render('/verktyg')).toContain(`href="${path}"`)
+    expect(generateSitemapXml()).toContain(`<loc>${SITE_URL}${path}</loc>`)
+    const page = render(path)
+    expect(page).toContain('Räkneexempel med två fiktiva webbyråer')
+    expect(page).toContain('<td>66 600 kr</td>')
+    expect(page).toContain('<td>63 400 kr</td>')
+    expect(page).toContain('3 200 kr billigare')
+    expect(page).toContain('Vilken bindnings- och uppsägningstid gäller?')
+  })
   it('renders the agency prices, trial and break-even point in the public price page', () => {
     const html = render('/priser').replace(/\u00a0/g, ' ')
     const { lead, monthly, yearly } = STRIPE_PRODUCTS
