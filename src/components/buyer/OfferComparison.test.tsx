@@ -54,6 +54,23 @@ describe('OfferComparison', () => {
     expect(handlers.onAccept).toHaveBeenCalledWith(expect.objectContaining({ price: 800, payment_plan: 'hourly' }))
   })
 
+  it('summarizes scope, price per hour and delivery before opening full offers on mobile', () => {
+    const handlers = renderComparison([offer('a', 'Timbyrån', { price: 800, description: 'Design och utveckling', payment_plan: 'hourly' }),
+      offer('b', 'Studion', { delivery_weeks: null, price: 0 }), offer('c', 'Tredje byrån')])
+    const summary = within(screen.getByRole('list', { name: 'Offerter i korthet' }))
+    expect(summary.getAllByRole('listitem')).toHaveLength(3)
+    expect(summary.getByText('800 kr/tim')).toBeInTheDocument()
+    expect(summary.getByText('Design och utveckling')).toBeInTheDocument()
+    expect(summary.getByText('Pris saknas')).toBeInTheDocument()
+    expect(summary.getByText('Ej angiven')).toBeInTheDocument()
+    fireEvent.click(summary.getByRole('button', { name: 'Läs offerten från Studion' }))
+    expect(handlers.onShowOffer).toHaveBeenCalledWith('b')
+    const toggle = screen.getByRole('button', { name: 'Visa detaljerad jämförelse' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  })
+
   it('lets the buyer choose an agency or jump to the full offer', () => {
     const handlers = renderComparison(offers)
     fireEvent.click(screen.getByRole('button', { name: 'Välj Kodverket' }))

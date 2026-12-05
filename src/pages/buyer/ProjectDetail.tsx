@@ -6,7 +6,8 @@ import { supabase } from '@/integrations/supabase/client'
 import { Check, X, Phone, Mail, Trash2, MessageCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { BUDGET_LABELS, START_TIME_LABELS, CATEGORY_STYLES } from '@/lib/constants'
-import { timeAgo, formatPrice } from '@/lib/dateUtils'
+import { timeAgo } from '@/lib/dateUtils'
+import { formatOfferPrice } from '@/lib/offerComparison'
 import { toast } from 'sonner'
 import { decideProjectOffer } from '@/lib/marketplaceActions'
 import { PAYMENT_PLAN_LABELS } from '@/lib/agreements'
@@ -226,7 +227,7 @@ const ProjectDetail = () => {
                         <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap break-words">{offer.description}</p>
 
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 text-sm">
-                          <span className="font-bold text-lg text-primary">{formatPrice(offer.price)}{offer.payment_plan === 'hourly' ? '/timme' : ''}{' '}<span className="ml-1 text-xs font-normal text-muted-foreground">exkl. moms</span></span>
+                          <span className="font-bold text-lg text-primary">{formatOfferPrice(offer)}{Number.isFinite(offer.price) && offer.price > 0 && <span className="ml-1 text-xs font-normal text-muted-foreground">exkl. moms</span>}</span>
                           {offer.delivery_weeks && <span className="text-muted-foreground">{offer.delivery_weeks} veckor</span>}
                           {offer.payment_plan && <span className="text-muted-foreground capitalize">{PAYMENT_PLAN_LABELS[offer.payment_plan] || offer.payment_plan}</span>}
                         </div>
