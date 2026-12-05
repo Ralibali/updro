@@ -12,6 +12,8 @@ import { setSEOMeta, setJsonLd } from '@/lib/seoHelpers'
 import DirectoryStatus from '@/components/shared/DirectoryStatus'
 import { seoLeadPath } from '@/lib/seoLeadPath'
 import NotFound from '@/pages/NotFound'
+import { publicWebUrl } from '@/lib/publicUrl'
+import { shouldIndexPublicAgency } from '@/lib/seoAgencyProfile'
 import './agencyPresentation.css'
 
 const AgencyProfilePage = () => {
@@ -55,6 +57,8 @@ const AgencyProfilePage = () => {
         description: `Se ${name}s profil på Updro. Tjänster, presentation och portfölj. Beskriv ditt projekt och jämför offerter.`,
         canonical: url,
         ogType: 'profile',
+        noindex: !shouldIndexPublicAgency(agency),
+        follow: true,
       })
 
       const schema: any = {
@@ -68,8 +72,8 @@ const AgencyProfilePage = () => {
         address: profile.city
           ? { '@type': 'PostalAddress', addressLocality: profile.city, addressCountry: 'SE' }
           : undefined,
-        image: agency.logo_url || undefined,
-        sameAs: agency.website_url ? [agency.website_url] : undefined,
+        image: publicWebUrl(agency.logo_url) || undefined,
+        sameAs: publicWebUrl(agency.website_url) ? [publicWebUrl(agency.website_url)] : undefined,
       }
       if (agency.review_count > 0 && agency.avg_rating > 0) {
         schema.aggregateRating = {
@@ -97,6 +101,9 @@ const AgencyProfilePage = () => {
 
   const services = [...new Set<string>([...(agency.categories || []).map(categoryLabel), ...(agency.services || [])])]
   const name = profile?.company_name || profile?.full_name || 'Byrå'
+  const websiteUrl = publicWebUrl(agency.website_url)
+  const portfolioUrls = (Array.isArray(agency.portfolio_urls) ? agency.portfolio_urls : [])
+    .map(publicWebUrl).filter((url): url is string => url !== null)
 
   return (
     <div className="updro-content-page agency-presentation min-h-screen flex flex-col">
@@ -136,9 +143,9 @@ const AgencyProfilePage = () => {
                 </div>}
                 {agency.completed_projects > 0 && <p className="agency-profile-stat"><strong>{agency.completed_projects}</strong><span>genomförda uppdrag via Updro</span></p>}
               </section>}
-              {(agency.portfolio_urls || []).length > 0 && <section className="workspace-card workspace-card--white">
+              {portfolioUrls.length > 0 && <section className="workspace-card workspace-card--white">
                 <h2 className="workspace-subheading">Arbetsprover</h2>
-                <ul className="agency-portfolio-list">{agency.portfolio_urls.map((url: string) => <li key={url}>
+                <ul className="agency-portfolio-list">{portfolioUrls.map((url: string) => <li key={url}>
                   <a href={url} target="_blank" rel="noopener noreferrer"><span>{url.replace(/^https?:\/\//, '')}</span><ExternalLink aria-hidden="true" className="h-4 w-4 shrink-0" /></a>
                 </li>)}</ul>
               </section>}
@@ -166,7 +173,7 @@ const AgencyProfilePage = () => {
                 {agency.created_at && <div><dt>På Updro sedan</dt><dd>{new Date(agency.created_at).getFullYear()}</dd></div>}
                 {agency.is_verified && <div><dt>Profilstatus</dt><dd>Verifierad på Updro</dd></div>}
               </dl>
-              {agency.website_url && <a className="agency-website" href={agency.website_url} target="_blank" rel="noopener noreferrer"><span className="inline-flex items-center gap-2"><Globe aria-hidden="true" className="h-4 w-4" />Besök byråns hemsida</span><ExternalLink aria-hidden="true" className="h-4 w-4" /></a>}
+              {websiteUrl && <a className="agency-website" href={websiteUrl} target="_blank" rel="noopener noreferrer"><span className="inline-flex items-center gap-2"><Globe aria-hidden="true" className="h-4 w-4" />Besök byråns hemsida</span><ExternalLink aria-hidden="true" className="h-4 w-4" /></a>}
             </section>
             {(agency.categories || []).some((category: string) => CATEGORY_PRICE_MAP[category]) && <section className="workspace-card workspace-card--white">
               <h2 className="workspace-subheading">Vad kostar det?</h2>

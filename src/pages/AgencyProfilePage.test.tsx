@@ -1,0 +1,31 @@
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import AgencyProfilePage from './AgencyProfilePage'
+
+const { readPublic } = vi.hoisted(() => ({ readPublic: vi.fn() }))
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc: () => ({ eq: () => ({ maybeSingle: readPublic }) }) } }))
+vi.mock('@/components/Navbar', () => ({ default: () => null }))
+vi.mock('@/components/Footer', () => ({ default: () => null }))
+
+afterEach(() => {
+  cleanup()
+  document.head.querySelectorAll('script[data-updro-seo-route],meta,link[rel=canonical]').forEach(node => node.remove())
+})
+
+describe('public agency destinations', () => {
+  it('renders only web URLs from a profile and excludes an unsafe website from JSON-LD', async () => {
+    readPublic.mockResolvedValue({ data: {
+      company_name: 'Testbyrå', slug: 'testbyra', city: 'Stockholm', bio: 'En offentlig presentation.',
+      categories: ['Webbutveckling'], portfolio_urls: ['javascript:alert(1)', 'data:text/html,hi', 'https://example.se/case'],
+      website_url: 'javascript:alert(1)', review_count: 0,
+    }, error: null })
+    render(<MemoryRouter initialEntries={['/byra/testbyra']}><Routes><Route path="/byra/:slug" element={<AgencyProfilePage />} /></Routes></MemoryRouter>)
+    await screen.findByRole('heading', { name: 'Testbyrå' })
+    expect(screen.getByRole('link', { name: 'example.se/case' })).toHaveAttribute('href', 'https://example.se/case')
+    expect(screen.queryByRole('link', { name: /Besök byråns hemsida/ })).not.toBeInTheDocument()
+    expect([...document.querySelectorAll('a')].some(link => /^(javascript|data):/.test(link.href))).toBe(false)
+    await waitFor(() => expect(document.getElementById('agency-jsonld')).not.toBeNull())
+    expect(JSON.parse(document.getElementById('agency-jsonld')!.textContent!).sameAs).toBeUndefined()
+  })
+})

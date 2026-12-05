@@ -1,7 +1,7 @@
 import { privatePageMeta } from '@/lib/privateSeo'
 import ResendConfirmation from '@/components/ResendConfirmation'
 import { loginErrorMessage } from '@/lib/authMessages'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/button'
@@ -22,6 +22,7 @@ const LoginPage = () => {
   const [email, setEmail] = useState(searchParams.get('email') || '')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
+  const submitting = useRef(false)
   const [loginError, setLoginError] = useState('')
 
   useEffect(() => {
@@ -40,7 +41,8 @@ const LoginPage = () => {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (loading) return
+    if (submitting.current) return
+    submitting.current = true
     setLoading(true)
     setLoginError('')
     try {
@@ -50,6 +52,7 @@ const LoginPage = () => {
     } catch {
       setLoginError('Inloggningstjänsten kunde inte nås. Kontrollera anslutningen och försök igen.')
     } finally {
+      submitting.current = false
       setLoading(false)
     }
   }

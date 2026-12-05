@@ -27,10 +27,10 @@ describe('public navigation', () => {
     ['buyer', '/dashboard/buyer', 'Min arbetsyta', 'Min profil', '/dashboard/buyer/profil'],
     ['supplier', '/dashboard/supplier', 'Min arbetsyta', 'Min profil', '/dashboard/supplier/profil'],
     ['admin', '/admin', 'Administration', 'Inställningar', '/admin/installningar'],
-  ] as const)('links the %s to their own workspace on desktop and mobile', (role, home, label, profileLabel, profile) => {
+  ] as const)('links the %s to their own workspace on desktop and mobile', async (role, home, label, profileLabel, profile) => {
     visit(role)
     expect(screen.getByRole('link', { name: label })).toHaveAttribute('href', home)
-    expect(screen.getByRole('button', { name: 'Notiser' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Notiser' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Öppna meny' }))
     const menu = within(screen.getByRole('dialog'))
     expect(menu.getByRole('link', { name: label })).toHaveAttribute('href', home)

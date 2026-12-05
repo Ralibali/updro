@@ -1,16 +1,17 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { ChevronDown, Menu } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import Logo from '@/components/Logo'
 import { useAuth } from '@/hooks/useAuth'
-import NotificationBell from '@/components/NotificationBell'
 import ThemeToggle from '@/components/ThemeToggle'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { CATEGORY_NAV_LINKS } from '@/lib/categoryNavLinks'
 import { ROLE_HOME } from '@/lib/authRedirect'
+
+const NotificationBell = lazy(() => import('@/components/NotificationBell'))
 
 const publicLinks = [
   { to: '/byraer', label: 'Hitta byrå' },
@@ -65,7 +66,7 @@ const Navbar = ({ projectHref = '/publicera', workspaceNav }: { projectHref?: st
           <div className="hidden lg:block"><ThemeToggle /></div>
           {!loading && (isAuthenticated ? (
             <>
-              {user && <NotificationBell key={user.id} />}
+              {user && <Suspense fallback={<span className="block h-11 w-11" aria-hidden="true" />}><NotificationBell key={user.id} /></Suspense>}
               {profile ? (
                 <>
                   {!workspaceNav && <Button asChild size="sm" className="hidden min-h-11 rounded-full px-5 lg:inline-flex">

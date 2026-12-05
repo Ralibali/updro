@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Clock3, WalletCards } from 'lucide-react'
 import { PRICE_GUIDES, PRICE_MATRIX, PROJECT_TYPES, type LevelKey } from '@/lib/priceGuideData'
 import { LEVEL_LABELS } from '@/lib/categoryPriceMap'
@@ -13,7 +12,6 @@ interface PriceCalculatorSectionProps {
 }
 
 const PriceCalculatorSection = ({ defaultTypeId }: PriceCalculatorSectionProps) => {
-  const reduce = useReducedMotion()
   const initialType = PROJECT_TYPES.find(type => type.id === defaultTypeId) ?? PROJECT_TYPES[0]
   const [typeId, setTypeId] = useState(initialType.id)
   const [level, setLevel] = useState<LevelKey>('standard')
@@ -60,7 +58,7 @@ const PriceCalculatorSection = ({ defaultTypeId }: PriceCalculatorSectionProps) 
             {levelCopy && <p className="mt-3 text-xs text-muted-foreground leading-relaxed"><span className="font-semibold text-foreground">{levelCopy.label} brukar innebära:</span> {levelCopy.includes}</p>}
           </div>
 
-          <motion.div key={`${typeId}-${level}`} initial={reduce ? undefined : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="p-5 md:p-7 bg-background">
+          <div key={`${typeId}-${level}`} className="p-5 md:p-7 bg-background motion-safe:animate-fade-in">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex items-start gap-3">
                 <WalletCards className="mt-0.5 h-5 w-5 text-accent shrink-0" aria-hidden="true" />
@@ -85,7 +83,7 @@ const PriceCalculatorSection = ({ defaultTypeId }: PriceCalculatorSectionProps) 
               {guide && <Link to={`/priser/${guide.slug}`} className="text-sm font-semibold text-foreground underline underline-offset-4 hover:text-accent">Se antaganden i prisguiden för {guide.serviceLabel}</Link>}
             </div>
             <p className="mt-4 text-xs text-muted-foreground">Offerter kan ligga både under och över riktvärdet beroende på scope, teknik, integrationsbehov och leveransupplägg.</p>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

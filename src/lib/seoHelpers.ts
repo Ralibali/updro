@@ -247,9 +247,16 @@ export const setJsonLd = (id: string, data: object) => {
   const staticSchema = document.getElementById('updro-static-schema')
   const type = (data as { '@type'?: string })['@type']
   if (staticSchema?.textContent && type) {
-    const graph = JSON.parse(staticSchema.textContent)
-    graph['@graph'] = graph['@graph'].filter((node: { '@type': string }) => node['@type'] !== type)
-    staticSchema.textContent = JSON.stringify(graph)
+    try {
+      const graph = JSON.parse(staticSchema.textContent)
+      if (Array.isArray(graph['@graph'])) {
+        graph['@graph'] = graph['@graph'].filter((node: { '@type': string }) => node['@type'] !== type)
+        staticSchema.textContent = JSON.stringify(graph).replace(/</g, '\\u003c')
+      }
+    } catch {
+      // An invalid old document must not stop the page's fresh metadata.
+      staticSchema.remove()
+    }
   }
   const existing = document.getElementById(id)
   if (existing) existing.remove()
@@ -257,8 +264,9 @@ export const setJsonLd = (id: string, data: object) => {
   script.id = id
   script.type = 'application/ld+json'
   script.dataset.updroSeoRoute = window.location.pathname.replace(/\/+$/, '') || '/'
-  script.text = JSON.stringify(data)
+  script.textContent = JSON.stringify(data).replace(/</g, '\\u003c')
   document.head.appendChild(script)
+  return script
 }
 
 /**

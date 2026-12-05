@@ -98,6 +98,7 @@ const ProjectUnlock = () => {
   const { id } = useParams()
   const { user, supplierProfile, refreshProfile, hasActiveSubscription, trialExpired } = useAuth()
   const navigate = useNavigate()
+  const userId = user?.id
   const [project, setProject] = useState<any>(null)
   const [contactError, setContactError] = useState(false)
   const [loadError, setLoadError] = useState(false)
@@ -142,7 +143,7 @@ const ProjectUnlock = () => {
   }, [])
 
   useEffect(() => {
-    if (!id || !user) return
+    if (!id || !userId) return
     let cancelled = false
     const fetchData = async () => {
       setPageLoading(true)
@@ -159,8 +160,8 @@ const ProjectUnlock = () => {
       try {
         const [projectResult, unlockResult, offerResult] = await Promise.all([
           supabase.from('projects').select('*').eq('id', id).single(),
-          supabase.from('unlocked_leads').select('id').eq('supplier_id', user.id).eq('project_id', id).maybeSingle(),
-          supabase.from('offers').select('id').eq('supplier_id', user.id).eq('project_id', id).maybeSingle(),
+          supabase.from('unlocked_leads').select('id').eq('supplier_id', userId).eq('project_id', id).maybeSingle(),
+          supabase.from('offers').select('id').eq('supplier_id', userId).eq('project_id', id).maybeSingle(),
         ])
         if (projectResult.error) throw projectResult.error
         if (unlockResult.error) throw unlockResult.error
@@ -169,9 +170,9 @@ const ProjectUnlock = () => {
         setProject(projectResult.data)
         setIsUnlocked(Boolean(unlockResult.data))
         setExistingOffer(Boolean(offerResult.data))
-        if (offerResult.data) clearOfferDraft(user.id, id)
+        if (offerResult.data) clearOfferDraft(userId, id)
         else if (unlockResult.data) {
-          const draft = readOfferDraft(user.id, id)
+          const draft = readOfferDraft(userId, id)
           if (draft) { setForm(draft); setDraftInfo('Ditt sparade utkast har återställts. Välj eventuell bilaga igen.') }
         }
         try { trackLeadViewed(id, { category: projectResult.data.category, city: projectResult.data.city || undefined }) } catch { /* Best effort */ }
@@ -186,7 +187,9 @@ const ProjectUnlock = () => {
     }
     void fetchData()
     return () => { cancelled = true }
-  }, [id, user, reload, loadContact, loadSlots])
+  // A token refresh replaces auth.user without changing accounts. Keep the
+  // current text, selected attachment and preview intact in that case.
+  }, [id, userId, reload, loadContact, loadSlots])
 
   const translateUnlockError = (error: any): string => {
     const raw = typeof error?.message === 'string' ? error.message : ''

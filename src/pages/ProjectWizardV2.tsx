@@ -19,6 +19,7 @@ import { trackCategorySelected, trackLeadStarted, trackLeadSubmitted, trackOnceI
 import { attributionPayload, getStoredAttribution } from '@/lib/attribution'
 import { sanitizePrefill } from '@/lib/prefill'
 import { setSEOMeta } from '@/lib/seoHelpers'
+import { ROLE_HOME } from '@/lib/authRedirect'
 import { readBrowserStorage, writeBrowserStorage } from '@/lib/browserStorage'
 import { clearProjectDraft, readProjectDraft, saveProjectDraft } from '@/lib/projectDrafts'
 import { descriptionHelpMessage, PROJECT_DESCRIPTION_EXAMPLE, resolveWizardCategory } from '@/lib/wizardPrefill'
@@ -56,7 +57,7 @@ const SUBMISSION_KEY = 'updro:last_guest_lead_submission'
 const RECEIPT_KEY = 'updro:project-receipt:'
 
 const ProjectWizardV2 = () => {
-  const { user, isAuthenticated } = useAuth()
+  const { user, isAuthenticated, profile, loading: accountLoading } = useAuth()
   const navigate = useNavigate()
   const { pathname, search, hash, state, key } = useLocation()
   const { kategori: pathKategori } = useParams<{ kategori: string }>()
@@ -172,7 +173,9 @@ const ProjectWizardV2 = () => {
   const descriptionReady = descriptionLength >= 10
   const detailsReady = Boolean(form.category && form.budget_range && form.start_time)
   const contactReady = isAuthenticated || validEmail(form.email)
-  const canSubmit = descriptionReady && detailsReady && contactReady
+  const canReview = descriptionReady && detailsReady && contactReady
+  const wrongAccountRole = isAuthenticated && profile && profile.role !== 'buyer'
+  const canSubmit = canReview && !accountLoading && (!isAuthenticated || profile?.role === 'buyer')
 
   const improveDescription = async () => {
     if (!form.category || form.description.trim().length < 10 || aiLoading) return
@@ -215,6 +218,9 @@ const ProjectWizardV2 = () => {
   }, [step, form.category, form.budget_range])
 
   const submitBlockReason = (() => {
+    if (accountLoading) return 'Kontrollerar ditt konto innan uppdraget kan skickas.'
+    if (wrongAccountRole) return 'Använd ett beställarkonto för att publicera uppdraget.'
+    if (isAuthenticated && !profile) return 'Ditt konto kunde inte kontrolleras. Öppna din arbetsyta och försök igen.'
     const missing: string[] = []
     if (!form.category) missing.push('kategori')
     if (!form.budget_range) missing.push('budget')
@@ -357,6 +363,13 @@ const ProjectWizardV2 = () => {
                 <span>Gratis · ingen bindning</span>
               </div>
               <Progress aria-label="Steg i publiceringen" value={(step / totalSteps) * 100} className="mb-8 h-2" />
+              {wrongAccountRole && (
+                <section aria-labelledby="publication-account-title" className="mb-6 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
+                  <h2 id="publication-account-title" className="font-semibold">Publicera från ett beställarkonto</h2>
+                  <p className="mt-2 leading-relaxed">Du är inloggad med {profile.role === 'supplier' ? 'ett byråkonto' : 'ett administratörskonto'}. Du kan fortsätta redigera din brief här. För att publicera behöver du logga ut via din arbetsyta och använda ett beställarkonto.</p>
+                  <Button asChild variant="outline" className="mt-3 rounded-full"><Link to={ROLE_HOME[profile.role]}>Till min arbetsyta</Link></Button>
+                </section>
+              )}
             </>
           )}
 
@@ -479,7 +492,7 @@ const ProjectWizardV2 = () => {
                 {submissionError && <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{submissionError} Dina uppgifter finns kvar här.</p>}
                 <div className="flex gap-3">
                   <Button type="button" variant="outline" onClick={() => setStep(1)}><ArrowLeft className="mr-2 h-4 w-4" />Tillbaka</Button>
-                  <Button type="button" onClick={() => { setEmailTouched(true); if (canSubmit) setStep(3) }} disabled={!canSubmit} className="flex-1">Granska uppdraget <ArrowRight className="ml-2 h-4 w-4" /></Button>
+                  <Button type="button" onClick={() => { setEmailTouched(true); if (canReview) setStep(3) }} disabled={!canReview} className="flex-1">Granska uppdraget <ArrowRight className="ml-2 h-4 w-4" /></Button>
                 </div>
                 {submitBlockReason && !loading && <p className="text-xs text-muted-foreground text-center" aria-live="polite">{submitBlockReason}</p>}
               </div>
@@ -499,6 +512,7 @@ const ProjectWizardV2 = () => {
               <div><dt className="text-muted-foreground">Nyheter och tips</dt><dd>{form.newsletter_opt_in ? 'Ja' : 'Nej'}</dd></div>
             </dl></section>
             {submissionError && <p role="alert" className="rounded-xl border border-destructive p-3 text-sm text-destructive">{submissionError} Dina uppgifter finns kvar här.</p>}
+            {submitBlockReason && <p className="text-sm text-muted-foreground" aria-live="polite">{submitBlockReason}</p>}
             <div className="flex flex-wrap gap-3"><Button type="button" variant="outline" disabled={loading} onClick={() => setStep(2)}>Tillbaka</Button><Button type="button" onClick={publish} disabled={loading || !canSubmit} className="flex-1">{loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Skickar...</> : <>{isAuthenticated ? 'Skicka in gratis' : 'Skicka uppdrag gratis'}<Sparkles className="ml-2 h-4 w-4" /></>}</Button></div>
           </div>}
 

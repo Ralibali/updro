@@ -1,7 +1,7 @@
 import { privatePageMeta } from '@/lib/privateSeo'
 import ResendConfirmation from '@/components/ResendConfirmation'
 import { categoryLabel } from '@/lib/constants'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Check, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
@@ -25,6 +25,7 @@ const RegisterSupplierPage = () => {
   const presetCampaignCode = normalizeCampaignCode(searchParams.get('kod'))
   const referralCode = normalizeReferralCode(searchParams.get('ref'))
   const [loading, setLoading] = useState(false)
+  const submitting = useRef(false)
   const [registrationError, setRegistrationError] = useState('')
   const [form, setForm] = useState({
     company_name: '',
@@ -55,7 +56,7 @@ const RegisterSupplierPage = () => {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (loading) return
+    if (submitting.current) return
     if (!form.accepted) {
       toast.error('Du måste godkänna villkoren.')
       return
@@ -69,56 +70,62 @@ const RegisterSupplierPage = () => {
     const campaignCode = normalizeCampaignCode(form.campaign_code)
     setRegistrationError('')
     setLoading(true)
-    const { error, campaign, campaignInvalid, referralApplied } = await signUp({
-      email,
-      password: form.password,
-      role: 'supplier',
-      full_name: form.full_name.trim(),
-      company_name: form.company_name.trim(),
-      phone: form.phone.trim() || undefined,
-      categories: form.categories,
-      org_number: form.org_number.trim() || undefined,
-      campaign_code: campaignCode || undefined,
-      referral_code: referralCode || undefined,
-    })
+    submitting.current = true
+    try {
+      const { error, campaign, campaignInvalid, referralApplied } = await signUp({
+        email,
+        password: form.password,
+        role: 'supplier',
+        full_name: form.full_name.trim(),
+        company_name: form.company_name.trim(),
+        phone: form.phone.trim() || undefined,
+        categories: form.categories,
+        org_number: form.org_number.trim() || undefined,
+        campaign_code: campaignCode || undefined,
+        referral_code: referralCode || undefined,
+      })
 
-    if (error) {
-      setLoading(false)
-      setRegistrationError(error.message || 'Registreringen kunde inte slutföras.')
-      toast.error(error.message || 'Något gick fel vid registrering.')
-      return
-    }
-
-    if (form.newsletter) {
-      const { error: newsletterError } = await supabase
-        .from('newsletter_subscribers')
-        .insert({ email, source: 'supplier_registration' })
-
-      if (newsletterError && newsletterError.code !== '23505') {
-        console.warn('Newsletter opt-in could not be saved', newsletterError)
+      if (error) {
+        setRegistrationError(error.message || 'Registreringen kunde inte slutföras.')
+        return
       }
-    }
 
-    trackSignUp('supplier')
-    setLoading(false)
-    if (campaign) {
-      trackCampaignCodeApplied()
-      toast.success(`Kampanjkod ${campaign.code} aktiverad: ${campaign.trialDays} dagar gratis och ${campaign.leadCredits} leads!`, {
-        duration: 10000,
-      })
-    } else if (campaignInvalid) {
-      toast.error('Kampanjkoden var ogiltig eller förbrukad – du fick standardvillkoren i stället.', {
+      if (form.newsletter) {
+        try {
+          const { error: newsletterError } = await supabase
+            .from('newsletter_subscribers')
+            .insert({ email, source: 'supplier_registration' })
+          if (newsletterError && newsletterError.code !== '23505') throw newsletterError
+        } catch {
+          toast.info('Kontot är skapat, men prenumerationen på nyhetsbrevet kunde inte bekräftas.')
+        }
+      }
+
+      try { trackSignUp('supplier') } catch { /* The account is already created. */ }
+      if (campaign) {
+        try { trackCampaignCodeApplied() } catch { /* Analytics must not block confirmation. */ }
+        toast.success(`Kampanjkod ${campaign.code} aktiverad: ${campaign.trialDays} dagar gratis och ${campaign.leadCredits} leads!`, {
+          duration: 10000,
+        })
+      } else if (campaignInvalid) {
+        toast.error('Kampanjkoden var ogiltig eller förbrukad – du fick standardvillkoren i stället.', {
+          duration: 8000,
+        })
+      } else if (referralApplied) {
+        toast.success('Värvningsbonus aktiverad – extra leads har lagts till ditt konto!', {
+          duration: 8000,
+        })
+      }
+      toast.success('Konto skapat! Kolla din inkorg (och skräpposten) för att bekräfta din e-post.', {
         duration: 8000,
       })
-    } else if (referralApplied) {
-      toast.success('Värvningsbonus aktiverad – extra leads har lagts till ditt konto!', {
-        duration: 8000,
-      })
+      navigate(`/logga-in?${new URLSearchParams({ email, check_email: 'true' })}`)
+    } catch {
+      setRegistrationError('Registreringstjänsten kunde inte nås. Dina uppgifter finns kvar här. Kontrollera anslutningen och försök igen.')
+    } finally {
+      submitting.current = false
+      setLoading(false)
     }
-    toast.success('Konto skapat! Kolla din inkorg (och skräpposten) för att bekräfta din e-post.', {
-      duration: 8000,
-    })
-    navigate(`/logga-in?${new URLSearchParams({ email, check_email: 'true' })}`)
   }
 
   return (

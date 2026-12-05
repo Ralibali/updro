@@ -70,8 +70,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const pendingProjectInFlight = useRef(false)
 
   const claimGuestProjects = useCallback(async () => {
-    const { error } = await (supabase as any).rpc('claim_guest_projects')
-    if (error && import.meta.env.DEV) console.warn('Guest projects could not be claimed', error)
+    try {
+      const { error } = await (supabase as any).rpc('claim_guest_projects')
+      if (error && import.meta.env.DEV) console.warn('Guest projects could not be claimed', error)
+    } catch (error) {
+      // Claiming an earlier guest lead is retried on the next profile refresh;
+      // a transport failure here must not erase a successfully loaded account.
+      if (import.meta.env.DEV) console.warn('Guest projects could not be claimed', error)
+    }
   }, [])
 
   const createPendingProject = useCallback(async (userId: string) => {
@@ -81,7 +87,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     pendingProjectInFlight.current = true
     try {
-      const pending = JSON.parse(raw)
+      let pending
+      try {
+        pending = JSON.parse(raw)
+      } catch {
+        removeBrowserStorage('localStorage', 'pending_project')
+        return
+      }
       if (!pending?.title || !pending?.description || !pending?.category) {
         removeBrowserStorage('localStorage', 'pending_project')
         return
@@ -107,8 +119,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       removeBrowserStorage('localStorage', 'pending_project')
       toast.success('Ditt uppdrag har skickats in för granskning! ✅')
     } catch (error) {
-      console.error('Invalid pending project', error)
-      removeBrowserStorage('localStorage', 'pending_project')
+      // Transport failures are not invalid drafts. Retain the brief so a retry
+      // after reconnecting can save it instead of silently losing the work.
+      console.error('Pending project could not be created', error)
+      toast.error('Kontot är klart, men uppdraget kunde inte sparas ännu. Det ligger kvar och försöks igen nästa gång du loggar in.')
     } finally {
       pendingProjectInFlight.current = false
     }

@@ -7,7 +7,7 @@ import "@fontsource/dm-sans/600.css";
 import "@fontsource/dm-sans/700.css";
 import "@fontsource/arimo/400.css";
 import "@fontsource/arimo/700.css";
-import "@fontsource-variable/archivo/standard.css";
+import "./wordmark-font.css";
 import PageErrorBoundary from "./components/PageErrorBoundary";
 import App from "./App.tsx";
 import "./index.css";

@@ -19,6 +19,9 @@ import { PRICE_GUIDES, guidePriceTable } from './priceGuideData'
 import { cityServiceGuide } from './cityServiceGuide'
 import { localAgencies, type PublicProfile, type LocalAgency } from './localAgencies'
 import { canonicalInternalHref, resolveLegacyRedirect } from './seoRedirects'
+import { publicContentHref } from './publicUrl'
+import { categoryLabel } from './constants'
+import { shouldIndexPublicAgency } from './seoAgencyProfile'
 import { CITY_DEEP } from './seoCityContent'
 import { BRAND_DESCRIPTION, HOME_TITLE, HOME_DESCRIPTION, HOME_H1, HOME_FAQ } from './homeSeo'
 import { FOOTER_CITY_LINKS, FOOTER_COLUMNS, FOOTER_LEGAL_LINKS } from './footerLinks'
@@ -44,6 +47,7 @@ export interface StaticSeoRoute {
   directory?: { heading: string; agencies: LocalAgency[] }
   nearbyLinks?: { label: string; href: string }[]
   article?: { published?: string; modified?: string }
+  agency?: PublicProfile
   intro?: string
   sections?: { heading: string; content: string }[]
   sources?: { label: string; href: string }[]
@@ -206,6 +210,23 @@ const cityRoutes = (profiles?: PublicProfile[]): StaticSeoRoute[] => CITIES.flat
   }, ...services]
 })
 
+const profileRoutes = (profiles: PublicProfile[]): StaticSeoRoute[] => profiles
+  .filter(profile => !!profile.company_name.trim() && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(profile.slug))
+  .map(profile => ({
+    path: `/byra/${profile.slug}`, title: `${profile.company_name} – Byråprofil | Updro`,
+    description: `Se ${profile.company_name}s profil på Updro. Tjänster, presentation och portfölj. Beskriv ditt projekt och jämför offerter.`,
+    h1: profile.company_name, intro: profile.bio?.trim() || profile.categories.map(categoryLabel).join(', '),
+    agency: profile, priority: 0.6, changefreq: 'monthly',
+    // Sparse registrations remain accessible but do not become search landing pages.
+    noindex: !shouldIndexPublicAgency(profile),
+    sections: [
+      ...(profile.categories.length ? [{ heading: 'Tjänster', content: profile.categories.map(category => '- ' + categoryLabel(category)).join('\n') }] : []),
+      ...(profile.city ? [{ heading: 'Ort', content: profile.city }] : []),
+    ],
+    links: [{ label: 'Alla byråprofiler', href: '/byraer' }],
+    cta: { label: 'Beskriv ditt projekt', href: seoLeadPath(profile.categories[0]) },
+  }))
+
 const contentRoutes = (articles: ArticlePage[]): StaticSeoRoute[] => [
   ...COMPARISON_PAGES.map((page: any) => ({ path: `/${page.slug}`, title: page.metaTitle || page.title || `${words(page.slug)} | Updro`, description: trunc(page.metaDesc || page.description || `Jämför ${words(page.slug)}.`), h1: page.h1 || page.title || words(page.slug), intro: page.intro, sections: page.sections, sources: page.sources, cta: { label: "Jämför offerter gratis", href: seoLeadPath(page.category) }, priority: 0.8, changefreq: 'monthly' as const, links: [{ label: 'Alla jämförelser', href: '/jamfor' }, ...(page.relatedLinks || [])], faq: page.faq, lastmod: page.reviewedAt, article: page.reviewedAt ? { modified: page.reviewedAt } : undefined })),
   ...articles.map(article => ({ path: `/artiklar/${article.slug}`, title: article.metaTitle, description: article.metaDesc, h1: article.h1, intro: article.intro, sections: article.sections, faq: article.faq, sources: article.sources, priority: 0.7, changefreq: 'monthly' as const, lastmod: article.updatedDate || article.publishedDate, article: { published: article.publishedDate, modified: article.updatedDate || article.publishedDate }, links: [{ label: 'Alla artiklar', href: '/artiklar' }, ...article.relatedLinks], cta: { label: 'Beskriv ditt projekt', href: '/publicera' } })),
@@ -247,10 +268,12 @@ const deepEnrichedPaths = new Set([
 export const getAllStaticSeoRoutes = (profiles?: PublicProfile[], cmsArticles: ArticlePage[] = []): StaticSeoRoute[] => {
   const articles = [...ARTICLES.filter(source => !cmsArticles.some(page => page.slug === source.slug)), ...cmsArticles]
   const map = new Map<string, StaticSeoRoute>()
-  for (const route of [...baseRoutes(), ...serviceRoutes(), ...cityRoutes(profiles), ...categoryRoutes(), ...contentRoutes(articles)]) {
+  const agencies = profileRoutes(profiles ?? [])
+  for (const route of [...baseRoutes(), ...serviceRoutes(), ...cityRoutes(profiles), ...categoryRoutes(), ...contentRoutes(articles), ...agencies]) {
     if (!resolveLegacyRedirect(route.path)) map.set(route.path, route)
   }
   const hubs = hubLinks(articles)
+  hubs['/byraer'].push(...agencies.filter(route => !route.noindex).map(route => ({ label: route.h1, href: route.path })))
   const noindexPaths = new Set([...map.values()].filter(route => route.noindex).map(route => route.path))
   return [...map.values()].map(route => {
     const enriched = { ...route, sections: [...(route.sections || [])], faq: [...(route.faq || [])] }
@@ -262,7 +285,10 @@ export const getAllStaticSeoRoutes = (profiles?: PublicProfile[], cmsArticles: A
     }
     if (deepEnrichedPaths.has(route.path)) mergeDeep(enriched, route.path)
     const seen = new Set<string>()
-    enriched.links = [...(route.links || []), ...(hubs[route.path] || [])].map(link => ({ ...link, href: canonicalInternalHref(link.href) })).filter(link => {
+    enriched.links = [...(route.links || []), ...(hubs[route.path] || [])].flatMap(link => {
+      const href = publicContentHref(link.href)
+      return href ? [{ ...link, href: canonicalInternalHref(href) }] : []
+    }).filter(link => {
       if (noindexPaths.has(link.href) || link.href === route.path || seen.has(link.href)) return false
       seen.add(link.href)
       return true
@@ -317,7 +343,7 @@ export const getBreadcrumbs = (route: StaticSeoRoute): Breadcrumb[] => {
 
 const jsonLd = (route: StaticSeoRoute) => {
   const breadcrumbs = getBreadcrumbs(route)
-  return JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'Updro', legalName: 'Aurora Media AB', description: BRAND_DESCRIPTION, url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo-updro.png`, width: 800, height: 512 }, email: 'info@auroramedia.se' }, { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, url: SITE_URL, name: 'Updro', publisher: { '@id': `${SITE_URL}/#organization` }, inLanguage: 'sv-SE' }, { '@type': 'WebPage', '@id': `${abs(route.path)}#webpage`, url: abs(route.path), name: route.title, headline: route.h1, description: route.description, inLanguage: 'sv-SE' }, ...(breadcrumbs.length ? [{ '@type': 'BreadcrumbList', '@id': `${abs(route.path)}#breadcrumb`, itemListElement: breadcrumbs.map((crumb, index) => ({ '@type': 'ListItem', position: index + 1, name: crumb.name, item: abs(crumb.path) })) }] : []), ...(route.article ? [{ '@type': 'Article', '@id': `${abs(route.path)}#article`, headline: route.h1, description: route.description, ...(route.article.published ? { datePublished: route.article.published } : {}), ...(route.article.modified ? { dateModified: route.article.modified } : {}), author: { '@type': 'Organization', name: 'Updro-redaktionen', url: `${SITE_URL}/redaktionell-policy` }, publisher: { '@id': `${SITE_URL}/#organization` }, mainEntityOfPage: { '@id': `${abs(route.path)}#webpage` }, image: ogImageFor(route.path), inLanguage: 'sv-SE' }] : []), ...(route.faq?.length ? [{ '@type': 'FAQPage', mainEntity: route.faq.map(faq => ({ '@type': 'Question', name: faq.q, acceptedAnswer: { '@type': 'Answer', text: faq.a } })) }] : [])] }).replace(/</g, '\\u003c')
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'Updro', legalName: 'Aurora Media AB', description: BRAND_DESCRIPTION, url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo-updro.png`, width: 800, height: 512 }, email: 'info@auroramedia.se' }, { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, url: SITE_URL, name: 'Updro', publisher: { '@id': `${SITE_URL}/#organization` }, inLanguage: 'sv-SE' }, { '@type': 'WebPage', '@id': `${abs(route.path)}#webpage`, url: abs(route.path), name: route.title, headline: route.h1, description: route.description, inLanguage: 'sv-SE' }, ...(breadcrumbs.length ? [{ '@type': 'BreadcrumbList', '@id': `${abs(route.path)}#breadcrumb`, itemListElement: breadcrumbs.map((crumb, index) => ({ '@type': 'ListItem', position: index + 1, name: crumb.name, item: abs(crumb.path) })) }] : []), ...(route.agency ? [{ '@type': 'ProfessionalService', '@id': abs(route.path), name: route.agency.company_name, url: abs(route.path), description: route.agency.bio || route.description, areaServed: route.agency.city || 'Sverige', ...(route.agency.city ? { address: { '@type': 'PostalAddress', addressLocality: route.agency.city, addressCountry: 'SE' } } : {}) }] : []), ...(route.article ? [{ '@type': 'Article', '@id': `${abs(route.path)}#article`, headline: route.h1, description: route.description, ...(route.article.published ? { datePublished: route.article.published } : {}), ...(route.article.modified ? { dateModified: route.article.modified } : {}), author: { '@type': 'Organization', name: 'Updro-redaktionen', url: `${SITE_URL}/redaktionell-policy` }, publisher: { '@id': `${SITE_URL}/#organization` }, mainEntityOfPage: { '@id': `${abs(route.path)}#webpage` }, image: ogImageFor(route.path), inLanguage: 'sv-SE' }] : []), ...(route.faq?.length ? [{ '@type': 'FAQPage', mainEntity: route.faq.map(faq => ({ '@type': 'Question', name: faq.q, acceptedAnswer: { '@type': 'Answer', text: faq.a } })) }] : [])] }).replace(/</g, '\\u003c')
 }
 
 export const ogImageFor = (path: string): string => {
@@ -331,7 +357,9 @@ export const ogImageFor = (path: string): string => {
   return section(path) === 'comparisons' ? getOgImage('jamfor') : fallback
 }
 
-const head = (route: StaticSeoRoute) => [`<title>${esc(route.title)}</title>`, `<meta name="description" content="${esc(route.description)}" />`, `<meta name="robots" content="${route.noindex ? (isPrivateRoute(route.path) ? 'noindex, nofollow' : 'noindex, follow') : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}" />`, `<link rel="canonical" href="${abs(route.path)}" />`, `<meta property="og:type" content="${route.article ? 'article' : 'website'}" />`, `<meta property="og:site_name" content="Updro" />`, `<meta property="og:locale" content="sv_SE" />`, `<meta property="og:url" content="${abs(route.path)}" />`, `<meta property="og:title" content="${esc(route.title)}" />`, `<meta property="og:description" content="${esc(route.description)}" />`, `<meta property="og:image" content="${ogImageFor(route.path)}" />`, `<meta name="twitter:image" content="${ogImageFor(route.path)}" />`, `<meta name="twitter:card" content="summary_large_image" />`, `<meta name="twitter:title" content="${esc(route.title)}" />`, `<meta name="twitter:description" content="${esc(route.description)}" />`, `<script type="application/ld+json" id="updro-static-schema" data-updro-seo-route="${esc(route.path)}">${jsonLd(route)}</script>`].join('\n    ')
+const homeHeroPreload = '<link rel="preload" as="image" href="/images/home/studio-hero.webp" imagesrcset="/images/home/studio-hero-small.webp 720w, /images/home/studio-hero.webp 1450w" imagesizes="(min-width: 1264px) 1200px, (max-width: 767px) calc(100vw - 32px), calc(100vw - 64px)" fetchpriority="high" />'
+
+const head = (route: StaticSeoRoute) => [...(route.path === '/' ? [homeHeroPreload] : []), `<title>${esc(route.title)}</title>`, `<meta name="description" content="${esc(route.description)}" />`, `<meta name="robots" content="${route.noindex ? (isPrivateRoute(route.path) ? 'noindex, nofollow' : 'noindex, follow') : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'}" />`, `<link rel="canonical" href="${abs(route.path)}" />`, `<meta property="og:type" content="${route.article ? 'article' : route.agency ? 'profile' : 'website'}" />`, `<meta property="og:site_name" content="Updro" />`, `<meta property="og:locale" content="sv_SE" />`, `<meta property="og:url" content="${abs(route.path)}" />`, `<meta property="og:title" content="${esc(route.title)}" />`, `<meta property="og:description" content="${esc(route.description)}" />`, `<meta property="og:image" content="${ogImageFor(route.path)}" />`, `<meta name="twitter:image" content="${ogImageFor(route.path)}" />`, `<meta name="twitter:card" content="summary_large_image" />`, `<meta name="twitter:title" content="${esc(route.title)}" />`, `<meta name="twitter:description" content="${esc(route.description)}" />`, `<script type="application/ld+json" id="updro-static-schema" data-updro-seo-route="${esc(route.path)}">${jsonLd(route)}</script>`].join('\n    ')
 
 // Crawlbar header som speglar Navbar.tsx: logotyp, huvudlänkar, samtliga
 // tjänstekategorier (samma data som nav-dropdownen) och CTA:n.

@@ -1,0 +1,10 @@
+/* Rebuilt with scripts/subset-wordmark-font.py; OFL license is in /fonts/. */
+@font-face {
+  font-family: 'Updro Wordmark';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url('./fonts/updro-wordmark.woff2') format('woff2');
+  unicode-range: U+0044,U+004F-0050,U+0052,U+0055,U+0064,U+006F-0070,U+0072;
+}

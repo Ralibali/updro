@@ -1,3 +1,4 @@
+import JsonLd from '@/components/seo/JsonLd'
 import { canonicalInternalHref } from '@/lib/seoRedirects'
 import { setSEOMeta, getOgImage } from '@/lib/seoHelpers'
 import { useEffect } from 'react'
@@ -65,7 +66,7 @@ const ComparisonPage = ({ enrichment }: EditorialProps) => {
     <div className="updro-content-page min-h-screen flex flex-col">
       <Navbar />
       {schemas.map((s, i) => (
-        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(s) }} />
+        <JsonLd key={i} id={`comparisonpage-schema-${i}`} data={s} />
       ))}
 
       <div className="container pt-6">

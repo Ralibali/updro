@@ -1,6 +1,6 @@
 import { canonicalRouting } from './build/canonicalRouting'
 import { prerender } from './build/prerender'
-import { fetchPublicProfiles, fetchTimelineArticle } from './build/publicContent'
+import { fetchPublicProfiles, fetchPublishedArticles } from './build/publicContent'
 import { editorialPages } from './build/editorialPages'
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react-swc";
@@ -78,7 +78,7 @@ export default defineConfig(async ({ mode, command }) => {
   const publicUrl = env.VITE_SUPABASE_URL || 'https://opgjoevvlwhsddscqmpe.supabase.co';
   const publicKey = env.VITE_SUPABASE_PUBLISHABLE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9wZ2pvZXZ2bHdoc2Rkc2NxbXBlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI5NjQ4MjksImV4cCI6MjA4ODU0MDgyOX0.RzQd73CM17YP3tXgp3L9od0RvCS4oYJhyAvLP2t6fj4';
   const [profiles, articles] = command === 'build' && mode === 'production'
-    ? await Promise.all([fetchPublicProfiles(publicUrl, publicKey), fetchTimelineArticle(publicUrl, publicKey)])
+    ? await Promise.all([fetchPublicProfiles(publicUrl, publicKey), fetchPublishedArticles(publicUrl, publicKey)])
     : [[], []];
   const routes = getAllStaticSeoRoutes(profiles, articles);
   return {

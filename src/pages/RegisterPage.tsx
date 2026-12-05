@@ -1,6 +1,6 @@
 import { privatePageMeta } from '@/lib/privateSeo'
 import ResendConfirmation from '@/components/ResendConfirmation'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Building2, User } from 'lucide-react'
 import { toast } from 'sonner'
@@ -22,6 +22,7 @@ const RegisterPage = () => {
   const prefilledEmail = searchParams.get('email')?.trim().toLowerCase() || ''
   const linkedProject = searchParams.get('project') || ''
   const [loading, setLoading] = useState(false)
+  const submitting = useRef(false)
   const [registrationError, setRegistrationError] = useState('')
   const [form, setForm] = useState({
     full_name: '',
@@ -37,7 +38,7 @@ const RegisterPage = () => {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (loading) return
+    if (submitting.current) return
     if (!form.acceptedTerms) {
       toast.error('Du måste godkänna villkoren.')
       return
@@ -46,36 +47,42 @@ const RegisterPage = () => {
     const email = form.email.trim().toLowerCase()
     setRegistrationError('')
     setLoading(true)
-    const { error } = await signUp({
-      email,
-      password: form.password,
-      role: 'buyer',
-      full_name: form.full_name.trim(),
-    })
+    submitting.current = true
+    try {
+      const { error } = await signUp({
+        email,
+        password: form.password,
+        role: 'buyer',
+        full_name: form.full_name.trim(),
+      })
 
-    if (error) {
-      setLoading(false)
-      setRegistrationError(error.message || 'Registreringen kunde inte slutföras.')
-      toast.error(error.message || 'Något gick fel.')
-      return
-    }
-
-    if (form.newsletter) {
-      const { error: newsletterError } = await supabase
-        .from('newsletter_subscribers')
-        .insert({ email, source: 'buyer_registration' })
-
-      if (newsletterError && newsletterError.code !== '23505') {
-        console.warn('Newsletter opt-in could not be saved', newsletterError)
+      if (error) {
+        setRegistrationError(error.message || 'Registreringen kunde inte slutföras.')
+        return
       }
-    }
 
-    trackSignUp('buyer')
-    setLoading(false)
-    toast.success('Konto skapat! Kolla din inkorg (och skräpposten) för att bekräfta din e-post.', {
-      duration: 8000,
-    })
-    navigate(`/logga-in?${new URLSearchParams({ email, check_email: 'true' })}`)
+      if (form.newsletter) {
+        try {
+          const { error: newsletterError } = await supabase
+            .from('newsletter_subscribers')
+            .insert({ email, source: 'buyer_registration' })
+          if (newsletterError && newsletterError.code !== '23505') throw newsletterError
+        } catch {
+          toast.info('Kontot är skapat, men prenumerationen på nyhetsbrevet kunde inte bekräftas.')
+        }
+      }
+
+      try { trackSignUp('buyer') } catch { /* The account is already created. */ }
+      toast.success('Konto skapat! Kolla din inkorg (och skräpposten) för att bekräfta din e-post.', {
+        duration: 8000,
+      })
+      navigate(`/logga-in?${new URLSearchParams({ email, check_email: 'true' })}`)
+    } catch {
+      setRegistrationError('Registreringstjänsten kunde inte nås. Dina uppgifter finns kvar här. Kontrollera anslutningen och försök igen.')
+    } finally {
+      submitting.current = false
+      setLoading(false)
+    }
   }
 
   return (

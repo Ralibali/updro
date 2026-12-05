@@ -1,4 +1,6 @@
-import { withTimelineAnswer } from '@/lib/seoTimeline'
+import JsonLd from '@/components/seo/JsonLd'
+import { publicArticle } from '@/lib/seoArticleContent'
+import { publicContentHref } from '@/lib/publicUrl'
 import { canonicalInternalHref, resolveLegacyRedirect } from '@/lib/seoRedirects'
 import { setSEOMeta, getOgImage } from '@/lib/seoHelpers'
 import ContentToc from '@/components/ContentToc'
@@ -40,7 +42,8 @@ const ArticleCTA = () => (
 
 const ArticlePage = ({ enrichment }: EditorialProps) => {
   const { slug } = useParams<{ slug: string }>()
-  const [source, setPage] = useState<ArticleType | null | undefined>(undefined) // undefined = loading
+  const [loaded, setLoaded] = useState<{ slug: string; page: ArticleType | null } | null>(null)
+  const source = loaded?.slug === slug ? loaded.page : undefined
   const page = useEditorialContent(source, enrichment)
   const [allArticles, setAllArticles] = useState<ArticleType[]>(ARTICLES)
 
@@ -57,26 +60,18 @@ const ArticlePage = ({ enrichment }: EditorialProps) => {
           .maybeSingle()
         if (cancelled) return
         if (data) {
-          setPage(withTimelineAnswer({
-            slug: data.slug,
-            metaTitle: data.meta_title,
-            metaDesc: data.meta_desc,
-            h1: data.h1,
-            category: data.category,
-            publishedDate: data.published_date,
-            intro: data.intro,
-            sections: (data.sections as any) || [],
-            faq: (data.faq as any) || [],
-            relatedLinks: (data.related_links as any) || [],
-          }))
-          return
+          const article = publicArticle(data)
+          if (article) {
+            setLoaded({ slug: slug || '', page: article })
+            return
+          }
         }
       } catch (e) {
         console.warn('articles DB fetch failed, falling back to static', e)
       }
       // Fallback to static
       const fromStatic = findArticle(slug || '')
-      if (!cancelled) setPage(fromStatic ?? null)
+      if (!cancelled) setLoaded({ slug: slug || '', page: fromStatic ?? null })
     }
     load()
     return () => { cancelled = true }
@@ -143,14 +138,15 @@ const ArticlePage = ({ enrichment }: EditorialProps) => {
         logo: { '@type': 'ImageObject', url: 'https://updro.se/logo-updro.png' },
       },
       mainEntityOfPage: `https://updro.se/artiklar/${page.slug}`,
+      image: getOgImage('artiklar'),
     },
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Hem', item: 'https://updro.se/' },
-        { '@type': 'ListItem', position: 2, name: 'Artiklar', item: 'https://updro.se/artiklar/' },
-        { '@type': 'ListItem', position: 3, name: page.h1, item: `https://updro.se/artiklar/${page.slug}/` },
+        { '@type': 'ListItem', position: 2, name: 'Artiklar', item: 'https://updro.se/artiklar' },
+        { '@type': 'ListItem', position: 3, name: page.h1, item: `https://updro.se/artiklar/${page.slug}` },
       ]
     },
   ]
@@ -171,7 +167,7 @@ const ArticlePage = ({ enrichment }: EditorialProps) => {
     <div className="updro-content-page min-h-screen flex flex-col">
       <Navbar />
       {schemas.map((s, i) => (
-        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(s) }} />
+        <JsonLd key={i} id={`articlepage-schema-${i}`} data={s} />
       ))}
 
       <div className="container pt-6">
@@ -265,12 +261,13 @@ const ArticlePage = ({ enrichment }: EditorialProps) => {
         <section className="container py-12 border-t">
           <h2 className="font-display text-xl font-bold mb-4">Relaterade sidor</h2>
           <div className="flex flex-wrap gap-3">
-            {page.relatedLinks.map(link => (
-              <Link key={link.href} to={canonicalInternalHref(link.href)}
+            {page.relatedLinks.map(link => {
+              const href = publicContentHref(link.href)
+              return href ? <Link key={link.href} to={canonicalInternalHref(href)}
                 className="bg-muted rounded-xl px-4 py-2 text-sm font-medium hover:bg-primary/10 hover:text-primary transition-colors">
                 {link.label}
-              </Link>
-            ))}
+              </Link> : null
+            })}
           </div>
         </section>
       )}

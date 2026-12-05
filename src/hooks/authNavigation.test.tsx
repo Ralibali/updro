@@ -5,8 +5,8 @@ import type { AuthChangeEvent, Session } from '@supabase/supabase-js'
 import ProtectedRoute from '@/components/ProtectedRoute'
 import { AuthProvider, useAuth } from './useAuth'
 
-const { from, rpc, getSession, onAuthStateChange } = vi.hoisted(() => ({
-  from: vi.fn(), rpc: vi.fn(), getSession: vi.fn(), onAuthStateChange: vi.fn(),
+const { from, rpc, getSession, onAuthStateChange, insert } = vi.hoisted(() => ({
+  from: vi.fn(), rpc: vi.fn(), getSession: vi.fn(), onAuthStateChange: vi.fn(), insert: vi.fn(),
 }))
 
 vi.mock('@/integrations/supabase/client', () => ({
@@ -68,6 +68,7 @@ beforeEach(() => {
     return { data: { subscription: { unsubscribe: vi.fn() } } }
   })
   from.mockImplementation((table: string) => ({
+    insert,
     select: () => ({
       eq: (_: string, id: string) => ({
         single: () => table === 'profiles'
@@ -77,10 +78,38 @@ beforeEach(() => {
     }),
   }))
   rpc.mockResolvedValue({ data: [], error: null })
+  insert.mockResolvedValue({ error: null })
 })
-afterEach(cleanup)
+afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
 describe('route access across session transitions', () => {
+  it('opens the buyer workspace even if claiming an earlier guest lead is temporarily unavailable', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    rpc.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    mount('/dashboard/buyer')
+    await notify('INITIAL_SESSION', 'buyer')
+    await finishProfile('buyer', 'buyer')
+    expect(await screen.findByText('Buyer workspace')).toBeInTheDocument()
+    expect(screen.getByLabelText('Account')).toHaveTextContent('buyer/buyer/')
+  })
+
+  it('retains a pending project after transport failure and removes it only after a successful retry', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const pending = JSON.stringify({ title: 'Sparat uppdrag', description: 'En brief som inte får försvinna.', category: 'Webbutveckling' })
+    localStorage.setItem('pending_project', pending)
+    insert.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    mount('/dashboard/buyer')
+    await notify('INITIAL_SESSION', 'buyer')
+    await finishProfile('buyer', 'buyer')
+    expect(await screen.findByText('Buyer workspace')).toBeInTheDocument()
+    expect(localStorage.getItem('pending_project')).toBe(pending)
+    await notify('USER_UPDATED', 'buyer')
+    await finishProfile('buyer', 'buyer')
+    await waitFor(() => expect(localStorage.getItem('pending_project')).toBeNull())
+    expect(insert).toHaveBeenCalledTimes(2)
+    expect(insert).toHaveBeenLastCalledWith(expect.objectContaining({ buyer_id: 'buyer', title: 'Sparat uppdrag' }))
+  })
+
   it.each([
     ['buyer', '/dashboard/buyer/uppdrag', 'Buyer workspace'],
     ['supplier', '/dashboard/supplier/offerter', 'Supplier workspace'],

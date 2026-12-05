@@ -2,13 +2,14 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PROJECT_DESCRIPTION_EXAMPLE } from '@/lib/wizardPrefill'
+import { readProjectDraft } from '@/lib/projectDrafts'
 
 const { trackLeadSubmitted, trackUppdragDetailsCompleted, invokeMock, maybeSingleMock, authState } = vi.hoisted(() => ({
   trackLeadSubmitted: vi.fn(),
   trackUppdragDetailsCompleted: vi.fn(),
   invokeMock: vi.fn(),
   maybeSingleMock: vi.fn(),
-  authState: { user: null as null | { id: string; email: string }, isAuthenticated: false },
+  authState: { user: null as null | { id: string; email: string }, isAuthenticated: false, profile: null as null | { role: 'buyer' | 'supplier' | 'admin' }, loading: false },
 }))
 
 vi.mock('@/hooks/useAuth', () => ({
@@ -62,6 +63,8 @@ beforeEach(() => {
   localStorage.clear()
   authState.user = null
   authState.isAuthenticated = false
+  authState.profile = null
+  authState.loading = false
   maybeSingleMock.mockReset().mockResolvedValue({ data: null, error: null })
 })
 
@@ -435,6 +438,7 @@ describe('ProjectWizardV2 buyer lead confirmation', () => {
   beforeEach(() => {
     authState.user = { id: 'buyer-1', email: 'buyer@example.com' }
     authState.isAuthenticated = true
+    authState.profile = { role: 'buyer' }
     trackLeadSubmitted.mockReset()
     localStorage.clear()
   })
@@ -464,6 +468,43 @@ describe('ProjectWizardV2 buyer lead confirmation', () => {
     expect(trackLeadSubmitted).toHaveBeenCalledWith({
       source: 'publicera', category: 'Webbutveckling', userType: 'buyer', budgetRange: 'unknown',
     })
+  })
+})
+
+describe('publication account eligibility', () => {
+  it.each([
+    ['supplier', '/dashboard/supplier'],
+    ['admin', '/admin'],
+  ] as const)('keeps a %s brief editable but prevents publishing it as a buyer', (role, destination) => {
+    authState.user = { id: 'non-buyer', email: 'account@example.test' }
+    authState.isAuthenticated = true
+    authState.profile = { role }
+    invokeMock.mockClear()
+    renderWizard('/publicera/webbutveckling')
+    goToStep2()
+    fireEvent.click(screen.getByRole('button', { name: /Granska uppdraget/ }))
+    expect(screen.getByRole('heading', { name: 'Publicera från ett beställarkonto' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Till min arbetsyta' })).toHaveAttribute('href', destination)
+    const submit = screen.getByRole('button', { name: 'Skicka in gratis' })
+    expect(submit).toBeDisabled()
+    fireEvent.click(submit)
+    expect(maybeSingleMock).not.toHaveBeenCalled()
+    expect(invokeMock).not.toHaveBeenCalled()
+    expect(readProjectDraft()?.description).toBe('Ny hemsida med bokning.')
+    fireEvent.click(screen.getByRole('button', { name: 'Redigera beskrivning och kategori' }))
+    expect(screen.getByLabelText(/Beskriv uppdraget/)).toHaveValue('Ny hemsida med bokning.')
+  })
+
+  it('does not send a guest submission before the current account has finished loading', () => {
+    authState.loading = true
+    invokeMock.mockClear()
+    renderWizard('/publicera/webbutveckling')
+    goToStep2()
+    fireEvent.change(screen.getByLabelText('E-post *'), { target: { value: 'user@example.test' } })
+    fireEvent.click(screen.getByRole('button', { name: /Granska uppdraget/ }))
+    expect(screen.getByText('Kontrollerar ditt konto innan uppdraget kan skickas.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Skicka uppdrag gratis' })).toBeDisabled()
+    expect(invokeMock).not.toHaveBeenCalled()
   })
 })
 

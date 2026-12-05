@@ -28,3 +28,18 @@ it('keeps the initial graph on the matching URL and drops it only when the page 
   expect(graph.isConnected).toBe(false)
   expect(independent.isConnected).toBe(true)
 })
+
+it('removes the host fallback canonical while a different route is still loading', () => {
+  const canonical = document.createElement('link')
+  canonical.rel = 'canonical'
+  canonical.href = 'https://updro.se/'
+  canonical.dataset.testSeo = 'canonical'
+  const ogUrl = document.createElement('meta')
+  ogUrl.setAttribute('property', 'og:url')
+  ogUrl.content = 'https://updro.se/'
+  ogUrl.dataset.testSeo = 'og'
+  document.head.append(canonical, ogUrl)
+  render(<MemoryRouter initialEntries={['/artiklar/en-publicerad-artikel']}><RouteSeoGuard /></MemoryRouter>)
+  expect(canonical.isConnected).toBe(false)
+  expect(ogUrl.isConnected).toBe(false)
+})
