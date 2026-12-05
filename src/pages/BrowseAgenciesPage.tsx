@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CATEGORIES, CATEGORY_STYLES } from '@/lib/constants'
-import { Search, MapPin, CheckCircle, ArrowRight, FileCheck, Users } from 'lucide-react'
+import { Search, MapPin, CheckCircle, FileCheck, Users } from 'lucide-react'
 import RatingDisplay from '@/components/shared/RatingDisplay'
 import VerificationChecklist from '@/components/shared/VerificationChecklist'
 import { setSEOMeta } from '@/lib/seoHelpers'
@@ -43,13 +43,12 @@ const BrowseAgenciesPage = () => {
           <div className="container">
             <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] items-center mb-12">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent mb-3">DITT NÄSTA BYRÅSAMARBETE</p>
-                <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight max-w-xl">Hitta byrån som passar ditt projekt.</h1>
+                <h1 className="font-display text-4xl md:text-6xl font-medium tracking-tight max-w-xl">Hitta byrån som passar ditt projekt.</h1>
                 <p className="text-muted-foreground mt-5 text-lg max-w-xl">Jämför kompetens och arbetsprover i byråprofilerna. Eller beskriv ditt projekt en gång och jämför upp till tre offerter, helt gratis.</p>
-                <Button size="lg" className="rounded-xl bg-accent text-accent-foreground hover:bg-accent/90 shadow-brand" asChild><Link to={seoLeadPath(filterCat === 'all' ? undefined : filterCat)} className="inline-block mt-6">Jämför offerter gratis <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+                <Button size="lg" className="mt-6 rounded-full" asChild><Link to={seoLeadPath(filterCat === 'all' ? undefined : filterCat)}>Jämför offerter gratis</Link></Button>
                 <p className="text-sm text-muted-foreground mt-3">Inget konto krävs för att börja · Ingen köpplikt</p>
               </div>
-              <aside className="hidden lg:block rounded-xl border bg-card p-6 md:p-8 shadow-md">
+              <aside className="hidden lg:block rounded-2xl border bg-card p-6 md:p-8">
                 <h2 className="font-display text-xl font-semibold">Ett tydligare underlag att välja från</h2>
                 <div className="mt-5 space-y-5 text-sm">
                   <p className="flex gap-3"><FileCheck className="h-5 w-5 shrink-0 text-primary" /><span><strong className="block text-foreground">Samma brief till byråerna</strong><span className="text-muted-foreground">Beskriv mål, omfattning och budget så att svaren går att jämföra.</span></span></p>
@@ -60,7 +59,7 @@ const BrowseAgenciesPage = () => {
             </div>
             <div className="border-t pt-8 mb-6">
               <h2 className="font-display text-2xl font-semibold">Utforska byråprofiler</h2>
-              <p className="text-sm text-muted-foreground mt-2">Här visas företagsprofiler som markerats verifierade på Updro. Ordningen är ingen redaktionell rekommendation; jämför erfarenhet, arbetsprover och omdömen.</p>
+              <p className="text-sm text-muted-foreground mt-2">Här visas företagsprofiler som markerats verifierade på Updro. Jämför erfarenhet, arbetsprover och omdömen när du väljer byrå.</p>
             </div>
 
             {/* Filters */}

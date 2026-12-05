@@ -1,42 +1,10 @@
-/* Keep the new palette within the homepage, including the existing app controls. */
 .updro-home.updro-edition {
-  --background: 330 11% 97%;
-  --foreground: 335 7% 7%;
-  --card: 0 0% 100%;
-  --card-foreground: 335 7% 7%;
-  --primary: 335 7% 7%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 50 10% 91%;
-  --secondary-foreground: 335 7% 7%;
-  --accent: 335 7% 7%;
-  --accent-foreground: 0 0% 100%;
-  --border: 48 6% 79%;
-  --ring: 335 7% 7%;
-  --muted-foreground: 15 4% 32%;
-  --surface-alt: 40 12% 93%;
   --ink: hsl(var(--foreground));
   --muted: hsl(var(--muted-foreground));
   --line: hsl(var(--border));
   --blue: hsl(var(--primary));
   background: hsl(var(--background));
   color: var(--ink);
-}
-
-.dark .updro-home.updro-edition {
-  --background: 340 6% 9%;
-  --foreground: 330 10% 96%;
-  --card: 330 4% 12%;
-  --card-foreground: 330 10% 96%;
-  --primary: 69 100% 50%;
-  --primary-foreground: 335 7% 7%;
-  --secondary: 330 3% 20%;
-  --secondary-foreground: 330 10% 96%;
-  --accent: 69 100% 50%;
-  --accent-foreground: 335 7% 7%;
-  --border: 330 3% 32%;
-  --ring: 69 100% 50%;
-  --muted-foreground: 45 4% 76%;
-  --surface-alt: 330 4% 13%;
 }
 
 .updro-home.updro-edition .container {
@@ -54,20 +22,6 @@
 
 .updro-home.updro-edition .updro-site-nav > .container {
   min-height: 4rem;
-}
-
-.updro-edition .updro-site-nav a[href="/publicera"],
-.updro-edition #mobile-menu a[href="/publicera"] {
-  border-radius: 100px;
-  background: #141112;
-  color: #fff;
-  box-shadow: none;
-}
-
-.dark .updro-edition .updro-site-nav a[href="/publicera"],
-.dark .updro-edition #mobile-menu a[href="/publicera"] {
-  background: #dbff00;
-  color: #141112;
 }
 
 .updro-edition .edition-prices {
@@ -103,19 +57,4 @@
 }
 .updro-edition .edition-resources a:hover {
   text-decoration-thickness: 2px;
-}
-
-.updro-home.updro-edition .updro-footer {
-  --foreground: 330 11% 97%;
-  --muted-foreground: 45 4% 76%;
-  --primary: 69 100% 50%;
-  --primary-foreground: 335 7% 7%;
-  --border: 330 3% 27%;
-  background: #141112;
-  color: #f8f6f7;
-}
-
-.updro-edition ::selection {
-  color: #141112;
-  background: #dbff00;
 }

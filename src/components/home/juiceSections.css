@@ -21,8 +21,8 @@
 }
 
 .updro-home .studio-process {
-  color: #141112;
-  background: #f8f6f7;
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
 }
 
 .updro-home .studio-process-intro {
@@ -47,7 +47,7 @@
   align-items: center;
   margin-top: .65rem;
   min-height: 2.75rem;
-  color: #383335;
+  color: hsl(var(--foreground));
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: .25em;
@@ -200,7 +200,7 @@
 
 .updro-home .studio-contact a:focus-visible,
 .updro-home .studio-process a:focus-visible {
-  outline: 2px solid #141112;
+  outline: 2px solid currentColor;
   outline-offset: 4px;
 }
 

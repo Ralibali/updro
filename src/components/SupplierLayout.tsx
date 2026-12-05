@@ -8,7 +8,7 @@ const navItems = [
   { label: 'Översikt', href: '/dashboard/supplier', icon: Home },
   { label: 'Uppdrag', href: '/dashboard/supplier/uppdrag', icon: Search },
   { label: 'Offerter', href: '/dashboard/supplier/offerter', icon: FileText },
-  { label: 'Kundportaler', href: '/dashboard/supplier/kundportal', icon: FolderOpen },
+  { label: 'Kundportaler', mobileLabel: 'Portaler', href: '/dashboard/supplier/kundportal', icon: FolderOpen },
   { label: 'Meddelanden', href: '/dashboard/supplier/chatt', icon: MessageCircle },
   { label: 'Profil', href: '/dashboard/supplier/profil', icon: UserCircle },
   { label: 'Fakturering', href: '/dashboard/supplier/fakturering', icon: CreditCard },
@@ -21,8 +21,8 @@ const SupplierLayout = () => {
   const projectId = parts.length === 4 && parts[0] === 'dashboard' && parts[1] === 'supplier' && parts[2] === 'uppdrag' ? parts[3] : null
 
   return (
-    <DashboardLayout navItems={navItems}>
-      <Suspense fallback={<div className="animate-pulse h-40 bg-muted rounded-xl" />}>
+    <DashboardLayout title="Byråkontot" navItems={navItems}>
+      <Suspense fallback={<p role="status" className="p-4 text-muted-foreground">Laddar sidan…</p>}>
         <Outlet />
         {projectId && <div className="max-w-3xl mt-6"><LeadGuaranteeCard projectId={projectId} /></div>}
       </Suspense>

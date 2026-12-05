@@ -1,7 +1,6 @@
 .updro-home .studio-hero {
-  background: #f8f6f7;
-  color: #161415;
-  color-scheme: light;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
   padding: clamp(2.65rem, 5.1vw, 5.3rem) 0 clamp(2.5rem, 5vw, 5rem);
 }
 
@@ -26,7 +25,7 @@
   margin: 1.25rem auto 0;
   font-size: clamp(1rem, 1.3vw, 1.2rem);
   line-height: 1.5;
-  color: #454144;
+  color: hsl(var(--muted-foreground));
   text-wrap: pretty;
 }
 
@@ -53,24 +52,24 @@
 }
 
 .studio-hero .studio-hero-start {
-  color: #fff;
-  background: #191718;
+  color: hsl(var(--primary-foreground));
+  background: hsl(var(--primary));
 }
 
 .studio-hero .studio-hero-start:hover,
 .studio-hero .updro-brief-submit:hover {
-  background: #383235;
+  background: hsl(var(--primary-hover));
 }
 
 .studio-hero .studio-hero-browse {
-  color: #1b191a;
-  border: 1px solid #b6b2b1;
+  color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--input));
   background: transparent;
 }
 
 .studio-hero .studio-hero-browse:hover {
-  background: #fff;
-  border-color: #474142;
+  background: hsl(var(--card));
+  border-color: hsl(var(--foreground));
 }
 
 .studio-hero .studio-hero-links svg,
@@ -81,7 +80,7 @@
 
 .studio-hero .studio-hero-start svg,
 .studio-hero .updro-brief-submit svg {
-  color: #dfff32;
+  color: hsl(var(--primary-detail));
 }
 
 .studio-hero .studio-hero-media {
@@ -114,8 +113,8 @@
   width: min(100%, 380px);
   border-radius: 19px;
   padding: 1.25rem;
-  background: #efede5;
-  color: #1c1a17;
+  background: hsl(var(--surface-2));
+  color: hsl(var(--foreground));
   box-shadow: 0 3px 16px rgb(31 23 14 / 8%);
 }
 
@@ -142,7 +141,7 @@
 .studio-hero .updro-brief-note {
   margin: .2rem 0 0;
   font: 400 .86rem/1.35 "DM Sans", Arial, sans-serif;
-  color: #575149;
+  color: hsl(var(--muted-foreground));
 }
 
 .studio-hero .updro-brief-choices {
@@ -152,8 +151,8 @@
 }
 
 .studio-hero .updro-brief-choice {
-  color: #312d28;
-  border: 1px solid #b6b2a7;
+  color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--input));
   border-radius: 999px;
   background: transparent;
   padding: .35rem .68rem;
@@ -163,12 +162,12 @@
 
 .studio-hero .updro-brief-choice[aria-pressed="true"] {
   color: #191715;
-  background: #dbff38;
+  background: hsl(var(--lime));
   border-color: #777c3d;
 }
 
 .studio-hero .updro-brief-choice:hover {
-  border-color: #423d36;
+  border-color: hsl(var(--foreground));
 }
 
 .studio-hero .updro-brief-input {
@@ -176,27 +175,27 @@
   width: 100%;
   min-height: 5.4rem;
   resize: vertical;
-  border: 1px solid #b6b2a7;
+  border: 1px solid hsl(var(--input));
   border-radius: 10px;
   padding: .7rem .8rem;
-  color: #211d19;
-  background: #fffefa;
+  color: hsl(var(--foreground));
+  background: hsl(var(--card));
   font: 400 1rem/1.4 "DM Sans", Arial, sans-serif;
 }
 
 .studio-hero .updro-brief-input::placeholder {
-  color: #665f57;
+  color: hsl(var(--muted-foreground));
   opacity: 1;
 }
 
 .studio-hero .updro-brief-submit {
   width: 100%;
-  color: #fff;
-  background: #211e1b;
+  color: hsl(var(--primary-foreground));
+  background: hsl(var(--primary));
 }
 
 .studio-hero :is(a, button, textarea):focus-visible {
-  outline: 3px solid #3753aa;
+  outline: 3px solid hsl(var(--ring));
   outline-offset: 3px;
 }
 

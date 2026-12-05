@@ -5,7 +5,7 @@ import { usePageTracking } from "@/hooks/usePageTracking";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import AccountQueryProvider from "@/components/AccountQueryProvider";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "next-themes";
@@ -108,14 +108,12 @@ const AdminNewsletter = lazy(() => import("./pages/admin/AdminNewsletter"));
 const AdminAdsAI = lazy(() => import("./pages/admin/AdminAdsAI"));
 const AdminAiVisibility = lazy(() => import("./pages/admin/AdminAiVisibility"));
 
-const queryClient = new QueryClient();
 const PageLoader = () => <div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" /></div>;
 const PageTracker = () => { usePageTracking(); return null; };
 
 const App = () => (
   <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider><Toaster /><Sonner /><BrowserRouter><AuthProvider><MotionConfig reducedMotion="user">
+    <TooltipProvider><Toaster /><Sonner /><BrowserRouter><AuthProvider><AccountQueryProvider><MotionConfig reducedMotion="user">
       <a href="#main-content" className="skip-link">Hoppa till innehåll</a><PageTracker /><RouteSeoGuard />
       <Suspense fallback={<PageLoader />}><div id="main-content"><CanonicalRoutes><Routes>
         <Route path="/ai-synlighet" element={<AiVisibilityPage />} />
@@ -190,8 +188,8 @@ const App = () => (
         <Route path="/:category/:sub" element={<SubPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes></CanonicalRoutes></div></Suspense><CookieConsent />
-    </MotionConfig></AuthProvider></BrowserRouter></TooltipProvider>
-  </QueryClientProvider></ThemeProvider>
+    </MotionConfig></AccountQueryProvider></AuthProvider></BrowserRouter></TooltipProvider>
+  </ThemeProvider>
 );
 
 export default App;
