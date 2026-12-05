@@ -1,6 +1,6 @@
 # SEO-läge Updro
 
-Uppdaterad 2026-12-02 av Claude. Märkning: **V** = kontrollerad 2026-12-02, **T** = tidigare uppgift som inte är kontrollerad i dag, **?** = okänd.
+Ögonblicksbild 2026-12-02, uppföljd 2026-12-05. Märkning: **V** = kontrollerad 2026-12-02, **T** = tidigare uppgift som inte är kontrollerad i dag, **?** = okänd.
 
 ## Projektregister
 
@@ -8,8 +8,8 @@ Uppdaterad 2026-12-02 av Claude. Märkning: **V** = kontrollerad 2026-12-02, **T
 |---|---|---|
 | Publik domän | https://updro.se. Startsidan: titel "Jämför digitala byråer och offerter – max tre svar", canonical till startsidan, `index, follow`, H1 "Beskriv projektet. Jämför upp till tre offerter." | V |
 | Repo | Ralibali/updro | V |
-| Produktion | main → Vercel Production. Senaste produktionsdeploy 2026-11-30 00:31 (dcb0fc7). | V |
-| Omdirigeringar | `vercel.ts` läser `src/lib/seoRedirects.ts`. `public/_redirects` används inte av hostingen. | V |
+| Produktion | Vercel-bygget för `dcb0fc7` dokumenterades 2026-11-30. Vilken värd och revision som betjänar den publika domänen i dag har inte bekräftats i värdens kontrollpanel. Se uppföljningen nedan. | T |
+| Omdirigeringar | Kodbasen har omdirigeringsregler. För faktisk respons från den publika domänen, se uppföljningen nedan. | T |
 | Analys | GA4 med Consent Mode och direkt Google Ads-konvertering vid sparat uppdrag (`docs/analytics.md`). Ingen åtkomst till GA4, Google Ads eller Search Console i denna omgång. | V |
 | Viktigaste konvertering | Publicerat uppdrag som får sin första offert (`.lovable/north-star/north-star.md`). Köparens handling på sajten: "Beskriv ditt projekt" → `/publicera`. | V |
 
@@ -17,11 +17,11 @@ Uppdaterad 2026-12-02 av Claude. Märkning: **V** = kontrollerad 2026-12-02, **T
 
 Startsidans text, menyn (Hitta byrå, För byråer, Om Updro, Beskriv ditt projekt) och FAQ finns i HTML-svaret (WebFetch). Sidan är inte ett tomt JavaScript-skal.
 
-## Varför inget mer kontrollerades här
+## Uppföljning 2026-12-05
 
-- Produktionsbygget hämtar byråer och artiklar ur databasen (`build/publicContent.ts`) och avbryter om det misslyckas. Arbetsmiljön når inte databasen, så bygget går inte att köra lokalt. Använd Vercels Preview för en gren.
-- Arbetsmiljön når inte updro.se direkt, så statuskoder och omdirigeringar efter omläggningen 2026-11-30 är inte kontrollerade. `npm run test:http-routing` gör den kontrollen mot den riktiga domänen.
-- Ingen sökdata.
+- `/ai-synlighet` visar den nya jämförelsen för AI-sök i utloggad mobilwebbläsare. Bing-citeringar 0 → 4 (och omvänt) visas som en faktisk ändring, medan tomma Google-värden visas som saknade och förblir tomma i CSV. Länken till SEO-briefen öppnar `/publicera/seo`. Ingen brief skickades.
+- `/hitta-seo-byra` svarar HTTP 200 med omedelbar meta refresh till `/basta-seo-byran`. Målet svarar HTTP 200 och finns i den publika sitemapen; den gamla adressen finns inte där. Det är en avsiktlig flytt i stickprovet, inte en HTTP 301. Kontrollera motsvarande exempel från Search Console innan ni föreslår en rättning.
+- Huvudgren, grön Vercel-kontroll och aktuell revision på egen domän är olika bevis. Här är funktion och HTTP-svar på `updro.se` kontrollerade, inte vilken produktionsalias som betjänar domänen. Produktionsbygget är fortfarande databeroende enligt `build/publicContent.ts`; ingen sökdata har granskats.
 
 ## Öppna PR:er
 
@@ -30,16 +30,18 @@ Startsidans text, menyn (Hitta byrå, För byråer, Om Updro, Beskriv ditt proje
 | #77 | Lättare att hitta en byrå och beskriva ett uppdrag på mobilen | Öppen sedan 2026-11-29. Påverkar konverteringen direkt. |
 | #75 | 15 publicerade databasartiklar i HTML och sitemap (utkast) | Kontrollera mot omläggningen 2026-11-30 innan den mergas. |
 | #70 | Egna noindex-sidor och serveromdirigeringar för publiceringskategorier | Från 2026-10-08, troligen delvis ersatt. |
-| #22, #23, #30 | Vercel-flytt och äldre utkast | Vercel-flytten är genomförd; kan troligen stängas. |
+| #22, #23, #30 | Vercel-flytt och äldre utkast | Historiska utkast; bedöm mot aktuell publiceringslösning innan de stängs. |
 
 ## Prioriterade åtgärder
 
 1. **Ge åtkomst till Search Console** för updro.se. Utan den går det inte att se om omläggningen 2026-11-30 tappade eller vann sidor.
-2. **Kör `npm run test:http-routing`** mot produktion och rätta eventuella fel i omdirigeringarna.
+2. **Granska riktiga URL-exempel i Search Console** och komplettera stickprovet med `npm run test:http-routing`. Prioritera felaktiga mål, gamla adresser i sitemap eller aktiva sidor som omdirigeras av misstag.
 3. **Beslut om PR #77.** Den ändrar vägen till `/publicera` på mobilen, och det är affärens viktigaste steg.
 4. Lokala byråsidor (`/byraer/<stad>/<tjänst>`) indexeras bara med minst tre verifierade profiler (`.lovable/plan.md`). Fler anslutna byråer i en stad ger fler indexerbara sidor; det är ett säljarbete och inte en SEO-ändring.
 
-## Portföljregister 2026-12-02
+## Portföljregister 2026-12-02 (historisk ögonblicksbild)
+
+Tabellen återger läget den 2 december. Se den daterade uppföljningen ovan för senare förändringar.
 
 | Projekt | Domän | Repo | Publicering | Data | Läge |
 |---|---|---|---|---|---|
