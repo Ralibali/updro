@@ -9,6 +9,7 @@ import {
   HIGHLIGHT_LABELS,
   MIN_OFFERS_TO_COMPARE,
   budgetFit,
+  formatOfferPrice,
   comparableOffers,
   offerHighlights,
   type ComparableOffer,
@@ -18,6 +19,7 @@ import {
 export type BuyerOffer = ComparableOffer & {
   supplier_id: string
   title: string
+  description?: string | null
   attachment_url: string | null
   profiles?: { company_name?: string | null; full_name?: string | null; city?: string | null } | null
   supplier_profiles?: ComparableOffer['supplier_profiles'] & {
@@ -40,6 +42,9 @@ interface OfferComparisonProps {
 const HIGHLIGHT_ICONS: Record<OfferHighlight, LucideIcon> = { lowest_price: Wallet, fastest: Clock3, top_rated: Star }
 
 const agencyName = (offer: BuyerOffer) => offer.profiles?.company_name || offer.profiles?.full_name || 'Byrå'
+const deliveryTime = (offer: BuyerOffer) => offer.delivery_weeks && offer.delivery_weeks > 0
+  ? `${offer.delivery_weeks} ${offer.delivery_weeks === 1 ? 'vecka' : 'veckor'}`
+  : 'Ej angiven'
 
 const Yes = ({ children }: { children: ReactNode }) => (
   <span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />{children}</span>
@@ -51,6 +56,7 @@ const No = ({ children }: { children: ReactNode }) => (
 /** Puts the open offers next to each other so the buyer can decide in one place. */
 export default function OfferComparison({ projectId, budgetRange, offers, disabled = false, onAccept, onShowOffer }: OfferComparisonProps) {
   const [hoursText, setHoursText] = useState('')
+  const [showDetails, setShowDetails] = useState(false)
   if (offers.some(offer => offer.status === 'accepted')) return null
   const columns = comparableOffers(offers)
   if (columns.length < MIN_OFFERS_TO_COMPARE) return null
@@ -72,9 +78,33 @@ export default function OfferComparison({ projectId, budgetRange, offers, disabl
       <div className="border-b px-5 py-4">
         <h2 id="offer-comparison-title" className="font-display text-lg font-semibold">Jämför offerterna</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          {columns.length} offerter sida vid sida. Pris anges exklusive moms. Läs hela förslaget innan du väljer – det billigaste är inte alltid det som ger mest.
+          {columns.length} offerter. Priser exklusive moms.
         </p>
-        {hasHourly && <div className="mt-4">
+      </div>
+      <ul className="divide-y px-5 md:hidden" aria-label="Offerter i korthet">
+        {columns.map(offer => (
+          <li key={offer.id} className="min-w-0 py-3 [overflow-wrap:anywhere]">
+            <h3 className="font-semibold">{agencyName(offer)}</h3>
+            <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+              <div><dt className="text-xs text-muted-foreground">Pris</dt><dd className="font-medium">{formatOfferPrice(offer)}</dd></div>
+              <div><dt className="text-xs text-muted-foreground">Leverans</dt><dd>{deliveryTime(offer)}</dd></div>
+              <div className="col-span-2"><dt className="text-xs text-muted-foreground">Vad ingår?</dt>
+                <dd className="line-clamp-2">{offer.description?.trim() || 'Ej beskrivet'}</dd>
+              </div>
+            </dl>
+            <button type="button" onClick={() => onShowOffer(offer.id)}
+              className="min-h-11 text-left text-sm font-medium text-primary underline underline-offset-4">
+              Läs offerten från {agencyName(offer)}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <button type="button" className="min-h-11 w-full border-t px-5 text-left text-sm font-semibold md:hidden"
+        aria-expanded={showDetails} aria-controls="offer-comparison-details" onClick={() => setShowDetails(!showDetails)}>
+        {showDetails ? 'Dölj detaljerad jämförelse' : 'Visa detaljerad jämförelse'}
+      </button>
+      <div id="offer-comparison-details" className={showDetails ? 'block' : 'hidden md:block'}>
+        {hasHourly && <div className="px-5 py-4">
           <label htmlFor="comparison-hours" className="block text-sm font-medium">Räkna på antal timmar</label>
           <input id="comparison-hours" type="text" inputMode="decimal" value={hoursText}
             onChange={event => setHoursText(event.target.value)} placeholder="Exempelvis 40"
@@ -84,8 +114,6 @@ export default function OfferComparison({ projectId, budgetRange, offers, disabl
             {hoursText && !validHours ? 'Ange ett positivt antal upp till 100 000 timmar med högst två decimaler.' : 'Använd din egen uppskattning för att jämföra timpris med offererade totalpriser.'}
           </p>
         </div>}
-        {columns.length > 1 && <p className="mt-2 text-xs text-muted-foreground md:hidden" aria-hidden="true">Svep i tabellen för att se alla byråer →</p>}
-      </div>
       <div className="table-scroll">
         <table className="w-full border-collapse">
           <caption className="sr-only">Jämförelse av {columns.length} offerter på pris, tidsplan, omdömen och verifiering</caption>
@@ -123,7 +151,7 @@ export default function OfferComparison({ projectId, budgetRange, offers, disabl
               return (
                 <>
                   <span className="block font-display text-lg font-semibold tabular-nums">
-                    {formatPrice(offer.price)}{offer.payment_plan === 'hourly' ? '/tim' : ''}
+                    {formatOfferPrice(offer)}
                   </span>
                   {fit && <span className={`text-xs ${fit === 'over' ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground'}`}>{BUDGET_FIT_LABELS[fit]}</span>}
                   {offer.payment_plan === 'hourly' && <span className="block text-xs text-muted-foreground">Timpris – fråga om uppskattad totalkostnad</span>}
@@ -136,8 +164,9 @@ export default function OfferComparison({ projectId, budgetRange, offers, disabl
               return <><strong>{formatPrice(hourly ? hours * offer.price : offer.price)}</strong>
                 <span className="block text-xs text-muted-foreground">{hourly ? 'Din uppskattade kostnad' : 'Offererat totalpris'}</span></>
             })}
+            {row('Vad ingår?', offer => <span className="line-clamp-3 [overflow-wrap:anywhere]">{offer.description?.trim() || 'Ej beskrivet'}</span>)}
+            {row('Leverans', deliveryTime)}
             {row('Betalning', offer => PAYMENT_PLAN_LABELS[offer.payment_plan || ''] || <No>Ej angivet</No>)}
-            {row('Leverans', offer => offer.delivery_weeks ? `${offer.delivery_weeks} ${offer.delivery_weeks === 1 ? 'vecka' : 'veckor'}` : <No>Ej angivet</No>)}
             {row('Omdömen', offer => {
               const count = offer.supplier_profiles?.review_count || 0
               const rating = offer.supplier_profiles?.avg_rating || 0
@@ -182,6 +211,7 @@ export default function OfferComparison({ projectId, budgetRange, offers, disabl
             </tr>
           </tbody>
         </table>
+      </div>
       </div>
     </section>
   )
