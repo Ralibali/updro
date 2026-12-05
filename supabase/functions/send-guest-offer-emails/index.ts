@@ -30,6 +30,24 @@ const createAdminClient = (url: string, serviceKey: string) =>
   createClient(url, serviceKey, { auth: { persistSession: false } })
 type AdminClient = ReturnType<typeof createAdminClient>
 
+class GuestOfferDataReadError extends Error {
+  constructor(table: 'guest_leads' | 'projects' | 'offers') {
+    super(`${table}_read_failed`)
+  }
+}
+
+async function loadGuestOfferData(admin: AdminClient, row: { guest_lead_id: string; project_id: string }) {
+  const [lead, project, offers] = await Promise.all([
+    admin.from('guest_leads').select('email, full_name').eq('id', row.guest_lead_id).maybeSingle(),
+    admin.from('projects').select('id, title, buyer_id, max_offers').eq('id', row.project_id).maybeSingle(),
+    admin.from('offers').select('id', { count: 'exact', head: true }).eq('project_id', row.project_id),
+  ])
+  if (lead.error) throw new GuestOfferDataReadError('guest_leads')
+  if (project.error) throw new GuestOfferDataReadError('projects')
+  if (offers.error) throw new GuestOfferDataReadError('offers')
+  return { lead: lead.data, project: project.data, offerCount: offers.count }
+}
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
 
@@ -121,6 +139,7 @@ Deno.serve(async request => {
   let sent = 0
   let failed = 0
   let skipped = 0
+  let lookupFailed = false
 
   for (const row of rows || []) {
     const attempts = (row.attempts || 0) + 1
@@ -136,11 +155,19 @@ Deno.serve(async request => {
     const finish = (status: 'pending' | 'sent' | 'failed' | 'skipped', extra: Record<string, unknown> = {}) =>
       admin.from('guest_offer_email_queue').update({ status, ...extra }).eq('id', row.id)
 
-    const [{ data: lead }, { data: project }, { count: offerCount }] = await Promise.all([
-      admin.from('guest_leads').select('email, full_name').eq('id', row.guest_lead_id).maybeSingle(),
-      admin.from('projects').select('id, title, buyer_id, max_offers').eq('id', row.project_id).maybeSingle(),
-      admin.from('offers').select('id', { count: 'exact', head: true }).eq('project_id', row.project_id),
-    ])
+    let data: Awaited<ReturnType<typeof loadGuestOfferData>>
+    try {
+      data = await loadGuestOfferData(admin, row)
+    } catch (error) {
+      // Only a successful lookup can prove that a guest or project is gone.
+      // Keep transient read failures retryable and send no mail for this row.
+      const reason = error instanceof GuestOfferDataReadError ? error.message : 'guest_offer_data_read_failed'
+      await finish(attempts >= MAX_ATTEMPTS ? 'failed' : 'pending', { last_error: reason })
+      failed++
+      lookupFailed = true
+      continue
+    }
+    const { lead, project, offerCount } = data
 
     if (!lead?.email || !project) {
       await finish('skipped', { last_error: 'lead_or_project_missing' })
@@ -188,9 +215,13 @@ Deno.serve(async request => {
 
   const duration_ms = Date.now() - started
   await logCall(admin, {
-    status: 200, duration_ms,
+    status: lookupFailed ? 500 : 200, duration_ms,
+    error: lookupFailed ? 'guest_offer_data_read_failed' : null,
     meta: { processed: rows?.length || 0, sent, failed, skipped },
   })
 
-  return json({ ok: true, processed: rows?.length || 0, sent, failed, skipped })
+  return json({
+    ok: !lookupFailed, processed: rows?.length || 0, sent, failed, skipped,
+    ...(lookupFailed ? { error: 'Guest offer data could not be loaded' } : {}),
+  }, lookupFailed ? 500 : 200)
 })

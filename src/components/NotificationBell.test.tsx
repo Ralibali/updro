@@ -4,7 +4,10 @@ import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import NotificationBell from './NotificationBell'
 
-const mocks = vi.hoisted(() => ({ load: vi.fn(), save: vi.fn(), writeFilters: vi.fn() }))
+const mocks = vi.hoisted(() => ({
+  load: vi.fn(), save: vi.fn(), writeFilters: vi.fn(),
+  realtime: {} as Record<string, (payload: { new: Record<string, unknown> }) => void>,
+}))
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'buyer-1' } }) }))
 vi.mock('@/components/ui/popover', () => ({
   Popover: ({ children }: { children: ReactNode }) => <div>{children}</div>,
@@ -21,7 +24,16 @@ vi.mock('@/integrations/supabase/client', () => ({
       }
       return { select: () => read, update: () => write }
     },
-    channel: () => { const channel = { on: () => channel, subscribe: () => channel }; return channel },
+    channel: () => {
+      const channel = {
+        on: (_type: string, filter: { event: string }, callback: (payload: { new: Record<string, unknown> }) => void) => {
+          mocks.realtime[filter.event] = callback
+          return channel
+        },
+        subscribe: () => channel,
+      }
+      return channel
+    },
     removeChannel: vi.fn(),
   },
 }))
@@ -34,10 +46,29 @@ beforeEach(() => {
   mocks.load.mockReset().mockResolvedValue({ data: [notice], error: null })
   mocks.save.mockReset().mockResolvedValue({ error: null })
   mocks.writeFilters.mockReset()
+  mocks.realtime = {}
 })
 afterEach(cleanup)
 
 describe('notification recovery and navigation', () => {
+  it('clears the unread badge when a conversation marks its notice read elsewhere', async () => {
+    visit()
+    expect(await screen.findByRole('button', { name: 'Notiser (1 olästa)' })).toBeVisible()
+    act(() => mocks.realtime.UPDATE({ new: { ...notice, is_read: true } }))
+    expect(screen.getByRole('button', { name: 'Notiser' })).toBeVisible()
+    expect(screen.getByRole('button', { name: /En ny offert/ })).toBeVisible()
+    expect(mocks.save).not.toHaveBeenCalled()
+    expect(screen.getByTestId('current-path')).toHaveTextContent(/^\/$/)
+  })
+
+  it('does not replace recent notices with an older notice updated in another view', async () => {
+    visit()
+    await screen.findByRole('button', { name: /En ny offert/ })
+    act(() => mocks.realtime.UPDATE({ new: { ...notice, id: 'older-notice', title: 'Äldre meddelande', is_read: true } }))
+    expect(screen.getByRole('button', { name: 'Notiser (1 olästa)' })).toBeVisible()
+    expect(screen.queryByText('Äldre meddelande')).not.toBeInTheDocument()
+  })
+
   it('distinguishes a failed fetch from an empty inbox and lets the user retry', async () => {
     mocks.load.mockRejectedValueOnce(new TypeError('Network unavailable'))
     visit()

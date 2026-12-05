@@ -68,6 +68,28 @@ const ProjectDetail = () => {
 
   const cancelPendingLoad = useCallback(() => { requestId.current++ }, [])
   useEffect(() => { setProject(null); setOffers([]); void load(); return cancelPendingLoad }, [load, cancelPendingLoad, key])
+  useEffect(() => {
+    if (!id) return
+    let cancelled = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const queueRefresh = () => {
+      if (cancelled) return
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(() => { timer = undefined; void load() }, 250)
+    }
+    const channel = supabase.channel(`buyer-project-offers-${id}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'offers', filter: `project_id=eq.${id}` }, payload => {
+        if (cancelled || payload.new.project_id !== id) return
+        queueRefresh()
+      })
+      .subscribe(status => { if (status === 'SUBSCRIBED') queueRefresh() })
+    return () => {
+      cancelled = true
+      if (timer) clearTimeout(timer)
+      cancelPendingLoad()
+      void supabase.removeChannel(channel)
+    }
+  }, [id, load, cancelPendingLoad])
   const loadedId = project?.id
   useEffect(() => {
     if (hash === '#offerter' && loadedId === id && offersRef.current) {

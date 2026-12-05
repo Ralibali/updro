@@ -53,12 +53,24 @@ const notifications = [
   { id: 'n3', user_id: 'agency', type: 'new_message', title: 'Nytt meddelande från Anna', message: 'Hej', link: '/dashboard/supplier/chatt?project=p1&user=buyer', is_read: true, created_at: '2026-10-31T10:00:02Z' },
 ]
 
-function scenario(gatewayOk = true) {
+type LookupTable = 'notifications' | 'profiles' | 'supplier_profiles'
+
+function scenario(gatewayOk = true, options: { readFailure?: LookupTable; attempts?: number } = {}) {
+  let readFailure: LookupTable | undefined = options.readFailure
+  const queue = queueRows.map(row => ({ ...row, attempts: options.attempts ?? row.attempts, status: 'pending', last_error: null as string | null }))
   const { calls, client } = fakeClient(call => {
-    if (call.table === 'notification_email_queue' && call.op === 'select') return { data: queueRows, error: null }
-    if (call.table === 'notification_email_queue' && call.op === 'update' && (call.payload as { status?: string }).status === 'sending') {
+    if (call.op === 'select' && call.table === readFailure) return { data: null, error: { message: 'Temporary database read failure' } }
+    if (call.table === 'notification_email_queue' && call.op === 'select') {
+      return { data: queue.filter(row => row.status === 'pending' && row.attempts < 5).map(row => ({ ...row })), error: null }
+    }
+    if (call.table === 'notification_email_queue' && call.op === 'update') {
       const ids = call.filters.find(([name]) => name === 'in')?.[2] as string[]
-      return { data: ids.map(id => ({ id })), error: null }
+      // These scenarios contain no stale 'sending' rows for the recovery pass.
+      if (!ids) return { data: [], error: null }
+      const expectedStatus = call.filters.find(([name, key]) => name === 'eq' && key === 'status')?.[2]
+      const changed = queue.filter(row => ids.includes(row.id) && (!expectedStatus || row.status === expectedStatus))
+      changed.forEach(row => Object.assign(row, call.payload))
+      return { data: changed.map(row => ({ id: row.id })), error: null }
     }
     if (call.table === 'notifications') return { data: notifications, error: null }
     if (call.table === 'profiles') return { data: [
@@ -72,7 +84,7 @@ function scenario(gatewayOk = true) {
   vi.stubGlobal('fetch', vi.fn(async () => gatewayOk
     ? new Response('{"id":"mail"}', { status: 200 })
     : new Response('rate limited', { status: 429 })))
-  return calls
+  return { calls, queue, setReadFailure: (table?: LookupTable) => { readFailure = table } }
 }
 
 async function loadHandler() {
@@ -103,7 +115,7 @@ it('refuses callers without a cron secret or admin session', async () => {
 })
 
 it('sends one digest per person and skips chat notices already read in the app', async () => {
-  const calls = scenario()
+  const { calls } = scenario()
   const run = await loadHandler()
   const response = await run()
   expect(await response.json()).toMatchObject({ ok: true, processed: 3, sent: 2, skipped: 1, failed: 0 })
@@ -126,9 +138,47 @@ it('sends one digest per person and skips chat notices already read in the app',
 })
 
 it('puts rows back in the queue when the e-mail gateway fails', async () => {
-  const calls = scenario(false)
+  const { calls } = scenario(false)
   const run = await loadHandler()
   expect(await (await run()).json()).toMatchObject({ sent: 0, failed: 2 })
   const retried = statusUpdates(calls).filter(update => update.status === 'pending' && update.error?.startsWith('gateway_429'))
   expect(retried.map(update => update.ids)).toEqual([['q1'], ['q2']])
+})
+
+it.each<LookupTable>(['notifications', 'profiles', 'supplier_profiles'])('retries a failed %s lookup without treating it as missing data or sending duplicate mail', async table => {
+  const { calls, queue, setReadFailure } = scenario(true, { readFailure: table })
+  const run = await loadHandler()
+
+  const failedResponse = await run()
+  expect(failedResponse.status).toBe(500)
+  expect(await failedResponse.json()).toMatchObject({ processed: 3, sent: 0, failed: 3, skipped: 0 })
+  expect(fetch).not.toHaveBeenCalled()
+  expect(queue.map(row => ({ status: row.status, attempts: row.attempts, error: row.last_error }))).toEqual([
+    { status: 'pending', attempts: 1, error: `${table}_read_failed` },
+    { status: 'pending', attempts: 1, error: `${table}_read_failed` },
+    { status: 'pending', attempts: 1, error: `${table}_read_failed` },
+  ])
+  expect(statusUpdates(calls).some(update => update.status === 'skipped')).toBe(false)
+  expect(calls).toContainEqual(expect.objectContaining({ table: 'edge_function_logs', op: 'insert', payload: expect.objectContaining({ status_code: 500, ok: false }) }))
+
+  setReadFailure()
+  expect(await (await run()).json()).toMatchObject({ processed: 3, sent: 2, skipped: 1, failed: 0 })
+  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(queue.map(row => row.status)).toEqual(['sent', 'sent', 'skipped'])
+
+  expect(await (await run()).json()).toMatchObject({ processed: 0, sent: 0, skipped: 0, failed: 0 })
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
+
+it('marks exhausted lookup retries as failed instead of skipping or retrying them forever', async () => {
+  const { queue, setReadFailure } = scenario(true, { readFailure: 'profiles', attempts: 4 })
+  const run = await loadHandler()
+
+  expect((await run()).status).toBe(500)
+  expect(queue.every(row => row.status === 'failed' && row.attempts === 5 && row.last_error === 'profiles_read_failed')).toBe(true)
+  expect(fetch).not.toHaveBeenCalled()
+
+  setReadFailure()
+  expect(await (await run()).json()).toMatchObject({ processed: 0, sent: 0, skipped: 0, failed: 0 })
+  expect(fetch).not.toHaveBeenCalled()
 })

@@ -10,10 +10,10 @@ import { deliveryPlanText, emptyDeliveryPlan, parseDeliveryPlan } from '@/lib/de
 import { DeliveryPlanFields, DeliveryPlanSummary } from './DeliveryPlanFields'
 import { getProjectAgreement, updateProjectAgreement, type AgreementContext, type AgreementRow } from '@/lib/agreementActions'
 
-interface AgreementPanelProps { projectId: string; offerId: string; role: 'buyer' | 'supplier' }
+interface AgreementPanelProps { projectId: string; offerId: string; role: 'buyer' | 'supplier'; refreshKey?: string }
 const formatDateTime = (iso: string) => new Date(iso).toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short' })
 
-const AgreementPanel = ({ projectId, offerId, role }: AgreementPanelProps) => {
+const AgreementPanel = ({ projectId, offerId, role, refreshKey }: AgreementPanelProps) => {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const savingRef = useRef(false)
@@ -49,7 +49,7 @@ const AgreementPanel = ({ projectId, offerId, role }: AgreementPanelProps) => {
   }, [projectId, offerId])
 
   const cancelPendingLoad = useCallback(() => { requestId.current++ }, [])
-  useEffect(() => { void load(); return cancelPendingLoad }, [load, cancelPendingLoad])
+  useEffect(() => { void load(); return cancelPendingLoad }, [load, cancelPendingLoad, refreshKey])
 
   const save = async (action: 'create' | 'edit' | 'confirm') => {
     if (savingRef.current || (action === 'confirm' && !consent)) return

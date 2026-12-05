@@ -2,14 +2,32 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import ChatPage from './ChatPage'
+import type { ChatMessage } from '@/lib/chat'
+
+type MessageBinding = { filter: string; receive: (payload: { new: ChatMessage }) => void }
+type TestChannel = { bindings: MessageBinding[]; active: boolean }
 
 const mocks = vi.hoisted(() => ({
   conversations: vi.fn(), party: vi.fn(), thread: vi.fn(), markRead: vi.fn(), send: vi.fn(), error: vi.fn(),
+  userId: 'buyer', role: 'buyer', channels: [] as TestChannel[], removed: vi.fn(),
 }))
-vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'buyer' }, profile: { role: 'buyer' } }) }))
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: mocks.userId }, profile: { role: mocks.role } }) }))
 vi.mock('@/integrations/supabase/client', () => {
-  const channel = { on: () => channel, subscribe: () => channel }
-  return { supabase: { channel: () => channel, removeChannel: vi.fn() } }
+  return { supabase: {
+    channel: () => {
+      const channel = {
+        bindings: [] as MessageBinding[], active: true,
+        on: (_event: string, options: { filter: string }, receive: MessageBinding['receive']) => {
+          channel.bindings.push({ filter: options.filter, receive })
+          return channel
+        },
+        subscribe: () => channel,
+      }
+      mocks.channels.push(channel)
+      return channel
+    },
+    removeChannel: (channel: TestChannel) => { channel.active = false; mocks.removed(channel) },
+  } }
 })
 vi.mock('sonner', () => ({ toast: { error: mocks.error, success: vi.fn() } }))
 vi.mock('@/lib/chat', async importOriginal => ({
@@ -24,12 +42,26 @@ const conversation = (otherId: string, otherName: string, unread: number) => ({
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mocks.userId = 'buyer'
+  mocks.role = 'buyer'
+  mocks.channels = []
   Element.prototype.scrollIntoView = vi.fn()
   mocks.conversations.mockResolvedValue([conversation('agency-a', 'Acme Webb', 2), conversation('agency-b', 'Byrå Två', 0)])
   mocks.thread.mockResolvedValue([{ id: 'm1', project_id: 'p1', sender_id: 'agency-a', receiver_id: 'buyer', content: 'Har ni en deadline?', is_read: false, created_at: '2026-10-31T10:00:00Z' }])
   mocks.markRead.mockResolvedValue(undefined)
 })
-afterEach(cleanup)
+afterEach(() => { cleanup(); vi.useRealTimers() })
+
+function receiveMessage(message: ChatMessage) {
+  for (const channel of mocks.channels.filter(item => item.active)) {
+    for (const binding of channel.bindings) {
+      const [column, value] = binding.filter.split('=eq.')
+      if (message[column as 'sender_id' | 'receiver_id'] === value) binding.receive({ new: message })
+    }
+  }
+}
+
+const flushInbox = () => act(async () => { await vi.advanceTimersByTimeAsync(250) })
 
 const renderAt = (url = '/dashboard/buyer/chatt') => render(<MemoryRouter initialEntries={[url]}><ChatPage /></MemoryRouter>)
 
@@ -127,5 +159,83 @@ describe('chat', () => {
     mocks.party.mockResolvedValue(null)
     renderAt('/dashboard/buyer/chatt?project=p1&user=stranger')
     expect(await screen.findByRole('alert')).toHaveTextContent('Du kan bara chatta med beställare och byråer som är kopplade till samma uppdrag.')
+  })
+
+  it.each(['buyer', 'supplier'])('shows a first incoming conversation to the %s and lets that party reply', async role => {
+    mocks.role = role
+    mocks.userId = role === 'buyer' ? 'buyer' : 'agency-a'
+    const other = role === 'buyer' ? 'agency-a' : 'buyer'
+    const name = role === 'buyer' ? 'Acme Webb' : 'Beställaren Anna'
+    mocks.conversations.mockResolvedValue([])
+    renderAt(`/dashboard/${role}/chatt`)
+    expect(await screen.findByText('Inga meddelanden ännu.')).toBeInTheDocument()
+    vi.useFakeTimers()
+    const incoming = { id: 'new-question', project_id: 'p1', sender_id: other, receiver_id: mocks.userId,
+      content: 'Kan vi stämma av offerten?', is_read: false, created_at: '2026-10-31T10:01:00Z' }
+    mocks.conversations.mockResolvedValue([{ ...conversation(other, name, 1), lastMessage: incoming.content }])
+    mocks.thread.mockResolvedValue([incoming])
+    act(() => receiveMessage(incoming))
+    await flushInbox()
+    expect(screen.getByRole('button', { name: new RegExp(name) })).toHaveTextContent('en ny')
+    expect(screen.queryByText('Inga meddelanden ännu.')).not.toBeInTheDocument()
+    expect(mocks.channels.filter(channel => channel.active)).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(name) }))
+    await act(async () => {})
+    const reply = { ...incoming, id: 'new-reply', sender_id: mocks.userId, receiver_id: other, content: 'Ja, det passar bra.' }
+    mocks.send.mockResolvedValue(reply)
+    fireEvent.change(screen.getByLabelText('Ditt meddelande'), { target: { value: reply.content } })
+    fireEvent.keyDown(screen.getByLabelText('Ditt meddelande'), { key: 'Enter' })
+    await act(async () => {})
+    expect(mocks.send).toHaveBeenCalledWith('p1', mocks.userId, other, reply.content)
+    expect(screen.getByText(reply.content)).toBeInTheDocument()
+    act(() => receiveMessage(reply))
+    expect(screen.getAllByText(reply.content)).toHaveLength(1)
+  })
+
+  it('coalesces a burst from another thread without changing the open thread or its draft', async () => {
+    renderAt()
+    fireEvent.click(await screen.findByRole('button', { name: /Acme Webb/ }))
+    await screen.findByText('Har ni en deadline?')
+    fireEvent.change(screen.getByLabelText('Ditt meddelande'), { target: { value: 'Mitt pågående svar' } })
+    const before = mocks.conversations.mock.calls.length
+    mocks.conversations.mockResolvedValue([
+      conversation('agency-a', 'Acme Webb', 0),
+      { ...conversation('agency-b', 'Byrå Två', 3), lastMessage: 'Sista frågan från andra byrån' },
+    ])
+    vi.useFakeTimers()
+    act(() => {
+      for (let index = 0; index < 3; index++) receiveMessage({ id: `other-${index}`, project_id: 'p1', sender_id: 'agency-b', receiver_id: 'buyer',
+        content: index === 2 ? 'Sista frågan från andra byrån' : `Fråga ${index}`, is_read: false, created_at: '2026-10-31T10:06:00Z' })
+    })
+    expect(screen.queryByText('Sista frågan från andra byrån')).not.toBeInTheDocument()
+    await flushInbox()
+    expect(mocks.conversations).toHaveBeenCalledTimes(before + 1)
+    expect(screen.getByRole('button', { name: /Byrå Två/ })).toHaveTextContent('tre nya')
+    expect(screen.getAllByText('Sista frågan från andra byrån')).toHaveLength(1)
+    expect(screen.getByLabelText('Ditt meddelande')).toHaveValue('Mitt pågående svar')
+    expect(screen.getByText('Har ni en deadline?')).toBeInTheDocument()
+  })
+
+  it('ignores a stale inbox response and cancels queued refreshes on leaving the chat', async () => {
+    const view = renderAt()
+    await screen.findByText('Acme Webb')
+    let finish!: (value: ReturnType<typeof conversation>[]) => void
+    mocks.conversations.mockReturnValueOnce(new Promise(resolve => { finish = resolve }))
+      .mockResolvedValue([conversation('agency-a', 'Acme Webb', 0), conversation('agency-c', 'Nyaste byrån', 1)])
+    const incoming = { id: 'first', project_id: 'p1', sender_id: 'agency-c', receiver_id: 'buyer', content: 'Hej', is_read: false, created_at: '2026-10-31T10:10:00Z' }
+    vi.useFakeTimers()
+    act(() => receiveMessage(incoming))
+    await flushInbox()
+    act(() => receiveMessage({ ...incoming, id: 'second' }))
+    await flushInbox()
+    expect(screen.getByText('Nyaste byrån')).toBeInTheDocument()
+    await act(async () => finish([conversation('agency-a', 'Acme Webb', 0)]))
+    expect(screen.getByText('Nyaste byrån')).toBeInTheDocument()
+    act(() => receiveMessage({ ...incoming, id: 'queued' }))
+    const reads = mocks.conversations.mock.calls.length
+    view.unmount()
+    await flushInbox()
+    expect(mocks.conversations).toHaveBeenCalledTimes(reads)
+    expect(mocks.removed).toHaveBeenCalledTimes(1)
   })
 })

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { ArrowRight, CalendarClock, CircleDollarSign, ListChecks, Trophy } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/integrations/supabase/client'
@@ -37,10 +37,11 @@ type OfferCardProps = {
   o: any
   supplierId?: string
   followUp?: SupplierOfferFollowUp
+  agreementRefreshKey?: string
   onFollowUpSaved?: (followUp: SupplierOfferFollowUp | null) => void
 }
 
-export const OfferCard = ({ o, supplierId, followUp, onFollowUpSaved }: OfferCardProps) => (
+export const OfferCard = ({ o, supplierId, followUp, agreementRefreshKey, onFollowUpSaved }: OfferCardProps) => (
   <article id={`offer-${o.id}`} className={`workspace-card workspace-card--white scroll-mt-24 ${o.status === 'accepted' ? '!border-foreground/40' : ''}`}>
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0 flex-1 basis-48">
@@ -78,50 +79,105 @@ export const OfferCard = ({ o, supplierId, followUp, onFollowUpSaved }: OfferCar
         onSaved={onFollowUpSaved}
       />
     )}
-    {o.status === 'accepted' && o.project_id && <AgreementPanel projectId={o.project_id} offerId={o.id} role="supplier" />}
+    {o.status === 'accepted' && o.project_id && <AgreementPanel projectId={o.project_id} offerId={o.id} role="supplier" refreshKey={agreementRefreshKey} />}
   </article>
 )
 
 const SupplierOffers = () => {
   const { user } = useAuth()
+  const userId = user?.id
+  const { key: locationKey, hash } = useLocation()
+  const requestId = useRef(0)
+  const scrolledTo = useRef<string | null>(null)
   const [offers, setOffers] = useState<any[]>([])
   const [followUps, setFollowUps] = useState<Record<string, SupplierOfferFollowUp>>({})
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
+  const [hasLoaded, setHasLoaded] = useState(false)
 
   const load = useCallback(async () => {
-    if (!user) return
-    setLoading(true)
+    if (!userId) return
+    const request = ++requestId.current
     setError(false)
     try {
       const [offerResult, followUpResult] = await Promise.all([
         supabase.from('offers').select('*, projects(title, category, city, buyer_id)')
-          .eq('supplier_id', user.id).order('created_at', { ascending: false }),
+          .eq('supplier_id', userId).order('created_at', { ascending: false }),
         supabase.from('supplier_offer_followups').select('*')
-          .eq('supplier_id', user.id),
+          .eq('supplier_id', userId),
       ])
       if (offerResult.error) throw offerResult.error
       if (followUpResult.error) throw followUpResult.error
+      if (request !== requestId.current) return
 
       setOffers(offerResult.data || [])
-      setFollowUps(Object.fromEntries((followUpResult.data || []).map(item => [item.offer_id, item])))
+      // Realtime offer decisions must not reset text being edited in an
+      // unchanged private sales plan merely because its row was fetched again.
+      setFollowUps(previous => Object.fromEntries((followUpResult.data || []).map(item => {
+        const existing = previous[item.offer_id]
+        const unchanged = existing && existing.next_action === item.next_action
+          && existing.follow_up_at === item.follow_up_at && existing.private_note === item.private_note
+          && existing.updated_at === item.updated_at
+        return [item.offer_id, unchanged ? existing : item]
+      })))
+      setHasLoaded(true)
     } catch {
-      setError(true)
+      if (request === requestId.current) setError(true)
     } finally {
-      setLoading(false)
+      if (request === requestId.current) setLoading(false)
     }
-  }, [user])
+  }, [userId])
+  const cancelPendingLoad = useCallback(() => { requestId.current++ }, [])
 
-  useEffect(() => { void load() }, [load])
+  useEffect(() => {
+    setOffers([])
+    setFollowUps({})
+    setHasLoaded(false)
+    setLoading(true)
+  }, [userId])
+
+  // A decision notification can navigate to the page that is already open.
+  useEffect(() => {
+    void load()
+    return cancelPendingLoad
+  }, [load, locationKey, cancelPendingLoad])
+
+  useEffect(() => {
+    if (!userId) return
+    let cancelled = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const queueRefresh = () => {
+      if (cancelled) return
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(() => { timer = undefined; void load() }, 250)
+    }
+    const channel = supabase.channel(`supplier-offer-decisions-${userId}`)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'offers', filter: `supplier_id=eq.${userId}` }, payload => {
+        if (cancelled || payload.new.supplier_id !== userId) return
+        queueRefresh()
+      })
+      .subscribe(status => { if (status === 'SUBSCRIBED') queueRefresh() })
+    return () => {
+      cancelled = true
+      if (timer) clearTimeout(timer)
+      cancelPendingLoad()
+      void supabase.removeChannel(channel)
+    }
+  }, [userId, load, cancelPendingLoad])
 
   // Deep link: /dashboard/supplier/offerter#offer-<id> scrolls to the offer.
   useEffect(() => {
     if (loading) return
-    const hash = window.location.hash.slice(1)
-    if (!hash.startsWith('offer-')) return
-    document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, [loading])
+    const offerId = hash.slice(1)
+    const target = locationKey + hash
+    if (!offerId.startsWith('offer-') || scrolledTo.current === target) return
+    const element = document.getElementById(offerId)
+    if (element) {
+      scrolledTo.current = target
+      element.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+    }
+  }, [loading, hash, offers, locationKey])
 
   const activeOffers = useMemo(() => offers
     .filter(o => o.status === 'pending' || o.status === 'accepted')
@@ -160,7 +216,8 @@ const SupplierOffers = () => {
         <div className="min-w-0"><h1 className="workspace-title">Mina offerter</h1><p className="mt-3 text-sm text-muted-foreground">Följ dina förslag, håll kontakten och planera nästa steg privat.</p></div>
         <Button className="workspace-pill workspace-pill--lime" asChild><Link to="/dashboard/supplier/uppdrag">Hitta uppdrag<ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" /></Link></Button>
       </header>
-      {loading ? <p role="status" className="workspace-card workspace-card--white text-sm text-muted-foreground">Laddar dina offerter…</p> : error ? <div role="alert" className="workspace-card workspace-card--white"><p>Offerterna kunde inte läsas.</p><Button variant="outline" onClick={load} className="workspace-pill mt-3">Försök igen</Button></div> : <>
+      {error && <div role="alert" className="workspace-card workspace-card--white"><p>{hasLoaded ? 'Offertstatus kunde inte uppdateras. Visar senast hämtade uppgifter.' : 'Offerterna kunde inte läsas.'}</p><Button variant="outline" onClick={load} className="workspace-pill mt-3">Försök igen</Button></div>}
+      {loading ? <p role="status" className="workspace-card workspace-card--white text-sm text-muted-foreground">Laddar dina offerter…</p> : hasLoaded ? <>
 
       <section aria-label="Säljpipeline" className="grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-5">
         <div className="workspace-card workspace-card--dark min-w-0 !p-5">
@@ -198,7 +255,8 @@ const SupplierOffers = () => {
                 <OfferCard
                   key={o.id}
                   o={o}
-                  supplierId={user?.id}
+                  supplierId={userId}
+                  agreementRefreshKey={locationKey}
                   followUp={followUps[o.id]}
                   onFollowUpSaved={followUp => updateFollowUp(o.id, followUp)}
                 />
@@ -237,7 +295,7 @@ const SupplierOffers = () => {
           )}
         </TabsContent>
       </Tabs>
-      </>}
+      </> : null}
     </div>
   )
 }

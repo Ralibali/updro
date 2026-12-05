@@ -36,6 +36,10 @@ const ChatPage = () => {
   const [pendingSends, setPendingSends] = useState<ReadonlySet<string>>(new Set())
   const bottomRef = useRef<HTMLDivElement>(null)
   const userId = user?.id
+  const activeUser = useRef<string | null>(null)
+  const listRequest = useRef(0)
+  const listRefreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const receiveThreadMessage = useRef<((message: ChatMessage) => void) | null>(null)
   const visibleThread = thread?.key === activeKey ? thread : null
   const threadState = visibleThread?.state ?? 'loading'
   const messages = visibleThread?.messages ?? emptyMessages
@@ -50,15 +54,54 @@ const ChatPage = () => {
 
   const refreshConversations = useCallback(async () => {
     if (!userId) return
+    const request = ++listRequest.current
     try {
-      setConversations(await loadConversations(userId))
+      const next = await loadConversations(userId)
+      if (request !== listRequest.current || activeUser.current !== userId) return
+      setConversations(next)
       setListState('ready')
     } catch {
-      setListState('error')
+      if (request === listRequest.current && activeUser.current === userId) setListState('error')
     }
   }, [userId])
+  const cancelListRequests = useCallback(() => { listRequest.current++ }, [])
 
-  useEffect(() => { void refreshConversations() }, [refreshConversations])
+  // A burst of messages (or the send response plus its realtime echo) needs
+  // one authoritative unread/name refresh, without replacing the open thread.
+  const queueConversationRefresh = useCallback(() => {
+    if (!userId || activeUser.current !== userId) return
+    if (listRefreshTimer.current) clearTimeout(listRefreshTimer.current)
+    listRefreshTimer.current = setTimeout(() => {
+      listRefreshTimer.current = null
+      void refreshConversations()
+    }, 250)
+  }, [userId, refreshConversations])
+
+  useEffect(() => {
+    if (!userId) return
+    let cancelled = false
+    activeUser.current = userId
+    const receive = ({ new: message }: { new: ChatMessage }) => {
+      if (cancelled || (message.sender_id !== userId && message.receiver_id !== userId)) return
+      receiveThreadMessage.current?.(message)
+      queueConversationRefresh()
+    }
+    // Both directions use one account channel. Listening only to the selected
+    // project misses the first conversation and replies in other projects.
+    const channel = supabase.channel(`chat-inbox-${userId}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `receiver_id=eq.${userId}` }, receive)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `sender_id=eq.${userId}` }, receive)
+      .subscribe(status => { if (!cancelled && status === 'SUBSCRIBED') queueConversationRefresh() })
+    void refreshConversations()
+    return () => {
+      cancelled = true
+      activeUser.current = null
+      cancelListRequests()
+      if (listRefreshTimer.current) clearTimeout(listRefreshTimer.current)
+      listRefreshTimer.current = null
+      void supabase.removeChannel(channel)
+    }
+  }, [userId, refreshConversations, queueConversationRefresh, cancelListRequests])
 
   // Open a conversation from ?project=X&user=Y (offer cards and notices), also
   // when a notice is clicked while the chat is already open.
@@ -130,20 +173,17 @@ const ChatPage = () => {
     const onVisibility = () => { if (unseen && isVisible()) void markRead() }
     document.addEventListener('visibilitychange', onVisibility)
 
-    const channel = supabase
-      .channel(`chat-${projectId}-${otherId}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `project_id=eq.${projectId}` }, payload => {
-        const message = payload.new as ChatMessage
-        if (cancelled || !belongsToConversation(message, userId, otherId, projectId)) return
-        setThread(current => current?.key === key ? { ...current, messages: mergeMessages(current.messages, [message]) } : current)
-        if (message.receiver_id === userId) void markRead()
-      })
-      .subscribe()
+    const receive = (message: ChatMessage) => {
+      if (cancelled || !belongsToConversation(message, userId, otherId, projectId)) return
+      setThread(current => current?.key === key ? { ...current, messages: mergeMessages(current.messages, [message]) } : current)
+      if (message.receiver_id === userId) void markRead()
+    }
+    receiveThreadMessage.current = receive
 
     return () => {
       cancelled = true
       document.removeEventListener('visibilitychange', onVisibility)
-      supabase.removeChannel(channel)
+      if (receiveThreadMessage.current === receive) receiveThreadMessage.current = null
     }
   }, [activeConvo?.projectId, activeConvo?.otherId, userId, role]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -166,7 +206,7 @@ const ChatPage = () => {
         return next
       })
       // The draft stays until the refreshed list contains the conversation, so the thread never flickers closed.
-      void refreshConversations()
+      queueConversationRefresh()
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Meddelandet kunde inte skickas. Försök igen.')
     } finally {

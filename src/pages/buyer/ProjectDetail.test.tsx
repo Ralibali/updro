@@ -1,10 +1,26 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import ProjectDetail from './ProjectDetail'
 
-const mocks = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn(), readReview: vi.fn() }))
-vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: mocks.from, rpc: mocks.rpc } }))
+type OfferBinding = { receive: (payload: { new: { project_id: string } }) => void; active: boolean; subscribed?: (status: string) => void }
+const mocks = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn(), readReview: vi.fn(), bindings: [] as OfferBinding[], removed: vi.fn() }))
+vi.mock('@/integrations/supabase/client', () => ({ supabase: {
+  from: mocks.from, rpc: mocks.rpc,
+  channel: () => {
+    const channel = {
+      binding: null as OfferBinding | null,
+      on: (_event: string, _filter: unknown, receive: OfferBinding['receive']) => {
+        channel.binding = { receive, active: true }
+        mocks.bindings.push(channel.binding)
+        return channel
+      },
+      subscribe: (subscribed: (status: string) => void) => { if (channel.binding) channel.binding.subscribed = subscribed; return channel },
+    }
+    return channel
+  },
+  removeChannel: (channel: { binding: OfferBinding | null }) => { if (channel.binding) channel.binding.active = false; mocks.removed(channel) },
+} }))
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'buyer' } }) }))
 vi.mock('@/components/agreements/AgreementPanel', () => ({ default: () => <p>Avtalsinnehåll</p> }))
 vi.mock('@/components/buyer/ProjectOutcomeCard', () => ({ default: () => null }))
@@ -31,9 +47,10 @@ function openProject(status: string, offers = [offer], hash = '') {
 }
 beforeEach(() => {
   vi.clearAllMocks()
+  mocks.bindings = []
   mocks.readReview.mockResolvedValue({ data: null, error: null })
 })
-afterEach(cleanup)
+afterEach(() => { cleanup(); vi.useRealTimers() })
 
 it('opens the offer section from a decision link and shows unanswered offers before withdrawn offers', async () => {
   openProject('closed', [{ ...offer, id: 'old', status: 'withdrawn', title: 'Tidigare offert' }, offer], '#offerter')
@@ -68,4 +85,44 @@ it('shows a closed project without offers without inviting the buyer to wait', a
   openProject('closed', [])
   expect(await screen.findByText('Det finns inga offerter för det här uppdraget.')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /Läs offerten|Granska avtalet|Till omdömet/ })).not.toBeInTheDocument()
+})
+
+it('shows a newly submitted offer on the already open project and retains its question link', async () => {
+  openProject('active', [])
+  await screen.findByText('Uppdraget är öppet. Här visas de offerter som byråerna skickar.')
+  const reads = mocks.rpc.mock.calls.length
+  mocks.rpc.mockResolvedValue({ data: [offer], error: null })
+  vi.useFakeTimers()
+  act(() => {
+    for (const binding of mocks.bindings) binding.receive({ new: { project_id: 'test' } })
+  })
+  await act(async () => { await vi.advanceTimersByTimeAsync(250) })
+  expect(mocks.rpc).toHaveBeenCalledTimes(reads + 1)
+  expect(screen.getByText('Byggförslag')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Chatta med byrån' })).toHaveAttribute('href', '/dashboard/buyer/chatt?project=test&user=agency')
+})
+
+it('ignores another project and cancels a queued offer refresh after leaving the page', async () => {
+  const view = openProject('active', [])
+  await screen.findByRole('region', { name: 'Inkomna offerter' })
+  const reads = mocks.rpc.mock.calls.length
+  vi.useFakeTimers()
+  act(() => { mocks.bindings[0].receive({ new: { project_id: 'other-project' } }) })
+  await act(async () => { await vi.advanceTimersByTimeAsync(250) })
+  expect(mocks.rpc).toHaveBeenCalledTimes(reads)
+  act(() => { mocks.bindings[0].receive({ new: { project_id: 'test' } }) })
+  view.unmount()
+  await act(async () => { await vi.advanceTimersByTimeAsync(250) })
+  expect(mocks.rpc).toHaveBeenCalledTimes(reads)
+  expect(mocks.removed).toHaveBeenCalledTimes(1)
+})
+
+it('fetches an offer missed while realtime was disconnected', async () => {
+  openProject('active', [])
+  await screen.findByRole('region', { name: 'Inkomna offerter' })
+  mocks.rpc.mockResolvedValue({ data: [offer], error: null })
+  vi.useFakeTimers()
+  act(() => { mocks.bindings[0].subscribed?.('SUBSCRIBED') })
+  await act(async () => { await vi.advanceTimersByTimeAsync(250) })
+  expect(screen.getByText('Byggförslag')).toBeInTheDocument()
 })

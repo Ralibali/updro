@@ -61,6 +61,11 @@ const NotificationBell = () => {
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, (payload) => {
         if (!cancelled) setNotifications(prev => [payload.new as Notif, ...prev.filter(item => item.id !== payload.new.id).slice(0, 9)])
       })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` }, (payload) => {
+        // Reading a conversation marks its notice read outside this component.
+        // Keep the bell in sync without bringing older notices into this list.
+        if (!cancelled) setNotifications(prev => prev.map(item => item.id === payload.new.id ? payload.new as Notif : item))
+      })
       .subscribe()
 
     return () => {

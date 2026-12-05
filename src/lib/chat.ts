@@ -107,10 +107,12 @@ export async function loadThread(projectId: string, me: string, other: string): 
     .select('id, project_id, sender_id, receiver_id, content, is_read, created_at')
     .eq('project_id', projectId)
     .or(`and(sender_id.eq.${me},receiver_id.eq.${other}),and(sender_id.eq.${other},receiver_id.eq.${me})`)
-    .order('created_at', { ascending: true })
+    // Limit from the newest end so a long conversation never hides a new reply.
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
     .limit(1000)
   if (error) throw error
-  return (data || []) as ChatMessage[]
+  return [...(data || []) as ChatMessage[]].reverse()
 }
 
 /** Marks the thread and its bell notice as read. Best effort: a failure must not block reading. */
