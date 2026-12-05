@@ -14,6 +14,14 @@ import {
   markConversationRead, mergeMessages, sendChatMessage, type ChatMessage, type ChatRole, type Conversation,
 } from '@/lib/chat'
 
+interface Thread {
+  key: string
+  state: 'loading' | 'ready' | 'error'
+  messages: ChatMessage[]
+}
+
+const emptyMessages: ChatMessage[] = []
+
 const ChatPage = () => {
   const { user, profile } = useAuth()
   const role: ChatRole = profile?.role === 'supplier' ? 'supplier' : 'buyer'
@@ -23,12 +31,16 @@ const ChatPage = () => {
   const [activeKey, setActiveKey] = useState<string | null>(null)
   const [draftConversation, setDraftConversation] = useState<Conversation | null>(null)
   const [openError, setOpenError] = useState('')
-  const [messages, setMessages] = useState<ChatMessage[]>([])
-  const [threadState, setThreadState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
-  const [newMsg, setNewMsg] = useState('')
-  const [sending, setSending] = useState(false)
+  const [thread, setThread] = useState<Thread | null>(null)
+  const [drafts, setDrafts] = useState<Record<string, string>>({})
+  const [pendingSends, setPendingSends] = useState<ReadonlySet<string>>(new Set())
   const bottomRef = useRef<HTMLDivElement>(null)
   const userId = user?.id
+  const visibleThread = thread?.key === activeKey ? thread : null
+  const threadState = visibleThread?.state ?? 'loading'
+  const messages = visibleThread?.messages ?? emptyMessages
+  const newMsg = activeKey ? drafts[activeKey] ?? '' : ''
+  const sending = !!activeKey && pendingSends.has(activeKey)
 
   const activeConvo = useMemo(() => {
     if (!activeKey) return null
@@ -94,6 +106,7 @@ const ChatPage = () => {
     let cancelled = false
     let unseen = false
     const { projectId, otherId } = activeConvo
+    const key = conversationKey(projectId, otherId)
     const isVisible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden'
     const markRead = async () => {
       if (!isVisible()) { unseen = true; return }
@@ -101,17 +114,16 @@ const ChatPage = () => {
       await markConversationRead(role, userId, projectId, otherId)
       if (!cancelled) setConversations(prev => prev.map(c => c.projectId === projectId && c.otherId === otherId ? { ...c, unread: 0 } : c))
     }
-    setThreadState('loading')
-    setMessages([])
+    setThread({ key, state: 'loading', messages: [] })
     void (async () => {
       try {
-        const thread = await loadThread(projectId, userId, otherId)
+        const history = await loadThread(projectId, userId, otherId)
         if (cancelled) return
-        setMessages(thread)
-        setThreadState('ready')
+        setThread(current => current?.key === key
+          ? { key, state: 'ready', messages: mergeMessages(history, current.messages) } : current)
         await markRead()
       } catch {
-        if (!cancelled) setThreadState('error')
+        if (!cancelled) setThread(current => current?.key === key ? { ...current, state: 'error' } : current)
       }
     })()
 
@@ -122,8 +134,8 @@ const ChatPage = () => {
       .channel(`chat-${projectId}-${otherId}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `project_id=eq.${projectId}` }, payload => {
         const message = payload.new as ChatMessage
-        if (!belongsToConversation(message, userId, otherId, projectId)) return
-        setMessages(prev => mergeMessages(prev, [message]))
+        if (cancelled || !belongsToConversation(message, userId, otherId, projectId)) return
+        setThread(current => current?.key === key ? { ...current, messages: mergeMessages(current.messages, [message]) } : current)
         if (message.receiver_id === userId) void markRead()
       })
       .subscribe()
@@ -140,20 +152,29 @@ const ChatPage = () => {
   }, [messages])
 
   const sendMessage = async () => {
-    if (!activeConvo || !userId || sending) return
+    if (!activeConvo || !activeKey || !userId || sending) return
     const text = newMsg.trim()
     if (!text) return
-    setSending(true)
+    const key = activeKey
+    setPendingSends(keys => new Set(keys).add(key))
     try {
       const saved = await sendChatMessage(activeConvo.projectId, userId, activeConvo.otherId, text)
-      setMessages(prev => mergeMessages(prev, [saved]))
-      setNewMsg('')
+      setThread(current => current?.key === key ? { ...current, messages: mergeMessages(current.messages, [saved]) } : current)
+      setDrafts(prev => {
+        const next = { ...prev }
+        delete next[key]
+        return next
+      })
       // The draft stays until the refreshed list contains the conversation, so the thread never flickers closed.
       void refreshConversations()
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Meddelandet kunde inte skickas. Försök igen.')
     } finally {
-      setSending(false)
+      setPendingSends(keys => {
+        const next = new Set(keys)
+        next.delete(key)
+        return next
+      })
     }
   }
 
@@ -201,7 +222,9 @@ const ChatPage = () => {
                   {c.unread > 0 && <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">{numWord(c.unread)} {c.unread === 1 ? 'ny' : 'nya'}</span>}
                 </div>
                 <p className="text-xs text-muted-foreground truncate">{c.projectTitle}</p>
-                {c.lastMessage && <p className="text-xs text-muted-foreground truncate mt-0.5">{c.lastFromMe ? 'Du: ' : ''}{c.lastMessage}</p>}
+                {drafts[key] && key !== activeKey
+                  ? <p className="mt-0.5 truncate text-xs"><span className="font-semibold">Utkast</span> · {drafts[key]}</p>
+                  : c.lastMessage && <p className="text-xs text-muted-foreground truncate mt-0.5">{c.lastFromMe ? 'Du: ' : ''}{c.lastMessage}</p>}
               </button>
             )
           })}
@@ -215,7 +238,7 @@ const ChatPage = () => {
         ) : (
           <>
             <div className="p-3 border-b flex items-center gap-2">
-              <button aria-label="Tillbaka till konversationer" onClick={() => setActiveKey(null)} className="md:hidden p-1 rounded-lg hover:bg-muted">
+              <button aria-label="Tillbaka till konversationer" onClick={() => setActiveKey(null)} className="md:hidden grid h-11 w-11 shrink-0 place-items-center rounded-lg hover:bg-muted">
                 <ArrowLeft className="h-5 w-5" />
               </button>
               <div className="min-w-0">
@@ -243,7 +266,10 @@ const ChatPage = () => {
               <div className="flex gap-2 items-end">
                 <Textarea
                   value={newMsg}
-                  onChange={e => setNewMsg(e.target.value.slice(0, MAX_MESSAGE_LENGTH))}
+                  onChange={e => {
+                    const value = e.target.value.slice(0, MAX_MESSAGE_LENGTH)
+                    if (activeKey) setDrafts(prev => ({ ...prev, [activeKey]: value }))
+                  }}
                   onKeyDown={handleKeyDown}
                   aria-label="Ditt meddelande"
                   placeholder="Skriv ett meddelande… (Skift + Enter för ny rad)"

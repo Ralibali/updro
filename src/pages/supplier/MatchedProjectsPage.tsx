@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, MapPin, Search, Unlock } from 'lucide-react'
 import TrialBanner from '@/components/TrialBanner'
 import { Button } from '@/components/ui/button'
@@ -12,17 +12,31 @@ import type { Tables } from '@/integrations/supabase/types'
 import { BUDGET_LABELS, CATEGORIES, CATEGORY_STYLES, MAX_OFFERS_PER_PROJECT, categoryLabel, resolveCategory } from '@/lib/constants'
 import { formatOfferDeadline, timeAgo } from '@/lib/dateUtils'
 import { useOfferSlotRefresh } from '@/hooks/useOfferSlotRefresh'
-import { scoreProjectMatch } from '@/lib/projectMatching'
+import { projectCategoryValues, scoreProjectMatch } from '@/lib/projectMatching'
 import { canReceiveOffer, getProjectSlotSummaries, hasReservedSlot, openSlots, type SlotSummary } from '@/lib/marketplaceActions'
 import { numWord } from '@/lib/numberWords'
 
 type Project = Tables<'projects'>
 
+const views = [
+  { key: 'alla', label: 'Alla uppdrag' },
+  { key: 'matchade', label: 'Mina kategorier' },
+  { key: 'upplasta', label: 'Upplåsta' },
+] as const
+type View = typeof views[number]['key']
+
 const MatchedProjectsPage = () => {
   const { user, profile, supplierProfile, hasActiveSubscription, trialExpired } = useAuth()
   const [projects, setProjects] = useState<Project[]>([])
   const [unlocked, setUnlocked] = useState<Set<string>>(new Set())
-  const [view, setView] = useState('all')
+  const [params, setParams] = useSearchParams()
+  const view = views.find(item => item.key === params.get('vy'))?.key || 'alla'
+  const setView = (key: View) => {
+    const next = new URLSearchParams(params)
+    if (key === 'alla') next.delete('vy')
+    else next.set('vy', key)
+    if (next.toString() !== params.toString()) setParams(next, { preventScrollReset: true })
+  }
   const [filterCat, setFilterCat] = useState('all')
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState('newest')
@@ -31,6 +45,7 @@ const MatchedProjectsPage = () => {
   const [reload, setReload] = useState(0)
   const [slots, setSlots] = useState<Map<string, SlotSummary> | null>(null)
   const userId = user?.id
+  const matchedCategories = view === 'matchade' ? (supplierProfile?.categories || []).join('|') : ''
   const refresh = useCallback(() => setReload(n => n + 1), [])
   const deadlines = [...(slots?.values() || [])].filter(hasReservedSlot).map(slot => Date.parse(slot.myReservedUntil))
   useOfferSlotRefresh(Math.min(...deadlines), refresh)
@@ -43,8 +58,10 @@ const MatchedProjectsPage = () => {
     setError(false)
     const load = async () => {
       try {
+        let projectQuery = supabase.from('projects').select('*').eq('status', 'active').order('created_at', { ascending: false }).limit(100)
+        if (matchedCategories) projectQuery = projectQuery.in('category', projectCategoryValues(matchedCategories.split('|')))
         const [projectResult, unlockResult] = await Promise.all([
-          supabase.from('projects').select('*').eq('status', 'active').order('created_at', { ascending: false }).limit(100),
+          projectQuery,
           supabase.from('unlocked_leads').select('project_id, projects(*)').eq('supplier_id', userId),
         ])
         if (projectResult.error) throw projectResult.error
@@ -64,14 +81,14 @@ const MatchedProjectsPage = () => {
     }
     void load()
     return () => { cancelled = true }
-  }, [userId, reload])
+  }, [userId, matchedCategories, reload])
 
   const categorySet = new Set<string>((supplierProfile?.categories || []).map(category => resolveCategory(category) || category))
   const query = search.trim().toLocaleLowerCase('sv-SE')
   // An agency's own unlocked project stays listed even when its reservation takes the last slot.
   const available = projects.filter(p => canReceiveOffer(p, slots?.get(p.id)))
-  const scope = view === 'unlocked' ? projects.filter(p => unlocked.has(p.id))
-    : view === 'matched' ? available.filter(p => categorySet.has(resolveCategory(p.category))) : available
+  const scope = view === 'upplasta' ? projects.filter(p => unlocked.has(p.id))
+    : view === 'matchade' ? available.filter(p => categorySet.has(resolveCategory(p.category) || p.category)) : available
   const visible = scope.filter(p => (filterCat === 'all' || resolveCategory(p.category) === filterCat) && (!query || [p.title, p.description, p.city, p.category, categoryLabel(p.category)].join(' ').toLocaleLowerCase('sv-SE').includes(query)))
     .map(project => ({ project, match: scoreProjectMatch(project, supplierProfile, profile) }))
     .sort((a,b) => (sort === 'match' ? b.match.score - a.match.score : 0) || Date.parse(b.project.created_at) - Date.parse(a.project.created_at))
@@ -85,7 +102,7 @@ const MatchedProjectsPage = () => {
     const count = remaining(project)
     return numWord(count) + (count === 1 ? ' offertplats kvar' : ' offertplatser kvar')
   }
-  const resetFilters = () => { setSearch(''); setFilterCat('all'); setView('all') }
+  const resetFilters = () => { setSearch(''); setFilterCat('all'); setView('alla') }
 
   return <div className="max-w-4xl space-y-5">
     <header className="flex flex-wrap items-start justify-between gap-3">
@@ -94,7 +111,7 @@ const MatchedProjectsPage = () => {
     </header>
     <TrialBanner />
     <div className="flex flex-wrap gap-2" role="group" aria-label="Vilka uppdrag vill du se?">
-      {[['all','Alla uppdrag'],['matched','Mina kategorier'],['unlocked','Upplåsta']].map(([key,label]) => <Button key={key} size="sm" variant={view === key ? 'default' : 'outline'} aria-pressed={view === key} onClick={() => setView(key)}>{label}</Button>)}
+      {views.map(({key, label}) => <Button key={key} size="sm" variant={view === key ? 'default' : 'outline'} aria-pressed={view === key} onClick={() => setView(key)}>{label}</Button>)}
     </div>
     <div className="grid grid-cols-2 items-end gap-3 rounded-xl border bg-card p-4 sm:grid-cols-[1fr_180px_160px]">
       <div className="col-span-2 sm:col-span-1"><Label htmlFor="project-search">Sök uppdrag</Label><div className="relative mt-1"><Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input id="project-search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Tjänst, titel eller ort" className="pl-9" /></div></div>
@@ -104,8 +121,8 @@ const MatchedProjectsPage = () => {
     {loading ? <p role="status" className="rounded-xl border p-8 text-sm text-muted-foreground">Hämtar uppdrag…</p> : error ? <div role="alert" className="rounded-xl border p-6"><p>Uppdragen kunde inte hämtas.</p><Button variant="outline" onClick={() => setReload(n => n + 1)} className="mt-3">Försök igen</Button></div> : <>
       <p className="text-sm text-muted-foreground" role="status">{numWord(visible.length)} uppdrag visas · Högst tre byråer per uppdrag. En upplåsning reserverar en plats i {hasActiveSubscription ? 'tre dagar' : 'sju dagar'}.</p>
       {visible.length === 0 ? <div className="rounded-xl border bg-card p-6">
-        <h2 className="font-display text-lg font-semibold">{view === 'unlocked' ? 'Inga upplåsta uppdrag i urvalet' : view === 'matched' && !categorySet.size ? 'Välj vad byrån arbetar med' : 'Inga uppdrag i urvalet just nu'}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">{view === 'matched' && !categorySet.size ? 'Lägg till kategorier i byråprofilen för att få ett relevant urval.' : 'Prova en annan kategori eller se alla tillgängliga uppdrag.'}</p>
+        <h2 className="font-display text-lg font-semibold">{view === 'upplasta' ? 'Inga upplåsta uppdrag i urvalet' : view === 'matchade' && !categorySet.size ? 'Välj vad byrån arbetar med' : 'Inga uppdrag i urvalet just nu'}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{view === 'matchade' && !categorySet.size ? 'Lägg till kategorier i byråprofilen för att få ett relevant urval.' : 'Prova en annan kategori eller se alla tillgängliga uppdrag.'}</p>
         <div className="mt-4 flex flex-wrap gap-3"><Button variant="outline" onClick={resetFilters}>Visa alla uppdrag</Button><Button asChild variant="ghost"><Link to="/dashboard/supplier/profil">Ändra byråprofil</Link></Button></div>
       </div> : <div className="space-y-3">{visible.map(({project:p,match}) => <article key={p.id} className="rounded-2xl border bg-card p-4 transition-colors hover:border-primary/40 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2"><span className={'rounded-full px-2.5 py-0.5 text-xs font-semibold ' + (CATEGORY_STYLES[p.category] || '')}>{categoryLabel(p.category)}</span><span className="text-xs text-muted-foreground">{timeAgo(p.created_at)}</span></div>

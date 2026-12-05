@@ -83,7 +83,7 @@ const AdminDashboard = () => {
                 {[
                   { title: 'Uppdrag att granska', count: data.pendingProjects, text: 'Kontrollera briefen innan uppdraget öppnas.', href: '/admin/uppdrag?status=pending' },
                   { title: 'Gästleads utan uppdrag', count: data.orphanLeads, text: 'Kontrollera varför förfrågan saknar ett kopplat uppdrag.', href: '/admin/uppdrag' },
-                  { title: 'Byråer att verifiera', count: data.unverifiedSuppliers, text: 'Granska företagsuppgifter och profilens innehåll.', href: '/admin/byraer' },
+                  { title: 'Byråer att verifiera', count: data.unverifiedSuppliers, text: 'Granska företagsuppgifter och profilens innehåll.', href: '/admin/byraer?verifiering=vantar' },
                 ].map(item => <Link key={item.title} to={item.href} className="group rounded-xl border p-4 transition-colors hover:border-foreground/40 hover:bg-muted/40"><div className="flex items-center justify-between gap-3"><span className="text-sm font-medium">{item.title}</span>{item.count > 0 ? <AlertCircle className="h-4 w-4 text-amber-600" /> : <ArrowRight className="h-4 w-4 text-muted-foreground" />}</div><p className="mt-3 font-display text-3xl font-bold">{item.count}</p><p className="mt-2 text-xs leading-relaxed text-muted-foreground">{item.text}</p></Link>)}
               </div>
             </section>

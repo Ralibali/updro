@@ -33,7 +33,7 @@ export default function BuyerProjects() {
     <div className="max-w-4xl space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-bold">Mina uppdrag</h1>
-        <Button asChild size="sm"><Link to="/publicera"><Plus className="mr-1 h-4 w-4" />Nytt uppdrag</Link></Button>
+        {(projects.length > 0 || isError) && <Button asChild size="sm" variant="outline"><Link to="/publicera"><Plus className="mr-1 h-4 w-4" />Nytt uppdrag</Link></Button>}
       </header>
       {isPending ? <p role="status">Hämtar dina uppdrag…</p> : isError ? (
         <div role="alert" className="space-y-3 rounded-xl border p-5"><p>Dina uppdrag kunde inte hämtas.</p>
@@ -46,7 +46,7 @@ export default function BuyerProjects() {
           {filters.map(([key, label]) => <Button key={key} size="sm" variant={filter === key ? 'default' : 'outline'}
             aria-pressed={filter === key} onClick={() => showFilter(key)}>{label}</Button>)}
         </div>
-        {visible.length ? <ul className="space-y-3">{visible.map(project => <BuyerProjectRow key={project.id} project={project} onRemove={setTarget} />)}</ul> :
+        {visible.length ? <ul className="space-y-3">{visible.map(project => <BuyerProjectRow key={project.id} project={project} openOffers={filter === 'beslut'} onRemove={setTarget} />)}</ul> :
           <div className="rounded-xl border p-5"><p role="status">Inga uppdrag i det här urvalet.</p>
             <Button className="mt-3" variant="outline" onClick={() => showFilter('alla')}>Visa alla uppdrag</Button></div>}
       </>}

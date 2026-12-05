@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import DashboardLayout from '@/components/DashboardLayout'
 import { Home, ClipboardList, MessageCircle, UserCircle } from 'lucide-react'
 import { useBuyerOfferNotifications } from '@/hooks/useBuyerOfferNotifications'
@@ -13,8 +13,10 @@ const navItems = [
 
 const BuyerLayout = () => {
   useBuyerOfferNotifications()
+  const path = useLocation().pathname.replace(/\/$/, '')
+  const pageHasCreateAction = path === '/dashboard/buyer' || path === '/dashboard/buyer/uppdrag'
   return (
-    <DashboardLayout title="Beställarkontot" navItems={navItems} ctaButton={{ label: 'Nytt uppdrag', href: '/publicera' }}>
+    <DashboardLayout title="Beställarkontot" navItems={navItems} ctaButton={pageHasCreateAction ? undefined : { label: 'Nytt uppdrag', href: '/publicera' }}>
       <Suspense fallback={<p role="status" className="p-4 text-muted-foreground">Laddar sidan…</p>}>
         <Outlet />
       </Suspense>

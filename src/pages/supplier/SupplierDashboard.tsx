@@ -20,6 +20,24 @@ import { projectCategoryValues } from '@/lib/projectMatching'
 
 type Reservation = { id: string; title: string; until: string; hasDraft: boolean }
 
+function dashboardAction(reservation: Reservation | undefined, needsCategories: boolean) {
+  if (reservation) return {
+    label: reservation.hasDraft ? 'Fortsätt skriva offert' : 'Skriv offert',
+    href: '/dashboard/supplier/uppdrag/' + reservation.id,
+    description: <>Er offertplats för <strong className="font-semibold text-foreground">{reservation.title}</strong> är reserverad till <time dateTime={reservation.until}>{formatOfferDeadline(reservation.until)}</time>.</>,
+  }
+  if (needsCategories) return {
+    label: 'Välj tjänstekategorier',
+    href: '/dashboard/supplier/profil',
+    description: 'Välj vilka tjänster byrån erbjuder för att se uppdrag inom era kategorier.',
+  }
+  return {
+    label: 'Hitta uppdrag',
+    href: '/dashboard/supplier/uppdrag',
+    description: 'Följ aktuella förfrågningar, offerter och kunddialoger.',
+  }
+}
+
 const SupplierDashboard = () => {
   const { profile, supplierProfile, user, hasActiveSubscription } = useAuth()
   const [projects, setProjects] = useState<Tables<'projects'>[]>([])
@@ -100,10 +118,11 @@ const SupplierDashboard = () => {
 
   const accepted = offers.filter(o => o.status === 'accepted').length
   const pending = offers.filter(o => o.status === 'pending').length
+  const action = dashboardAction(!loading && !error ? reservations[0] : undefined, Boolean(supplierProfile && !categories))
   return <div className="max-w-6xl space-y-7">
     <header className="updro-dashboard-heading">
-      <div><p className="updro-eyebrow">{profile?.company_name || 'Din byrå'}</p><h1 className="mt-1 font-display text-2xl font-bold">Byråns översikt</h1><p className="mt-2 text-sm text-muted-foreground">Följ aktuella förfrågningar, offerter och kunddialoger.</p></div>
-      <Button asChild><Link to="/dashboard/supplier/uppdrag">Hitta uppdrag <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+      <div className="min-w-0 flex-1 basis-64"><p className="updro-eyebrow">{profile?.company_name || 'Din byrå'}</p><h1 className="mt-1 font-display text-2xl font-bold">Byråns översikt</h1><p className="mt-2 break-words text-sm text-muted-foreground">{action.description}</p></div>
+      <Button asChild className="w-full sm:w-auto"><Link to={action.href}>{action.label} <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" /></Link></Button>
     </header>
     <TrialBanner />
     <div className="grid sm:grid-cols-3 gap-4">
@@ -124,7 +143,7 @@ const SupplierDashboard = () => {
       {!loading && !error && availabilityUnknown && <p role="status" className="mb-3 text-sm text-muted-foreground">
         Offertplatserna kunde inte kontrolleras. Öppna uppdraget för att se aktuell tillgänglighet.
       </p>}
-      <div className="mb-3 flex items-center justify-between gap-3"><h2 id="matched-heading" className="font-display text-lg font-semibold">{categories ? 'Senaste inom era kategorier' : 'Senaste uppdragen'}</h2><Link to="/dashboard/supplier/uppdrag" className="shrink-0 text-sm font-medium text-primary hover:underline">Visa alla</Link></div>
+      <div className="mb-3 flex items-center justify-between gap-3"><h2 id="matched-heading" className="font-display text-lg font-semibold">{categories ? 'Senaste inom era kategorier' : 'Senaste uppdragen'}</h2><Link to={categories ? '/dashboard/supplier/uppdrag?vy=matchade' : '/dashboard/supplier/uppdrag'} className="shrink-0 text-sm font-medium text-primary hover:underline">Visa alla<span className="sr-only">{categories ? ' uppdrag inom era kategorier' : ' uppdrag'}</span></Link></div>
       {loading ? <p role="status" className="rounded-xl border p-6 text-sm text-muted-foreground">Hämtar uppdrag…</p> : error ? <div role="alert" className="rounded-xl border p-5"><p className="text-sm">Översikten kunde inte uppdateras.</p><Button variant="outline" size="sm" className="mt-3" onClick={() => setReload(n => n + 1)}>Försök igen</Button></div> : projects.length ? <div className="space-y-3">{projects.map(p => <Link key={p.id} to={'/dashboard/supplier/uppdrag/' + p.id} className="block rounded-xl border bg-card p-4 transition-colors hover:border-primary/50">
         <span className={'inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ' + (CATEGORY_STYLES[p.category] || '')}>{categoryLabel(p.category)}</span>
         <h3 className="mt-2 font-semibold break-words">{p.title}</h3><p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.description}</p><div className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-muted-foreground"><span>{BUDGET_LABELS[p.budget_range] || 'Budget diskuteras'} · {p.city || 'Sverige'} · {timeAgo(p.created_at)}</span><span className="font-medium text-primary">{unlockedIds.has(p.id) ? 'Upplåst · skicka offert →' : 'Visa uppdrag →'}</span></div>

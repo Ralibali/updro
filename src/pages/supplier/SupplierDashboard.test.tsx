@@ -4,12 +4,12 @@ import { MemoryRouter } from 'react-router-dom'
 import { emptyOfferForm, saveOfferDraft } from '@/lib/offerDrafts'
 import SupplierDashboard from './SupplierDashboard'
 
-const mocks = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn() }))
+const mocks = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn(), categories: ['Webbutveckling'] }))
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({
     user: { id: 'supplier' },
     profile: { company_name: 'Testbyrån' },
-    supplierProfile: { categories: ['Webbutveckling'], lead_credits: 3 },
+    supplierProfile: { categories: mocks.categories, lead_credits: 3 },
     hasActiveSubscription: false,
   }),
 }))
@@ -32,6 +32,7 @@ const rows: Record<string, unknown[]> = {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mocks.categories = ['Webbutveckling']
   mocks.rpc.mockResolvedValue({ data: null, error: null })
   mocks.from.mockImplementation((table: string) => {
     const chain: Record<string, any> = {}
@@ -43,8 +44,9 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('supplier dashboard', () => {
-  it('shows trial status without opening the account section', () => {
+  it('shows trial status without opening the account section', async () => {
     render(<MemoryRouter><SupplierDashboard /></MemoryRouter>)
+    await screen.findByText('Ny webbplats')
     expect(screen.getByText('Provperiod aktiv')).toBeVisible()
   })
 
@@ -54,20 +56,32 @@ describe('supplier dashboard', () => {
     expect(screen.queryByText('Redan besvarat uppdrag')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Upplåst uppdrag/ })).toHaveTextContent('Upplåst · skicka offert')
     expect(screen.getByRole('link', { name: /Ny webbplats/ })).toHaveTextContent('Visa uppdrag')
+    expect(screen.getByRole('link', { name: 'Visa alla uppdrag inom era kategorier' })).toHaveAttribute('href', '/dashboard/supplier/uppdrag?vy=matchade')
+  })
+
+  it('directs an agency without service categories to its profile and leaves all projects accessible', async () => {
+    mocks.categories = []
+    render(<MemoryRouter><SupplierDashboard /></MemoryRouter>)
+    expect(await screen.findByText('Ny webbplats')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Välj tjänstekategorier' })).toHaveAttribute('href', '/dashboard/supplier/profil')
+    expect(screen.getByRole('link', { name: 'Visa alla uppdrag' })).toHaveAttribute('href', '/dashboard/supplier/uppdrag')
   })
 
   it('lists a paid reservation outside the latest matches and removes a project held by other agencies', async () => {
+    mocks.categories = []
     saveOfferDraft('supplier', 'older', { ...emptyOfferForm(), price: '1500' })
     const until = new Date(Date.now() + 86400000).toISOString()
     mocks.rpc.mockResolvedValue({ error: null, data: [
       { project_id: 'new', max_offers: 3, offer_count: 0, slots_taken: 3, my_reserved_until: null },
       { project_id: 'older', max_offers: 3, offer_count: 2, slots_taken: 3, my_reserved_until: until },
+      { project_id: 'later', max_offers: 3, offer_count: 0, slots_taken: 1, my_reserved_until: new Date(Date.now() + 172800000).toISOString() },
     ] })
     const baseFrom = mocks.from.getMockImplementation()
     mocks.from.mockImplementation((table: string) => {
       if (table !== 'unlocked_leads') return baseFrom(table)
       const chain = baseFrom(table)
       chain.then = (resolve: (value: unknown) => void) => Promise.resolve(resolve({ error: null, data: [
+        { project_id: 'later', projects: { id: 'later', status: 'active', title: 'Senare uppdrag' } },
         { project_id: 'older', projects: { id: 'older', status: 'active', title: 'Offert om ny logotyp' } },
       ] }))
       return chain
@@ -76,6 +90,8 @@ describe('supplier dashboard', () => {
     expect(await screen.findByRole('heading', { name: 'Era reserverade offertplatser' })).toBeInTheDocument()
     expect(screen.getByText('Fortsätt med ditt offertutkast')).toBeVisible()
     expect(screen.getByRole('link', { name: /Offert om ny logotyp/ })).toHaveAttribute('href', '/dashboard/supplier/uppdrag/older')
+    expect(screen.getByRole('link', { name: 'Fortsätt skriva offert' })).toHaveAttribute('href', '/dashboard/supplier/uppdrag/older')
+    expect(screen.queryByRole('link', { name: 'Välj tjänstekategorier' })).not.toBeInTheDocument()
     expect(screen.queryByText('Ny webbplats')).not.toBeInTheDocument()
   })
 })

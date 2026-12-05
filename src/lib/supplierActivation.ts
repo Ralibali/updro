@@ -92,11 +92,11 @@ export const computeActivationSteps = (input: ActivationInput): ActivationState 
     {
       id: 'send_offer',
       title: 'Skicka din första offert',
-      description: 'En offert skickas efter att du låst upp kontakten med beställaren.',
+      description: 'Öppna ett upplåst uppdrag som fortfarande tar emot offerter och skriv ert förslag där.',
       optional: true,
       done: input.offerCount > 0,
-      href: '/dashboard/supplier/offerter',
-      cta: 'Mina offerter',
+      href: '/dashboard/supplier/uppdrag?vy=upplasta',
+      cta: 'Visa upplåsta uppdrag',
     },
   ]
   const required = steps.filter(s => !s.optional)

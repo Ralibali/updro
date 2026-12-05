@@ -5,8 +5,9 @@ import { buyerProjectStatus, type BuyerProject } from '@/lib/buyerProjects'
 import { BUDGET_LABELS, categoryLabel } from '@/lib/constants'
 import { timeAgo } from '@/lib/dateUtils'
 
-export default function BuyerProjectRow({ project, onRemove }: {
+export default function BuyerProjectRow({ project, onRemove, openOffers = false }: {
   project: BuyerProject
+  openOffers?: boolean
   onRemove?: (project: BuyerProject) => void
 }) {
   const { id, title, category, offers } = project
@@ -14,7 +15,7 @@ export default function BuyerProjectRow({ project, onRemove }: {
     project.created_at && timeAgo(project.created_at)].filter(Boolean)
   return (
     <li className="flex items-start gap-2 rounded-xl border bg-card p-4">
-      <Link to={'/dashboard/buyer/uppdrag/' + id} className="min-w-0 flex-1 rounded hover:text-primary">
+      <Link to={'/dashboard/buyer/uppdrag/' + id + (openOffers ? '#offerter' : '')} className="min-w-0 flex-1 rounded hover:text-primary">
         <span className="text-xs font-semibold text-primary">{buyerProjectStatus(project)}</span>
         <h3 className="mt-1 break-words font-semibold">{title}</h3>
         <p className="mt-1 text-sm text-muted-foreground">{meta.join(' · ')}</p>

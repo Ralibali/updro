@@ -1,7 +1,6 @@
 import { categoryLabel } from '@/lib/constants'
 import { useCallback, useEffect, useState, useRef } from 'react'
 import { useParams, Link, useLocation, useNavigate } from 'react-router-dom'
-import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/integrations/supabase/client'
 import { Check, X, Phone, Mail, Trash2, MessageCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -24,16 +23,19 @@ import ReviewCard from '@/components/buyer/ReviewCard'
 import OfferComparison from '@/components/buyer/OfferComparison'
 import ProjectRemoveDialog from '@/components/buyer/ProjectRemoveDialog'
 
+const offerPriority: Record<string, number> = { accepted: 0, pending: 1 }
+
 const ProjectDetail = () => {
   const { id } = useParams()
   const { hash, key } = useLocation()
   const navigate = useNavigate()
-  const { user } = useAuth()
   const [project, setProject] = useState<any>(null)
   const [offers, setOffers] = useState<any[]>([])
   const [confirmOffer, setConfirmOffer] = useState<any>(null)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const offersRef = useRef<HTMLDivElement>(null)
+  const agreementRef = useRef<HTMLDivElement>(null)
+  const reviewRef = useRef<HTMLDivElement>(null)
 
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -97,55 +99,65 @@ const ProjectDetail = () => {
     }
   }
 
-  const scrollToOffers = () => {
-    offersRef.current?.scrollIntoView({ behavior: 'smooth' })
+  const focusSection = (section: HTMLElement | null) => {
+    if (!section) return
+    section.focus({ preventScroll: true })
+    section.scrollIntoView?.({ block: 'start' })
   }
 
-  const showOffer = (offerId: string) => {
-    const card = document.getElementById(`offer-${offerId}`)
-    card?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    card?.focus({ preventScroll: true })
-  }
+  const scrollToOffers = () => focusSection(offersRef.current)
+  const showOffer = (offerId: string) => focusSection(document.getElementById(`offer-${offerId}`))
 
   const handleProjectClosed = () => {
     setProject((prev: any) => prev ? { ...prev, status: 'closed' } : prev)
     setOffers(prev => prev.map(o => o.status === 'pending' ? { ...o, status: 'declined' } : o))
   }
 
-  if (loading && !project) return <div className="animate-pulse h-40 bg-muted rounded-xl" />
+  if (loading && !project) return <p role="status" className="py-6 text-muted-foreground">Hämtar uppdrag och offerter…</p>
   if (!project) return <div role="alert" className="rounded-xl border p-6"><p>{loadError || 'Uppdraget kunde inte hittas.'}</p><Button onClick={load} className="mt-3">Försök igen</Button></div>
+
+  const displayedOffers = [...offers].sort((a, b) => (offerPriority[a.status] ?? 2) - (offerPriority[b.status] ?? 2))
 
   return (
     <>
       <div className="max-w-5xl">
         {loadError && <div role="alert" className="mb-4 rounded-xl border border-destructive/30 p-4"><p>{loadError}</p><Button variant="outline" onClick={load} disabled={loading} className="mt-2">Försök igen</Button></div>}
-        <div className="grid md:grid-cols-3 gap-6">
-          {/* Main content */}
-          <div className="md:col-span-2">
-            <div className="mb-6">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold mb-2 ${CATEGORY_STYLES[project.category] || ''}`}>{categoryLabel(project.category)}</span>
-                  <h1 className="font-display text-2xl font-bold">{project.title}</h1>
-                </div>
-                <button
-                  onClick={() => setShowDeleteConfirm(true)}
-                  disabled={offers.some(offer => offer.status === 'accepted')}
-                  aria-label="Ta bort uppdrag"
-                  className="shrink-0 p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                  title={offers.some(offer => offer.status === 'accepted') ? 'Uppdrag med accepterad offert bevaras för er överenskommelse' : 'Ta bort uppdrag'}
-                >
-                  <Trash2 className="h-5 w-5" />
-                </button>
-              </div>
-              <div className="flex gap-4 mt-2 text-sm text-muted-foreground flex-wrap">
-                <span>{BUDGET_LABELS[project.budget_range] || 'Ej angiven'}</span>
-                <span>{START_TIME_LABELS[project.start_time] || ''}</span>
-                <span>{project.city}</span>
-                <span>{timeAgo(project.created_at)}</span>
-              </div>
+        <header className="mb-5">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold mb-2 ${CATEGORY_STYLES[project.category] || ''}`}>{categoryLabel(project.category)}</span>
+              <h1 className="break-words font-display text-2xl font-bold">{project.title}</h1>
             </div>
-
+            <button
+              onClick={() => setShowDeleteConfirm(true)}
+              disabled={offers.some(offer => offer.status === 'accepted')}
+              aria-label="Hantera borttagning av uppdrag"
+              className="shrink-0 p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+              title={offers.some(offer => offer.status === 'accepted') ? 'Uppdrag med accepterad offert bevaras för er överenskommelse' : 'Hantera borttagning av uppdrag'}
+            >
+              <Trash2 className="h-5 w-5" />
+            </button>
+          </div>
+          <div className="flex gap-4 mt-2 text-sm text-muted-foreground flex-wrap">
+            <span>{BUDGET_LABELS[project.budget_range] || 'Ej angiven'}</span>
+            <span>{START_TIME_LABELS[project.start_time] || ''}</span>
+            <span>{project.city}</span>
+            <span>{timeAgo(project.created_at)}</span>
+          </div>
+        </header>
+        <div className="grid gap-5 md:grid-cols-3">
+          <aside className="md:col-start-3 md:row-start-1">
+            <div className="md:sticky md:top-24">
+              <ProjectStepper
+                project={project}
+                offers={offers}
+                onScrollToOffers={scrollToOffers}
+                onOpenAgreement={() => focusSection(agreementRef.current)}
+                onOpenReview={offers.some(offer => offer.status === 'accepted') ? () => focusSection(reviewRef.current) : undefined}
+              />
+            </div>
+          </aside>
+          <div className="min-w-0 md:col-span-2 md:col-start-1 md:row-start-1">
             <div className="bg-card rounded-xl border p-5 mb-8">
               <h3 className="font-semibold mb-2">Beskrivning</h3>
               <p className="text-sm text-muted-foreground whitespace-pre-wrap">{project.description}</p>
@@ -167,18 +179,17 @@ const ProjectDetail = () => {
               />
             )}
 
-
             <div id="offerter" tabIndex={-1} ref={offersRef} role="region" aria-label="Inkomna offerter" className="scroll-mt-24 rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
-            {id && (
-              <OfferComparison key={project.id}
-                projectId={id}
-                budgetRange={project.budget_range}
-                offers={offers}
-                disabled={deciding || loading || !!loadError}
-                onAccept={setConfirmOffer}
-                onShowOffer={showOffer}
-              />
-            )}
+              {id && (
+                <OfferComparison key={project.id}
+                  projectId={id}
+                  budgetRange={project.budget_range}
+                  offers={offers}
+                  disabled={deciding || loading || !!loadError}
+                  onAccept={setConfirmOffer}
+                  onShowOffer={showOffer}
+                />
+              )}
 
               <h2 className="font-display text-lg font-semibold mb-4">
                 Inkomna offerter ({offers.length})
@@ -186,11 +197,12 @@ const ProjectDetail = () => {
 
               {offers.length === 0 ? (
                 <div className="bg-card rounded-xl border p-6 text-center">
-                  <p className="text-muted-foreground">Du har inte fått någon offert ännu. När en byrå svarar kan du jämföra förslag, pris och tidsplan här.</p>
+                  <p className="text-muted-foreground">{project.status === 'active' ? 'Uppdraget är öppet. Här visas de offerter som byråerna skickar.'
+                    : project.status === 'pending' ? 'Uppdraget väntar på granskning. Byråerna kan lämna offert när det är publicerat.' : 'Det finns inga offerter för det här uppdraget.'}</p>
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {offers.map(offer => {
+                  {displayedOffers.map(offer => {
                     const sp = offer.supplier_profiles
                     return (
                       <div key={offer.id} id={`offer-${offer.id}`} tabIndex={-1} className="bg-card rounded-xl border p-5 scroll-mt-24 outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -205,11 +217,11 @@ const ProjectDetail = () => {
                             )}
                           </div>
                           <span className={`text-xs font-semibold rounded-full px-2 py-1 ${
-                            offer.status === 'accepted' ? 'bg-accent/10 text-accent' :
-                            offer.status === 'declined' ? 'bg-destructive/10 text-destructive' :
+                            offer.status === 'accepted' ? 'bg-accent text-accent-foreground' :
+                            offer.status === 'declined' || offer.status === 'withdrawn' ? 'bg-muted text-muted-foreground' :
                             'bg-primary/10 text-primary'
                           }`}>
-                            {offer.status === 'pending' ? 'Ny' : offer.status === 'accepted' ? 'Accepterad' : 'Avböjd'}
+                            {offer.status === 'pending' ? 'Ny' : offer.status === 'accepted' ? 'Accepterad' : offer.status === 'withdrawn' ? 'Återkallad' : 'Avböjd'}
                           </span>
                         </div>
 
@@ -289,8 +301,12 @@ const ProjectDetail = () => {
 
                         {offer.status === 'accepted' && id && (
                           <>
-                            <AgreementPanel projectId={id} offerId={offer.id} role="buyer" />
-                            <ReviewCard projectId={id} supplierName={offer.profiles?.company_name || offer.profiles?.full_name} />
+                            <div ref={agreementRef} tabIndex={-1} role="group" aria-label="Avtal med vald byrå" className="scroll-mt-24 rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
+                              <AgreementPanel projectId={id} offerId={offer.id} role="buyer" />
+                            </div>
+                            <div ref={reviewRef} tabIndex={-1} role="group" aria-label="Omdöme om vald byrå" className="scroll-mt-24 rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
+                              <ReviewCard projectId={id} supplierId={offer.supplier_id} supplierName={offer.profiles?.company_name || offer.profiles?.full_name} />
+                            </div>
                           </>
                         )}
 
@@ -299,17 +315,6 @@ const ProjectDetail = () => {
                   })}
                 </div>
               )}
-            </div>
-          </div>
-
-          {/* Sidebar: Stepper */}
-          <div className="hidden md:block">
-            <div className="sticky top-24">
-              <ProjectStepper
-                project={project}
-                offers={offers}
-                onScrollToOffers={scrollToOffers}
-              />
             </div>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import ChatPage from './ChatPage'
 
@@ -75,6 +75,42 @@ describe('chat', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Skicka meddelande' }))
     await waitFor(() => expect(mocks.error).toHaveBeenCalledWith('Meddelandet kunde inte skickas. Försök igen.'))
     expect(screen.getByLabelText('Ditt meddelande')).toHaveValue('Viktig fråga')
+  })
+
+  it('keeps separate drafts for two agencies on the same project', async () => {
+    renderAt()
+    fireEvent.click(await screen.findByRole('button', { name: /Acme Webb/ }))
+    fireEvent.change(screen.getByLabelText('Ditt meddelande'), { target: { value: 'Fråga till Acme' } })
+    fireEvent.click(screen.getByRole('button', { name: /Byrå Två/ }))
+    expect(screen.getByLabelText('Ditt meddelande')).toHaveValue('')
+    expect(screen.getByRole('button', { name: /Acme Webb/ })).toHaveTextContent('Utkast · Fråga till Acme')
+    fireEvent.change(screen.getByLabelText('Ditt meddelande'), { target: { value: 'En annan fråga' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Tillbaka till konversationer' }))
+    fireEvent.click(screen.getByRole('button', { name: /Acme Webb/ }))
+    expect(screen.getByLabelText('Ditt meddelande')).toHaveValue('Fråga till Acme')
+    expect(mocks.send).not.toHaveBeenCalled()
+    await screen.findByText('Har ni en deadline?')
+  })
+
+  it('a delayed send clears only its own draft and never appears in the other thread', async () => {
+    mocks.thread.mockResolvedValue([])
+    const reply = { id: 'saved', project_id: 'p1', sender_id: 'buyer', receiver_id: 'agency-a',
+      content: 'Svar till Acme', is_read: false, created_at: '2026-10-31T10:05:00Z' }
+    let finish!: (message: typeof reply) => void
+    mocks.send.mockImplementation(() => new Promise(resolve => { finish = resolve }))
+    renderAt()
+    fireEvent.click(await screen.findByRole('button', { name: /Acme Webb/ }))
+    fireEvent.change(screen.getByLabelText('Ditt meddelande'), { target: { value: reply.content } })
+    fireEvent.click(screen.getByRole('button', { name: 'Skicka meddelande' }))
+    fireEvent.click(screen.getByRole('button', { name: /Byrå Två/ }))
+    fireEvent.change(screen.getByLabelText('Ditt meddelande'), { target: { value: 'En annan budget' } })
+    await act(async () => finish(reply))
+    expect(screen.getByLabelText('Ditt meddelande')).toHaveValue('En annan budget')
+    expect(screen.queryByText(reply.content)).not.toBeInTheDocument()
+    expect(mocks.send).toHaveBeenCalledWith('p1', 'buyer', 'agency-a', reply.content)
+    fireEvent.click(screen.getByRole('button', { name: /Acme Webb/ }))
+    expect(screen.getByLabelText('Ditt meddelande')).toHaveValue('')
+    await screen.findByText(/Skriv det första – Acme Webb/)
   })
 
   it('starts a new conversation from an offer card with the agency name', async () => {
