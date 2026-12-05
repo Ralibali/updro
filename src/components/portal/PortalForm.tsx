@@ -134,7 +134,7 @@ export default function PortalForm({
               <Button
                 type="button"
                 variant="outline"
-                className="mt-2 whitespace-normal h-auto"
+                className="workspace-pill mt-2 whitespace-normal h-auto"
                 onClick={() => {
                   draftRevision.current = revision;
                   render((value) => value + 1);
@@ -149,7 +149,7 @@ export default function PortalForm({
             {error}
           </p>
         )}
-        <Button type="submit">{busy ? "Sparar…" : submitLabel}</Button>
+        <Button className="workspace-pill workspace-pill--lime" type="submit">{busy ? "Sparar…" : submitLabel}</Button>
       </fieldset>
     </form>
   );

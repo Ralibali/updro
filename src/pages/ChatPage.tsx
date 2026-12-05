@@ -189,10 +189,12 @@ const ChatPage = () => {
   const findProjectsLink = role === 'supplier' ? '/dashboard/supplier/offerter' : '/dashboard/buyer/uppdrag'
 
   return (
-    <div className="flex min-h-[28rem] h-[calc(100dvh-12rem)] bg-card rounded-xl border overflow-hidden">
+    <section className="workspace-page">
+      <header className="workspace-header"><h1 className="workspace-title">Meddelanden</h1></header>
+    <div className="workspace-chat">
       {/* Conversation list - hidden on mobile when a conversation is open */}
-      <div className={cn('w-full md:w-80 border-r flex flex-col bg-surface-alt', activeConvo ? 'hidden md:flex' : 'flex')}>
-        <div className="p-5 border-b font-display font-semibold text-base">Meddelanden</div>
+      <div className={cn('workspace-chat-sidebar w-full md:w-80 shrink-0 border-r flex flex-col', activeConvo ? 'hidden md:flex' : 'flex')}>
+        <h2 className="workspace-chat-contact text-base font-semibold">Konversationer</h2>
         <div className="flex-1 overflow-y-auto">
           {openError && <p role="alert" className="m-3 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{openError}</p>}
           {listState === 'loading' ? (
@@ -215,7 +217,7 @@ const ChatPage = () => {
                 key={key}
                 onClick={() => setActiveKey(key)}
                 aria-current={activeKey === key ? 'true' : undefined}
-                className={cn('w-full text-left p-3 border-b hover:bg-muted/50 transition-colors', activeKey === key ? 'bg-primary/5' : '')}
+                className={cn('w-full text-left px-5 py-4 border-b hover:bg-background/60 transition-colors', activeKey === key ? 'bg-background' : '')}
               >
                 <div className="flex items-center justify-between gap-2">
                   <p className={cn('text-sm truncate', c.unread ? 'font-semibold' : 'font-medium')}>{c.otherName}</p>
@@ -237,16 +239,17 @@ const ChatPage = () => {
           <div className="flex-1 flex items-center justify-center text-muted-foreground text-sm">Välj en konversation</div>
         ) : (
           <>
-            <div className="p-3 border-b flex items-center gap-2">
+            <div className="workspace-chat-contact flex items-center gap-3">
               <button aria-label="Tillbaka till konversationer" onClick={() => setActiveKey(null)} className="md:hidden grid h-11 w-11 shrink-0 place-items-center rounded-lg hover:bg-muted">
                 <ArrowLeft className="h-5 w-5" />
               </button>
+              <span className="workspace-chat-person" aria-hidden="true">{activeConvo.otherName.slice(0, 2).toUpperCase()}</span>
               <div className="min-w-0">
                 <p className="font-semibold text-sm truncate">{activeConvo.otherName}</p>
                 <p className="text-xs text-muted-foreground truncate">{activeConvo.projectTitle}</p>
               </div>
             </div>
-            <div className="flex-1 overflow-y-auto p-4 space-y-3" aria-live="polite">
+            <div className="workspace-chat-thread flex-1 overflow-y-auto space-y-3" aria-live="polite">
               {threadState === 'loading' && <p role="status" className="text-sm text-muted-foreground">Hämtar meddelanden…</p>}
               {threadState === 'error' && <p role="alert" className="text-sm text-destructive">Meddelandena kunde inte hämtas. Ladda om sidan.</p>}
               {threadState === 'ready' && messages.length === 0 && (
@@ -254,7 +257,7 @@ const ChatPage = () => {
               )}
               {messages.map(m => (
                 <div key={m.id} className={cn('max-w-[80%]', m.sender_id === userId ? 'ml-auto' : '')}>
-                  <div className={cn('rounded-2xl px-4 py-2 text-sm whitespace-pre-wrap break-words', m.sender_id === userId ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
+                  <div className={cn('workspace-chat-message whitespace-pre-wrap break-words', m.sender_id === userId && 'workspace-chat-message--me')}>
                     {m.content}
                   </div>
                   <p className={cn('text-xs text-muted-foreground mt-1', m.sender_id === userId ? 'text-right' : '')}>{timeAgo(m.created_at)}</p>
@@ -262,7 +265,7 @@ const ChatPage = () => {
               ))}
               <div ref={bottomRef} />
             </div>
-            <div className="p-3 border-t">
+            <div className="workspace-chat-compose">
               <div className="flex gap-2 items-end">
                 <Textarea
                   value={newMsg}
@@ -274,10 +277,10 @@ const ChatPage = () => {
                   aria-label="Ditt meddelande"
                   placeholder="Skriv ett meddelande… (Skift + Enter för ny rad)"
                   rows={1}
-                  className="rounded-xl min-h-[44px] max-h-40 resize-none"
+                  className="rounded-[22px] min-h-[44px] max-h-40 resize-none"
                   disabled={sending}
                 />
-                <Button aria-label="Skicka meddelande" size="icon" onClick={() => void sendMessage()} disabled={sending || !newMsg.trim()} className="bg-primary hover:bg-primary/90 rounded-xl h-11 w-11 shrink-0">
+                <Button aria-label="Skicka meddelande" size="icon" onClick={() => void sendMessage()} disabled={sending || !newMsg.trim()} className="workspace-pill workspace-pill--lime !h-11 !w-11 !min-h-11 !p-0 shrink-0">
                   {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                 </Button>
               </div>
@@ -287,6 +290,7 @@ const ChatPage = () => {
         )}
       </div>
     </div>
+    </section>
   )
 }
 

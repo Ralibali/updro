@@ -43,15 +43,15 @@ export default function PortalBoard({
   const common = { revision: p.revision, busy: busy || !p.isOpen };
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4 rounded-xl border bg-card p-5 sm:p-7">
-        <div>
-          <p className="text-sm text-muted-foreground">
+      <header className="workspace-header">
+        <div className="min-w-0 flex-1 basis-64">
+          <p className="workspace-kicker break-words">
             {p.agencyName} · {p.clientName}
           </p>
-          <h1 className="font-display text-2xl font-bold break-words">
+          <h1 className="workspace-title break-words">
             {p.title}
           </h1>
-          <p className="mt-1 text-sm">
+          <p className="mt-3 text-sm text-muted-foreground">
             {p.isOpen ? "Pågående uppdrag" : "Avslutat uppdrag"} · Uppdaterat{" "}
             {portalDate(p.updatedAt)}
           </p>
@@ -61,30 +61,30 @@ export default function PortalBoard({
             </p>
           )}
         </div>
-        <Button variant="outline" disabled={busy} onClick={refresh}>
+        <Button className="workspace-pill" variant="outline" disabled={busy} onClick={refresh}>
           Hämta senaste
         </Button>
       </header>
       {!p.isOwner && (
-        <p className="rounded-xl bg-muted p-4 text-sm">
+        <p className="workspace-card text-sm">
           Här samlar ni brief, leveranser och beslut. Kontrollera version och
           omfattning innan du godkänner. Beslut via kundlänk registreras som
           ”Kund via delningslänk”.
         </p>
       )}
       {!p.isOpen && (
-        <p role="status" className="rounded-xl border p-4">
+        <p role="status" className="workspace-card workspace-card--white">
           Portalen är avslutad. Leveranser, beslut och historik finns kvar.
         </p>
       )}
       <Tabs defaultValue="deliveries">
-        <TabsList className="h-auto flex flex-wrap justify-start gap-1 border bg-card p-2">
-          <TabsTrigger value="deliveries">Leveranser</TabsTrigger>
-          <TabsTrigger value="brief">Brief</TabsTrigger>
-          <TabsTrigger value="extras">Tillägg ({p.extras.length})</TabsTrigger>
-          <TabsTrigger value="history">Historik</TabsTrigger>
+        <TabsList className="workspace-filter-pills h-auto justify-start bg-transparent p-0">
+          <TabsTrigger value="deliveries" className="workspace-filter-chip">Leveranser</TabsTrigger>
+          <TabsTrigger value="brief" className="workspace-filter-chip">Brief</TabsTrigger>
+          <TabsTrigger value="extras" className="workspace-filter-chip">Tillägg ({p.extras.length})</TabsTrigger>
+          <TabsTrigger value="history" className="workspace-filter-chip">Historik</TabsTrigger>
           {p.isOwner && (
-            <TabsTrigger value="sharing">Kundlänk och uppgifter</TabsTrigger>
+            <TabsTrigger value="sharing" className="workspace-filter-chip">Kundlänk och uppgifter</TabsTrigger>
           )}
         </TabsList>
         <TabsContent
@@ -93,17 +93,17 @@ export default function PortalBoard({
           className="data-[state=inactive]:hidden space-y-5 pt-3"
         >
           {latest ? (
-            <section className="rounded-2xl border bg-card p-4 sm:p-6 space-y-4">
+            <section className="workspace-card workspace-card--white space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="text-xs uppercase tracking-wide text-muted-foreground">
                     Aktuell leverans · Version {latest.version}
                   </p>
-                  <h2 className="text-xl font-semibold break-words">
+                  <h2 className="workspace-subheading !mb-0 break-words">
                     {latest.title}
                   </h2>
                 </div>
-                <span className="rounded-full bg-muted px-3 py-1 text-sm">
+                <span className="workspace-badge">
                   {latest.decision
                     ? statusLabels[latest.decision.status]
                     : "För granskning"}
@@ -113,7 +113,7 @@ export default function PortalBoard({
                 {latest.description}
               </p>
               {safeDeliveryUrl(latest.url) ? (
-                <Button asChild variant="outline">
+                <Button className="workspace-pill" asChild variant="outline">
                   <a
                     href={safeDeliveryUrl(latest.url)!}
                     target="_blank"
@@ -242,12 +242,12 @@ export default function PortalBoard({
               )}
             </section>
           ) : (
-            <p className="rounded-xl border p-6 text-muted-foreground">
+            <p className="workspace-empty-state text-muted-foreground">
               Ingen leverans upplagd ännu. Börja med att stämma av briefen.
             </p>
           )}
           {p.isOwner && p.isOpen && (
-            <details className="rounded-xl border p-4" open={!latest}>
+            <details className="workspace-card workspace-card--white" open={!latest}>
               <summary className="cursor-pointer font-semibold">
                 Lägg upp en ny leveransversion
               </summary>
@@ -288,7 +288,7 @@ export default function PortalBoard({
                 .slice(0, -1)
                 .reverse()
                 .map((item) => (
-                  <details key={item.id} className="mb-2 rounded-xl border p-4">
+                  <details key={item.id} className="workspace-card workspace-card--white mb-3">
                     <summary className="cursor-pointer font-medium">
                       Version {item.version}: {item.title} ·{" "}
                       {item.decision
@@ -333,7 +333,7 @@ export default function PortalBoard({
           value="brief"
           className="data-[state=inactive]:hidden space-y-3 pt-3"
         >
-          <h2 className="text-xl font-semibold">Gemensam brief</h2>
+          <h2 className="workspace-subheading">Gemensam brief</h2>
           <p className="text-sm text-muted-foreground">
             Beskriv mål, målgrupp, innehåll och avgränsningar. Varje leverans
             sparar en kopia av briefen som gällde då.
@@ -359,18 +359,18 @@ export default function PortalBoard({
           value="extras"
           className="data-[state=inactive]:hidden space-y-4 pt-3"
         >
-          <h2 className="text-xl font-semibold">Tilläggsarbeten</h2>
+          <h2 className="workspace-subheading">Tilläggsarbeten</h2>
           <p className="text-sm text-muted-foreground">
             Varje tillägg har ett fast totalpris exklusive moms. Kunden granskar
             omfattning och pris före godkännande.
           </p>
           {p.extras.length === 0 && (
-            <p className="rounded-xl border p-4 text-muted-foreground">
+            <p className="workspace-card workspace-card--white text-muted-foreground">
               Inga tillägg föreslagna.
             </p>
           )}
           {p.extras.map((item) => (
-            <article key={item.id} className="rounded-xl border p-4 space-y-3">
+            <article key={item.id} className="workspace-card workspace-card--white space-y-3">
               <div className="flex flex-wrap justify-between gap-2">
                 <h3 className="font-semibold break-words">{item.title}</h3>
                 <span className="text-sm">{statusLabels[item.status]}</span>
@@ -388,7 +388,7 @@ export default function PortalBoard({
               {item.status === "proposed" &&
                 p.isOpen &&
                 (p.isOwner ? (
-                  <Button
+                  <Button className="workspace-pill"
                     variant="outline"
                     disabled={busy}
                     onClick={() =>
@@ -416,7 +416,7 @@ export default function PortalBoard({
                         )
                       }
                     />
-                    <Button
+                    <Button className="workspace-pill"
                       variant="outline"
                       disabled={busy}
                       onClick={() =>
@@ -434,7 +434,7 @@ export default function PortalBoard({
           ))}
           {p.isOwner && (
             <>
-              <div className="rounded-xl bg-muted p-4">
+              <div className="workspace-card">
                 <p className="font-semibold">
                   Godkända tillägg:{" "}
                   {portalMoney(
@@ -446,7 +446,7 @@ export default function PortalBoard({
                   Underlaget innehåller godkända tillägg. Kontrollera utfört
                   arbete och tidigare fakturering innan du skapar fakturan.
                 </p>
-                <Button
+                <Button className="workspace-pill"
                   variant="outline"
                   disabled={approved.length === 0}
                   onClick={() => {
@@ -466,7 +466,7 @@ export default function PortalBoard({
                 </Button>
               </div>
               {p.isOpen && (
-                <details className="rounded-xl border p-4">
+                <details className="workspace-card workspace-card--white">
                   <summary className="cursor-pointer font-semibold">
                     Föreslå ett tillägg
                   </summary>
@@ -510,10 +510,10 @@ export default function PortalBoard({
           value="history"
           className="data-[state=inactive]:hidden pt-3"
         >
-          <h2 className="mb-4 text-xl font-semibold">Beslut och historik</h2>
+          <h2 className="workspace-subheading">Beslut och historik</h2>
           <ol className="space-y-3">
             {[...p.history].reverse().map((item, index) => (
-              <li key={`${item.at}-${index}`} className="border-l-2 pl-4">
+              <li key={`${item.at}-${index}`} className="border-l-2 border-[var(--workspace-line)] py-2 pl-4">
                 <p className="text-xs text-muted-foreground">
                   {portalDate(item.at)} · {item.actor}
                 </p>
@@ -528,7 +528,7 @@ export default function PortalBoard({
             value="sharing"
             className="data-[state=inactive]:hidden space-y-5 pt-3"
           >
-            <section className="rounded-xl border p-4 space-y-3">
+            <section className="workspace-card workspace-card--white space-y-3">
               <h2 className="font-semibold">Kundens länk</h2>
               <p className="text-sm">
                 Den som har länken kan läsa uppdraget, lämna återkoppling och
@@ -541,7 +541,7 @@ export default function PortalBoard({
                   : "Ingen aktiv kundlänk."}
               </p>
               <div className="flex flex-wrap gap-2">
-                <Button
+                <Button className="workspace-pill workspace-pill--lime"
                   disabled={busy || !p.isOpen}
                   onClick={() => {
                     setCopyMessage("");
@@ -553,7 +553,7 @@ export default function PortalBoard({
                     : "Skapa kundlänk"}
                 </Button>
                 {p.linkExpiresAt && (
-                  <Button
+                  <Button className="workspace-pill"
                     variant="outline"
                     disabled={busy}
                     onClick={() => void change("revoke_link")}
@@ -574,7 +574,7 @@ export default function PortalBoard({
                     onFocus={(event) => event.target.select()}
                     className="w-full rounded-md border bg-background p-2 text-sm"
                   />
-                  <Button
+                  <Button className="workspace-pill"
                     variant="outline"
                     onClick={async () => {
                       try {
@@ -595,7 +595,7 @@ export default function PortalBoard({
                 </div>
               )}
             </section>
-            <section className="rounded-xl border p-4 space-y-3">
+            <section className="workspace-card workspace-card--white space-y-3">
               <h2 className="font-semibold">Uppdragsuppgifter</h2>
               <PortalForm
                 {...common}
@@ -626,7 +626,7 @@ export default function PortalBoard({
                 onSubmit={(data, revision) => change("details", data, revision)}
               />
             </section>
-            <Button
+            <Button className="workspace-pill"
               variant="outline"
               disabled={busy}
               onClick={() => void change(p.isOpen ? "close" : "reopen")}

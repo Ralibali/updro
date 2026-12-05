@@ -4,7 +4,7 @@ import { useParams, Link, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '@/integrations/supabase/client'
 import { Check, X, Phone, Mail, Trash2, MessageCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { BUDGET_LABELS, START_TIME_LABELS, CATEGORY_STYLES } from '@/lib/constants'
+import { BUDGET_LABELS, START_TIME_LABELS } from '@/lib/constants'
 import { timeAgo } from '@/lib/dateUtils'
 import { formatOfferPrice } from '@/lib/offerComparison'
 import { toast } from 'sonner'
@@ -114,209 +114,197 @@ const ProjectDetail = () => {
   }
 
   if (loading && !project) return <p role="status" className="py-6 text-muted-foreground">Hämtar uppdrag och offerter…</p>
-  if (!project) return <div role="alert" className="rounded-xl border p-6"><p>{loadError || 'Uppdraget kunde inte hittas.'}</p><Button onClick={load} className="mt-3">Försök igen</Button></div>
+  if (!project) return <div role="alert" className="workspace-card workspace-card--white"><p>{loadError || 'Uppdraget kunde inte hittas.'}</p><Button onClick={load} className="mt-3">Försök igen</Button></div>
 
   const displayedOffers = [...offers].sort((a, b) => (offerPriority[a.status] ?? 2) - (offerPriority[b.status] ?? 2))
 
   return (
     <>
-      <div className="max-w-5xl">
-        {loadError && <div role="alert" className="mb-4 rounded-xl border border-destructive/30 p-4"><p>{loadError}</p><Button variant="outline" onClick={load} disabled={loading} className="mt-2">Försök igen</Button></div>}
-        <header className="mb-5">
-          <div className="flex items-start justify-between gap-2">
+      <div className="workspace-page">
+        {loadError && <div role="alert" className="workspace-card workspace-card--white mb-6 border-destructive/30"><p>{loadError}</p><Button variant="outline" onClick={load} disabled={loading} className="mt-2">Försök igen</Button></div>}
+        <header className="workspace-header">
+          <div className="flex w-full items-start justify-between gap-5">
             <div className="min-w-0">
-              <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold mb-2 ${CATEGORY_STYLES[project.category] || ''}`}>{categoryLabel(project.category)}</span>
-              <h1 className="break-words font-display text-2xl font-bold">{project.title}</h1>
+              <p className="workspace-kicker">{categoryLabel(project.category)}</p>
+              <h1 className="workspace-title break-words">{project.title}</h1>
             </div>
             <button
               onClick={() => setShowDeleteConfirm(true)}
               disabled={offers.some(offer => offer.status === 'accepted')}
               aria-label="Hantera borttagning av uppdrag"
-              className="shrink-0 p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+              className="shrink-0 rounded-full p-3 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
               title={offers.some(offer => offer.status === 'accepted') ? 'Uppdrag med accepterad offert bevaras för er överenskommelse' : 'Hantera borttagning av uppdrag'}
             >
               <Trash2 className="h-5 w-5" />
             </button>
           </div>
-          <div className="flex gap-4 mt-2 text-sm text-muted-foreground flex-wrap">
-            <span>{BUDGET_LABELS[project.budget_range] || 'Ej angiven'}</span>
-            <span>{START_TIME_LABELS[project.start_time] || ''}</span>
-            <span>{project.city}</span>
-            <span>{timeAgo(project.created_at)}</span>
-          </div>
         </header>
-        <div className="grid gap-5 md:grid-cols-3">
-          <aside className="md:col-start-3 md:row-start-1">
-            <div className="md:sticky md:top-24">
-              <ProjectStepper
-                project={project}
-                offers={offers}
-                onScrollToOffers={scrollToOffers}
-                onOpenAgreement={() => focusSection(agreementRef.current)}
-                onOpenReview={offers.some(offer => offer.status === 'accepted') ? () => focusSection(reviewRef.current) : undefined}
-              />
-            </div>
-          </aside>
-          <div className="min-w-0 md:col-span-2 md:col-start-1 md:row-start-1">
-            <div className="bg-card rounded-xl border p-5 mb-8">
-              <h3 className="font-semibold mb-2">Beskrivning</h3>
-              <p className="text-sm text-muted-foreground whitespace-pre-wrap">{project.description}</p>
-            </div>
-
-            {/* Decision card */}
-            <BuyerDecisionCard
-              project={project}
-              offers={offers}
-              onScrollToOffers={scrollToOffers}
-              onProjectClosed={handleProjectClosed}
-            />
-
-            {id && (
-              <ProjectOutcomeCard
-                projectId={id}
-                buyerId={project.buyer_id}
-                offers={offers}
-              />
-            )}
-
-            <div id="offerter" tabIndex={-1} ref={offersRef} role="region" aria-label="Inkomna offerter" className="scroll-mt-24 rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
-              {id && (
-                <OfferComparison key={project.id}
-                  projectId={id}
-                  budgetRange={project.budget_range}
-                  offers={offers}
-                  disabled={deciding || loading || !!loadError}
-                  onAccept={setConfirmOffer}
-                  onShowOffer={showOffer}
-                />
-              )}
-
-              <h2 className="font-display text-lg font-semibold mb-4">
-                Inkomna offerter ({offers.length})
-              </h2>
-
-              {offers.length === 0 ? (
-                <div className="bg-card rounded-xl border p-6 text-center">
-                  <p className="text-muted-foreground">{project.status === 'active' ? 'Uppdraget är öppet. Här visas de offerter som byråerna skickar.'
-                    : project.status === 'pending' ? 'Uppdraget väntar på granskning. Byråerna kan lämna offert när det är publicerat.' : 'Det finns inga offerter för det här uppdraget.'}</p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {displayedOffers.map(offer => {
-                    const sp = offer.supplier_profiles
-                    return (
-                      <div key={offer.id} id={`offer-${offer.id}`} tabIndex={-1} className="bg-card rounded-xl border p-5 scroll-mt-24 outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                        <div className="flex items-start justify-between mb-3">
-                          <div>
-                            <h3 className="font-semibold">{offer.profiles?.company_name || offer.profiles?.full_name || 'Byrå'}</h3>
-                            <p className="text-xs text-muted-foreground">{offer.profiles?.city} · {timeAgo(offer.created_at)}</p>
-                            {sp && (
-                              <div className="mt-2">
-                                <RatingDisplay avgRating={sp.avg_rating || 0} reviewCount={sp.review_count || 0} />
-                              </div>
-                            )}
-                          </div>
-                          <span className={`text-xs font-semibold rounded-full px-2 py-1 ${
-                            offer.status === 'accepted' ? 'bg-accent text-accent-foreground' :
-                            offer.status === 'declined' || offer.status === 'withdrawn' ? 'bg-muted text-muted-foreground' :
-                            'bg-primary/10 text-primary'
-                          }`}>
-                            {offer.status === 'pending' ? 'Ny' : offer.status === 'accepted' ? 'Accepterad' : offer.status === 'withdrawn' ? 'Återkallad' : 'Avböjd'}
-                          </span>
-                        </div>
-
-                        {/* Verification checklist */}
-                        {sp && (
-                          <VerificationChecklist
-                            isVerified={sp.is_verified}
-                            hasFskatt={sp.has_fskatt}
-                            creditCheckPassed={sp.credit_check_passed}
-                            completedProjects={sp.completed_projects}
-                          />
-                        )}
-
-                        <h4 className="font-medium mt-3">{offer.title}</h4>
-                        <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap break-words">{offer.description}</p>
-
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 text-sm">
-                          <span className="font-bold text-lg text-primary">{formatOfferPrice(offer)}{Number.isFinite(offer.price) && offer.price > 0 && <span className="ml-1 text-xs font-normal text-muted-foreground">exkl. moms</span>}</span>
-                          {offer.delivery_weeks && <span className="text-muted-foreground">{offer.delivery_weeks} veckor</span>}
-                          {offer.payment_plan && <span className="text-muted-foreground capitalize">{PAYMENT_PLAN_LABELS[offer.payment_plan] || offer.payment_plan}</span>}
-                        </div>
-
-                        <OfferAttachment path={offer.attachment_url} />
-
-                        {/* Contact info when accepted */}
-                        {offer.status === 'accepted' && offer.profiles && (
-                          <div className="mt-4 pt-4 border-t border-border">
-                            <p className="text-xs font-semibold text-muted-foreground mb-2">Kontaktuppgifter</p>
-                            <div className="flex items-center gap-3">
-                              <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center text-lg font-bold text-primary border-2 border-accent">
-                                {(sp?.contact_name || offer.profiles.full_name || '?')[0]}
-                              </div>
-                              <div>
-                                <p className="font-semibold text-sm">
-                                  {sp?.contact_name || offer.profiles.full_name}
-                                </p>
-                                {(sp?.contact_phone || offer.profiles.phone) && (
-                                  <a
-                                    href={`tel:${sp?.contact_phone || offer.profiles.phone}`}
-                                    className="flex items-center gap-1 text-sm text-primary hover:underline"
-                                  >
-                                    <Phone size={12} />
-                                    {sp?.contact_phone || offer.profiles.phone}
-                                  </a>
-                                )}
-                                {offer.profiles.email && <a
-                                  href={`mailto:${sp?.contact_email || offer.profiles.email}`}
-                                  className="flex items-center gap-1 text-sm text-primary hover:underline"
-                                >
-                                  <Mail size={12} />
-                                  {sp?.contact_email || offer.profiles.email}
-                                </a>}
-                              </div>
-                            </div>
-                          </div>
-                        )}
-
-                        <div className="flex gap-2 mt-4 flex-wrap">
-                          {offer.status === 'pending' && (
-                            <>
-                              <Button size="sm" disabled={deciding || loading || !!loadError} onClick={() => setConfirmOffer(offer)} className="bg-accent hover:bg-accent/90 text-accent-foreground">
-                                <Check className="mr-1 h-3 w-3" /> Acceptera
-                              </Button>
-                              <Button size="sm" variant="outline" disabled={deciding || loading || !!loadError} onClick={() => handleDecision(offer.id, 'declined')}>
-                                <X className="mr-1 h-3 w-3" /> Avböj
-                              </Button>
-                            </>
-                          )}
-                          {(offer.status === 'pending' || offer.status === 'accepted') && (
-                            <Button asChild size="sm" variant={offer.status === 'accepted' ? 'default' : 'outline'}>
-                              <Link to={`/dashboard/buyer/chatt?project=${id}&user=${offer.supplier_id}`}>
-                                <MessageCircle className="mr-1 h-3 w-3" aria-hidden="true" /> Chatta med byrån
-                              </Link>
-                            </Button>
-                          )}
-                        </div>
-
-                        {offer.status === 'accepted' && id && (
-                          <>
-                            <div ref={agreementRef} tabIndex={-1} role="group" aria-label="Avtal med vald byrå" className="scroll-mt-24 rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
-                              <AgreementPanel projectId={id} offerId={offer.id} role="buyer" />
-                            </div>
-                            <div ref={reviewRef} tabIndex={-1} role="group" aria-label="Omdöme om vald byrå" className="scroll-mt-24 rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
-                              <ReviewCard projectId={id} supplierId={offer.supplier_id} supplierName={offer.profiles?.company_name || offer.profiles?.full_name} />
-                            </div>
-                          </>
-                        )}
-
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
+        <ProjectStepper
+          project={project}
+          offers={offers}
+          onScrollToOffers={scrollToOffers}
+          onOpenAgreement={() => focusSection(agreementRef.current)}
+          onOpenReview={offers.some(offer => offer.status === 'accepted') ? () => focusSection(reviewRef.current) : undefined}
+        />
+        <section aria-labelledby="project-description" className="workspace-card mb-6">
+          <h2 id="project-description" className="workspace-subheading">Beskrivning</h2>
+          <p className="whitespace-pre-wrap break-words">{project.description}</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <span className="workspace-badge">Budget {BUDGET_LABELS[project.budget_range] || 'ej angiven'}</span>
+            {START_TIME_LABELS[project.start_time] && <span className="workspace-badge">{START_TIME_LABELS[project.start_time]}</span>}
+            {project.city && <span className="workspace-badge">{project.city}</span>}
+            {project.created_at && <span className="workspace-project-meta self-center">{timeAgo(project.created_at)}</span>}
           </div>
+        </section>
+
+        {/* Decision card */}
+        <BuyerDecisionCard
+          project={project}
+          offers={offers}
+          onScrollToOffers={scrollToOffers}
+          onProjectClosed={handleProjectClosed}
+        />
+
+        {id && (
+          <ProjectOutcomeCard
+            projectId={id}
+            buyerId={project.buyer_id}
+            offers={offers}
+          />
+        )}
+
+        <div id="offerter" tabIndex={-1} ref={offersRef} role="region" aria-label="Inkomna offerter" className="scroll-mt-24 rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
+          {id && (
+            <OfferComparison key={project.id}
+              projectId={id}
+              budgetRange={project.budget_range}
+              offers={offers}
+              disabled={deciding || loading || !!loadError}
+              onAccept={setConfirmOffer}
+              onShowOffer={showOffer}
+            />
+          )}
+
+          <h2 className="workspace-subheading">
+            Inkomna offerter ({offers.length})
+          </h2>
+
+          {offers.length === 0 ? (
+            <div className="workspace-empty-state">
+              <p className="text-muted-foreground">{project.status === 'active' ? 'Uppdraget är öppet. Här visas de offerter som byråerna skickar.'
+                : project.status === 'pending' ? 'Uppdraget väntar på granskning. Byråerna kan lämna offert när det är publicerat.' : 'Det finns inga offerter för det här uppdraget.'}</p>
+            </div>
+          ) : (
+            <div className="workspace-grid-2-equal">
+              {displayedOffers.map(offer => {
+                const sp = offer.supplier_profiles
+                return (
+                  <div key={offer.id} id={`offer-${offer.id}`} tabIndex={-1} className={'workspace-offer-card scroll-mt-24 outline-none focus-visible:ring-2 focus-visible:ring-ring ' + (offer.status === 'accepted' ? 'is-selected' : '')}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="break-words font-bold">{offer.profiles?.company_name || offer.profiles?.full_name || 'Byrå'}</h3>
+                        <p className="workspace-project-meta">{offer.profiles?.city} · {timeAgo(offer.created_at)}</p>
+                        {sp && (
+                          <div className="mt-2">
+                            <RatingDisplay avgRating={sp.avg_rating || 0} reviewCount={sp.review_count || 0} />
+                          </div>
+                        )}
+                      </div>
+                      <span className={'workspace-badge shrink-0 ' + (offer.status === 'accepted' ? 'workspace-badge--ok' : offer.status === 'pending' ? 'workspace-badge--lime' : '')}>
+                        {offer.status === 'pending' ? 'Ny' : offer.status === 'accepted' ? 'Accepterad' : offer.status === 'withdrawn' ? 'Återkallad' : 'Avböjd'}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2 text-sm">
+                      <span className="workspace-offer-price">{formatOfferPrice(offer)}{Number.isFinite(offer.price) && offer.price > 0 && <span className="ml-1 text-xs font-normal text-muted-foreground">exkl. moms</span>}</span>
+                      {offer.delivery_weeks && <span className="text-muted-foreground">{offer.delivery_weeks} veckor</span>}
+                      {offer.payment_plan && <span className="text-muted-foreground capitalize">{PAYMENT_PLAN_LABELS[offer.payment_plan] || offer.payment_plan}</span>}
+                    </div>
+
+                    {/* Verification checklist */}
+                    {sp && (
+                      <VerificationChecklist
+                        isVerified={sp.is_verified}
+                        hasFskatt={sp.has_fskatt}
+                        creditCheckPassed={sp.credit_check_passed}
+                        completedProjects={sp.completed_projects}
+                      />
+                    )}
+
+                    <h4 className="font-bold">{offer.title}</h4>
+                    <p className="text-sm whitespace-pre-wrap break-words">{offer.description}</p>
+
+                    <OfferAttachment path={offer.attachment_url} />
+
+                    {/* Contact info when accepted */}
+                    {offer.status === 'accepted' && offer.profiles && (
+                      <div className="mt-4 pt-4 border-t border-border">
+                        <p className="text-xs font-semibold text-muted-foreground mb-2">Kontaktuppgifter</p>
+                        <div className="flex items-center gap-3">
+                          <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center text-lg font-bold text-primary border-2 border-accent">
+                            {(sp?.contact_name || offer.profiles.full_name || '?')[0]}
+                          </div>
+                          <div>
+                            <p className="font-semibold text-sm">
+                              {sp?.contact_name || offer.profiles.full_name}
+                            </p>
+                            {(sp?.contact_phone || offer.profiles.phone) && (
+                              <a
+                                href={`tel:${sp?.contact_phone || offer.profiles.phone}`}
+                                className="flex items-center gap-1 text-sm text-primary hover:underline"
+                              >
+                                <Phone size={12} />
+                                {sp?.contact_phone || offer.profiles.phone}
+                              </a>
+                            )}
+                            {offer.profiles.email && <a
+                              href={`mailto:${sp?.contact_email || offer.profiles.email}`}
+                              className="flex items-center gap-1 text-sm text-primary hover:underline"
+                            >
+                              <Mail size={12} />
+                              {sp?.contact_email || offer.profiles.email}
+                            </a>}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="mt-auto flex flex-wrap gap-2 pt-2">
+                      {offer.status === 'pending' && (
+                        <>
+                          <Button size="sm" disabled={deciding || loading || !!loadError} onClick={() => setConfirmOffer(offer)} className="workspace-pill workspace-pill--dark">
+                            <Check className="mr-1 h-3 w-3" /> Acceptera
+                          </Button>
+                          <Button size="sm" variant="outline" className="workspace-pill" disabled={deciding || loading || !!loadError} onClick={() => handleDecision(offer.id, 'declined')}>
+                            <X className="mr-1 h-3 w-3" /> Avböj
+                          </Button>
+                        </>
+                      )}
+                      {(offer.status === 'pending' || offer.status === 'accepted') && (
+                        <Button asChild size="sm" className="workspace-pill" variant={offer.status === 'accepted' ? 'default' : 'outline'}>
+                          <Link to={`/dashboard/buyer/chatt?project=${id}&user=${offer.supplier_id}`}>
+                            <MessageCircle className="mr-1 h-3 w-3" aria-hidden="true" /> Chatta med byrån
+                          </Link>
+                        </Button>
+                      )}
+                    </div>
+
+                    {offer.status === 'accepted' && id && (
+                      <>
+                        <div ref={agreementRef} tabIndex={-1} role="group" aria-label="Avtal med vald byrå" className="scroll-mt-24 rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
+                          <AgreementPanel projectId={id} offerId={offer.id} role="buyer" />
+                        </div>
+                        <div ref={reviewRef} tabIndex={-1} role="group" aria-label="Omdöme om vald byrå" className="scroll-mt-24 rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
+                          <ReviewCard projectId={id} supplierId={offer.supplier_id} supplierName={offer.profiles?.company_name || offer.profiles?.full_name} />
+                        </div>
+                      </>
+                    )}
+
+                  </div>
+                )
+              })}
+            </div>
+          )}
         </div>
       </div>
 
@@ -332,7 +320,7 @@ const ProjectDetail = () => {
           </DialogHeader>
           <div className="flex gap-3 mt-4">
             <Button variant="outline" disabled={deciding} onClick={() => setConfirmOffer(null)}>Avbryt</Button>
-            <Button disabled={deciding || !confirmOffer} onClick={() => handleDecision(confirmOffer.id, 'accepted')} className="bg-accent hover:bg-accent/90 text-accent-foreground">
+            <Button disabled={deciding || !confirmOffer} onClick={() => handleDecision(confirmOffer.id, 'accepted')} className="workspace-pill workspace-pill--dark">
               {deciding ? 'Sparar beslut…' : 'Acceptera offerten'}
             </Button>
           </div>

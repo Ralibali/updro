@@ -81,32 +81,32 @@ const DueFollowUpsCard = () => {
   if (loading) return null
   if (error) {
     return (
-      <section aria-label="Uppföljningar att göra" className="rounded-xl border bg-card p-5">
+      <section aria-label="Uppföljningar att göra" className="workspace-card workspace-card--white">
         <p className="text-sm">Uppföljningarna kunde inte hämtas.</p>
-        <Button variant="outline" size="sm" className="mt-3" onClick={() => void load()}>Försök igen</Button>
+        <Button variant="outline" size="sm" className="workspace-pill mt-3" onClick={() => void load()}>Försök igen</Button>
       </section>
     )
   }
   if (items.length === 0) return null
 
   return (
-    <section aria-label="Uppföljningar att göra" className="rounded-xl border border-amber-300 bg-amber-50/60 p-5 dark:border-amber-900 dark:bg-amber-950/30">
-      <h2 className="flex items-center gap-2 font-display font-semibold">
-        <CalendarClock className="h-4 w-4 text-amber-600" />
+    <section aria-label="Uppföljningar att göra" className="workspace-card workspace-card--white">
+      <h2 className="workspace-subheading !mb-0 flex flex-wrap items-center gap-2">
+        <CalendarClock aria-hidden="true" className="h-5 w-5" />
         Följ upp dina offerter
-        <span className="rounded-full bg-amber-600 px-2 py-0.5 text-[10px] font-bold text-white">{items.length}</span>
+        <span className="workspace-badge workspace-badge--warn">{items.length}</span>
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Du har planerat återkontakt för {items.length === 1 ? 'den här offerten' : 'de här offerterna'}. En kort påminnelse höjer chansen att få svar.
+        Du har planerat återkontakt för {items.length === 1 ? 'den här offerten' : 'de här offerterna'}.
       </p>
-      <ul className="mt-4 space-y-3">
+      <ul className="mt-3">
         {items.map(({ followUp, offer }) => (
-          <li key={followUp.offer_id} className="rounded-xl border bg-card p-4">
+          <li key={followUp.offer_id} className="workspace-next-step !block">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0 flex-1 basis-52">
                 <Link
                   to={`/dashboard/supplier/offerter#offer-${followUp.offer_id}`}
-                  className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                  className="inline-flex items-center gap-1 break-words font-semibold hover:underline"
                 >
                   {offer.title || 'Offert'} <ChevronRight className="h-4 w-4 shrink-0" />
                 </Link>
@@ -117,8 +117,8 @@ const DueFollowUpsCard = () => {
                   Planerad {timeAgo(followUp.follow_up_at || '')}
                 </p>
               </div>
-              <div className="flex shrink-0 flex-wrap gap-2">
-                <Button
+              <div className="flex flex-wrap gap-2">
+                <Button className="workspace-pill"
                   size="sm"
                   variant="outline"
                   disabled={busyOfferId === followUp.offer_id}
@@ -126,7 +126,7 @@ const DueFollowUpsCard = () => {
                 >
                   Planera om
                 </Button>
-                <Button
+                <Button className="workspace-pill workspace-pill--lime"
                   size="sm"
                   disabled={busyOfferId === followUp.offer_id}
                   onClick={() => void updateFollowUpAt(followUp.offer_id, null, 'Snyggt! Uppföljningen är markerad som klar.')}

@@ -1,4 +1,3 @@
-import { categoryLabel } from '@/lib/constants'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Navbar from '@/components/Navbar'
@@ -9,16 +8,18 @@ import { seoLeadPath } from '@/lib/seoLeadPath'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { CATEGORIES, CATEGORY_STYLES } from '@/lib/constants'
-import { Search, MapPin, CheckCircle, FileCheck, Users } from 'lucide-react'
+import { CATEGORIES, categoryLabel } from '@/lib/constants'
+import { ArrowRight, Search, MapPin, CheckCircle } from 'lucide-react'
 import RatingDisplay from '@/components/shared/RatingDisplay'
-import VerificationChecklist from '@/components/shared/VerificationChecklist'
 import { setSEOMeta } from '@/lib/seoHelpers'
+import './agencyPresentation.css'
+
+const quickCategories = ['Webbutveckling', 'E-handel', 'SEO']
 
 const BrowseAgenciesPage = () => {
   const { agencies, loading, error, retry } = useAgencyDirectory()
   const [filterCat, setFilterCat] = useState('all')
-  const [searchCity, setSearchCity] = useState('')
+  const [search, setSearch] = useState('')
 
   useEffect(() => {
     setSEOMeta({
@@ -28,114 +29,81 @@ const BrowseAgenciesPage = () => {
     })
   }, [])
 
-  const filtered = agencies.filter(a => {
-    const profile = a.profiles
-    if (filterCat !== 'all' && !(a.categories || []).includes(filterCat)) return false
-    if (searchCity && !(profile?.city || '').toLowerCase().includes(searchCity.toLowerCase())) return false
-    return true
+  const query = search.trim().toLocaleLowerCase('sv-SE')
+  const filtered = agencies.filter(agency => {
+    if (filterCat !== 'all' && !(agency.categories || []).includes(filterCat)) return false
+    const nameAndCity = [agency.profiles?.company_name, agency.profiles?.full_name, agency.profiles?.city].filter(Boolean).join(' ').toLocaleLowerCase('sv-SE')
+    return !query || nameAndCity.includes(query)
   })
 
   return (
-    <div className="updro-content-page min-h-screen flex flex-col">
+    <div className="updro-content-page agency-presentation min-h-screen flex flex-col">
       <Navbar />
-      <main className="flex-1">
-        <section className="py-10 md:py-16 bg-surface-alt/60">
-          <div className="container">
-            <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr] items-center mb-12">
-              <div>
-                <h1 className="font-display text-4xl md:text-6xl font-medium tracking-tight max-w-xl">Hitta byrån som passar ditt projekt.</h1>
-                <p className="text-muted-foreground mt-5 text-lg max-w-xl">Jämför kompetens och arbetsprover i byråprofilerna. Eller beskriv ditt projekt en gång och jämför upp till tre offerter, helt gratis.</p>
-                <Button size="lg" className="mt-6 rounded-full" asChild><Link to={seoLeadPath(filterCat === 'all' ? undefined : filterCat)}>Jämför offerter gratis</Link></Button>
-                <p className="text-sm text-muted-foreground mt-3">Inget konto krävs för att börja · Ingen köpplikt</p>
-              </div>
-              <aside className="hidden lg:block rounded-2xl border bg-card p-6 md:p-8">
-                <h2 className="font-display text-xl font-semibold">Ett tydligare underlag att välja från</h2>
-                <div className="mt-5 space-y-5 text-sm">
-                  <p className="flex gap-3"><FileCheck className="h-5 w-5 shrink-0 text-primary" /><span><strong className="block text-foreground">Samma brief till byråerna</strong><span className="text-muted-foreground">Beskriv mål, omfattning och budget så att svaren går att jämföra.</span></span></p>
-                  <p className="flex gap-3"><Users className="h-5 w-5 shrink-0 text-primary" /><span><strong className="block text-foreground">Högst tre offerter</strong><span className="text-muted-foreground">Updro granskar uppdraget. Relevanta byråer väljer om de vill svara.</span></span></p>
-                  <p className="flex gap-3"><CheckCircle className="h-5 w-5 shrink-0 text-primary" /><span><strong className="block text-foreground">Kontrollera varje profil</strong><span className="text-muted-foreground">Verifieringsstatus visas per byrå. Läs arbetsprover och be om referenser.</span></span></p>
-                </div>
-              </aside>
+      <main className="container agency-page flex-1">
+        <header className="workspace-header">
+          <div>
+            <h1 className="workspace-title">Byråkatalogen</h1>
+            <p className="agency-intro">Utforska verifierade byråprofiler. Jämför kompetens, arbetsprover och omdömen för ditt projekt.</p>
+          </div>
+          <Button asChild className="workspace-pill workspace-pill--lime"><Link to={seoLeadPath(filterCat === 'all' ? undefined : filterCat)}>Jämför offerter gratis <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link></Button>
+        </header>
+
+        <section aria-label="Filtrera byråkatalogen" className="agency-filters">
+          <div className="workspace-filter-pills">
+            <button type="button" className={'workspace-filter-chip' + (filterCat === 'all' ? ' is-active' : '')} aria-pressed={filterCat === 'all'} onClick={() => setFilterCat('all')}>Alla kompetenser</button>
+            {quickCategories.map(category => <button key={category} type="button" className={'workspace-filter-chip' + (filterCat === category ? ' is-active' : '')} aria-pressed={filterCat === category} onClick={() => setFilterCat(category)}>{categoryLabel(category)}</button>)}
+          </div>
+          <div className="agency-search-controls">
+            <Select value={filterCat} onValueChange={setFilterCat}>
+              <SelectTrigger aria-label="Filtrera byråer efter kategori"><SelectValue placeholder="Alla kategorier" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Alla kategorier</SelectItem>
+                {CATEGORIES.map(category => <SelectItem key={category} value={category}>{categoryLabel(category)}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <div className="agency-search-field">
+              <Search aria-hidden="true" className="h-4 w-4" />
+              <Input type="search" aria-label="Sök byrå eller stad" placeholder="Sök byrå eller stad…" value={search} onChange={event => setSearch(event.target.value)} />
             </div>
-            <div className="border-t pt-8 mb-6">
-              <h2 className="font-display text-2xl font-semibold">Utforska byråprofiler</h2>
-              <p className="text-sm text-muted-foreground mt-2">Här visas företagsprofiler som markerats verifierade på Updro. Jämför erfarenhet, arbetsprover och omdömen när du väljer byrå.</p>
-            </div>
-
-            {/* Filters */}
-            <div className="updro-directory-filters mb-8">
-              <div className="relative flex-1 min-w-[200px]">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  aria-label="Filtrera byråer efter stad"
-                  placeholder="Sök stad..."
-                  value={searchCity}
-                  onChange={e => setSearchCity(e.target.value)}
-                  className="pl-10 rounded-xl"
-                />
-              </div>
-              <Select value={filterCat} onValueChange={setFilterCat}>
-                <SelectTrigger aria-label="Filtrera byråer efter kategori" className="w-full sm:w-56 rounded-xl"><SelectValue placeholder="Alla kategorier" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Alla kategorier</SelectItem>
-                  {CATEGORIES.map(c => <SelectItem key={c} value={c}>{categoryLabel(c)}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Grid */}
-            {loading || error ? <DirectoryStatus loading={loading} error={error} retry={retry} /> : filtered.length === 0 ? (
-              <div className="rounded-2xl border bg-muted/30 p-8">
-                <h3 className="font-semibold">Ingen profil matchar de valda filtren</h3>
-                <p className="mt-2 text-muted-foreground">Prova en annan tjänst eller stad. Många digitala projekt kan genomföras på distans.</p>
-                <Button variant="outline" className="mt-4" onClick={() => { setFilterCat('all'); setSearchCity('') }}>Visa alla byråer</Button>
-              </div>
-            ) : (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filtered.map(a => {
-                  const profile = a.profiles
-                  return (
-                    <Link key={a.id} to={`/byra/${a.slug}`} className="group block rounded-2xl">
-                      <div className="updro-directory-card">
-                        <div className="flex items-center gap-3 mb-3">
-                          <div className="h-12 w-12 shrink-0 rounded-xl bg-primary/10 flex items-center justify-center text-lg font-bold text-primary">
-                            {(profile?.company_name || profile?.full_name || '?')[0]}
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-1">
-                              <h3 className="font-semibold">{profile?.company_name || profile?.full_name}</h3>
-                              {a.is_verified && <CheckCircle aria-label="Verifierad byrå" className="h-4 w-4 text-primary" />}
-                            </div>
-                            <p className="text-xs text-muted-foreground flex items-center gap-1">
-                              <MapPin className="h-3 w-3" /> {profile?.city || 'Sverige'}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-wrap gap-1 mb-3">
-                          {(a.categories || []).slice(0, 3).map((cat: string) => (
-                            <span key={cat} className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${CATEGORY_STYLES[cat] || ''}`}>{categoryLabel(cat)}</span>
-                          ))}
-                        </div>
-
-                        {a.bio && <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{a.bio}</p>}
-
-                        <RatingDisplay avgRating={a.avg_rating || 0} reviewCount={a.review_count || 0} />
-
-                        <VerificationChecklist
-                          isVerified={a.is_verified ?? false}
-                          hasFskatt={a.has_fskatt ?? false}
-                          creditCheckPassed={a.credit_check_passed ?? false}
-                          completedProjects={a.completed_projects ?? 0}
-                        />
-                      </div>
-                    </Link>
-                  )
-                })}
-              </div>
-            )}
           </div>
         </section>
+
+        {loading || error ? <DirectoryStatus loading={loading} error={error} retry={retry} /> : <>
+          <p role="status" className="agency-result-count">{filtered.length} {filtered.length === 1 ? 'byråprofil' : 'byråprofiler'}{filterCat !== 'all' ? ' inom ' + categoryLabel(filterCat).toLocaleLowerCase('sv-SE') : ''}</p>
+          {filtered.length === 0 ? (
+            <div className="workspace-empty-state">
+              <h2 className="workspace-subheading">Ingen profil matchar de valda filtren</h2>
+              <p>Prova en annan tjänst eller stad. Många digitala projekt kan genomföras på distans.</p>
+              <Button variant="outline" className="mt-5" onClick={() => { setFilterCat('all'); setSearch('') }}>Visa alla byråer</Button>
+            </div>
+          ) : (
+            <ul className="agency-grid">
+              {filtered.map(agency => {
+                const profile = agency.profiles
+                const name = profile?.company_name || profile?.full_name || 'Byrå'
+                return <li key={agency.id}>
+                  <Link to={`/byra/${agency.slug}`} className="workspace-card workspace-card--white agency-card">
+                    <div className="agency-card-meta">
+                      {agency.is_verified && <span className="workspace-badge workspace-badge--lime"><CheckCircle aria-hidden="true" className="h-3.5 w-3.5" />Verifierad</span>}
+                      <span className="agency-location"><MapPin aria-hidden="true" className="h-3.5 w-3.5" />{profile?.city || 'Sverige'}</span>
+                    </div>
+                    <div className="agency-card-heading">
+                      <span className="agency-logo agency-logo--small" aria-hidden="true">{profile?.avatar_url ? <img src={profile.avatar_url} alt="" loading="lazy" decoding="async" /> : name[0]}</span>
+                      <h2>{name}</h2>
+                    </div>
+                    <p className="agency-card-services">{(agency.categories || []).slice(0, 3).map(categoryLabel).join(' · ')}</p>
+                    {agency.bio && <p className="agency-card-bio">{agency.bio}</p>}
+                    <div className="agency-card-evidence">
+                      <RatingDisplay avgRating={agency.avg_rating || 0} reviewCount={agency.review_count || 0} />
+                      {(agency.completed_projects ?? 0) > 0 && <span>{agency.completed_projects} genomförda uppdrag via Updro</span>}
+                    </div>
+                    <span className="agency-card-link">Visa byråprofil <ArrowRight aria-hidden="true" className="h-4 w-4" /></span>
+                  </Link>
+                </li>
+              })}
+            </ul>
+          )}
+        </>}
       </main>
       <Footer />
     </div>

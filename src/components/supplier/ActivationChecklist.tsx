@@ -45,10 +45,10 @@ const ActivationChecklist = () => {
       : `${supplierProfile.lead_credits ?? 0} ${(supplierProfile.lead_credits ?? 0) === 1 ? 'upplåsningskredit' : 'upplåsningskrediter'} kvar.`
 
   return (
-    <section className="rounded-2xl border bg-card p-4 sm:p-5" aria-label="Kom igång med Updro">
+    <section className="workspace-card" aria-label="Kom igång med Updro">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-display font-semibold">
+          <h2 className="workspace-subheading !mb-0">
             {allDone ? 'Klart – byrån är igång' : allRequiredDone ? 'Bra jobbat – grunden är klar' : 'Kom igång med Updro'}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -60,7 +60,7 @@ const ActivationChecklist = () => {
           </p>
         </div>
         {nextStep && (
-          <Button asChild size="sm" className="w-full sm:w-auto">
+          <Button asChild size="sm" className="workspace-pill workspace-pill--lime w-full sm:w-auto">
             <Link to={nextStep.href}>{nextStep.cta} <ArrowRight className="ml-2 h-4 w-4" /></Link>
           </Button>
         )}
@@ -102,7 +102,7 @@ const ActivationChecklist = () => {
 
       <p className="mt-3 border-t pt-3 text-xs text-muted-foreground">
         {loading ? 'Hämtar din status…' : planLine}{' '}
-        Upplåsning visar beställarens kontaktuppgifter; offert skickar du efter upplåsning.{' '}
+        Upplåsning visar beställarens kontaktuppgifter. Offert skickar du efter upplåsning.{' '}
         <Link to="/dashboard/supplier/fakturering" className="font-medium text-primary hover:underline">Se betalplan</Link>
       </p>
     </section>

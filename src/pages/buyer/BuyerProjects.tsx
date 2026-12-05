@@ -30,25 +30,25 @@ export default function BuyerProjects() {
   }
 
   return (
-    <div className="max-w-4xl space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-bold">Mina uppdrag</h1>
-        {(projects.length > 0 || isError) && <Button asChild size="sm" variant="outline"><Link to="/publicera"><Plus className="mr-1 h-4 w-4" />Nytt uppdrag</Link></Button>}
+    <div className="workspace-page">
+      <header className="workspace-header">
+        <h1 className="workspace-title">Mina uppdrag</h1>
+        {(projects.length > 0 || isError) && <Button asChild className="workspace-pill workspace-pill--lime"><Link to="/publicera"><Plus className="h-4 w-4" aria-hidden="true" />Nytt uppdrag</Link></Button>}
       </header>
       {isPending ? <p role="status">Hämtar dina uppdrag…</p> : isError ? (
-        <div role="alert" className="space-y-3 rounded-xl border p-5"><p>Dina uppdrag kunde inte hämtas.</p>
-          <Button variant="outline" onClick={() => void refetch()}>Försök igen</Button></div>
+        <div role="alert" className="workspace-card workspace-card--white space-y-3"><p>Dina uppdrag kunde inte hämtas.</p>
+          <Button variant="outline" className="workspace-pill" onClick={() => void refetch()}>Försök igen</Button></div>
       ) : projects.length === 0 ? (
-        <div className="rounded-xl border bg-card p-6"><p className="mb-4">Du har inga uppdrag ännu.</p>
-          <Button asChild><Link to="/publicera">Publicera ditt första uppdrag</Link></Button></div>
+        <div className="workspace-empty-state"><p className="workspace-empty-title">Du har inga uppdrag ännu.</p>
+          <Button asChild className="workspace-pill workspace-pill--lime"><Link to="/publicera">Publicera ditt första uppdrag</Link></Button></div>
       ) : <>
-        <div role="group" aria-label="Filtrera uppdrag" className="flex flex-wrap gap-2">
-          {filters.map(([key, label]) => <Button key={key} size="sm" variant={filter === key ? 'default' : 'outline'}
+        <div role="group" aria-label="Filtrera uppdrag" className="workspace-filter-pills mb-6">
+          {filters.map(([key, label]) => <Button key={key} variant="ghost" className="workspace-filter-chip"
             aria-pressed={filter === key} onClick={() => showFilter(key)}>{label}</Button>)}
         </div>
         {visible.length ? <ul className="space-y-3">{visible.map(project => <BuyerProjectRow key={project.id} project={project} openOffers={filter === 'beslut'} onRemove={setTarget} />)}</ul> :
-          <div className="rounded-xl border p-5"><p role="status">Inga uppdrag i det här urvalet.</p>
-            <Button className="mt-3" variant="outline" onClick={() => showFilter('alla')}>Visa alla uppdrag</Button></div>}
+          <div className="workspace-empty-state"><p role="status">Inga uppdrag i det här urvalet.</p>
+            <Button className="workspace-pill mt-4" variant="outline" onClick={() => showFilter('alla')}>Visa alla uppdrag</Button></div>}
       </>}
       <ProjectRemoveDialog project={target} offers={{ total: target?.offers.length ?? 0,
         pending: target?.offers.filter(o => o.status === 'pending').length ?? 0, accepted: !!target?.offers.some(o => o.status === 'accepted') }}

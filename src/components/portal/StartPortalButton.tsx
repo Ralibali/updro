@@ -10,7 +10,7 @@ export default function StartPortalButton({ offerId }: { offerId: string }) {
   const lock = useRef(false);
   return (
     <div>
-      <Button
+      <Button className="workspace-pill"
         variant="outline"
         size="sm"
         disabled={busy}

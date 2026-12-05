@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CalendarClock, CircleDollarSign, ListChecks, Trophy } from 'lucide-react'
+import { ArrowRight, CalendarClock, CircleDollarSign, ListChecks, Trophy } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/integrations/supabase/client'
-import { CATEGORY_STYLES } from '@/lib/constants'
+import { categoryLabel } from '@/lib/constants'
 import { timeAgo, formatPrice } from '@/lib/dateUtils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -41,34 +41,34 @@ type OfferCardProps = {
 }
 
 export const OfferCard = ({ o, supplierId, followUp, onFollowUpSaved }: OfferCardProps) => (
-  <article id={`offer-${o.id}`} className={`scroll-mt-24 rounded-2xl border bg-card p-4 sm:p-5 ${o.status === 'accepted' ? 'border-emerald-300' : ''}`}>
+  <article id={`offer-${o.id}`} className={`workspace-card workspace-card--white scroll-mt-24 ${o.status === 'accepted' ? '!border-foreground/40' : ''}`}>
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0 flex-1 basis-48">
-        <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold mb-2 ${CATEGORY_STYLES[o.projects?.category] || ''}`}>{o.projects?.category}</span>
-        <h3 className="font-display font-semibold break-words">{o.title}</h3>
+        <p className="workspace-project-meta mb-2">{o.projects?.category ? categoryLabel(o.projects.category) : 'Uppdrag'}</p>
+        <h3 className="workspace-project-title break-words">{o.title}</h3>
         <p className="mt-1 text-xs text-muted-foreground">{o.projects?.title || 'Uppdrag'} · {timeAgo(o.created_at)}</p>
       </div>
-      <div className="shrink-0">
-        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${o.status === 'accepted' ? 'bg-emerald-50 text-emerald-700' : o.status === 'pending' ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
+      <div className="min-w-0">
+        <span className={`workspace-badge ${o.status === 'accepted' ? 'workspace-badge--ok' : ''}`}>
           {o.status === 'pending' ? 'Inväntar beslut' : o.status === 'accepted' ? 'Accepterad' : o.status === 'declined' ? 'Avböjd' : 'Återkallad'}
         </span>
-        <p className="mt-2 text-lg font-bold">{formatPrice(o.price)}{o.payment_plan === 'hourly' ? '/timme' : ''}</p>
+        <p className="mt-3 break-words text-[28px] font-bold leading-8 tracking-tight">{formatPrice(o.price)}{o.payment_plan === 'hourly' ? '/timme' : ''}</p>
         <p className="text-xs text-muted-foreground">Exkl. moms · {PAYMENT_PLAN_LABELS[o.payment_plan || 'fixed']}</p>
       </div>
     </div>
-    <p className="mt-4 rounded-lg bg-muted/40 p-3 text-sm">{o.status === 'accepted'
+    <p className="mt-5 border-t pt-4 text-sm text-muted-foreground">{o.status === 'accepted'
       ? 'Nästa steg: stäm av uppstarten med beställaren och granska samarbetsavtalet nedan.'
       : o.status === 'pending' ? 'Offerten är skickad. Du får en notis i Updro när beställaren fattar beslut.'
       : 'Du kan läsa ditt skickade förslag här och söka nya uppdrag.'}</p>
-    <details className="mt-3 text-sm"><summary className="cursor-pointer font-medium text-primary">Läs skickad offert</summary>
+    <details className="mt-3 text-sm"><summary className="cursor-pointer font-medium underline underline-offset-4">Läs skickad offert</summary>
       <p className="mt-3 whitespace-pre-wrap break-words text-muted-foreground">{o.description}</p>
       {o.delivery_weeks && <p className="mt-2">Leveranstid: {o.delivery_weeks} veckor</p>}
       <OfferAttachment path={o.attachment_url} />
     </details>
     <div className="mt-4 flex flex-wrap gap-2">
       {o.status === 'accepted' && <StartPortalButton offerId={o.id} />}
-      <Button asChild variant="outline" size="sm"><Link to={`/dashboard/supplier/uppdrag/${o.project_id}`}>Uppdrag och kontakt</Link></Button>
-      {o.projects?.buyer_id && (o.status === 'accepted' || o.status === 'pending') && <Button asChild variant="outline" size="sm"><Link to={`/dashboard/supplier/chatt?project=${o.project_id}&user=${o.projects.buyer_id}`}>Chatta med beställaren</Link></Button>}
+      <Button className="workspace-pill" asChild variant="outline" size="sm"><Link to={`/dashboard/supplier/uppdrag/${o.project_id}`}>Uppdrag och kontakt</Link></Button>
+      {o.projects?.buyer_id && (o.status === 'accepted' || o.status === 'pending') && <Button className="workspace-pill" asChild variant="outline" size="sm"><Link to={`/dashboard/supplier/chatt?project=${o.project_id}&user=${o.projects.buyer_id}`}>Chatta med beställaren</Link></Button>}
     </div>
     {(o.status === 'pending' || o.status === 'accepted') && supplierId && onFollowUpSaved && (
       <OfferFollowUpEditor
@@ -155,33 +155,45 @@ const SupplierOffers = () => {
   }
 
   return (
-    <div className="max-w-4xl">
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-        <div><h1 className="font-display text-2xl font-bold">Mina offerter</h1><p className="mt-1 text-sm text-muted-foreground">Följ dina förslag, håll kontakten och planera nästa steg privat.</p></div>
-        <Button asChild><Link to="/dashboard/supplier/uppdrag">Hitta uppdrag</Link></Button>
-      </div>
-      {loading ? <p role="status" className="rounded-xl border p-6 text-sm text-muted-foreground">Laddar dina offerter…</p> : error ? <div role="alert" className="rounded-xl border p-6"><p>Offerterna kunde inte läsas.</p><Button variant="outline" onClick={load} className="mt-3">Försök igen</Button></div> : <>
+    <div className="space-y-6">
+      <header className="workspace-header">
+        <div className="min-w-0"><h1 className="workspace-title">Mina offerter</h1><p className="mt-3 text-sm text-muted-foreground">Följ dina förslag, håll kontakten och planera nästa steg privat.</p></div>
+        <Button className="workspace-pill workspace-pill--lime" asChild><Link to="/dashboard/supplier/uppdrag">Hitta uppdrag<ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" /></Link></Button>
+      </header>
+      {loading ? <p role="status" className="workspace-card workspace-card--white text-sm text-muted-foreground">Laddar dina offerter…</p> : error ? <div role="alert" className="workspace-card workspace-card--white"><p>Offerterna kunde inte läsas.</p><Button variant="outline" onClick={load} className="workspace-pill mt-3">Försök igen</Button></div> : <>
 
-      <section aria-label="Säljpipeline" className="mb-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border bg-card p-4"><p className="flex items-center gap-1 text-xs text-muted-foreground"><CircleDollarSign className="h-3.5 w-3.5" />Öppet fastprisvärde</p><p className="mt-1 text-xl font-semibold">{formatPrice(pipelineMetrics.pendingValueSek)}</p></div>
-        <div className="rounded-xl border bg-card p-4"><p className="flex items-center gap-1 text-xs text-muted-foreground"><Trophy className="h-3.5 w-3.5" />Vunnet fastprisvärde</p><p className="mt-1 text-xl font-semibold">{formatPrice(pipelineMetrics.wonValueSek)}</p></div>
-        <div className="rounded-xl border bg-card p-4"><p className="flex items-center gap-1 text-xs text-muted-foreground"><CalendarClock className="h-3.5 w-3.5" />Följ upp nu</p><p className="mt-1 text-xl font-semibold">{pipelineMetrics.dueFollowUps}</p></div>
-        <div className="rounded-xl border bg-card p-4"><p className="flex items-center gap-1 text-xs text-muted-foreground"><ListChecks className="h-3.5 w-3.5" />Saknar nästa steg</p><p className="mt-1 text-xl font-semibold">{pipelineMetrics.missingNextStep}</p></div>
+      <section aria-label="Säljpipeline" className="grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-5">
+        <div className="workspace-card workspace-card--dark min-w-0 !p-5">
+          <p className="workspace-stat-label flex flex-wrap items-center gap-2"><CircleDollarSign aria-hidden="true" className="h-4 w-4" />Öppet fastprisvärde</p>
+          <p className="break-words text-2xl leading-tight tracking-tight sm:text-3xl">{formatPrice(pipelineMetrics.pendingValueSek)}</p>
+        </div>
+        <div className="workspace-card min-w-0 !p-5">
+          <p className="workspace-stat-label flex flex-wrap items-center gap-2"><Trophy aria-hidden="true" className="h-4 w-4" />Vunnet fastprisvärde</p>
+          <p className="break-words text-2xl leading-tight tracking-tight sm:text-3xl">{formatPrice(pipelineMetrics.wonValueSek)}</p>
+        </div>
+        <div className={'workspace-card min-w-0 !p-5 ' + (pipelineMetrics.dueFollowUps > 0 ? 'workspace-card--lime' : '')}>
+          <p className="workspace-stat-label flex flex-wrap items-center gap-2"><CalendarClock aria-hidden="true" className="h-4 w-4" />Följ upp nu</p>
+          <p className="workspace-stat-value">{pipelineMetrics.dueFollowUps}</p>
+        </div>
+        <div className="workspace-card min-w-0 !p-5">
+          <p className="workspace-stat-label flex flex-wrap items-center gap-2"><ListChecks aria-hidden="true" className="h-4 w-4" />Saknar nästa steg</p>
+          <p className="workspace-stat-value">{pipelineMetrics.missingNextStep}</p>
+        </div>
       </section>
 
       <Tabs defaultValue="active">
-        <TabsList className="mb-4">
-          <TabsTrigger value="active">Aktiva ({activeOffers.length})</TabsTrigger>
-          <TabsTrigger value="lost">Ej vunna ({lostOffers.length})</TabsTrigger>
+        <TabsList className="workspace-filter-pills mb-5 h-auto justify-start bg-transparent p-0">
+          <TabsTrigger value="active" className="workspace-filter-chip">Aktiva ({activeOffers.length})</TabsTrigger>
+          <TabsTrigger value="lost" className="workspace-filter-chip">Ej vunna ({lostOffers.length})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="active">
           {activeOffers.length === 0 ? (
-            <div className="bg-card rounded-xl border p-8 text-center">
+            <div className="workspace-empty-state">
               <p className="text-muted-foreground">Du har inga aktiva offerter just nu.</p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="grid items-start gap-5 lg:grid-cols-2">
               {activeOffers.map(o => (
                 <OfferCard
                   key={o.id}
@@ -197,14 +209,16 @@ const SupplierOffers = () => {
 
         <TabsContent value="lost">
           <Input
+            type="search"
+            aria-label="Sök bland ej vunna offerter"
             placeholder="Sök bland ej vunna offerter..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="mb-4 rounded-xl"
+            className="workspace-search-input mb-5 max-w-sm"
           />
 
           {lostByMonth.length === 0 ? (
-            <div className="bg-card rounded-xl border p-8 text-center">
+            <div className="workspace-empty-state">
               <p className="text-muted-foreground">Inga ej vunna offerter att visa.</p>
             </div>
           ) : (
@@ -214,7 +228,7 @@ const SupplierOffers = () => {
                   <h3 className="font-display font-semibold text-sm text-muted-foreground uppercase tracking-wider mb-3 capitalize">
                     {group.label}
                   </h3>
-                  <div className="space-y-3">
+                  <div className="grid items-start gap-5 lg:grid-cols-2">
                     {group.items.map(o => <OfferCard key={o.id} o={o} />)}
                   </div>
                 </div>

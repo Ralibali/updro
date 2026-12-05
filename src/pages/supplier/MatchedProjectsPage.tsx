@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/integrations/supabase/client'
 import type { Tables } from '@/integrations/supabase/types'
-import { BUDGET_LABELS, CATEGORIES, CATEGORY_STYLES, MAX_OFFERS_PER_PROJECT, categoryLabel, resolveCategory } from '@/lib/constants'
+import { BUDGET_LABELS, CATEGORIES, MAX_OFFERS_PER_PROJECT, categoryLabel, resolveCategory } from '@/lib/constants'
 import { formatOfferDeadline, timeAgo } from '@/lib/dateUtils'
 import { useOfferSlotRefresh } from '@/hooks/useOfferSlotRefresh'
 import { projectCategoryValues, scoreProjectMatch } from '@/lib/projectMatching'
@@ -104,35 +104,68 @@ const MatchedProjectsPage = () => {
   }
   const resetFilters = () => { setSearch(''); setFilterCat('all'); setView('alla') }
 
-  return <div className="max-w-4xl space-y-5">
-    <header className="flex flex-wrap items-start justify-between gap-3">
-      <div><h1 className="font-display text-2xl font-bold">Hitta uppdrag</h1><p className="mt-2 text-sm text-muted-foreground">Läs brief och budget gratis. Lås upp kontakten när uppdraget passar er.</p></div>
-      <Link to="/dashboard/supplier/fakturering" className="rounded-full border bg-card px-3 py-1.5 text-sm hover:border-primary/50">{hasActiveSubscription ? 'Upplåsning ingår i månadskortet' : trialExpired ? 'Se betalplan' : numWord(supplierProfile?.lead_credits || 0) + ' upplåsningskrediter'}</Link>
-    </header>
-    <TrialBanner />
-    <div className="flex flex-wrap gap-2" role="group" aria-label="Vilka uppdrag vill du se?">
-      {views.map(({key, label}) => <Button key={key} size="sm" variant={view === key ? 'default' : 'outline'} aria-pressed={view === key} onClick={() => setView(key)}>{label}</Button>)}
+  return (
+    <div className="space-y-6">
+      <header className="workspace-header">
+        <div className="min-w-0">
+          <h1 className="workspace-title">Hitta uppdrag</h1>
+          <p className="mt-3 text-sm text-muted-foreground">Läs brief och budget gratis. Lås upp kontakten när uppdraget passar er.</p>
+        </div>
+        <Button className="workspace-pill" asChild variant="outline"><Link to="/dashboard/supplier/fakturering">{hasActiveSubscription ? 'Månadskort aktivt' : trialExpired ? 'Se betalplan' : numWord(supplierProfile?.lead_credits || 0) + ' upplåsningskrediter'}</Link></Button>
+      </header>
+      <TrialBanner />
+      <div className="workspace-filter-bar">
+        <div className="workspace-filter-pills" role="group" aria-label="Vilka uppdrag vill du se?">
+          {views.map(({key, label}) => <Button key={key} size="sm" variant="ghost" className="workspace-filter-chip" aria-pressed={view === key} onClick={() => setView(key)}>{label}</Button>)}
+        </div>
+        <div className="relative w-full sm:w-72">
+          <Label htmlFor="project-search" className="sr-only">Sök uppdrag</Label>
+          <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-3 h-4 w-4 text-muted-foreground" />
+          <Input type="search" id="project-search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Sök titel, tjänst eller ort" className="workspace-search-input !pl-10" />
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-4">
+        <div className="min-w-0 sm:w-56"><Label htmlFor="project-category" className="text-xs text-muted-foreground">Kategori</Label><Select value={filterCat} onValueChange={setFilterCat}><SelectTrigger id="project-category" className="mt-1"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Alla kategorier</SelectItem>{CATEGORIES.map(c => <SelectItem key={c} value={c}>{categoryLabel(c)}</SelectItem>)}</SelectContent></Select></div>
+        <div className="min-w-0 sm:w-44"><Label htmlFor="project-sort" className="text-xs text-muted-foreground">Sortera</Label><Select value={sort} onValueChange={setSort}><SelectTrigger id="project-sort" className="mt-1"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="newest">Senaste först</SelectItem><SelectItem value="match">Bäst matchning</SelectItem></SelectContent></Select></div>
+      </div>
+      {loading ? <p role="status" className="workspace-card workspace-card--white text-sm text-muted-foreground">Hämtar uppdrag…</p> : error ? (
+        <div role="alert" className="workspace-card workspace-card--white"><p>Uppdragen kunde inte hämtas.</p><Button variant="outline" onClick={() => setReload(n => n + 1)} className="workspace-pill mt-4">Försök igen</Button></div>
+      ) : <>
+        <p className="text-sm text-muted-foreground" role="status">{numWord(visible.length)} uppdrag visas · Högst tre byråer per uppdrag. En upplåsning reserverar en plats i {hasActiveSubscription ? 'tre dagar' : 'sju dagar'}.</p>
+        {visible.length === 0 ? (
+          <div className="workspace-empty-state">
+            <Search aria-hidden="true" className="mx-auto mb-4 h-6 w-6" />
+            <h2 className="workspace-subheading">{view === 'upplasta' ? 'Inga upplåsta uppdrag i urvalet' : view === 'matchade' && !categorySet.size ? 'Välj vad byrån arbetar med' : 'Inga uppdrag i urvalet just nu'}</h2>
+            <p className="text-sm text-muted-foreground">{view === 'matchade' && !categorySet.size ? 'Lägg till kategorier i byråprofilen för att få ett relevant urval.' : 'Prova en annan kategori eller se alla tillgängliga uppdrag.'}</p>
+            <div className="mt-5 flex flex-wrap justify-center gap-3"><Button className="workspace-pill" variant="outline" onClick={resetFilters}>Visa alla uppdrag</Button><Button className="workspace-pill" asChild variant="ghost"><Link to="/dashboard/supplier/profil">Ändra byråprofil</Link></Button></div>
+          </div>
+        ) : (
+          <div>{visible.map(({project:p,match}) => (
+            <article key={p.id} className="workspace-project-row">
+              <div className="min-w-0">
+                <p className="workspace-project-meta mb-2">{categoryLabel(p.category)}</p>
+                <h2 className="workspace-project-title break-words"><Link to={'/dashboard/supplier/uppdrag/' + p.id} className="hover:underline">{p.title}</Link></h2>
+                <p className="mt-2 line-clamp-2 whitespace-pre-wrap break-words text-sm text-muted-foreground">{p.description}</p>
+                {match.reasons.length > 0 && <p className="mt-2 text-xs text-muted-foreground">{match.reasons.join(' · ')}</p>}
+              </div>
+              <div className="min-w-0">
+                <p className="workspace-project-meta mb-1">Budget</p>
+                <p className="text-sm font-semibold">{BUDGET_LABELS[p.budget_range] || 'Diskuteras'}</p>
+                <p className="mt-2 flex items-center gap-1 text-sm text-muted-foreground"><MapPin aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />{p.city || 'Sverige'}</p>
+              </div>
+              <div className="min-w-0">
+                <span className={'workspace-badge ' + (hasReservedSlot(slots?.get(p.id)) ? 'workspace-badge--warn' : '')}>{availabilityLabel(p)}</span>
+              </div>
+              <div className="workspace-project-meta">{timeAgo(p.created_at)}</div>
+              <div className="min-w-0 space-y-2">
+                <Button className="workspace-pill" asChild variant="outline" size="sm"><Link to={'/dashboard/supplier/uppdrag/' + p.id}>{unlocked.has(p.id) ? 'Kontakt och offert' : 'Visa uppdrag'}<ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" /></Link></Button>
+                {unlocked.has(p.id) && <p className="flex items-center gap-1 text-xs text-muted-foreground"><Unlock aria-hidden="true" className="h-3 w-3 shrink-0" />Redan upplåst · ingen ny kredit</p>}
+              </div>
+            </article>
+          ))}</div>
+        )}
+      </>}
     </div>
-    <div className="grid grid-cols-2 items-end gap-3 rounded-xl border bg-card p-4 sm:grid-cols-[1fr_180px_160px]">
-      <div className="col-span-2 sm:col-span-1"><Label htmlFor="project-search">Sök uppdrag</Label><div className="relative mt-1"><Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input id="project-search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Tjänst, titel eller ort" className="pl-9" /></div></div>
-      <div><Label htmlFor="project-category">Kategori</Label><Select value={filterCat} onValueChange={setFilterCat}><SelectTrigger id="project-category" className="mt-1"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Alla kategorier</SelectItem>{CATEGORIES.map(c => <SelectItem key={c} value={c}>{categoryLabel(c)}</SelectItem>)}</SelectContent></Select></div>
-      <div><Label htmlFor="project-sort">Sortera</Label><Select value={sort} onValueChange={setSort}><SelectTrigger id="project-sort" className="mt-1"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="newest">Senaste först</SelectItem><SelectItem value="match">Bäst matchning</SelectItem></SelectContent></Select></div>
-    </div>
-    {loading ? <p role="status" className="rounded-xl border p-8 text-sm text-muted-foreground">Hämtar uppdrag…</p> : error ? <div role="alert" className="rounded-xl border p-6"><p>Uppdragen kunde inte hämtas.</p><Button variant="outline" onClick={() => setReload(n => n + 1)} className="mt-3">Försök igen</Button></div> : <>
-      <p className="text-sm text-muted-foreground" role="status">{numWord(visible.length)} uppdrag visas · Högst tre byråer per uppdrag. En upplåsning reserverar en plats i {hasActiveSubscription ? 'tre dagar' : 'sju dagar'}.</p>
-      {visible.length === 0 ? <div className="rounded-xl border bg-card p-6">
-        <h2 className="font-display text-lg font-semibold">{view === 'upplasta' ? 'Inga upplåsta uppdrag i urvalet' : view === 'matchade' && !categorySet.size ? 'Välj vad byrån arbetar med' : 'Inga uppdrag i urvalet just nu'}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">{view === 'matchade' && !categorySet.size ? 'Lägg till kategorier i byråprofilen för att få ett relevant urval.' : 'Prova en annan kategori eller se alla tillgängliga uppdrag.'}</p>
-        <div className="mt-4 flex flex-wrap gap-3"><Button variant="outline" onClick={resetFilters}>Visa alla uppdrag</Button><Button asChild variant="ghost"><Link to="/dashboard/supplier/profil">Ändra byråprofil</Link></Button></div>
-      </div> : <div className="space-y-3">{visible.map(({project:p,match}) => <article key={p.id} className="rounded-2xl border bg-card p-4 transition-colors hover:border-primary/40 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2"><span className={'rounded-full px-2.5 py-0.5 text-xs font-semibold ' + (CATEGORY_STYLES[p.category] || '')}>{categoryLabel(p.category)}</span><span className="text-xs text-muted-foreground">{timeAgo(p.created_at)}</span></div>
-        <h2 className="mt-3 font-display text-lg font-semibold break-words"><Link to={'/dashboard/supplier/uppdrag/' + p.id} className="hover:text-primary">{p.title}</Link></h2>
-        <p className="mt-2 line-clamp-3 whitespace-pre-wrap break-words text-sm text-muted-foreground">{p.description}</p>
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm"><span className="font-semibold">{BUDGET_LABELS[p.budget_range] || 'Budget diskuteras'}</span><span className="inline-flex items-center gap-1.5 text-muted-foreground"><MapPin className="h-4 w-4" />{p.city || 'Sverige'}</span><span className="text-muted-foreground">{availabilityLabel(p)}</span></div>
-        {match.reasons.length > 0 && <p className="mt-3 text-xs text-muted-foreground">{match.reasons.join(' · ')}</p>}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-3"><p className="text-xs text-muted-foreground">{unlocked.has(p.id) ? <span className="inline-flex items-center gap-1.5"><Unlock className="h-3.5 w-3.5" />Redan upplåst · ingen ny kredit</span> : 'Läs hela uppdraget innan du bestämmer dig'}</p><Button asChild size="sm"><Link to={'/dashboard/supplier/uppdrag/' + p.id}>{unlocked.has(p.id) ? 'Kontakt och offert' : 'Visa uppdrag'}<ArrowRight className="ml-2 h-4 w-4" /></Link></Button></div>
-      </article>)}</div>}
-    </>}
-  </div>
+  )
 }
 export default MatchedProjectsPage

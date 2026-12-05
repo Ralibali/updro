@@ -74,9 +74,9 @@ export default function OfferComparison({ projectId, budgetRange, offers, disabl
   )
 
   return (
-    <section aria-labelledby="offer-comparison-title" className="mb-8 overflow-hidden rounded-xl border bg-card">
+    <section aria-labelledby="offer-comparison-title" className="workspace-offer-comparison mb-8 overflow-hidden">
       <div className="border-b px-5 py-4">
-        <h2 id="offer-comparison-title" className="font-display text-lg font-semibold">Jämför offerterna</h2>
+        <h2 id="offer-comparison-title" className="workspace-subheading">Jämför offerterna</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {columns.length} offerter. Priser exklusive moms.
         </p>

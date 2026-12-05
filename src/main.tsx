@@ -5,10 +5,14 @@ import "@fontsource/dm-sans/400.css";
 import "@fontsource/dm-sans/500.css";
 import "@fontsource/dm-sans/600.css";
 import "@fontsource/dm-sans/700.css";
+import "@fontsource/arimo/400.css";
+import "@fontsource/arimo/700.css";
+import "@fontsource-variable/archivo/standard.css";
 import PageErrorBoundary from "./components/PageErrorBoundary";
 import App from "./App.tsx";
 import "./index.css";
 import "./studio-design.css";
+import "./workspace.css";
 import { initAttribution } from "./lib/attribution";
 import { reloadOnceForNewDeploy } from "./lib/chunkReload";
 

@@ -18,7 +18,7 @@ const publicLinks = [
   { to: '/om-oss', label: 'Om Updro' },
 ]
 
-const Navbar = ({ projectHref = '/publicera' }: { projectHref?: string }) => {
+const Navbar = ({ projectHref = '/publicera', workspaceNav }: { projectHref?: string; workspaceNav?: React.ReactNode }) => {
   const [mobileOpen, setMobileOpen] = useState(false)
   const { isAuthenticated, loading, profile, signOut, isOnTrial, trialLeadsLeft, user } = useAuth()
   const home = profile ? ROLE_HOME[profile.role] : '/logga-in'
@@ -37,10 +37,10 @@ const Navbar = ({ projectHref = '/publicera' }: { projectHref?: string }) => {
   }, [mobileOpen])
 
   return (
-    <header className="updro-site-nav sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur">
+    <header className={`updro-site-nav sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur${workspaceNav ? ' updro-app-nav' : ''}`}>
       <div className="container flex min-h-16 items-center justify-between gap-2 py-2">
         <Logo />
-        <nav className="hidden items-center gap-4 lg:flex" aria-label="Huvudnavigation">
+        {workspaceNav || <nav className="hidden items-center gap-4 lg:flex" aria-label="Huvudnavigation">
           <NavLink to="/byraer" className="text-sm font-medium text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground">Hitta byrå</NavLink>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -59,7 +59,7 @@ const Navbar = ({ projectHref = '/publicera' }: { projectHref?: string }) => {
           {publicLinks.slice(1).map(link => (
             <NavLink to={link.to} key={link.to} className="text-sm font-medium text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground">{link.label}</NavLink>
           ))}
-        </nav>
+        </nav>}
 
         <div className="flex min-h-11 items-center gap-1 sm:gap-2">
           <div className="hidden lg:block"><ThemeToggle /></div>
@@ -68,9 +68,9 @@ const Navbar = ({ projectHref = '/publicera' }: { projectHref?: string }) => {
               {user && <NotificationBell key={user.id} />}
               {profile ? (
                 <>
-                  <Button asChild size="sm" className="hidden min-h-11 rounded-full px-5 lg:inline-flex">
+                  {!workspaceNav && <Button asChild size="sm" className="hidden min-h-11 rounded-full px-5 lg:inline-flex">
                     <Link to={home}>{accountLabel}</Link>
-                  </Button>
+                  </Button>}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="icon" className="hidden rounded-full lg:inline-flex" aria-label="Mitt konto">

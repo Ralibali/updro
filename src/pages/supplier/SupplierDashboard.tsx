@@ -11,7 +11,7 @@ import PushNotificationCard from '@/components/shared/PushNotificationCard'
 import ActivationChecklist from '@/components/supplier/ActivationChecklist'
 import DueFollowUpsCard from '@/components/supplier/DueFollowUpsCard'
 import { Button } from '@/components/ui/button'
-import { CATEGORY_STYLES, BUDGET_LABELS } from '@/lib/constants'
+import { BUDGET_LABELS } from '@/lib/constants'
 import { formatOfferDeadline, timeAgo } from '@/lib/dateUtils'
 import { canReceiveOffer, getProjectSlotSummaries, hasReservedSlot } from '@/lib/marketplaceActions'
 import { useOfferSlotRefresh } from '@/hooks/useOfferSlotRefresh'
@@ -119,40 +119,120 @@ const SupplierDashboard = () => {
   const accepted = offers.filter(o => o.status === 'accepted').length
   const pending = offers.filter(o => o.status === 'pending').length
   const action = dashboardAction(!loading && !error ? reservations[0] : undefined, Boolean(supplierProfile && !categories))
-  return <div className="max-w-6xl space-y-7">
-    <header className="updro-dashboard-heading">
-      <div className="min-w-0 flex-1 basis-64"><p className="updro-eyebrow">{profile?.company_name || 'Din byrå'}</p><h1 className="mt-1 font-display text-2xl font-bold">Byråns översikt</h1><p className="mt-2 break-words text-sm text-muted-foreground">{action.description}</p></div>
-      <Button asChild className="w-full sm:w-auto"><Link to={action.href}>{action.label} <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" /></Link></Button>
-    </header>
-    <TrialBanner />
-    <div className="grid sm:grid-cols-3 gap-4">
-      <Link to="/dashboard/supplier/uppdrag" className="rounded-xl border bg-card p-5 transition-colors hover:border-primary/50"><Search className="h-5 w-5 text-primary" /><h2 className="mt-3 text-base font-semibold">Hitta uppdrag</h2><p className="mt-1 hidden text-sm text-muted-foreground sm:block">Läs brief och budget innan du låser upp kontakten.</p></Link>
-      <Link to="/dashboard/supplier/offerter" className="rounded-xl border bg-card p-5 transition-colors hover:border-primary/50"><FileText className="h-5 w-5 text-primary" /><h2 className="mt-3 text-base font-semibold">Mina offerter</h2><p className="mt-1 text-sm text-muted-foreground">{loading || error ? 'Följ offerter och bekräfta avtal.' : accepted ? accepted + (accepted === 1 ? ' accepterad · ' : ' accepterade · ') + pending + ' inväntar beslut' : pending ? pending + ' inväntar beställarens beslut' : 'Dina skickade offerter och avtal samlas här.'}</p></Link>
-      <Link to="/dashboard/supplier/chatt" className="rounded-xl border bg-card p-5 transition-colors hover:border-primary/50"><MessageCircle className="h-5 w-5 text-primary" /><h2 className="mt-3 text-base font-semibold">Meddelanden</h2><p className="mt-1 hidden text-sm text-muted-foreground sm:block">Fortsätt dialogen med dina beställare.</p></Link>
-    </div>
-    {!loading && !error && reservations.length > 0 && <section aria-labelledby="reserved-heading" className="rounded-xl border bg-card p-5">
-      <h2 id="reserved-heading" className="font-display text-lg font-semibold">Era reserverade offertplatser</h2>
-      <ul className="mt-2 divide-y">{reservations.map(item => <li key={item.id}>
-        <Link to={'/dashboard/supplier/uppdrag/' + item.id} className="flex flex-wrap items-center justify-between gap-2 py-3 hover:text-primary">
-          <span className="min-w-0 break-words font-semibold">{item.title}{item.hasDraft && <span className="block text-sm font-normal text-primary">Fortsätt med ditt offertutkast</span>}</span>
-          <span className="text-sm">Lämna offert senast <time dateTime={item.until}>{formatOfferDeadline(item.until)}</time></span>
+  const nextReservation = !loading && !error ? reservations[0] : undefined
+  return (
+    <div className="space-y-6">
+      <header className="workspace-header">
+        <div className="min-w-0 flex-1 basis-64">
+          <p className="workspace-kicker">{profile?.company_name || 'Din byrå'}</p>
+          <h1 className="workspace-title">Byråns översikt</h1>
+          <p className="mt-3 max-w-2xl break-words text-sm text-muted-foreground">{action.description}</p>
+        </div>
+        <Button asChild className="workspace-pill workspace-pill--lime w-full sm:w-auto">
+          <Link to={action.href}>{action.label}<ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" /></Link>
+        </Button>
+      </header>
+      <TrialBanner />
+
+      <section aria-label="Byråns offerter och nästa steg" className="workspace-grid-3">
+        <Link to="/dashboard/supplier/offerter" className="workspace-card workspace-card--dark">
+          <p className="workspace-stat-label">Skickade offerter</p>
+          <p className="workspace-stat-value">{loading || error ? '—' : offers.length}</p>
+          <p className="workspace-stat-sub">{loading || error ? (error ? 'Offertstatus kunde inte hämtas' : 'Hämtar offertstatus') : accepted + (accepted === 1 ? ' accepterad offert' : ' accepterade offerter')}</p>
         </Link>
-      </li>)}</ul>
-    </section>}
-    <section aria-labelledby="matched-heading">
-      {!loading && !error && availabilityUnknown && <p role="status" className="mb-3 text-sm text-muted-foreground">
-        Offertplatserna kunde inte kontrolleras. Öppna uppdraget för att se aktuell tillgänglighet.
-      </p>}
-      <div className="mb-3 flex items-center justify-between gap-3"><h2 id="matched-heading" className="font-display text-lg font-semibold">{categories ? 'Senaste inom era kategorier' : 'Senaste uppdragen'}</h2><Link to={categories ? '/dashboard/supplier/uppdrag?vy=matchade' : '/dashboard/supplier/uppdrag'} className="shrink-0 text-sm font-medium text-primary hover:underline">Visa alla<span className="sr-only">{categories ? ' uppdrag inom era kategorier' : ' uppdrag'}</span></Link></div>
-      {loading ? <p role="status" className="rounded-xl border p-6 text-sm text-muted-foreground">Hämtar uppdrag…</p> : error ? <div role="alert" className="rounded-xl border p-5"><p className="text-sm">Översikten kunde inte uppdateras.</p><Button variant="outline" size="sm" className="mt-3" onClick={() => setReload(n => n + 1)}>Försök igen</Button></div> : projects.length ? <div className="space-y-3">{projects.map(p => <Link key={p.id} to={'/dashboard/supplier/uppdrag/' + p.id} className="block rounded-xl border bg-card p-4 transition-colors hover:border-primary/50">
-        <span className={'inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ' + (CATEGORY_STYLES[p.category] || '')}>{categoryLabel(p.category)}</span>
-        <h3 className="mt-2 font-semibold break-words">{p.title}</h3><p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.description}</p><div className="mt-3 flex flex-wrap justify-between gap-2 text-xs text-muted-foreground"><span>{BUDGET_LABELS[p.budget_range] || 'Budget diskuteras'} · {p.city || 'Sverige'} · {timeAgo(p.created_at)}</span><span className="font-medium text-primary">{unlockedIds.has(p.id) ? 'Upplåst · skicka offert →' : 'Visa uppdrag →'}</span></div>
-      </Link>)}</div> : <div className="rounded-xl border bg-card p-5"><h3 className="font-semibold">Inga nya uppdrag{categories ? ' inom era kategorier' : ''} just nu</h3><p className="mt-1 hidden text-sm text-muted-foreground sm:block">{categories ? 'Du kan se alla uppdrag eller ändra vilka kategorier byrån arbetar med.' : 'Ange byråns kategorier så blir kommande matchningar mer relevanta.'}</p><div className="mt-3 flex flex-wrap gap-3"><Link to="/dashboard/supplier/uppdrag" className="text-sm font-medium text-primary hover:underline">Se alla uppdrag</Link><Link to="/dashboard/supplier/profil" className="text-sm font-medium text-primary hover:underline">Ändra byråprofil</Link></div></div>}
-    </section>
-    <DueFollowUpsCard />
-    <ActivationChecklist />
-    <SupplierNotificationsList />
-    <details className="rounded-xl border p-4"><summary className="cursor-pointer text-sm font-medium">Konto och aviseringar{supplierProfile ? ' · ' + (hasActiveSubscription ? 'Månadskort' : (supplierProfile.lead_credits || 0) + ' upplåsningskrediter') : ''}</summary><div className="mt-4 space-y-4"><PushNotificationCard /><Link to="/dashboard/supplier/fakturering" className="inline-block text-sm text-primary hover:underline">Hantera betalplan och krediter</Link></div></details>
-  </div>
+        <Link to="/dashboard/supplier/offerter" className="workspace-card">
+          <p className="workspace-stat-label">Inväntar beslut</p>
+          <p className="workspace-stat-value">{loading || error ? '—' : pending}</p>
+          <p className="workspace-stat-sub">Följ dina förslag hos beställaren</p>
+        </Link>
+        <Link to={action.href} aria-label={nextReservation ? "Öppna nästa reserverade offertplats" : undefined} className="workspace-card workspace-card--lime">
+          <p className="workspace-stat-label">{nextReservation ? 'Nästa offertdeadline' : 'Nästa steg'}</p>
+          {nextReservation ? <>
+            <p className="workspace-stat-value"><time dateTime={nextReservation.until}>{new Date(nextReservation.until).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short', timeZone: 'Europe/Stockholm' })}</time></p>
+            <p className="workspace-stat-sub break-words">{nextReservation.title}</p>
+          </> : <>
+            <p className="text-2xl leading-tight tracking-tight">{action.label}</p>
+            <ArrowRight aria-hidden="true" className="mt-4 h-5 w-5" />
+          </>}
+        </Link>
+      </section>
+
+      <div className="workspace-grid-2">
+        <div className="min-w-0 space-y-6">
+          {!loading && !error && reservations.length > 0 && (
+            <section aria-labelledby="reserved-heading" className="workspace-card workspace-card--white">
+              <h2 id="reserved-heading" className="workspace-subheading">Era reserverade offertplatser</h2>
+              <ul>{reservations.map(item => (
+                <li key={item.id} className="workspace-next-step">
+                  <Link to={'/dashboard/supplier/uppdrag/' + item.id} className="group flex w-full flex-wrap items-center justify-between gap-3">
+                    <span className="min-w-0 flex-1 basis-56">
+                      <span className="block break-words font-semibold">{item.title}</span>
+                      {item.hasDraft && <span className="mt-1 block text-sm">Fortsätt med ditt offertutkast</span>}
+                      <span className="workspace-project-meta mt-1 block">Lämna offert senast <time dateTime={item.until}>{formatOfferDeadline(item.until)}</time></span>
+                    </span>
+                    <span className="inline-flex shrink-0 items-center gap-2 text-sm font-medium">Öppna<ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+                  </Link>
+                </li>
+              ))}</ul>
+            </section>
+          )}
+          <DueFollowUpsCard />
+          <section aria-labelledby="matched-heading" className="workspace-card workspace-card--white">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
+              <h2 id="matched-heading" className="workspace-subheading !mb-0">{categories ? 'Senaste inom era kategorier' : 'Senaste uppdragen'}</h2>
+              <Link to={categories ? '/dashboard/supplier/uppdrag?vy=matchade' : '/dashboard/supplier/uppdrag'} className="text-sm font-medium underline underline-offset-4">Visa alla<span className="sr-only">{categories ? ' uppdrag inom era kategorier' : ' uppdrag'}</span></Link>
+            </div>
+            {!loading && !error && availabilityUnknown && <p role="status" className="mb-4 text-sm text-muted-foreground">Offertplatserna kunde inte kontrolleras. Öppna uppdraget för att se aktuell tillgänglighet.</p>}
+            {loading ? <p role="status" className="py-6 text-sm text-muted-foreground">Hämtar uppdrag…</p> : error ? (
+              <div role="alert" className="py-4">
+                <p className="text-sm">Översikten kunde inte uppdateras.</p>
+                <Button variant="outline" size="sm" className="workspace-pill mt-3" onClick={() => setReload(n => n + 1)}>Försök igen</Button>
+              </div>
+            ) : projects.length ? (
+              <ul>{projects.map(p => <li key={p.id} className="workspace-next-step">
+                <Link to={'/dashboard/supplier/uppdrag/' + p.id} className="group block w-full min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="workspace-project-meta">{categoryLabel(p.category)}</span>
+                    <span className="workspace-project-meta">{timeAgo(p.created_at)}</span>
+                  </div>
+                  <h3 className="workspace-project-title mt-2 break-words">{p.title}</h3>
+                  <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.description}</p>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <span className="text-muted-foreground">{BUDGET_LABELS[p.budget_range] || 'Budget diskuteras'} · {p.city || 'Sverige'}</span>
+                    <span className="font-medium">{unlockedIds.has(p.id) ? 'Upplåst · skicka offert →' : 'Visa uppdrag →'}</span>
+                  </div>
+                </Link>
+              </li>)}</ul>
+            ) : (
+              <div className="py-3">
+                <h3 className="font-semibold">Inga nya uppdrag{categories ? ' inom era kategorier' : ''} just nu</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{categories ? 'Du kan se alla uppdrag eller ändra vilka kategorier byrån arbetar med.' : 'Ange byråns kategorier så blir kommande matchningar mer relevanta.'}</p>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <Button className="workspace-pill" asChild variant="outline" size="sm"><Link to="/dashboard/supplier/uppdrag">Se alla uppdrag</Link></Button>
+                  <Link to="/dashboard/supplier/profil" className="self-center text-sm underline underline-offset-4">Ändra byråprofil</Link>
+                </div>
+              </div>
+            )}
+          </section>
+        </div>
+        <div className="min-w-0 space-y-6">
+          <section className="workspace-card" aria-labelledby="supplier-shortcuts">
+            <h2 id="supplier-shortcuts" className="workspace-subheading">Snabbåtkomst</h2>
+            <nav aria-label="Byråns genvägar" className="flex flex-col gap-3">
+              <Button asChild variant="outline" className="workspace-pill w-full justify-between"><Link to="/dashboard/supplier/uppdrag"><span className="inline-flex items-center gap-2"><Search aria-hidden="true" className="h-4 w-4" />Hitta uppdrag</span><ArrowRight aria-hidden="true" className="h-4 w-4" /></Link></Button>
+              <Button asChild variant="outline" className="workspace-pill w-full justify-between"><Link to="/dashboard/supplier/offerter"><span className="inline-flex items-center gap-2"><FileText aria-hidden="true" className="h-4 w-4" />Mina offerter</span><ArrowRight aria-hidden="true" className="h-4 w-4" /></Link></Button>
+              <Button asChild variant="outline" className="workspace-pill w-full justify-between"><Link to="/dashboard/supplier/chatt"><span className="inline-flex items-center gap-2"><MessageCircle aria-hidden="true" className="h-4 w-4" />Meddelanden</span><ArrowRight aria-hidden="true" className="h-4 w-4" /></Link></Button>
+            </nav>
+          </section>
+          <ActivationChecklist />
+          <SupplierNotificationsList />
+          <details className="workspace-card">
+            <summary className="cursor-pointer text-sm font-medium">Konto och aviseringar{supplierProfile ? ' · ' + (hasActiveSubscription ? 'Månadskort' : (supplierProfile.lead_credits || 0) + ' upplåsningskrediter') : ''}</summary>
+            <div className="mt-4 space-y-4"><PushNotificationCard /><Link to="/dashboard/supplier/fakturering" className="inline-block text-sm underline underline-offset-4">Hantera betalplan och krediter</Link></div>
+          </details>
+        </div>
+      </div>
+    </div>
+  )
 }
 export default SupplierDashboard
