@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ArticlePage from './ArticlePage'
@@ -49,16 +49,23 @@ describe('article route metadata', () => {
     readArticle.mockImplementation(slug => slug === 'forsta-artikeln' ? Promise.resolve(article(slug, 'Första artikeln')) : pending)
     renderRoute('/artiklar/forsta-artikeln')
     await screen.findByRole('heading', { level: 1, name: 'Första artikeln' })
-    expect(document.title).toBe('Första artikeln | Updro')
+    await waitFor(() => {
+      expect(document.title).toBe('Första artikeln | Updro')
+      expect(document.querySelector('link[rel=canonical]')).toHaveAttribute('href', 'https://updro.se/artiklar/forsta-artikeln')
+    })
     fireEvent.click(screen.getByRole('link', { name: 'Nästa artikel' }))
-    expect(screen.queryByRole('heading', { level: 1, name: 'Första artikeln' })).not.toBeInTheDocument()
-    expect(document.querySelector('link[rel=canonical]')).toBeNull()
+    await waitFor(() => {
+      expect(screen.queryByRole('heading', { level: 1, name: 'Första artikeln' })).not.toBeInTheDocument()
+      expect(document.querySelector('link[rel=canonical]')).toBeNull()
+    })
     await act(async () => resolveNext(article('andra-artikeln', 'Andra artikeln')))
     await screen.findByRole('heading', { level: 1, name: 'Andra artikeln' })
-    expect(document.querySelector('link[rel=canonical]')).toHaveAttribute('href', 'https://updro.se/artiklar/andra-artikeln')
-    const schema = JSON.parse(document.getElementById('articlepage-schema-0')!.textContent!)
-    expect(schema.dateModified).toBe('2026-11-18')
-    expect(schema.image).toMatch(/^https:\/\//)
+    await waitFor(() => {
+      expect(document.title).toBe('Andra artikeln | Updro')
+      expect(document.querySelector('link[rel=canonical]')).toHaveAttribute('href', 'https://updro.se/artiklar/andra-artikeln')
+      const schema = JSON.parse(document.getElementById('articlepage-schema-0')?.textContent || 'null')
+      expect(schema).toMatchObject({ headline: 'Andra artikeln', dateModified: '2026-11-18', image: expect.stringMatching(/^https:\/\//) })
+    })
   })
 
   it('marks a confirmed missing article noindex and gives it its own error metadata', async () => {
@@ -66,9 +73,11 @@ describe('article route metadata', () => {
     readArticle.mockResolvedValue({ data: null, error: null })
     renderRoute('/artiklar/en-artikel-som-inte-finns')
     await screen.findByRole('heading', { name: '404 – sidan hittades inte' })
-    expect(document.querySelector('meta[name=robots]')).toHaveAttribute('content', 'noindex, nofollow')
-    expect(document.querySelector('link[rel=canonical]')).toHaveAttribute('href', 'https://updro.se/artiklar/en-artikel-som-inte-finns')
-    expect(document.querySelector('meta[name=prerender-status-code]')).toHaveAttribute('content', '404')
-    expect(document.title).toBe('Sidan hittades inte (404) | Updro')
+    await waitFor(() => {
+      expect(document.querySelector('meta[name=robots]')).toHaveAttribute('content', 'noindex, nofollow')
+      expect(document.querySelector('link[rel=canonical]')).toHaveAttribute('href', 'https://updro.se/artiklar/en-artikel-som-inte-finns')
+      expect(document.querySelector('meta[name=prerender-status-code]')).toHaveAttribute('content', '404')
+      expect(document.title).toBe('Sidan hittades inte (404) | Updro')
+    })
   })
 })
