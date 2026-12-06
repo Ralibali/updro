@@ -188,7 +188,7 @@ describe('chat', () => {
     const input = await screen.findByRole('textbox', { name: 'Ditt meddelande' })
     expect((input as HTMLTextAreaElement).value).toMatch(text)
     expect(mocks.send).not.toHaveBeenCalled()
-    expect(screen.getByTestId('offer-navigation')).toHaveTextContent('{"search":"","state":null}')
+    await waitFor(() => expect(screen.getByTestId('offer-navigation')).toHaveTextContent('{"search":"","state":null}'))
     const edited = 'Kan vi gå igenom offerten på tisdag?'
     fireEvent.change(input, { target: { value: edited } })
     mocks.send.mockResolvedValue({ id: 'reply', project_id: 'p1', sender_id: 'buyer', receiver_id: 'agency-a', content: edited, created_at: '2026-10-31T10:02:00Z' })
