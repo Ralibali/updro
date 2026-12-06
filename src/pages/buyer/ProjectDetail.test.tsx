@@ -1,26 +1,28 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import ProjectDetail from './ProjectDetail'
 
-type OfferBinding = { receive: (payload: { new: { project_id: string } }) => void; active: boolean; subscribed?: (status: string) => void }
-const mocks = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn(), readReview: vi.fn(), bindings: [] as OfferBinding[], removed: vi.fn() }))
+type OfferBinding = { event: string; receive: (payload: { new: { project_id: string } }) => void; active: boolean; subscribed?: (status: string) => void }
+const mocks = vi.hoisted(() => ({ from: vi.fn(), rpc: vi.fn(), readReview: vi.fn(), history: vi.fn(), decide: vi.fn(), bindings: [] as OfferBinding[], removed: vi.fn() }))
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {
   from: mocks.from, rpc: mocks.rpc,
   channel: () => {
     const channel = {
-      binding: null as OfferBinding | null,
-      on: (_event: string, _filter: unknown, receive: OfferBinding['receive']) => {
-        channel.binding = { receive, active: true }
-        mocks.bindings.push(channel.binding)
+      bindings: [] as OfferBinding[],
+      on: (_event: string, filter: { event: string }, receive: OfferBinding['receive']) => {
+        const binding = { receive, event: filter.event, active: true }
+        channel.bindings.push(binding)
+        mocks.bindings.push(binding)
         return channel
       },
-      subscribe: (subscribed: (status: string) => void) => { if (channel.binding) channel.binding.subscribed = subscribed; return channel },
+      subscribe: (subscribed: (status: string) => void) => { channel.bindings.forEach(binding => { binding.subscribed = subscribed }); return channel },
     }
     return channel
   },
-  removeChannel: (channel: { binding: OfferBinding | null }) => { if (channel.binding) channel.binding.active = false; mocks.removed(channel) },
+  removeChannel: (channel: { bindings: OfferBinding[] }) => { channel.bindings.forEach(binding => { binding.active = false }); mocks.removed(channel) },
 } }))
+vi.mock('@/lib/offerRevisions', () => ({ loadOfferRevisions: mocks.history, decideOfferVersion: mocks.decide }))
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: 'buyer' } }) }))
 vi.mock('@/components/agreements/AgreementPanel', () => ({ default: () => <p>Avtalsinnehåll</p> }))
 vi.mock('@/components/buyer/ProjectOutcomeCard', () => ({ default: () => null }))
@@ -48,6 +50,8 @@ function openProject(status: string, offers = [offer], hash = '') {
 beforeEach(() => {
   vi.clearAllMocks()
   mocks.bindings = []
+  mocks.history.mockResolvedValue([])
+  mocks.decide.mockResolvedValue(undefined)
   mocks.readReview.mockResolvedValue({ data: null, error: null })
 })
 afterEach(() => { cleanup(); vi.useRealTimers() })
@@ -141,4 +145,74 @@ it('fetches an offer missed while realtime was disconnected', async () => {
   act(() => { mocks.bindings[0].subscribed?.('SUBSCRIBED') })
   await act(async () => { await vi.advanceTimersByTimeAsync(250) })
   expect(screen.getByText('Byggförslag')).toBeInTheDocument()
+})
+
+it('requires a fresh confirmation after the open offer changes and preserves the reviewed terms meanwhile', async () => {
+  openProject('active')
+  fireEvent.click(await screen.findByRole('button', { name: 'Acceptera' }))
+  const dialog = within(screen.getByRole('dialog'))
+  expect(dialog.getByText(/Version 1 från Kodbyrån/)).toBeInTheDocument()
+  expect(dialog.getByText('10 000 kr')).toBeInTheDocument()
+  const revised = { ...offer, revision: 2, price: 9200.55 }
+  mocks.history.mockResolvedValue([{ ...offer, revision: 1 }, revised])
+  mocks.rpc.mockResolvedValue({ data: [revised], error: null })
+  act(() => { mocks.bindings.find(binding => binding.event === 'UPDATE')!.receive({ new: { project_id: 'test' } }) })
+  expect(await dialog.findByRole('alert')).toHaveTextContent('Offerten har ändrats')
+  expect(dialog.getByText('10 000 kr')).toBeInTheDocument()
+  expect(dialog.queryByRole('button', { name: 'Acceptera offerten' })).not.toBeInTheDocument()
+  fireEvent.click(dialog.getByRole('button', { name: 'Granska aktuell offert' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Acceptera' }))
+  const updated = within(screen.getByRole('dialog'))
+  expect(updated.getByText(/Version 2 från Kodbyrån/)).toBeInTheDocument()
+  expect(updated.getByText('9 200,55 kr')).toBeInTheDocument()
+  fireEvent.click(updated.getByRole('button', { name: 'Acceptera offerten' }))
+  await waitFor(() => expect(mocks.decide).toHaveBeenCalledWith('offer', 'accepted', 2))
+})
+
+it('refreshes a version conflict missed by realtime and never automatically accepts a replacement', async () => {
+  const competing = { ...offer, id: 'competing', profiles: { company_name: 'Andra byrån' } }
+  openProject('active', [offer, competing])
+  fireEvent.click(await screen.findByRole('button', { name: 'Välj Kodbyrån' }))
+  mocks.decide.mockRejectedValueOnce({ code: '40001', message: 'Offerten har ändrats.' })
+  const next = { ...offer, revision: 2, title: 'Uppdaterat förslag' }
+  mocks.history.mockResolvedValue([{ ...offer, revision: 1 }, next])
+  mocks.rpc.mockResolvedValue({ data: [next, competing], error: null })
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Acceptera offerten' }))
+  expect(await screen.findByRole('heading', { name: 'Uppdaterat förslag' })).toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(mocks.decide.mock.calls).toEqual([['offer', 'accepted', 1]])
+  fireEvent.click(screen.getByRole('button', { name: 'Välj Kodbyrån' }))
+  expect(within(screen.getByRole('dialog')).getByText(/Version 2 från Kodbyrån/)).toBeInTheDocument()
+  expect(mocks.decide).toHaveBeenCalledTimes(1)
+})
+
+it('declines only the version shown on the offer card', async () => {
+  const revised = { ...offer, revision: 3 }
+  openProject('active', [revised])
+  fireEvent.click(await screen.findByRole('button', { name: 'Avböj' }))
+  await waitFor(() => expect(mocks.decide).toHaveBeenCalledWith('offer', 'declined', 3))
+})
+
+it('shows exactly what changed and lets the buyer read older versions', async () => {
+  const first = { ...offer, revision: 1, description: 'Bygg en butik', delivery_weeks: 4 }
+  const second = { ...first, revision: 2, title: 'Ny butik och kassa', description: 'Bygg butik och integration', price: 10000.25, payment_plan: 'milestone', delivery_weeks: 5 }
+  const third = { ...second, revision: 3, price: 10000.55 }
+  openProject('active', [third])
+  mocks.history.mockResolvedValue([third, second, first])
+  const changes = within(await screen.findByRole('region', { name: 'Ändringar i version 3' }))
+  expect(changes.getByText('10 000,25 kr', { selector: 'span' })).toBeInTheDocument()
+  expect(changes.getByText('10 000,55 kr', { selector: 'span' })).toBeInTheDocument()
+  fireEvent.change(changes.getByRole('combobox', { name: 'Jämför med' }), { target: { value: '1' } })
+  for (const value of ['10 000 kr', 'Fast pris', 'Betalning per milstolpe', '4 veckor', '5 veckor', 'Byggförslag', 'Ny butik och kassa', 'Bygg en butik', 'Bygg butik och integration']) {
+    expect(changes.getByText(value, { selector: 'span' })).toBeInTheDocument()
+  }
+  fireEvent.click(changes.getByText('Visa hela version 1'))
+  expect(changes.getByText('Bygg en butik', { selector: 'dd' })).toBeVisible()
+})
+
+it('opens the revised offer itself from its notification', async () => {
+  const updated = { ...offer, id: 'revised', revision: 2, title: 'Ändrad offert' }
+  openProject('active', [offer, updated], '#offer-revised')
+  await screen.findByRole('heading', { name: 'Ändrad offert' })
+  expect(document.getElementById('offer-revised')).toHaveFocus()
 })

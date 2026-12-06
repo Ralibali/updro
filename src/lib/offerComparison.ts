@@ -3,7 +3,10 @@
  * still open are compared, and an hourly rate is never ranked against a total price.
  */
 
-import { formatPrice } from './dateUtils'
+import { activeMarket, formatPriceForMarket } from './market'
+
+export const formatOfferRevisionPrice = (amount: number) =>
+  formatPriceForMarket(amount, activeMarket(), 2).replace(/\s/g, ' ')
 
 export type ComparableOffer = {
   id: string
@@ -20,7 +23,7 @@ export type OfferHighlight = 'lowest_price' | 'fastest' | 'top_rated'
 
 export const formatOfferPrice = (offer: Pick<ComparableOffer, 'price' | 'payment_plan'>) =>
   Number.isFinite(offer.price) && offer.price > 0
-    ? `${formatPrice(offer.price)}${offer.payment_plan === 'hourly' ? '/tim' : ''}`
+    ? `${formatOfferRevisionPrice(offer.price)}${offer.payment_plan === 'hourly' ? '/tim' : ''}`
     : 'Pris saknas'
 
 /** Inclusive SEK bounds for the stored budget ranges; `unknown` has none. */

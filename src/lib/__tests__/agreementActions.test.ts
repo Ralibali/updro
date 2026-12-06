@@ -7,7 +7,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc } }))
 const id = 'd70a0000-0000-4000-8000-000000000010'
 const content = { ...buildDefaultAgreementContent({ title: 'Test' }, {
   title: 'Testoffert', description: 'Testbeskrivning komplett', price: 1000, payment_plan: 'fixed', delivery_weeks: 4,
-}, 'Kund AB', 'Byrå AB', new Date('2026-09-07T12:00:00Z')), standard_clauses: STANDARD_CLAUSES }
+}, 'Kund AB', 'Byrå AB', new Date('2026-09-07T12:00:00Z')), standard_clauses: STANDARD_CLAUSES, offer_revision: 2 }
 beforeEach(() => rpc.mockReset())
 
 describe('agreement API boundary', () => {

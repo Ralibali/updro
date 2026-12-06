@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { BadgeCheck, Check, Clock3, MessageCircle, Minus, Paperclip, Star, Wallet, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PAYMENT_PLAN_LABELS } from '@/lib/agreements'
-import { formatPrice, timeAgo } from '@/lib/dateUtils'
+import { timeAgo } from '@/lib/dateUtils'
 import { chatLink } from '@/lib/chat'
 import type { OfferClarificationTopic } from '@/lib/offerClarification'
 import OfferQuestionLink from './OfferQuestionLink'
@@ -13,6 +13,7 @@ import {
   MIN_OFFERS_TO_COMPARE,
   budgetFit,
   formatOfferPrice,
+  formatOfferRevisionPrice,
   comparableOffers,
   offerHighlights,
   type ComparableOffer,
@@ -21,6 +22,7 @@ import {
 
 export type BuyerOffer = ComparableOffer & {
   supplier_id: string
+  revision?: number | null
   title: string
   description?: string | null
   attachment_url: string | null
@@ -96,6 +98,7 @@ export default function OfferComparison({ projectId, budgetRange, offers, disabl
         {columns.map(offer => (
           <li key={offer.id} className="min-w-0 py-3 [overflow-wrap:anywhere]">
             <h3 className="font-semibold">{agencyName(offer)}</h3>
+            {offer.revision > 1 && <p className="text-xs text-muted-foreground">Reviderad · Version {offer.revision}</p>}
             <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
               <div><dt className="text-xs text-muted-foreground">Pris</dt><dd>
                 <span className="block font-medium">{formatOfferPrice(offer)}</span>
@@ -143,7 +146,7 @@ export default function OfferComparison({ projectId, budgetRange, offers, disabl
                     {offer.supplier_profiles?.is_verified && <BadgeCheck className="h-4 w-4 shrink-0 text-primary" aria-label="Verifierad byrå" />}
                   </span>
                   <span className="block text-xs font-normal text-muted-foreground">
-                    {[offer.profiles?.city, offer.created_at && `inkom ${timeAgo(offer.created_at)}`].filter(Boolean).join(' · ')}
+                    {[offer.revision > 1 && `Version ${offer.revision}`, offer.profiles?.city, offer.created_at && `inkom ${timeAgo(offer.created_at)}`].filter(Boolean).join(' · ')}
                   </span>
                   {(highlights.get(offer.id) || []).length > 0 && (
                     <span className="mt-2 flex flex-wrap gap-1">
@@ -177,7 +180,7 @@ export default function OfferComparison({ projectId, budgetRange, offers, disabl
             {hasHourly && validHours && row('Vid ' + hours.toLocaleString('sv-SE') + ' timmar', offer => {
               if (!Number.isFinite(offer.price) || offer.price <= 0) return <No>Pris saknas</No>
               const hourly = offer.payment_plan === 'hourly'
-              return <><strong>{formatPrice(hourly ? hours * offer.price : offer.price)}</strong>
+              return <><strong>{formatOfferRevisionPrice(hourly ? hours * offer.price : offer.price)}</strong>
                 <span className="block text-xs text-muted-foreground">{hourly ? 'Din uppskattade kostnad' : 'Offererat totalpris'}</span></>
             })}
             {row('Vad ingår?', offer => <>

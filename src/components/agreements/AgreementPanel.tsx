@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { formatPrice } from '@/lib/dateUtils'
+import { formatOfferRevisionPrice } from '@/lib/offerComparison'
 import { AGREEMENT_STATUS_LABELS, PAYMENT_PLAN_LABELS, STANDARD_CLAUSES, agreementStatus } from '@/lib/agreements'
 import { deliveryPlanText, emptyDeliveryPlan, parseDeliveryPlan } from '@/lib/deliveryPlan'
 import { DeliveryPlanFields, DeliveryPlanSummary } from './DeliveryPlanFields'
@@ -82,9 +82,10 @@ const AgreementPanel = ({ projectId, offerId, role, refreshKey }: AgreementPanel
     if (!content || !agreement) return
     const text = [
       `Samarbetsavtal – ${content.project_title}`, `Avtals-ID: ${agreement.id} · Version: ${agreement.revision}`,
+      ...(content.offer_revision ? [`Accepterad offertversion ${content.offer_revision}`] : []),
       `Status: ${AGREEMENT_STATUS_LABELS[agreementStatus(content)]}`,
       `Parter: ${content.buyer_name} och ${content.supplier_name}`,
-      `Pris: ${formatPrice(content.price_sek)}${content.payment_plan === 'hourly' ? '/timme' : ''} exkl. moms`,
+      `Pris: ${formatOfferRevisionPrice(content.price_sek)}${content.payment_plan === 'hourly' ? '/timme' : ''} exkl. moms`,
       `Betalningsmodell: ${PAYMENT_PLAN_LABELS[content.payment_plan || 'fixed']}`,
       `Tidsplan: ${content.delivery_weeks ? `${content.delivery_weeks} veckor` : 'Enligt dialog'}`,
       '\nOmfattning', content.scope, '\nSärskilda villkor', content.special_terms || 'Inga tillägg.',
@@ -120,7 +121,7 @@ const AgreementPanel = ({ projectId, offerId, role, refreshKey }: AgreementPanel
       {content && agreement && <div className="mt-4 space-y-4">
         <dl className="grid gap-3 text-sm sm:grid-cols-3">
           <div className="rounded-lg bg-muted/40 p-3"><dt className="text-xs text-muted-foreground">{content.payment_plan === 'hourly' ? 'Timpris' : 'Pris'}</dt>
-            <dd className="mt-1 font-semibold">{formatPrice(content.price_sek)}{content.payment_plan === 'hourly' ? '/timme' : ''}</dd>
+            <dd className="mt-1 font-semibold">{formatOfferRevisionPrice(content.price_sek)}{content.payment_plan === 'hourly' ? '/timme' : ''}</dd>
             <dd className="text-xs text-muted-foreground">Exkl. moms · {PAYMENT_PLAN_LABELS[content.payment_plan || 'fixed']}</dd></div>
           <div className="rounded-lg bg-muted/40 p-3"><dt className="text-xs text-muted-foreground">Tidsplan</dt><dd className="mt-1 font-semibold">{content.delivery_weeks ? `${content.delivery_weeks} veckor` : 'Enligt dialog'}</dd></div>
           <div className="rounded-lg bg-muted/40 p-3"><dt className="text-xs text-muted-foreground">Parter</dt><dd className="mt-1 font-semibold break-words">{content.buyer_name}</dd><dd className="break-words">{content.supplier_name}</dd></div>
@@ -137,7 +138,8 @@ const AgreementPanel = ({ projectId, offerId, role, refreshKey }: AgreementPanel
           <DeliveryPlanSummary plan={content.delivery_plan ?? emptyDeliveryPlan()} />
           <div><h4 className="text-sm font-semibold">Standardvillkor</h4><ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-muted-foreground">{(content.standard_clauses ?? STANDARD_CLAUSES).map(clause => <li key={clause}>{clause}</li>)}</ul></div>
           <div className="space-y-2 rounded-lg border bg-muted/20 p-3 text-xs text-muted-foreground">
-            <p>Version {agreement.revision} · Skapat {formatDateTime(content.created_at)}</p>
+            <p>Avtalsversion {agreement.revision} · Skapat {formatDateTime(content.created_at)}</p>
+            {content.offer_revision && <p>Accepterad offertversion {content.offer_revision}</p>}
             <p>{content.buyer_confirmed_at ? `✓ ${content.buyer_name} bekräftade ${formatDateTime(content.buyer_confirmed_at)}` : 'Beställaren har inte bekräftat ännu.'}</p>
             <p>{content.supplier_confirmed_at ? `✓ ${content.supplier_name} bekräftade ${formatDateTime(content.supplier_confirmed_at)}` : 'Byrån har inte bekräftat ännu.'}</p>
             <p>Bekräftelsen görs med ditt inloggade Updro-konto. Ingen BankID-signering ingår.</p>

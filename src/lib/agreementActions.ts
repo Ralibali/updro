@@ -5,6 +5,7 @@ import { parseAgreementContent, type AgreementContent } from '@/lib/agreements'
 
 const contentSchema = z.object({
   version: z.union([z.literal(1), z.literal(2)]), scope: z.string().min(3), special_terms: z.string(),
+  offer_revision: z.number().int().positive().optional(),
   price_sek: z.number().positive().finite(), payment_plan: z.enum(['fixed', 'hourly', 'milestone']),
   delivery_weeks: z.number().int().positive().nullable(), buyer_name: z.string().min(1), supplier_name: z.string().min(1),
   project_title: z.string(), offer_title: z.string(), created_at: z.string().datetime({ offset: true }),

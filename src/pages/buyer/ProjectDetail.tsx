@@ -9,7 +9,7 @@ import { timeAgo } from '@/lib/dateUtils'
 import { formatOfferPrice } from '@/lib/offerComparison'
 import { chatLink } from '@/lib/chat'
 import { toast } from 'sonner'
-import { decideProjectOffer } from '@/lib/marketplaceActions'
+import { decideOfferVersion } from '@/lib/offerRevisions'
 import { PAYMENT_PLAN_LABELS } from '@/lib/agreements'
 import OfferAttachment from '@/components/shared/OfferAttachment'
 import { trackAgencySelected } from '@/lib/analytics'
@@ -21,7 +21,8 @@ import VerificationChecklist from '@/components/shared/VerificationChecklist'
 import ProjectOutcomeCard from '@/components/buyer/ProjectOutcomeCard'
 import AgreementPanel from '@/components/agreements/AgreementPanel'
 import ReviewCard from '@/components/buyer/ReviewCard'
-import OfferComparison from '@/components/buyer/OfferComparison'
+import OfferComparison, { type BuyerOffer } from '@/components/buyer/OfferComparison'
+import OfferRevisionHistory, { OfferTerms } from '@/components/buyer/OfferRevisionHistory'
 import OfferQuestionLink from '@/components/buyer/OfferQuestionLink'
 import ProjectRemoveDialog from '@/components/buyer/ProjectRemoveDialog'
 
@@ -33,7 +34,8 @@ const ProjectDetail = () => {
   const navigate = useNavigate()
   const [project, setProject] = useState<any>(null)
   const [offers, setOffers] = useState<any[]>([])
-  const [confirmOffer, setConfirmOffer] = useState<any>(null)
+  const [confirmOffer, setConfirmOffer] = useState<BuyerOffer | null>(null)
+  const reviewAfterClose = useRef<string | null>(null)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const offersRef = useRef<HTMLDivElement>(null)
   const agreementRef = useRef<HTMLDivElement>(null)
@@ -69,7 +71,7 @@ const ProjectDetail = () => {
   }, [id])
 
   const cancelPendingLoad = useCallback(() => { requestId.current++ }, [])
-  useEffect(() => { setProject(null); setOffers([]); void load(); return cancelPendingLoad }, [load, cancelPendingLoad, key])
+  useEffect(() => { setProject(null); setOffers([]); setConfirmOffer(null); void load(); return cancelPendingLoad }, [load, cancelPendingLoad, key])
   useEffect(() => {
     if (!id) return
     let cancelled = false
@@ -79,11 +81,13 @@ const ProjectDetail = () => {
       if (timer) clearTimeout(timer)
       timer = setTimeout(() => { timer = undefined; void load() }, 250)
     }
+    const refreshOffer = (payload: { new: Record<string, unknown> }) => {
+      if (payload.new.project_id === id) queueRefresh()
+    }
+    const filter = { schema: 'public', table: 'offers', filter: `project_id=eq.${id}` }
     const channel = supabase.channel(`buyer-project-offers-${id}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'offers', filter: `project_id=eq.${id}` }, payload => {
-        if (cancelled || payload.new.project_id !== id) return
-        queueRefresh()
-      })
+      .on('postgres_changes', { ...filter, event: 'INSERT' }, refreshOffer)
+      .on('postgres_changes', { ...filter, event: 'UPDATE' }, refreshOffer)
       .subscribe(status => { if (status === 'SUBSCRIBED') queueRefresh() })
     return () => {
       cancelled = true
@@ -93,19 +97,24 @@ const ProjectDetail = () => {
     }
   }, [id, load, cancelPendingLoad])
   const loadedId = project?.id
+  const linkedOffer = offers.find(offer => hash === `#offer-${offer.id}`)?.id
   useEffect(() => {
-    if (hash === '#offerter' && loadedId === id && offersRef.current) {
-      offersRef.current.focus({ preventScroll: true })
-      offersRef.current.scrollIntoView?.({ block: 'start' })
-    }
-  }, [hash, loadedId, id])
+    if (loadedId !== id) return
+    const target = linkedOffer ? document.getElementById(`offer-${linkedOffer}`) : hash === '#offerter' ? offersRef.current : null
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView?.({ block: 'start' })
+  }, [hash, loadedId, id, linkedOffer])
 
-  const handleDecision = async (offerId: string, decision: 'accepted' | 'declined') => {
-    if (decidingRef.current) return
+  const isCurrentPendingOffer = (snapshot: BuyerOffer) => offers.some(offer =>
+    offer.id === snapshot.id && offer.status === 'pending' && (offer.revision ?? 1) === (snapshot.revision ?? 1))
+
+  const handleDecision = async (snapshot: BuyerOffer, decision: 'accepted' | 'declined') => {
+    if (decidingRef.current || loading || loadError || !isCurrentPendingOffer(snapshot)) return
+    const offerId = snapshot.id
     decidingRef.current = true
     setDeciding(true)
     try {
-      await decideProjectOffer(offerId, decision)
+      await decideOfferVersion(offerId, decision, snapshot.revision ?? 1)
       setOffers(previous => previous.map(offer => offer.id === offerId ? { ...offer, status: decision }
         : decision === 'accepted' && offer.status === 'pending' ? { ...offer, status: 'declined' } : offer))
       if (decision === 'accepted') {
@@ -116,7 +125,10 @@ const ProjectDetail = () => {
       toast.success(decision === 'accepted' ? 'Offert accepterad. Granska och skapa ert samarbetsavtal.' : 'Offerten är avböjd. Byrån har fått en notis.')
       await load()
     } catch (cause) {
-      toast.error((cause as { message?: string })?.message || 'Beslutet kunde inte sparas. Försök igen.')
+      reviewAfterClose.current = confirmOffer ? offerId : null
+      setConfirmOffer(null)
+      toast.error((cause as { message?: string })?.message || 'Beslutet kunde inte sparas. Granska offerten igen.')
+      await load()
     } finally {
       decidingRef.current = false
       setDeciding(false)
@@ -141,6 +153,8 @@ const ProjectDetail = () => {
   if (!project) return <div role="alert" className="workspace-card workspace-card--white"><p>{loadError || 'Uppdraget kunde inte hittas.'}</p><Button onClick={load} className="mt-3">Försök igen</Button></div>
 
   const displayedOffers = [...offers].sort((a, b) => (offerPriority[a.status] ?? 2) - (offerPriority[b.status] ?? 2))
+
+  const confirmIsCurrent = confirmOffer && isCurrentPendingOffer(confirmOffer)
 
   return (
     <>
@@ -239,7 +253,7 @@ const ProjectDetail = () => {
                         )}
                       </div>
                       <span className={'workspace-badge shrink-0 ' + (offer.status === 'accepted' ? 'workspace-badge--ok' : offer.status === 'pending' ? 'workspace-badge--lime' : '')}>
-                        {offer.status === 'pending' ? 'Ny' : offer.status === 'accepted' ? 'Accepterad' : offer.status === 'withdrawn' ? 'Återkallad' : 'Avböjd'}
+                        {offer.status === 'pending' ? (offer.revision > 1 ? 'Reviderad' : 'Ny') : offer.status === 'accepted' ? 'Accepterad' : offer.status === 'withdrawn' ? 'Återkallad' : 'Avböjd'}
                       </span>
                     </div>
 
@@ -262,11 +276,16 @@ const ProjectDetail = () => {
                       />
                     )}
 
-                    <h4 className="font-bold">{offer.title}</h4>
+                    <div>
+                      <p className="workspace-project-meta">Version {offer.revision ?? 1}</p>
+                      <h4 className="font-bold">{offer.title}</h4>
+                    </div>
                     <div>
                       <p className="text-sm whitespace-pre-wrap break-words">{offer.description}</p>
                       {questionProps && <OfferQuestionLink {...questionProps} topic="scope" />}
                     </div>
+
+                    {offer.revision > 1 && <OfferRevisionHistory key={offer.revision} offerId={offer.id} revision={offer.revision} />}
 
                     <OfferAttachment path={offer.attachment_url} />
 
@@ -309,7 +328,7 @@ const ProjectDetail = () => {
                           <Button size="sm" disabled={deciding || loading || !!loadError} onClick={() => setConfirmOffer(offer)} className="workspace-pill workspace-pill--dark">
                             <Check className="mr-1 h-3 w-3" /> Acceptera
                           </Button>
-                          <Button size="sm" variant="outline" className="workspace-pill" disabled={deciding || loading || !!loadError} onClick={() => handleDecision(offer.id, 'declined')}>
+                          <Button size="sm" variant="outline" className="workspace-pill" disabled={deciding || loading || !!loadError} onClick={() => handleDecision(offer, 'declined')}>
                             <X className="mr-1 h-3 w-3" /> Avböj
                           </Button>
                         </>
@@ -344,19 +363,34 @@ const ProjectDetail = () => {
 
       {/* Confirm accept dialog */}
       <Dialog open={!!confirmOffer} onOpenChange={() => { if (!deciding) setConfirmOffer(null) }}>
-        <DialogContent>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto" onCloseAutoFocus={event => {
+          if (reviewAfterClose.current) {
+            event.preventDefault()
+            showOffer(reviewAfterClose.current)
+            reviewAfterClose.current = null
+          }
+        }}>
           <DialogHeader>
             <DialogTitle>Acceptera offert?</DialogTitle>
             <DialogDescription>
-              Acceptera offert från {confirmOffer?.profiles?.company_name || confirmOffer?.profiles?.full_name}?
-              Övriga offerter markeras som avböjda.
+              Version {confirmOffer?.revision ?? 1} från {confirmOffer?.profiles?.company_name || confirmOffer?.profiles?.full_name || 'byrån'}. Priser exklusive moms.
+              Övriga offerter markeras som avböjda när du accepterar.
             </DialogDescription>
           </DialogHeader>
-          <div className="flex gap-3 mt-4">
+          {confirmOffer && <OfferTerms terms={confirmOffer} />}
+          {confirmOffer && !confirmIsCurrent && <p role="alert" className="rounded-lg bg-muted p-3 text-sm">Offerten har ändrats sedan du öppnade den. Granska de aktuella villkoren innan du bestämmer dig.</p>}
+          {loadError && <p role="alert">{loadError}</p>}
+          <div className="flex flex-wrap gap-3 mt-2">
             <Button variant="outline" disabled={deciding} onClick={() => setConfirmOffer(null)}>Avbryt</Button>
-            <Button disabled={deciding || !confirmOffer} onClick={() => handleDecision(confirmOffer.id, 'accepted')} className="workspace-pill workspace-pill--dark">
-              {deciding ? 'Sparar beslut…' : 'Acceptera offerten'}
-            </Button>
+            {confirmOffer && !confirmIsCurrent ? (
+              <Button onClick={() => { reviewAfterClose.current = confirmOffer.id; setConfirmOffer(null) }}>Granska aktuell offert</Button>
+            ) : loadError ? (
+              <Button onClick={load} disabled={loading}>Hämta offerten igen</Button>
+            ) : (
+              <Button disabled={deciding || loading || !confirmOffer} onClick={() => confirmOffer && handleDecision(confirmOffer, 'accepted')} className="workspace-pill workspace-pill--dark">
+                {deciding ? 'Sparar beslut…' : 'Acceptera offerten'}
+              </Button>
+            )}
           </div>
         </DialogContent>
       </Dialog>

@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { Link, MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import SupplierOffers from './SupplierOffers'
@@ -7,9 +7,12 @@ import { buildDefaultAgreementContent } from '@/lib/agreements'
 type Binding = { receive: (payload: { new: { supplier_id: string; id: string; status: string } }) => void }
 type TestChannel = { active: boolean; bindings: Binding[]; subscribed?: (status: string) => void }
 const mocks = vi.hoisted(() => ({
-  offers: vi.fn(), followUps: vi.fn(), agreement: vi.fn(), removed: vi.fn(), user: { id: 'agency' }, channels: [] as TestChannel[],
+  revise: vi.fn(), offers: vi.fn(), followUps: vi.fn(), agreement: vi.fn(), removed: vi.fn(), user: { id: 'agency' }, channels: [] as TestChannel[],
 }))
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: mocks.user }) }))
+vi.mock('@/lib/offerRevisions', async importActual => ({
+  ...await importActual<typeof import('@/lib/offerRevisions')>(), reviseOffer: mocks.revise,
+}))
 vi.mock('@/lib/agreementActions', () => ({ getProjectAgreement: mocks.agreement, updateProjectAgreement: vi.fn() }))
 vi.mock('@/components/portal/StartPortalButton', () => ({ default: () => <button>Starta kundportal</button> }))
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {
@@ -38,7 +41,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: {
 
 const offer = {
   id: 'offer-1', supplier_id: 'agency', project_id: 'project', title: 'Ett genomarbetat förslag', description: 'Design och utveckling.',
-  status: 'pending', price: 25000, payment_plan: 'fixed', created_at: '2026-12-05T12:00:00Z', attachment_url: null,
+  status: 'pending', revision: 1, delivery_weeks: 4, price: 25000, payment_plan: 'fixed', created_at: '2026-12-05T12:00:00Z', attachment_url: null,
   projects: { title: 'Ny webbplats', category: 'webbutveckling', city: 'Stockholm', buyer_id: 'buyer' },
 }
 const followUp = { offer_id: offer.id, supplier_id: 'agency', next_action: 'Boka möte', follow_up_at: null, private_note: null, created_at: '2026-12-05T12:00:00Z', updated_at: '2026-12-05T12:00:00Z' }
@@ -60,6 +63,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   mocks.user = { id: 'agency' }
   mocks.channels = []
+  mocks.revise.mockReset().mockResolvedValue(2)
   mocks.offers.mockReset().mockResolvedValue(response())
   mocks.followUps.mockReset().mockImplementation(async () => ({ data: [{ ...followUp }], error: null }))
   mocks.agreement.mockReset().mockResolvedValue({ context: agreementContext, agreement: null })
@@ -185,5 +189,105 @@ describe('supplier offer decisions', () => {
     act(() => { mocks.channels[0].subscribed?.('SUBSCRIBED') })
     await flushUpdates()
     expect(screen.getByText('Accepterad')).toBeInTheDocument()
+  })
+})
+
+
+describe('supplier offer revisions', () => {
+  it('reviews the changed terms, retains the attachment and reads the published version without realtime', async () => {
+    mocks.offers.mockResolvedValueOnce({ data: [{ ...offer, attachment_url: 'offer-attachments/brief.pdf' }], error: null })
+    render(page())
+    fireEvent.click(await screen.findByRole('button', { name: 'Revidera offert' }))
+    const dialog = within(screen.getByRole('dialog'))
+    expect(dialog.getByLabelText('Titel')).toHaveValue(offer.title)
+    expect(dialog.getByLabelText('Omfattning')).toHaveValue(offer.description)
+    expect(dialog.getByLabelText('Leveranstid (veckor)')).toHaveValue(4)
+    expect(dialog.getByRole('button', { name: 'Granska ändringar' })).toBeDisabled()
+    fireEvent.change(dialog.getByLabelText('Titel'), { target: { value: 'Ny projektplan' } })
+    fireEvent.change(dialog.getByLabelText('Omfattning'), { target: { value: 'Design och utveckling i två etapper.' } })
+    fireEvent.change(dialog.getByLabelText('Betalningsmodell'), { target: { value: 'hourly' } })
+    fireEvent.change(dialog.getByLabelText('Timpris (kr exkl. moms)'), { target: { value: '900.25' } })
+    fireEvent.change(dialog.getByLabelText('Leveranstid (veckor)'), { target: { value: '' } })
+    fireEvent.click(dialog.getByRole('button', { name: 'Granska ändringar' }))
+    expect(dialog.getByRole('heading', { name: 'Granska version 2' })).toBeInTheDocument()
+    expect(dialog.getByText(offer.title)).toBeInTheDocument()
+    expect(dialog.getByText('Ny projektplan')).toBeInTheDocument()
+    expect(dialog.getByText(/900,25.*kr\/timme/)).toBeInTheDocument()
+    expect(dialog.getByText('Ej angiven')).toBeInTheDocument()
+    expect(dialog.getByText(/offertbilaga följer med/)).toBeInTheDocument()
+    expect(mocks.revise).not.toHaveBeenCalled()
+    const reads = mocks.offers.mock.calls.length
+    mocks.offers.mockResolvedValue({ data: [{ ...offer, revision: 2, title: 'Ny projektplan', price: 900.25, payment_plan: 'hourly' }], error: null })
+    fireEvent.click(dialog.getByRole('button', { name: 'Skicka version 2' }))
+    expect(mocks.revise).toHaveBeenCalledWith({ offerId: offer.id, expectedRevision: 1, title: 'Ny projektplan',
+      description: 'Design och utveckling i två etapper.', price: 900.25, paymentPlan: 'hourly', deliveryWeeks: null })
+    expect(await screen.findByRole('heading', { name: 'Ny projektplan' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Version 2')
+    expect(mocks.offers.mock.calls.length).toBeGreaterThan(reads)
+  })
+
+  it('preserves edits after a stale write and requires a new comparison against the latest terms', async () => {
+    render(page())
+    fireEvent.click(await screen.findByRole('button', { name: 'Revidera offert' }))
+    const dialog = within(screen.getByRole('dialog'))
+    fireEvent.change(dialog.getByLabelText('Totalpris (kr exkl. moms)'), { target: { value: '20000' } })
+    fireEvent.click(dialog.getByRole('button', { name: 'Granska ändringar' }))
+    mocks.revise.mockRejectedValueOnce({ code: '40001' }).mockResolvedValueOnce(3)
+    const latest = { ...offer, revision: 2, title: 'Ändrad i en annan flik', price: 22000 }
+    mocks.offers.mockResolvedValue({ data: [latest], error: null })
+    fireEvent.click(dialog.getByRole('button', { name: 'Skicka version 2' }))
+    expect(await dialog.findByRole('button', { name: 'Utgå från version 2' })).toBeInTheDocument()
+    expect(dialog.getByRole('button', { name: 'Skicka version 2' })).toBeDisabled()
+    expect(mocks.revise.mock.calls[0][0].expectedRevision).toBe(1)
+    fireEvent.click(dialog.getByRole('button', { name: 'Utgå från version 2' }))
+    expect(dialog.getByLabelText('Titel')).toHaveValue(latest.title)
+    expect(dialog.getByLabelText('Totalpris (kr exkl. moms)')).toHaveValue(20000)
+    fireEvent.click(dialog.getByRole('button', { name: 'Granska ändringar' }))
+    expect(dialog.getByText(/22\s000/)).toBeInTheDocument()
+    expect(mocks.revise).toHaveBeenCalledTimes(1)
+    fireEvent.click(dialog.getByRole('button', { name: 'Skicka version 3' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(mocks.revise).toHaveBeenLastCalledWith(expect.objectContaining({ expectedRevision: 2, title: latest.title, price: 20000 }))
+  })
+
+  it('blocks another send when a conflict is known but the latest version cannot yet be loaded', async () => {
+    render(page())
+    fireEvent.click(await screen.findByRole('button', { name: 'Revidera offert' }))
+    const dialog = within(screen.getByRole('dialog'))
+    fireEvent.change(dialog.getByLabelText('Titel'), { target: { value: 'Mitt osparade förslag' } })
+    fireEvent.click(dialog.getByRole('button', { name: 'Granska ändringar' }))
+    mocks.revise.mockRejectedValueOnce({ code: '40001' })
+    mocks.offers.mockRejectedValueOnce(new TypeError('Offline'))
+    fireEvent.click(dialog.getByRole('button', { name: 'Skicka version 2' }))
+    const retry = await dialog.findByRole('button', { name: 'Hämta aktuell version' })
+    await waitFor(() => expect(retry).toBeEnabled())
+    expect(dialog.getByRole('button', { name: 'Skicka version 2' })).toBeDisabled()
+    mocks.offers.mockResolvedValue({ data: [{ ...offer, revision: 2 }], error: null })
+    fireEvent.click(retry)
+    fireEvent.click(await dialog.findByRole('button', { name: 'Utgå från version 2' }))
+    expect(dialog.getByLabelText('Titel')).toHaveValue('Mitt osparade förslag')
+    expect(mocks.revise).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps a draft readable while a decision closes its offer', async () => {
+    render(page())
+    fireEvent.click(await screen.findByRole('button', { name: 'Revidera offert' }))
+    const dialog = within(screen.getByRole('dialog'))
+    fireEvent.change(dialog.getByLabelText('Omfattning'), { target: { value: 'Min redigerade offert som ska finnas kvar.' } })
+    mocks.offers.mockResolvedValue(response('declined'))
+    vi.useFakeTimers()
+    act(() => receiveDecision('declined'))
+    await flushUpdates()
+    expect(dialog.getByRole('alert')).toHaveTextContent('Offerten går inte längre att revidera')
+    expect(dialog.getByLabelText('Omfattning')).toHaveValue('Min redigerade offert som ska finnas kvar.')
+    expect(dialog.getByRole('button', { name: 'Granska ändringar' })).toBeDisabled()
+    expect(mocks.revise).not.toHaveBeenCalled()
+  })
+
+  it('only exposes the edit action on an owned pending offer', async () => {
+    mocks.offers.mockResolvedValue({ data: [{ ...offer, supplier_id: 'annan' }, { ...offer, id: 'won', status: 'accepted' }], error: null })
+    render(page())
+    await screen.findByText('Inväntar beslut')
+    expect(screen.queryByRole('button', { name: 'Revidera offert' })).not.toBeInTheDocument()
   })
 })

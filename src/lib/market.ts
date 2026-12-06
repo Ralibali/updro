@@ -26,11 +26,12 @@ export const activeMarket = (): MarketConfig => getMarket(getMarketCode())
  * Formaterar ett belopp enligt en given marknads språk och valuta.
  * Använder Intl.NumberFormat för korrekta tusenavgränsare och valutasymbol.
  */
-export function formatPriceForMarket(amount: number, market: MarketConfig): string {
+export function formatPriceForMarket(amount: number, market: MarketConfig, maximumFractionDigits = 0): string {
   return new Intl.NumberFormat(market.locale, {
     style: 'currency',
     currency: market.currency,
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 0,
+    maximumFractionDigits,
   }).format(amount)
 }
 

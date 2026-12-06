@@ -865,6 +865,50 @@ export type Database = {
           },
         ]
       }
+      offer_revisions: {
+        Row: {
+          attachment_url: string | null
+          created_at: string
+          delivery_weeks: number | null
+          description: string
+          offer_id: string
+          payment_plan: string | null
+          price: number
+          revision: number
+          title: string
+        }
+        Insert: {
+          attachment_url?: string | null
+          created_at: string
+          delivery_weeks?: number | null
+          description: string
+          offer_id: string
+          payment_plan?: string | null
+          price: number
+          revision: number
+          title: string
+        }
+        Update: {
+          attachment_url?: string | null
+          created_at?: string
+          delivery_weeks?: number | null
+          description?: string
+          offer_id?: string
+          payment_plan?: string | null
+          price?: number
+          revision?: number
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offer_revisions_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "offers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       offers: {
         Row: {
           attachment_url: string | null
@@ -875,6 +919,7 @@ export type Database = {
           payment_plan: string | null
           price: number
           project_id: string
+          revision: number
           status: string | null
           supplier_id: string
           title: string
@@ -888,6 +933,7 @@ export type Database = {
           payment_plan?: string | null
           price: number
           project_id: string
+          revision?: number
           status?: string | null
           supplier_id: string
           title: string
@@ -901,6 +947,7 @@ export type Database = {
           payment_plan?: string | null
           price?: number
           project_id?: string
+          revision?: number
           status?: string | null
           supplier_id?: string
           title?: string
@@ -2335,6 +2382,10 @@ export type Database = {
         Args: { p_decision: string; p_offer_id: string }
         Returns: string
       }
+      decide_project_offer_version: {
+        Args: { p_decision: string; p_expected_revision: number; p_offer_id: string }
+        Returns: string
+      }
       get_agency_portal: {
         Args: { p_id?: string; p_token?: string }
         Returns: Json
@@ -2359,6 +2410,10 @@ export type Database = {
           project_title: string
           unread_count: number
         }[]
+      }
+      get_offer_revisions: {
+        Args: { p_offer_id: string }
+        Returns: Json
       }
       get_project_agreement: {
         Args: { p_offer_id: string; p_project_id: string }
@@ -2466,6 +2521,18 @@ export type Database = {
           p_request_id: string
         }
         Returns: Json
+      }
+      revise_project_offer: {
+        Args: {
+          p_delivery_weeks: number | null
+          p_description: string
+          p_expected_revision: number
+          p_offer_id: string
+          p_payment_plan: string | null
+          p_price: number
+          p_title: string
+        }
+        Returns: number
       }
       sanitize_attribution_touch: { Args: { p: Json }; Returns: Json }
       save_project_attribution: {
