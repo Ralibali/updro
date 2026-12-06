@@ -46,6 +46,39 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
 describe('supplier offer flow', () => {
+  it('adds the agency’s own scope to the saved draft without replacing existing terms', async () => {
+    mocks.unlocked = true
+    renderPage()
+    const description = await screen.findByLabelText('Beskrivning *')
+    fireEvent.change(description, { target: { value: 'Vi levererar i två etapper.' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Använd offertmall' }))
+    const apply = screen.getByRole('button', { name: 'Lägg till i beskrivningen' })
+    expect(apply).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('Det här ingår'), { target: { value: 'Fem färdiga sidor.' } })
+    fireEvent.change(screen.getByLabelText('Det här ingår inte (valfritt)'), { target: { value: 'Löpande drift.' } })
+    fireEvent.click(apply)
+    const expected = 'Vi levererar i två etapper.\n\nDet här ingår\nFem färdiga sidor.\n\nDet här ingår inte\nLöpande drift.'
+    expect(description).toHaveValue(expected)
+    expect(readOfferDraft('supplier', 'project')?.description).toBe(expected)
+    expect(screen.getByLabelText('Offert-titel *')).toHaveValue('Offert: Testuppdrag')
+    expect(mocks.submit).not.toHaveBeenCalled()
+  })
+
+  it('preserves the original text when additions exceed the description limit', async () => {
+    mocks.unlocked = true
+    renderPage()
+    const description = await screen.findByLabelText('Beskrivning *')
+    const original = 'a'.repeat(19995)
+    fireEvent.change(description, { target: { value: original } })
+    fireEvent.click(screen.getByRole('button', { name: 'Använd offertmall' }))
+    fireEvent.change(screen.getByLabelText('Det här ingår'), { target: { value: 'En extra leverans.' } })
+    expect(screen.getByRole('alert')).toHaveTextContent('Korta texten')
+    expect(screen.getByRole('button', { name: 'Lägg till i beskrivningen' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Tillbaka till offerten' }))
+    expect(description).toHaveValue(original)
+    expect(readOfferDraft('supplier', 'project')?.description).toBe(original)
+  })
+
   it('keeps the selected attachment and unsent form when the same account refreshes its session', async () => {
     mocks.unlocked = true
     const mounted = renderPage()

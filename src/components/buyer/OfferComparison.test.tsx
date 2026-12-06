@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import OfferComparison, { type BuyerOffer } from './OfferComparison'
+import { offerClarificationState } from '@/lib/offerClarification'
 
 const offer = (id: string, name: string, overrides: Partial<BuyerOffer> = {}): BuyerOffer => ({
   id, supplier_id: `s-${id}`, title: `Förslag från ${name}`, price: 45_000, delivery_weeks: 6, payment_plan: 'fixed',
@@ -14,10 +15,18 @@ const offer = (id: string, name: string, overrides: Partial<BuyerOffer> = {}): B
 const renderComparison = (offers: BuyerOffer[], handlers = { onAccept: vi.fn(), onShowOffer: vi.fn() }) => {
   render(
     <MemoryRouter>
-      <OfferComparison projectId="p1" budgetRange="10k_50k" offers={offers} {...handlers} />
+      <Routes>
+        <Route path="/" element={<OfferComparison projectId="p1" budgetRange="10k_50k" offers={offers} {...handlers} />} />
+        <Route path="/dashboard/buyer/chatt" element={<ChatDestination />} />
+      </Routes>
     </MemoryRouter>,
   )
   return handlers
+}
+
+function ChatDestination() {
+  const { search, state } = useLocation()
+  return <output>{JSON.stringify({ search, state })}</output>
 }
 
 afterEach(cleanup)
@@ -77,6 +86,25 @@ describe('OfferComparison', () => {
     expect(handlers.onAccept).toHaveBeenCalledWith(expect.objectContaining({ id: 'b' }))
     fireEvent.click(screen.getAllByRole('button', { name: 'Läs hela offerten' })[0])
     expect(handlers.onShowOffer).toHaveBeenCalledWith('a')
+  })
+
+  it.each(['mobile', 'desktop'])('opens the selected price question for the right agency from the %s comparison', layout => {
+    const handlers = renderComparison([
+      offer('a', 'Timbyrån', { payment_plan: 'hourly', price: 950, description: 'Utveckling' }),
+      offer('b', 'Studion', { delivery_weeks: null, description: 'Design' }),
+    ])
+    const view = layout === 'mobile' ? screen.getByRole('list', { name: 'Offerter i korthet' }) : screen.getByRole('table')
+    const comparison = within(view)
+    expect(comparison.queryByRole('link', { name: 'Fråga om totalkostnad – Studion' })).not.toBeInTheDocument()
+    expect(comparison.getByRole('link', { name: 'Fråga om leveranstid – Studion' })).toHaveAttribute('href', '/dashboard/buyer/chatt?project=p1&user=s-b')
+    expect(comparison.queryByRole('link', { name: 'Fråga om leveranstid – Timbyrån' })).not.toBeInTheDocument()
+
+    fireEvent.click(comparison.getByRole('link', { name: 'Fråga om totalkostnad – Timbyrån' }))
+    expect(JSON.parse(screen.getByRole('status').textContent!)).toEqual({
+      search: '?project=p1&user=s-a',
+      state: offerClarificationState('p1', 's-a', 'price'),
+    })
+    expect(handlers.onAccept).not.toHaveBeenCalled()
   })
 
   it('stays out of the way with fewer than two open offers or after a decision', () => {

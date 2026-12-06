@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
+import ChatDraftsOutlet from '@/components/ChatDraftsOutlet'
 import DashboardLayout from '@/components/DashboardLayout'
 import { Home, ClipboardList, MessageCircle, UserCircle } from 'lucide-react'
 import { useBuyerOfferNotifications } from '@/hooks/useBuyerOfferNotifications'
@@ -18,7 +19,7 @@ const BuyerLayout = () => {
   return (
     <DashboardLayout title="Beställarkontot" navItems={navItems} ctaButton={pageHasCreateAction ? undefined : { label: 'Nytt uppdrag', href: '/publicera' }}>
       <Suspense fallback={<p role="status" className="p-4 text-muted-foreground">Laddar sidan…</p>}>
-        <Outlet />
+        <ChatDraftsOutlet />
       </Suspense>
     </DashboardLayout>
   )

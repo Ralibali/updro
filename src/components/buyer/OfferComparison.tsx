@@ -4,6 +4,9 @@ import { BadgeCheck, Check, Clock3, MessageCircle, Minus, Paperclip, Star, Walle
 import { Button } from '@/components/ui/button'
 import { PAYMENT_PLAN_LABELS } from '@/lib/agreements'
 import { formatPrice, timeAgo } from '@/lib/dateUtils'
+import { chatLink } from '@/lib/chat'
+import type { OfferClarificationTopic } from '@/lib/offerClarification'
+import OfferQuestionLink from './OfferQuestionLink'
 import {
   BUDGET_FIT_LABELS,
   HIGHLIGHT_LABELS,
@@ -66,6 +69,14 @@ export default function OfferComparison({ projectId, budgetRange, offers, disabl
   const hours = Number(hoursText.trim().replace(',', '.'))
   const validHours = /^\d+(?:[,.]\d{1,2})?$/.test(hoursText.trim()) && hours > 0 && hours <= 100000
 
+  const question = (offer: BuyerOffer, topic: OfferClarificationTopic) => offer.status === 'pending'
+    && <OfferQuestionLink projectId={projectId} supplierId={offer.supplier_id} agencyName={agencyName(offer)} topic={topic} />
+  const needsTotal = (offer: BuyerOffer) => offer.payment_plan === 'hourly' || !Number.isFinite(offer.price) || offer.price <= 0
+  const delivery = (offer: BuyerOffer) => <>
+    <span className="block">{deliveryTime(offer)}</span>
+    {!(offer.delivery_weeks && offer.delivery_weeks > 0) && question(offer, 'timeline')}
+  </>
+
   const row = (label: string, render: (offer: BuyerOffer) => ReactNode) => (
     <tr className="border-t border-border">
       <th scope="row" className="sticky left-0 z-10 w-24 bg-card px-3 py-3 text-left align-top text-[11px] font-semibold uppercase tracking-wide text-muted-foreground md:w-40 md:px-4 md:text-xs">{label}</th>
@@ -86,10 +97,15 @@ export default function OfferComparison({ projectId, budgetRange, offers, disabl
           <li key={offer.id} className="min-w-0 py-3 [overflow-wrap:anywhere]">
             <h3 className="font-semibold">{agencyName(offer)}</h3>
             <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
-              <div><dt className="text-xs text-muted-foreground">Pris</dt><dd className="font-medium">{formatOfferPrice(offer)}</dd></div>
-              <div><dt className="text-xs text-muted-foreground">Leverans</dt><dd>{deliveryTime(offer)}</dd></div>
+              <div><dt className="text-xs text-muted-foreground">Pris</dt><dd>
+                <span className="block font-medium">{formatOfferPrice(offer)}</span>
+                {needsTotal(offer) && question(offer, 'price')}
+              </dd></div>
+              <div><dt className="text-xs text-muted-foreground">Leverans</dt><dd>{delivery(offer)}</dd></div>
               <div className="col-span-2"><dt className="text-xs text-muted-foreground">Vad ingår?</dt>
-                <dd className="line-clamp-2">{offer.description?.trim() || 'Ej beskrivet'}</dd>
+                <dd><span className="line-clamp-2">{offer.description?.trim() || 'Ej beskrivet'}</span>
+                  {!offer.description?.trim() && question(offer, 'scope')}
+                </dd>
               </div>
             </dl>
             <button type="button" onClick={() => onShowOffer(offer.id)}
@@ -154,7 +170,7 @@ export default function OfferComparison({ projectId, budgetRange, offers, disabl
                     {formatOfferPrice(offer)}
                   </span>
                   {fit && <span className={`text-xs ${fit === 'over' ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground'}`}>{BUDGET_FIT_LABELS[fit]}</span>}
-                  {offer.payment_plan === 'hourly' && <span className="block text-xs text-muted-foreground">Timpris – fråga om uppskattad totalkostnad</span>}
+                  {needsTotal(offer) && <div>{question(offer, 'price')}</div>}
                 </>
               )
             })}
@@ -164,8 +180,11 @@ export default function OfferComparison({ projectId, budgetRange, offers, disabl
               return <><strong>{formatPrice(hourly ? hours * offer.price : offer.price)}</strong>
                 <span className="block text-xs text-muted-foreground">{hourly ? 'Din uppskattade kostnad' : 'Offererat totalpris'}</span></>
             })}
-            {row('Vad ingår?', offer => <span className="line-clamp-3 [overflow-wrap:anywhere]">{offer.description?.trim() || 'Ej beskrivet'}</span>)}
-            {row('Leverans', deliveryTime)}
+            {row('Vad ingår?', offer => <>
+              <span className="line-clamp-3 [overflow-wrap:anywhere]">{offer.description?.trim() || 'Ej beskrivet'}</span>
+              {!offer.description?.trim() && question(offer, 'scope')}
+            </>)}
+            {row('Leverans', delivery)}
             {row('Betalning', offer => PAYMENT_PLAN_LABELS[offer.payment_plan || ''] || <No>Ej angivet</No>)}
             {row('Omdömen', offer => {
               const count = offer.supplier_profiles?.review_count || 0
@@ -201,7 +220,7 @@ export default function OfferComparison({ projectId, budgetRange, offers, disabl
                       <Check className="mr-1 h-4 w-4" aria-hidden="true" />Välj byrån
                     </Button>
                     <Button asChild size="sm" variant="outline">
-                      <Link to={`/dashboard/buyer/chatt?project=${projectId}&user=${offer.supplier_id}`} aria-label={`Ställ en fråga till ${agencyName(offer)}`}>
+                      <Link to={chatLink('buyer', projectId, offer.supplier_id)} aria-label={`Ställ en fråga till ${agencyName(offer)}`}>
                         <MessageCircle className="mr-1 h-4 w-4" aria-hidden="true" />Ställ en fråga
                       </Link>
                     </Button>

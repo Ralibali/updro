@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
+import ChatDraftsOutlet from '@/components/ChatDraftsOutlet'
 import DashboardLayout from '@/components/DashboardLayout'
 import LeadGuaranteeCard from '@/components/supplier/LeadGuaranteeCard'
 import { Home, Search, FileText, MessageCircle, UserCircle, CreditCard, Gift, FolderOpen } from 'lucide-react'
@@ -23,7 +24,7 @@ const SupplierLayout = () => {
   return (
     <DashboardLayout title="Byråkontot" navItems={navItems}>
       <Suspense fallback={<p role="status" className="p-4 text-muted-foreground">Laddar sidan…</p>}>
-        <Outlet />
+        <ChatDraftsOutlet />
         {projectId && <div className="max-w-3xl mt-6"><LeadGuaranteeCard projectId={projectId} /></div>}
       </Suspense>
     </DashboardLayout>

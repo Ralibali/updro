@@ -69,6 +69,22 @@ it('points the accepted project to its agreement', async () => {
   expect(screen.getByRole('group', { name: 'Avtal med vald byrå' })).toHaveFocus()
 })
 
+it('offers relevant questions on a single pending offer and keeps the free chat open separately', async () => {
+  openProject('active', [{ ...offer, payment_plan: 'hourly' }])
+  const region = within(await screen.findByRole('region', { name: 'Inkomna offerter' }))
+  expect(region.queryByRole('table')).not.toBeInTheDocument()
+  for (const name of ['Fråga om totalkostnad – Kodbyrån', 'Fråga om leveranstid – Kodbyrån', 'Fråga vad som ingår – Kodbyrån', 'Chatta med byrån']) {
+    expect(region.getByRole('link', { name })).toHaveAttribute('href', '/dashboard/buyer/chatt?project=test&user=agency')
+  }
+})
+
+it('only suggests offer questions while a decision is pending', async () => {
+  openProject('closed', [{ ...offer, status: 'accepted', payment_plan: 'hourly' }])
+  const region = within(await screen.findByRole('region', { name: 'Inkomna offerter' }))
+  expect(region.queryByRole('link', { name: /^Fråga/ })).not.toBeInTheDocument()
+  expect(region.getByRole('link', { name: 'Chatta med byrån' })).toBeInTheDocument()
+})
+
 it('leads a completed project to the existing review and recovers a failed read', async () => {
   mocks.readReview.mockResolvedValueOnce({ data: null, error: { message: 'offline' } })
     .mockResolvedValueOnce({ data: { rating: 5, comment: 'Bra samarbete' }, error: null })

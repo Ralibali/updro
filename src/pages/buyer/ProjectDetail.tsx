@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { BUDGET_LABELS, START_TIME_LABELS } from '@/lib/constants'
 import { timeAgo } from '@/lib/dateUtils'
 import { formatOfferPrice } from '@/lib/offerComparison'
+import { chatLink } from '@/lib/chat'
 import { toast } from 'sonner'
 import { decideProjectOffer } from '@/lib/marketplaceActions'
 import { PAYMENT_PLAN_LABELS } from '@/lib/agreements'
@@ -21,6 +22,7 @@ import ProjectOutcomeCard from '@/components/buyer/ProjectOutcomeCard'
 import AgreementPanel from '@/components/agreements/AgreementPanel'
 import ReviewCard from '@/components/buyer/ReviewCard'
 import OfferComparison from '@/components/buyer/OfferComparison'
+import OfferQuestionLink from '@/components/buyer/OfferQuestionLink'
 import ProjectRemoveDialog from '@/components/buyer/ProjectRemoveDialog'
 
 const offerPriority: Record<string, number> = { accepted: 0, pending: 1 }
@@ -220,11 +222,15 @@ const ProjectDetail = () => {
             <div className="workspace-grid-2-equal">
               {displayedOffers.map(offer => {
                 const sp = offer.supplier_profiles
+                const agencyName = offer.profiles?.company_name || offer.profiles?.full_name || 'Byrå'
+                const questionProps = id && offer.status === 'pending'
+                  ? { projectId: id, supplierId: offer.supplier_id, agencyName }
+                  : null
                 return (
                   <div key={offer.id} id={`offer-${offer.id}`} tabIndex={-1} className={'workspace-offer-card scroll-mt-24 outline-none focus-visible:ring-2 focus-visible:ring-ring ' + (offer.status === 'accepted' ? 'is-selected' : '')}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h3 className="break-words font-bold">{offer.profiles?.company_name || offer.profiles?.full_name || 'Byrå'}</h3>
+                        <h3 className="break-words font-bold">{agencyName}</h3>
                         <p className="workspace-project-meta">{offer.profiles?.city} · {timeAgo(offer.created_at)}</p>
                         {sp && (
                           <div className="mt-2">
@@ -239,7 +245,10 @@ const ProjectDetail = () => {
 
                     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2 text-sm">
                       <span className="workspace-offer-price">{formatOfferPrice(offer)}{Number.isFinite(offer.price) && offer.price > 0 && <span className="ml-1 text-xs font-normal text-muted-foreground">exkl. moms</span>}</span>
-                      {offer.delivery_weeks && <span className="text-muted-foreground">{offer.delivery_weeks} veckor</span>}
+                      {questionProps && (offer.payment_plan === 'hourly' || !Number.isFinite(offer.price) || offer.price <= 0)
+                        && <OfferQuestionLink {...questionProps} topic="price" />}
+                      {offer.delivery_weeks > 0 ? <span className="text-muted-foreground">{offer.delivery_weeks} {offer.delivery_weeks === 1 ? 'vecka' : 'veckor'}</span>
+                        : questionProps && <OfferQuestionLink {...questionProps} topic="timeline" />}
                       {offer.payment_plan && <span className="text-muted-foreground capitalize">{PAYMENT_PLAN_LABELS[offer.payment_plan] || offer.payment_plan}</span>}
                     </div>
 
@@ -254,7 +263,10 @@ const ProjectDetail = () => {
                     )}
 
                     <h4 className="font-bold">{offer.title}</h4>
-                    <p className="text-sm whitespace-pre-wrap break-words">{offer.description}</p>
+                    <div>
+                      <p className="text-sm whitespace-pre-wrap break-words">{offer.description}</p>
+                      {questionProps && <OfferQuestionLink {...questionProps} topic="scope" />}
+                    </div>
 
                     <OfferAttachment path={offer.attachment_url} />
 
@@ -302,9 +314,9 @@ const ProjectDetail = () => {
                           </Button>
                         </>
                       )}
-                      {(offer.status === 'pending' || offer.status === 'accepted') && (
+                      {id && (offer.status === 'pending' || offer.status === 'accepted') && (
                         <Button asChild size="sm" className="workspace-pill" variant={offer.status === 'accepted' ? 'default' : 'outline'}>
-                          <Link to={`/dashboard/buyer/chatt?project=${id}&user=${offer.supplier_id}`}>
+                          <Link to={chatLink('buyer', id, offer.supplier_id)}>
                             <MessageCircle className="mr-1 h-3 w-3" aria-hidden="true" /> Chatta med byrån
                           </Link>
                         </Button>

@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { Link, MemoryRouter, Route, Routes, useLocation, type MemoryRouterProps } from 'react-router-dom'
+import ChatDraftsOutlet from '@/components/ChatDraftsOutlet'
+import OfferQuestionLink from '@/components/buyer/OfferQuestionLink'
 import ChatPage from './ChatPage'
 import type { ChatMessage } from '@/lib/chat'
+import { offerClarificationState } from '@/lib/offerClarification'
 
 type MessageBinding = { filter: string; receive: (payload: { new: ChatMessage }) => void }
 type TestChannel = { bindings: MessageBinding[]; active: boolean }
@@ -11,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   conversations: vi.fn(), party: vi.fn(), thread: vi.fn(), markRead: vi.fn(), send: vi.fn(), error: vi.fn(),
   userId: 'buyer', role: 'buyer', channels: [] as TestChannel[], removed: vi.fn(),
 }))
-vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { id: mocks.userId }, profile: { role: mocks.role } }) }))
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: mocks.userId ? { id: mocks.userId } : null, profile: { role: mocks.role } }) }))
 vi.mock('@/integrations/supabase/client', () => {
   return { supabase: {
     channel: () => {
@@ -63,7 +66,24 @@ function receiveMessage(message: ChatMessage) {
 
 const flushInbox = () => act(async () => { await vi.advanceTimersByTimeAsync(250) })
 
-const renderAt = (url = '/dashboard/buyer/chatt') => render(<MemoryRouter initialEntries={[url]}><ChatPage /></MemoryRouter>)
+function ChatNavigation() {
+  const { search, state } = useLocation()
+  return <>
+    <output data-testid="offer-navigation">{JSON.stringify({ search, state })}</output>
+    <Link to="/dashboard/buyer/uppdrag/p1">Visa uppdraget</Link>
+  </>
+}
+
+function ChatWorkspace({ initialEntries }: Pick<MemoryRouterProps, 'initialEntries'>) {
+  return <MemoryRouter initialEntries={initialEntries}><Routes>
+    <Route path="/dashboard/:role" element={<ChatDraftsOutlet />}>
+      <Route path="chatt" element={<><ChatNavigation /><ChatPage /></>} />
+      <Route path="uppdrag/:id" element={<OfferQuestionLink projectId="p1" supplierId="agency-a" agencyName="Acme Webb" topic="price" />} />
+    </Route>
+  </Routes></MemoryRouter>
+}
+
+const renderAt = (url = '/dashboard/buyer/chatt') => render(<ChatWorkspace initialEntries={[url]} />)
 
 describe('chat', () => {
   it('names each agency so a buyer can tell several conversations apart', async () => {
@@ -154,11 +174,108 @@ describe('chat', () => {
     expect(await screen.findByText(/Skriv det första – Ny Byrå AB får en notis/)).toBeInTheDocument()
   })
 
+  it.each([
+    ['price', /kostar totalt/], ['scope', /leveranser ingår/], ['timeline', /när räknar ni med att kunna leverera/],
+  ] as const)('opens an editable %s question for a new agency without sending it', async (topic, text) => {
+    mocks.conversations.mockResolvedValue([])
+    mocks.thread.mockResolvedValue([])
+    mocks.party.mockResolvedValue({ otherName: 'Acme Webb', projectTitle: 'Ny webbplats' })
+    render(<ChatWorkspace initialEntries={[{
+      pathname: '/dashboard/buyer/chatt', search: '?project=p1&user=agency-a',
+      state: offerClarificationState('p1', 'agency-a', topic),
+    }]} />)
+
+    const input = await screen.findByRole('textbox', { name: 'Ditt meddelande' })
+    expect((input as HTMLTextAreaElement).value).toMatch(text)
+    expect(mocks.send).not.toHaveBeenCalled()
+    expect(screen.getByTestId('offer-navigation')).toHaveTextContent('{"search":"","state":null}')
+    const edited = 'Kan vi gå igenom offerten på tisdag?'
+    fireEvent.change(input, { target: { value: edited } })
+    mocks.send.mockResolvedValue({ id: 'reply', project_id: 'p1', sender_id: 'buyer', receiver_id: 'agency-a', content: edited, created_at: '2026-10-31T10:02:00Z' })
+    fireEvent.click(screen.getByRole('button', { name: 'Skicka meddelande' }))
+    await waitFor(() => expect(mocks.send).toHaveBeenCalledWith('p1', 'buyer', 'agency-a', edited))
+    expect(mocks.send).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(input).toHaveValue(''))
+  })
+
+  it('keeps an unsent draft across a visit to the offer and a fresh mount of the chat', async () => {
+    renderAt()
+    fireEvent.click(await screen.findByRole('button', { name: /Acme Webb/ }))
+    const input = screen.getByRole('textbox', { name: 'Ditt meddelande' })
+    fireEvent.change(input, { target: { value: 'Mitt påbörjade meddelande' } })
+    fireEvent.click(screen.getByRole('link', { name: 'Visa uppdraget' }))
+    expect(input).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('link', { name: /Fråga om totalkostnad/ }))
+    expect(await screen.findByRole('textbox')).toHaveValue('Mitt påbörjade meddelande')
+    expect(mocks.send).not.toHaveBeenCalled()
+  })
+
+  it('discards private drafts on sign-out and starts with the selected question in another account', async () => {
+    const workspace = () => <ChatWorkspace initialEntries={['/dashboard/buyer/chatt']} />
+    const view = render(workspace())
+    fireEvent.click(await screen.findByRole('button', { name: /Acme Webb/ }))
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Vår privata budget' } })
+    fireEvent.click(screen.getByRole('link', { name: 'Visa uppdraget' }))
+    mocks.userId = ''
+    view.rerender(workspace())
+    mocks.userId = 'another-buyer'
+    view.rerender(workspace())
+    fireEvent.click(screen.getByRole('link', { name: /Fråga om totalkostnad/ }))
+    const input = await screen.findByRole('textbox')
+    expect((input as HTMLTextAreaElement).value).toMatch(/kostar totalt/)
+
+    mocks.userId = 'buyer'
+    view.rerender(workspace())
+    fireEvent.click(await screen.findByRole('button', { name: /Acme Webb/ }))
+    expect(screen.getByRole('textbox')).toHaveValue('')
+    expect(mocks.send).not.toHaveBeenCalled()
+  })
+
+  it('keeps an in-flight send locked across the same project-to-chat round trip', async () => {
+    let finish!: (message: ChatMessage) => void
+    mocks.send.mockImplementation(() => new Promise(resolve => { finish = resolve }))
+    renderAt()
+    fireEvent.click(await screen.findByRole('button', { name: /Acme Webb/ }))
+    const content = 'Kan ni precisera priset?'
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: content } })
+    fireEvent.click(screen.getByRole('button', { name: 'Skicka meddelande' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Visa uppdraget' }))
+    fireEvent.click(screen.getByRole('link', { name: /Fråga om totalkostnad/ }))
+    const input = await screen.findByRole('textbox')
+    expect(input).toHaveValue(content)
+    expect(input).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Skicka meddelande' })).toBeDisabled()
+    await act(async () => finish({ id: 'saved', project_id: 'p1', sender_id: 'buyer', receiver_id: 'agency-a',
+      content, is_read: false, created_at: '2026-10-31T10:05:00Z' }))
+    expect(input).toHaveValue('')
+    expect(input).toBeEnabled()
+    expect(mocks.send).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ['buyer', offerClarificationState('other-project', 'agency-a', 'scope')],
+    ['buyer', offerClarificationState('p1', 'agency-b', 'scope')],
+    ['buyer', { offerClarification: { projectId: 'p1', supplierId: 'agency-a', topic: 'constructor' } }],
+    ['supplier', offerClarificationState('p1', 'agency-a', 'scope')],
+  ] as const)('ignores a mismatched or unknown offer question in the %s chat', async (role, state) => {
+    mocks.role = role
+    render(<ChatWorkspace initialEntries={[{
+      pathname: `/dashboard/${role}/chatt`, search: '?project=p1&user=agency-a', state,
+    }]} />)
+    expect(await screen.findByRole('textbox', { name: 'Ditt meddelande' })).toHaveValue('')
+    expect(mocks.send).not.toHaveBeenCalled()
+  })
+
   it('refuses to open a conversation with someone outside the project', async () => {
     mocks.conversations.mockResolvedValue([])
     mocks.party.mockResolvedValue(null)
-    renderAt('/dashboard/buyer/chatt?project=p1&user=stranger')
+    render(<ChatWorkspace initialEntries={[{
+      pathname: '/dashboard/buyer/chatt', search: '?project=p1&user=stranger',
+      state: offerClarificationState('p1', 'stranger', 'price'),
+    }]} />)
     expect(await screen.findByRole('alert')).toHaveTextContent('Du kan bara chatta med beställare och byråer som är kopplade till samma uppdrag.')
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(mocks.send).not.toHaveBeenCalled()
   })
 
   it.each(['buyer', 'supplier'])('shows a first incoming conversation to the %s and lets that party reply', async role => {

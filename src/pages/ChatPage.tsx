@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useOutletContext, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Loader2, Send } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/hooks/useAuth'
@@ -9,6 +9,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 import { timeAgo } from '@/lib/dateUtils'
 import { numWord } from '@/lib/numberWords'
+import { readOfferQuestion } from '@/lib/offerClarification'
+import type { ChatDrafts } from '@/components/ChatDraftsOutlet'
 import {
   MAX_MESSAGE_LENGTH, belongsToConversation, conversationKey, loadChatParty, loadConversations, loadThread,
   markConversationRead, mergeMessages, sendChatMessage, type ChatMessage, type ChatRole, type Conversation,
@@ -26,14 +28,14 @@ const ChatPage = () => {
   const { user, profile } = useAuth()
   const role: ChatRole = profile?.role === 'supplier' ? 'supplier' : 'buyer'
   const [searchParams, setSearchParams] = useSearchParams()
+  const { state: navigationState } = useLocation()
   const [conversations, setConversations] = useState<Conversation[]>([])
   const [listState, setListState] = useState<'loading' | 'ready' | 'error'>('loading')
   const [activeKey, setActiveKey] = useState<string | null>(null)
   const [draftConversation, setDraftConversation] = useState<Conversation | null>(null)
   const [openError, setOpenError] = useState('')
   const [thread, setThread] = useState<Thread | null>(null)
-  const [drafts, setDrafts] = useState<Record<string, string>>({})
-  const [pendingSends, setPendingSends] = useState<ReadonlySet<string>>(new Set())
+  const { drafts, setDrafts, pendingSends, setPendingSends } = useOutletContext<ChatDrafts>()
   const bottomRef = useRef<HTMLDivElement>(null)
   const userId = user?.id
   const activeUser = useRef<string | null>(null)
@@ -107,6 +109,8 @@ const ChatPage = () => {
   // when a notice is clicked while the chat is already open.
   const paramProject = searchParams.get('project')
   const paramUser = searchParams.get('user')
+  const offerQuestion = profile?.role === 'buyer' && paramProject && paramUser
+    ? readOfferQuestion(navigationState, paramProject, paramUser) : undefined
   useEffect(() => {
     if (!userId || !paramProject || !paramUser || listState === 'loading') return
     let cancelled = false
@@ -119,7 +123,7 @@ const ChatPage = () => {
           if (cancelled) return
           if (!party) {
             setOpenError('Du kan bara chatta med beställare och byråer som är kopplade till samma uppdrag.')
-            setSearchParams({}, { replace: true })
+            setSearchParams({}, { replace: true, state: null })
             return
           }
           setDraftConversation({
@@ -132,14 +136,18 @@ const ChatPage = () => {
         }
       }
       if (cancelled) return
-      if (paramUser !== userId) setActiveKey(key)
-      // Clean the URL so a reload does not keep forcing this conversation open.
-      setSearchParams({}, { replace: true })
+      if (paramUser !== userId) {
+        setActiveKey(key)
+        if (offerQuestion) setDrafts(previous => previous[key] ? previous : { ...previous, [key]: offerQuestion })
+      }
+      // Consume the link and its suggested question together. A reload or a
+      // return through browser history must not reinsert a dismissed draft.
+      setSearchParams({}, { replace: true, state: null })
     })()
     return () => { cancelled = true }
     // Conversations are read for the lookup only; the URL drives this effect.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId, paramProject, paramUser, listState])
+  }, [userId, paramProject, paramUser, listState, offerQuestion])
 
   // Load the open thread, mark it read and follow new messages in this thread only.
   // Messages count as read only while the page is visible, so a thread left
