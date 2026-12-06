@@ -54,9 +54,16 @@ export async function reviseOffer(input: ReviseOfferInput): Promise<number> {
 }
 
 export async function decideOfferVersion(offerId: string, decision: 'accepted' | 'declined', expectedRevision: number): Promise<void> {
-  const { data, error } = await supabase.rpc('decide_project_offer_version', {
+  let { data, error } = await supabase.rpc('decide_project_offer_version', {
     p_offer_id: offerId, p_decision: decision, p_expected_revision: expectedRevision,
   })
+  // A previous database can serve the dashboard while the versioned RPC rolls out.
+  // Its original decision endpoint is restricted to version 1 once revisions exist.
+  if (error?.code === 'PGRST202' && expectedRevision === 1) {
+    const original = await supabase.rpc('decide_project_offer', { p_offer_id: offerId, p_decision: decision })
+    data = original.data
+    error = original.error
+  }
   if (error) throw error
   if (data !== offerId) throw new Error('Beslutet kunde inte bekräftas. Kontrollera offertens status.')
 }
