@@ -16,13 +16,13 @@ describe('PROJECT_DESCRIPTION_EXAMPLE', () => {
 })
 
 describe('descriptionHelpMessage', () => {
-  it('visar exempeltexten när fältet är tomt', () => {
-    expect(descriptionHelpMessage(0)).toBe(PROJECT_DESCRIPTION_EXAMPLE)
+  it('ger skrivhjälp utan att upprepa exemplet i fältet', () => {
+    expect(descriptionHelpMessage(0)).toBe('Ta gärna med mål, omfattning och önskad tidsplan.')
     expect(descriptionHelpMessage(0)).not.toMatch(/minst 10 tecken/i)
   })
 
   it('behåller teckenräkning när användaren har börjat skriva', () => {
-    expect(descriptionHelpMessage(4)).toBe('4 / minst 10 tecken rekommenderas för bra matchning')
+    expect(descriptionHelpMessage(4)).toBe('Skriv 6 tecken till för att fortsätta.')
   })
 
   it('behåller uppmuntran när minimum är nått', () => {

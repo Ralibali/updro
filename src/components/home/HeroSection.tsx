@@ -9,7 +9,7 @@ import './juiceHero.css'
 export default function HeroSection() {
   function startProject() {
     trackOnceInSession('lead_started', () => trackLeadStarted('homepage_hero'))
-    trackClick('lead_started', 'Beskriv ditt projekt', {
+    trackClick('lead_started', 'Starta en förfrågan', {
       source: 'homepage_hero',
       has_description: false,
       category: 'none',
@@ -26,9 +26,9 @@ export default function HeroSection() {
             byråer kan lämna offert. Du jämför och väljer själv, helt gratis.
           </p>
           <div className="studio-hero-links">
-            <Link to="/publicera" onClick={startProject} className="studio-hero-start">
-              Beskriv ditt projekt <ArrowRight aria-hidden="true" />
-            </Link>
+            <a href="#homepage-project-form" onClick={startProject} className="studio-hero-start">
+              Starta en förfrågan <ArrowRight aria-hidden="true" />
+            </a>
             <Link to="/byraer" className="studio-hero-browse">
               Utforska byråer <ArrowUpRight aria-hidden="true" />
             </Link>
