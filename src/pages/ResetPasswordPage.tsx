@@ -1,7 +1,8 @@
+import PasswordInput from '@/components/PasswordInput'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
-import { Loader2, LockKeyhole, Mail } from 'lucide-react'
+import { Loader2, Mail } from 'lucide-react'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { Button } from '@/components/ui/button'
@@ -183,15 +184,12 @@ export default function ResetPasswordPage() {
                     {accountEmail && <p className="break-all text-sm">Konto: <strong>{accountEmail}</strong></p>}
                     <div>
                       <Label htmlFor="new-password">Nytt lösenord</Label>
-                      <div className="relative mt-1">
-                        <LockKeyhole aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input id="new-password" type="password" autoComplete="new-password" minLength={8} required disabled={loading} value={password} onChange={event => setPassword(event.target.value)} aria-describedby="new-password-help" className="pl-10 rounded-xl" />
-                      </div>
+                      <PasswordInput id="new-password" autoComplete="new-password" minLength={8} required disabled={loading} value={password} onChange={event => setPassword(event.target.value)} aria-describedby="new-password-help" />
                       <p id="new-password-help" className="mt-1 text-xs text-muted-foreground">Minst åtta tecken. Välj ett lösenord du inte använder någon annanstans.</p>
                     </div>
                     <div>
                       <Label htmlFor="confirm-password">Bekräfta lösenord</Label>
-                      <Input id="confirm-password" type="password" autoComplete="new-password" minLength={8} required disabled={loading} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} className="rounded-xl mt-1" />
+                      <PasswordInput id="confirm-password" autoComplete="new-password" minLength={8} required disabled={loading} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} />
                     </div>
                     <Button type="submit" disabled={loading} className="w-full rounded-full py-5">
                       {loading && <Loader2 aria-hidden="true" className="h-4 w-4 mr-2 animate-spin" />}

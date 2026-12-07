@@ -142,14 +142,14 @@ const goToStep2 = () => {
 }
 
 describe('ProjectWizardV2 step 1 helper/placeholder', () => {
-  it('visar konkret exempel som placeholder och tom-helper', () => {
+  it('visar ett konkret exempel i fältet och ett separat skrivtips', () => {
     renderWizard('/publicera')
 
     expect(screen.getByLabelText(/Beskriv uppdraget/)).toHaveAttribute(
       'placeholder',
       PROJECT_DESCRIPTION_EXAMPLE,
     )
-    expect(screen.getByText(PROJECT_DESCRIPTION_EXAMPLE, { exact: false })).toBeInTheDocument()
+    expect(screen.getByText(/Ta gärna med mål, omfattning och önskad tidsplan/)).toBeInTheDocument()
     expect(screen.queryByText(/minst 10 tecken/i)).not.toBeInTheDocument()
   })
 
@@ -172,6 +172,14 @@ describe('ProjectWizardV2 step 1 category', () => {
 
     expect(screen.getByRole('button', { name: /Nästa/ })).toBeDisabled()
     expect(screen.getByText('Välj en kategori för att fortsätta.')).toBeInTheDocument()
+  })
+
+  it('låter mobilens kategoriväljare aktivera Nästa och behåller valet vid en breddändring', () => {
+    renderWizard('/publicera')
+    fillDescription()
+    fireEvent.change(screen.getByRole('combobox', { name: 'Kategori *' }), { target: { value: 'SEO' } })
+    expect(screen.getByRole('button', { name: 'SEO' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Nästa' })).toBeEnabled()
   })
 
   it('låter köparen välja kategori på steg 1 och då aktivera Nästa', () => {

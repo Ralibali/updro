@@ -108,6 +108,7 @@
 }
 
 .studio-hero .updro-brief {
+  scroll-margin-block-start: 5rem;
   display: grid;
   gap: .9rem;
   width: min(100%, 380px);

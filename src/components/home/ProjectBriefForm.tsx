@@ -51,7 +51,7 @@ export default function ProjectBriefForm() {
   }
 
   return (
-    <form className="updro-brief" id="homepage-project-form" onSubmit={submit} aria-label="Starta din förfrågan">
+    <form className="updro-brief" id="homepage-project-form" tabIndex={-1} onSubmit={submit} aria-label="Starta din förfrågan">
       <div className="updro-brief-heading">
         <img className="updro-brief-thumb" src="/images/home/studio-detail.webp" width="51" height="51" alt="" />
         <div>
