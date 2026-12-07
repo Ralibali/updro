@@ -200,12 +200,12 @@ const cityRoutes = (profiles?: PublicProfile[]): StaticSeoRoute[] => CITIES.flat
     }
   })
   return [{
-    path: cityPath, title: 'Digitala byråer i ' + city.name + ' – jämför offerter | Updro',
+    path: cityPath, title: cityDeep?.searchTitle ?? 'Digitala byråer i ' + city.name + ' – jämför offerter | Updro',
     h1: 'Digitala byråer i ' + city.name,
-    description: trunc(cityDeep?.intro || 'Jämför digitala byråer i ' + city.name + ' och se deras tjänster.'),
+    description: cityDeep?.searchDescription ?? trunc(cityDeep?.intro || 'Jämför digitala byråer i ' + city.name + ' och se deras tjänster.'),
     intro: cityDeep?.intro, directory: { heading: 'Byråer i ' + city.name, agencies: localAgencies(city.slug, undefined, profiles) },
     sections: cityDeep?.sections.map(section => ({ heading: section.heading, content: section.paragraphs.join('\n\n') })),
-    priority: 0.8, changefreq: 'weekly' as const, faq: cityDeep?.faq,
+    priority: 0.8, changefreq: 'weekly' as const, faq: cityDeep?.faq, lastmod: cityDeep?.reviewedAt,
     links: services.filter(page => !page.noindex).map(page => ({ label: page.h1, href: page.path })),
   }, ...services]
 })

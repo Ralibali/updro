@@ -31,8 +31,8 @@ const AgencyCityPage = () => {
     if (!city) return
     const url = `https://updro.se/byraer/${city.slug}`
     setSEOMeta({
-      title: `Digitala byråer i ${city.name} – jämför offerter | Updro`,
-      description: `Hitta digitala byråer i ${city.name}. Webbutveckling, SEO, e-handel, Google Ads, design – jämför offerter kostnadsfritt. Högst tre byråer kan lämna offert.`,
+      title: deep?.searchTitle ?? `Digitala byråer i ${city.name} – jämför offerter | Updro`,
+      description: deep?.searchDescription ?? `Hitta digitala byråer i ${city.name}. Webbutveckling, SEO, e-handel, Google Ads, design – jämför offerter kostnadsfritt. Högst tre byråer kan lämna offert.`,
       canonical: url,
     })
     setBreadcrumb([
@@ -48,7 +48,7 @@ const AgencyCityPage = () => {
       isPartOf: { '@id': 'https://updro.se/#website' },
       about: { '@type': 'City', name: city.name },
       datePublished: '2026-01-01',
-      dateModified: LAST_UPDATED,
+      dateModified: deep?.reviewedAt ?? LAST_UPDATED,
       inLanguage: 'sv-SE',
     })
     if (deep?.faq?.length) {
@@ -108,7 +108,7 @@ const AgencyCityPage = () => {
           </div>
 
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1.5"><Calendar className="h-3 w-3" /> Senast uppdaterad: {LAST_UPDATED}</span>
+            <span className="flex items-center gap-1.5"><Calendar className="h-3 w-3" /> Senast uppdaterad: {deep?.reviewedAt ?? LAST_UPDATED}</span>
             <span className="flex items-center gap-1.5"><Check className="h-3 w-3 text-accent" /> Gratis offertjämförelse</span>
             <span className="flex items-center gap-1.5"><Check className="h-3 w-3 text-accent" /> Upp till 3 offerter</span>
           </div>

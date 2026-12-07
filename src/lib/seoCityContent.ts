@@ -2,6 +2,9 @@
 // Prisnivåer och marknadsbeskrivningar är uppskattningar, inte verifierad statistik.
 
 export interface CityDeepContent {
+  searchTitle?: string
+  searchDescription?: string
+  reviewedAt?: string
   intro: string
   sections: { heading: string; paragraphs: string[] }[]
   faq: { q: string; a: string }[]
@@ -263,7 +266,10 @@ export const CITY_DEEP: Record<string, CityDeepContent> = {
     ],
   },
   'jonkoping': {
-    intro: 'Jönköpings företagsklimat präglas av en stark entreprenörstradition där e-handel, tillverkningsindustri och logistik möts. För företag som letar efter en digital byrå i Jönköping finns ett brett utbad av aktörer som är vana vid att leverera mätbara resultat för både B2B och B2C. Genom nära kopplingar till Jönköping University hålls den tekniska och strategiska höjden hög hos stadens leverantörer. Updro hjälper dig att kostnadsfritt jämföra upp till tre granskade byråer i Jönköping så att du enkelt hittar rätt partner för ditt webb- eller marknadsföringsprojekt.',
+    reviewedAt: '2026-12-07',
+    searchTitle: 'Digitalbyrå i Jönköping – jämför byråer för webb och SEO | Updro',
+    searchDescription: 'Jämför digitalbyråer i Jönköping för webb, e-handel och SEO. Se vad Affärsdesign, Kreofix och Toxic arbetar med, besök deras webbplatser eller begär offert.',
+    intro: 'Behöver du en digitalbyrå i Jönköping för en ny webbplats, en webbutik eller bättre synlighet i sök? I listan kan du se vad byråerna arbetar med och läsa mer hos var och en. Ska du ta in offerter, beskriv samma uppdrag för alla och be dem skilja på kostnaden för att bygga och kostnaden för att sköta webbplatsen efter lansering.',
     sections: [
       { heading: 'E-handel, logistik och Smålands entreprenörsanda präglar Jönköpings byråmarknad', paragraphs: [
         'Jönköping har på senare år etablerat sig som en nyckelregion för svensk e-handel och digital handel tack vare sitt strategiska läge utmed E4:an och täta logistiknätverk. Detta har i sin tur format lokala byråer i Jönköping till att bli särskilt starka inom konverteringsoptimering, prestanda och skalbara webblösningar. Samtidigt finns det en djup förankring i den småländska tillverkningsindustrin, vilket innebär att många aktörer har stor erfarenhet av komplexa B2B-projekt där målet är långsiktig generering av affärsmöjligheter och integrationer mot befintliga affärssystem.',

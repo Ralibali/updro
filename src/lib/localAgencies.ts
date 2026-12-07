@@ -32,6 +32,9 @@ interface EditorialAgency {
 
 // Each link points to the agency's own description of its services or office.
 const editorial: EditorialAgency[] = [
+  { name: 'Affärsdesign', cities: ['jonkoping'], services: ['webbutveckling', 'seo', 'digital-marknadsforing'], description: 'Har kontor på Gjuterigatan och arbetar med webbproduktion, innehåll och sökmotoroptimering.', href: 'https://www.affarsdesign.se/' },
+  { name: 'Kreofix', cities: ['jonkoping'], services: ['webbutveckling', 'ehandel', 'seo'], description: 'Bygger webbplatser och webbutiker. Erbjuder även sökmotoroptimering och löpande webbförvaltning.', href: 'https://kreofix.se/om' },
+  { name: 'Toxic', cities: ['jonkoping'], services: ['webbutveckling', 'ehandel', 'digital-marknadsforing'], description: 'Utvecklar webbplatser, kundportaler och e-handelslösningar med koppling till affärssystem.', href: 'https://www.toxic.se/' },
   { name: 'Digiwise', cities: ['vasteras'], services: ['google-ads', 'digital-marknadsforing'], description: 'Arbetar med Google Ads för företag som vill nå nya kunder eller öka försäljningen.', href: 'https://digiwise.se/tjanster/google-ads/' },
   { name: 'QuickNet', cities: ['vasteras'], services: ['google-ads', 'digital-marknadsforing'], description: 'Hjälper företag med annonsering i Googles sökresultat, på YouTube och i Googles annonsnätverk.', href: 'https://quicknet.se/marknadsforing/sokmotorer/google-ads/' },
   { name: 'Werklig', cities: ['vasteras'], services: ['google-ads', 'digital-marknadsforing', 'webbutveckling', 'grafisk-design'], description: 'Kombinerar annonsering på Google och i sociala medier med webbproduktion och grafisk identitet.', href: 'https://werklig.se/' },
