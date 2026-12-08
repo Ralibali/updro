@@ -56,11 +56,12 @@ describe('local directory in static HTML and the app', () => {
 
   it('counts distinct businesses, includes real profiles and excludes thin pages from the sitemap', () => {
     const two = [profile('ett', 'Ett'), profile('tva', 'Två'), profile('tva-ab', 'Två AB'), profile('annan', 'Annan ort', 'Lund')]
-    const three = [...two, profile('tre', 'Tre')]
+    const sparse = [...two, profile('demo', 'Demo'), { ...profile('tom', 'Tom profil'), bio: null }]
+    const three = [...sparse, profile('tre', 'Tre')]
     const path = '/byraer/solna/google-ads'
     expect(shouldIndexCityService('solna', 'google-ads', two)).toBe(false)
     expect(shouldIndexCityService('solna', 'google-ads', three)).toBe(true)
-    for (const [profiles, index] of [[two, false], [three, true]] as const) {
+    for (const [profiles, index] of [[sparse, false], [three, true]] as const) {
       const inventory = getAllStaticSeoRoutes(profiles)
       expect(generateSitemapXml(inventory.filter(route => !route.noindex)).includes('<loc>https://updro.se' + path + '</loc>')).toBe(index)
       const route = inventory.find(item => item.path === path)!

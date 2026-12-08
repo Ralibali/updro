@@ -146,7 +146,7 @@ const AgencyProfilePage = () => {
               {portfolioUrls.length > 0 && <section className="workspace-card workspace-card--white">
                 <h2 className="workspace-subheading">Arbetsprover</h2>
                 <ul className="agency-portfolio-list">{portfolioUrls.map((url: string) => <li key={url}>
-                  <a href={url} target="_blank" rel="noopener noreferrer"><span>{url.replace(/^https?:\/\//, '')}</span><ExternalLink aria-hidden="true" className="h-4 w-4 shrink-0" /></a>
+                  <a href={url} target="_blank" rel="ugc noopener noreferrer"><span>{url.replace(/^https?:\/\//, '')}</span><ExternalLink aria-hidden="true" className="h-4 w-4 shrink-0" /></a>
                 </li>)}</ul>
               </section>}
             </TabsContent>
@@ -173,7 +173,7 @@ const AgencyProfilePage = () => {
                 {agency.created_at && <div><dt>På Updro sedan</dt><dd>{new Date(agency.created_at).getFullYear()}</dd></div>}
                 {agency.is_verified && <div><dt>Profilstatus</dt><dd>Verifierad på Updro</dd></div>}
               </dl>
-              {websiteUrl && <a className="agency-website" href={websiteUrl} target="_blank" rel="noopener noreferrer"><span className="inline-flex items-center gap-2"><Globe aria-hidden="true" className="h-4 w-4" />Besök byråns hemsida</span><ExternalLink aria-hidden="true" className="h-4 w-4" /></a>}
+              {websiteUrl && <a className="agency-website" href={websiteUrl} target="_blank" rel="ugc noopener noreferrer"><span className="inline-flex items-center gap-2"><Globe aria-hidden="true" className="h-4 w-4" />Besök byråns hemsida</span><ExternalLink aria-hidden="true" className="h-4 w-4" /></a>}
             </section>
             {(agency.categories || []).some((category: string) => CATEGORY_PRICE_MAP[category]) && <section className="workspace-card workspace-card--white">
               <h2 className="workspace-subheading">Vad kostar det?</h2>
