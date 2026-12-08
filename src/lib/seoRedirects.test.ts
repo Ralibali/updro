@@ -53,13 +53,14 @@ describe('resolveLegacyRedirect', () => {
   it('moves removed service/city pages to the national page for the service', () => {
     expect(resolveLegacyRedirect('/webbdesign/linkoping')).toBe('/basta-webbyran')
     expect(resolveLegacyRedirect('/app-utveckling/umea')).toBe('/basta-apputvecklare')
-    expect(resolveLegacyRedirect('/varumarke-pr/lund')).toBe('/basta-designbyran')
     expect(resolveLegacyRedirect('/it-konsult/orebro')).toBe('/basta-it-konsulten')
     expect(resolveLegacyRedirect('/byraer/malmo/webb')).toBe('/byraer/malmo')
     expect(resolveLegacyRedirect('/kunskapsbank/kostnad-ny-hemsida')).toBe('/artiklar/vad-kostar-en-hemsida-2026')
     // Still live pages and services without a close match stay untouched.
     expect(resolveLegacyRedirect('/app-utveckling/goteborg')).toBeNull()
     expect(resolveLegacyRedirect('/video-foto/lund')).toBeNull()
+    expect(resolveLegacyRedirect('/varumarke-pr/lund')).toBeNull()
+    expect(resolveLegacyRedirect('/mjukvaruutveckling/umea')).toBeNull()
   })
 
   it('carries a single slug segment through prefix aliases', () => {
