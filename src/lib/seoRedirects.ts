@@ -83,24 +83,23 @@ export const LEGACY_REDIRECTS: readonly LegacyRedirect[] = [
  * city pages. Each maps to the national page for the same service. City pages
  * under /byraer are not used as targets: they turn noindex when a city has
  * fewer than three agencies, and a redirect must land on an indexable page.
- * Services with no close match (affarsutveckling, video-foto) are left as 404.
+ * Services with no close match (affarsutveckling, video-foto, varumarke-pr,
+ * mjukvaruutveckling, it-support) are left as 404.
  */
 function legacyCityServiceRedirects(): LegacyRedirect[] {
   const cities = ['goteborg', 'helsingborg', 'jonkoping', 'linkoping', 'lund', 'malmo', 'norrkoping', 'orebro', 'umea', 'uppsala', 'vasteras']
   const services: Record<string, () => string> = {
     'webbdesign': () => '/basta-webbyran',
     'app-utveckling': () => '/basta-apputvecklare',
-    'varumarke-pr': () => '/basta-designbyran',
     'sociala-medier': () => '/basta-sociala-medier-byran',
     'ai-utveckling': () => '/basta-ai-byran',
     'it-konsult': () => '/basta-it-konsulten',
-    'mjukvaruutveckling': () => '/basta-it-konsulten',
   }
   // Already redirected above, or still a live page.
   const handled = new Set([
     '/webbdesign/goteborg', '/webbdesign/stockholm', '/webbdesign/malmo',
     '/app-utveckling/goteborg', '/app-utveckling/malmo',
-    '/it-konsult/goteborg', '/it-konsult/malmo', '/mjukvaruutveckling/goteborg',
+    '/it-konsult/goteborg', '/it-konsult/malmo',
   ])
   const out: LegacyRedirect[] = []
   for (const [service, target] of Object.entries(services)) {
