@@ -10,10 +10,12 @@ import SEOLeadCTA from './SEOLeadCTA'
 import NotFound from '@/pages/NotFound'
 import WebsitePriceCalculator from './WebsitePriceCalculator'
 import QuoteComparison from './QuoteComparison'
+import BriefGenerator from './BriefGenerator'
 
 const toolComponents = {
   'hemsida-pris-kalkylator': WebsitePriceCalculator,
   'jamfor-byraofferter': QuoteComparison,
+  'kravspecifikation-mall': BriefGenerator,
 }
 
 const ToolPage = () => {
