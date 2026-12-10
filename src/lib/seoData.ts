@@ -281,11 +281,14 @@ export const SEO_PAGES: SEOPillarPage[] = [
         relatedLinks: [{ label: 'SEO Stockholm', href: '/seo/stockholm' }, { label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' }]
       },
       {
-        slug: 'pris', title: 'Digital marknadsföring pris 2026 | Updro', h1: 'Vad kostar digital marknadsföring?', metaDesc: 'Prisguide för digital marknadsföring 2026. Se kostnader för SEO, Google Ads och sociala medier.',
-        intro: 'Budgetera ungefär 5 000–25 000 kr per månad för en enskild kanal och 20 000–60 000 kr per månad för ett bredare uppdrag. Beloppen är riktvärden. Vid annonsering tillkommer köpt media.',
-        sections: [{ heading: 'Prisöversikt', content: '| Tjänst | Månadspris |\n|---|---|\n| SEO-grundpaket | 5 000 – 15 000 kr |\n| Google Ads-hantering | 5 000 – 20 000 kr |\n| Social media-paket | 8 000 – 25 000 kr |\n| Content marketing | 5 000 – 20 000 kr |\n| Komplett digital strategi | 20 000 – 60 000 kr |' }],
-        faq: [{ q: 'Vad bör jag lägga i annonsbudget?', a: 'Minst lika mycket som du betalar byrån, gärna mer. En rimlig start är 5 000–10 000 kr/månad i annonsbudget.' }],
-        relatedLinks: [{ label: 'SEO pris', href: '/seo/pris' }, { label: 'Webbutveckling pris', href: '/webbutveckling/pris' }]
+        "slug": "pris",
+        "title": "Digital marknadsföring: pris, budget och offert | Updro",
+        "h1": "Vad kostar digital marknadsföring?",
+        "metaDesc": "Jämför pris på digital marknadsföring. Skilj byråarvode, annonsbudget och produktion åt och räkna på första månaden och hela avtalsperioden.",
+        "intro": "Priset beror på vilka leveranser du köper och hur mycket annonsering som ingår. Be om separata belopp för byråns arbete, annonsbudget, innehåll, verktyg och uppstart. Då kan du jämföra både månadskostnaden och vad hela avtalet kostar.",
+        "sections": [{"heading": "Räkneexempel: månadsbudget och startkostnad", "content": "Det här är ett påhittat budgetexempel som visar hur du räknar. Beloppen är inte marknadsstatistik eller en offert från Updro. Byt ut varje rad mot uppgifterna i din offert. Alla belopp är exklusive moms.\n\n| Kostnadspost | Exempelbelopp | Debitering |\n|---|---|---|\n| Byråns planering, optimering och uppföljning | 8 000 kr | Per månad |\n| Annonsbudget hos annonsplattformarna | 10 000 kr | Per månad |\n| Text, bild och annonsmaterial | 3 000 kr | Per månad |\n| Verktyg och licenser | 1 000 kr | Per månad |\n| Uppstart och uppsättning | 6 000 kr | En gång |\n\nDe fyra löpande posterna blir **22 000 kr per månad**. Första månaden kostar **28 000 kr** med uppstart. Tre månader med oförändrad omfattning kostar **72 000 kr**: 22 000 × 3 + 6 000. Räkna bara en gång på sådant som redan ingår i byråarvodet."}],
+        "faq": [{"q": "Vad bör jag lägga i annonsbudget?", "a": "Utgå från målet, målgruppen och vad en ny kund får kosta. Bestäm en testbudget och när utfallet ska utvärderas. Annonsbudgeten behöver inte vara lika stor som byråarvodet; be byrån förklara hur båda beloppen har räknats fram."}, {"q": "Är priserna på sidan faktiska byråpriser?", "a": "Nej. Beloppen är ett påhittat räkneexempel, exklusive moms. En faktisk offert behöver ange leveranser, period, startkostnad och vad som tillkommer. Jämför samma omfattning hos flera leverantörer."}],
+        "relatedLinks": [{"label": "Beskriv ditt marknadsföringsuppdrag", "href": "/publicera/digital-marknadsforing"}, {"label": "SEO pris", "href": "/seo/pris"}, {"label": "Webbutveckling pris", "href": "/webbutveckling/pris"}],
       },
       {
         slug: 'byra', title: 'Marknadsföringsbyrå – Hitta rätt byrå | Updro', h1: 'Hitta rätt marknadsföringsbyrå', metaDesc: 'Guide till att hitta rätt marknadsföringsbyrå. Jämför offerter och hitta din perfekta matchning.',
