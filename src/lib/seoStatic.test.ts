@@ -238,8 +238,8 @@ describe('brödsmulor och BreadcrumbList', () => {
     expect(breadcrumbList).toBeDefined()
     expect(breadcrumbList!.itemListElement![0]).toEqual({ '@type': 'ListItem', position: 1, name: 'Hem', item: `${SITE_URL}/` })
     expect(breadcrumbList!.itemListElement!.at(-1)!.item).toBe(`${SITE_URL}/byraer/stockholm`)
-    // Befintliga scheman ska finnas kvar.
-    for (const type of ['Organization', 'WebSite', 'WebPage']) {
+    // Stadskatalogen är en CollectionPage; organisation och webbplats finns kvar.
+    for (const type of ['Organization', 'WebSite', 'CollectionPage']) {
       expect(graph.some(node => node['@type'] === type), type).toBe(true)
     }
   })

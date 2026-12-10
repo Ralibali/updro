@@ -1,6 +1,7 @@
 import LocalAgencyList from '@/components/shared/LocalAgencyList'
 import { useLocalAgencies } from '@/hooks/useLocalAgencies'
 import { localAgencies } from '@/lib/localAgencies'
+import { localDirectorySchema } from '@/lib/localDirectorySchema'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getCityBySlug } from '@/lib/seoAgencyData'
@@ -40,17 +41,6 @@ const AgencyCityPage = () => {
       { name: 'Byråer', url: 'https://updro.se/byraer' },
       { name: city.name, url },
     ])
-    setJsonLd('city-page-jsonld', {
-      '@context': 'https://schema.org',
-      '@type': 'WebPage',
-      name: `Digitala byråer i ${city.name}`,
-      description: `Jämför offerter från digitala byråer i ${city.name}.`,
-      isPartOf: { '@id': 'https://updro.se/#website' },
-      about: { '@type': 'City', name: city.name },
-      datePublished: '2026-01-01',
-      dateModified: LAST_UPDATED,
-      inLanguage: 'sv-SE',
-    })
     if (deep?.faq?.length) {
       setJsonLd('city-faq-jsonld', {
         '@context': 'https://schema.org',
@@ -65,6 +55,15 @@ const AgencyCityPage = () => {
     window.scrollTo(0, 0)
   }, [city, deep])
 
+  useEffect(() => {
+    if (!city) return
+    setJsonLd('city-page-jsonld', localDirectorySchema({
+      url: `https://updro.se/byraer/${city.slug}`,
+      name: `Digitala byråer i ${city.name}`,
+      description: `Jämför digitala byråer i ${city.name}.`,
+      agencies: listings,
+    }))
+  }, [city, listings])
 
 
   if (!city) return <NotFound />
