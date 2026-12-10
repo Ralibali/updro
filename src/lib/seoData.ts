@@ -312,11 +312,11 @@ export const SEO_PAGES: SEOPillarPage[] = [
     intro: 'Sökmotoroptimering (SEO) är den mest kostnadseffektiva kanalen för att driva relevant trafik till din webbplats. Till skillnad från betald annonsering ger SEO långsiktig tillväxt som inte försvinner när budgeten tar slut. Via Updro hittar du rätt SEO-byrå för ditt företag.',
     sections: [
       { heading: 'Vad är SEO?', content: 'SEO (Search Engine Optimization) handlar om att optimera din webbplats för att ranka högre i Googles sökresultat. Det omfattar tre huvudområden:\n\n- **Teknisk SEO** – Sajthastighet, mobilanpassning, crawlbarhet, strukturerad data\n- **On-page SEO** – Sökordsoptimering, meta-taggar, rubriker, innehållskvalitet\n- **Off-page SEO** – Länkbyggande, PR, omnämnanden\n\nEn effektiv SEO-strategi kombinerar alla tre för bästa resultat.' },
-      { heading: 'Vad kostar SEO?', content: '- **SEO-audit**: 5 000 – 15 000 kr (engångskostnad)\n- **Grundpaket**: 5 000 – 15 000 kr/månad\n- **Standardpaket**: 10 000 – 25 000 kr/månad\n- **Premiumpaket**: 20 000 – 50 000+ kr/månad\n\nROI för SEO är typiskt 5–10x inom 12 månader för företag som investerar konsekvent.' },
+      { heading: 'Vad kostar SEO?', content: '- **SEO-audit**: 5 000 – 15 000 kr (engångskostnad)\n- **Grundpaket**: 5 000 – 15 000 kr/månad\n- **Standardpaket**: 10 000 – 25 000 kr/månad\n- **Premiumpaket**: 20 000 – 50 000+ kr/månad\n\nJämför kostnaden med täckningsbidraget från de extra kunder som arbetet ger under samma period.' },
       { heading: 'Hur lång tid tar SEO?', content: 'SEO är en långsiktig investering. Typiska tidshorisonter:\n\n- **1–3 månader**: Tekniska förbättringar, initial optimering\n- **3–6 månader**: Synliga förbättringar i ranking\n- **6–12 månader**: Signifikant trafikökning\n- **12+ månader**: Etablerad position, stabil tillväxt' },
     ],
     faq: [
-      { q: 'Är SEO värt det?', a: 'Absolut. SEO ger typiskt 5–10 gånger avkastning på investerad summa. Till skillnad från annonser fortsätter organisk trafik även om du pausar arbetet.' },
+      { q: 'Är SEO värt det?', a: 'Det beror på kostnaden, hur många nya kunder du får från sök och hur mycket varje affär bidrar med efter rörliga kostnader. Följ upp de tre beloppen tillsammans.' },
       { q: 'Kan jag göra SEO själv?', a: 'Grundläggande SEO kan du göra själv, men för bästa resultat behövs expertis inom teknisk SEO, innehållsstrategi och länkbyggande.' },
       { q: 'SEO vs Google Ads?', a: 'SEO ger långsiktig, kostnadsfri trafik medan Google Ads ger omedelbar men betald trafik. Bäst resultat får du med en kombination.' },
     ],
@@ -337,9 +337,9 @@ export const SEO_PAGES: SEOPillarPage[] = [
       },
       {
         slug: 'pris', title: 'SEO pris 2026 – Vad kostar SEO? | Updro', h1: 'Vad kostar SEO 2026?', metaDesc: 'Komplett prisguide för SEO i Sverige 2026. Se kostnader för sökmotoroptimering.',
-        intro: 'SEO-priser varierar kraftigt. Här ger vi dig en realistisk prisbild för sökmotoroptimering i Sverige.',
-        sections: [{ heading: 'Prisöversikt', content: '| Paket | Pris/månad |\n|---|---|\n| SEO-audit (engång) | 5 000 – 15 000 kr |\n| Grundpaket | 5 000 – 15 000 kr |\n| Standard | 10 000 – 25 000 kr |\n| Premium | 20 000 – 50 000+ kr |' }],
-        faq: [{ q: 'Varför är SEO så dyrt?', a: 'SEO kräver expertis, tid och kontinuerligt arbete. Men ROI är typiskt 5–10x, så det betalar sig.' }],
+        intro: 'Som budgetexempel kan en avgränsad SEO-analys kosta 5 000–15 000 kr en gång. För löpande arbete jämför du månadspriset, leveranserna och avtalsperioden. Räkna nedan på hur många nya kunder som behöver tillkomma för att din offert ska löna sig.',
+        sections: [{ heading: 'Prisöversikt', content: 'Riktvärden för budgetering, exklusive moms. Be byrån specificera vad som ingår i varje pris.\n\n| Uppdrag | Exempelpris | Debitering |\n|---|---|---|\n| Avgränsad SEO-analys | 5 000–15 000 kr | En gång |\n| Grundpaket | 5 000–15 000 kr | Per månad |\n| Standard | 10 000–25 000 kr | Per månad |\n| Premium | Från 20 000 kr | Per månad |' }],
+        faq: [{ q: 'Hur många nya kunder behöver SEO ge?', a: 'Dela periodens totala SEO-kostnad med täckningsbidraget per extra kund och avrunda uppåt. Om tre månaders SEO kostar 30 000 kr och du har 4 000 kr kvar per ny kund efter rörliga kostnader behöver du åtta extra kunder för att täcka kostnaden.' }],
         relatedLinks: [{ label: 'Webbutveckling pris', href: '/webbutveckling/pris' }, { label: 'Digital marknadsföring pris', href: '/digital-marknadsforing/pris' }]
       },
       {

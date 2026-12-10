@@ -302,7 +302,7 @@ export const ARTICLES: ArticlePage[] = [
     publishedDate: '2026-03-05',
     intro: 'Sökmotoroptimering fortsätter vara den viktigaste digitala kanalen. Här samlar vi den senaste SEO-statistiken för den svenska marknaden.',
     sections: [
-      { heading: 'Nyckeltal', content: '- **Google marknadsandel i Sverige**: 95%\n- **Andel som klickar på organiskt**: 45–55%\n- **Genomsnittlig SEO-budget**: 12 000 kr/mån\n- **ROI för SEO**: 5–10x inom 12 månader\n- **Antal sökningar i Sverige/dag**: ~15 miljoner\n- **Andel mobila sökningar**: 68%' },
+      { heading: 'Nyckeltal', content: '- **Google marknadsandel i Sverige**: 95%\n- **Andel som klickar på organiskt**: 45–55%\n- **Genomsnittlig SEO-budget**: 12 000 kr/mån\n- **Antal sökningar i Sverige/dag**: ~15 miljoner\n- **Andel mobila sökningar**: 68%' },
     ],
     faq: [
       { q: 'Är SEO fortfarande relevant 2026?', a: 'Absolut. Med AI-genererade svar ändras formatet, men organisk synlighet är fortfarande den mest kostnadseffektiva kanalen.' },
