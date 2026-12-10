@@ -16,6 +16,7 @@ import SEOLeadCTA from './SEOLeadCTA'
 import NotFound from '@/pages/NotFound'
 import AuthorBio from '@/components/shared/AuthorBio'
 import ShareButtons from '@/components/shared/ShareButtons'
+import { Button } from '@/components/ui/button'
 import { trackLeadStarted } from '@/lib/analytics'
 import { editorialPage, useEditorialContent, type EditorialProps } from './editorialPage'
 
@@ -43,31 +44,43 @@ const ArticleCTA = () => (
 const ArticlePage = ({ enrichment }: EditorialProps) => {
   const { slug } = useParams<{ slug: string }>()
   const [loaded, setLoaded] = useState<{ slug: string; page: ArticleType | null } | null>(null)
+  const [failedSlug, setFailedSlug] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const source = loaded?.slug === slug ? loaded.page : undefined
   const page = useEditorialContent(source, enrichment)
   const [allArticles, setAllArticles] = useState<ArticleType[]>(ARTICLES)
 
   useEffect(() => {
     let cancelled = false
+    setFailedSlug(null)
     const load = async () => {
       // Try DB first
       try {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from('articles')
           .select('*')
           .eq('slug', slug || '')
           .eq('status', 'published')
           .maybeSingle()
         if (cancelled) return
+        if (error) throw error
         if (data) {
           const article = publicArticle(data)
           if (article) {
             setLoaded({ slug: slug || '', page: article })
             return
           }
+          throw new Error('Invalid public article response')
         }
       } catch (e) {
+        if (cancelled) return
         console.warn('articles DB fetch failed, falling back to static', e)
+        const fromStatic = findArticle(slug || '')
+        if (fromStatic) setLoaded({ slug: slug || '', page: fromStatic })
+        // A failed request does not establish that a published CMS page is gone.
+        // Preserve the prerendered SEO metadata instead of mounting the noindex 404.
+        else setFailedSlug(slug || '')
+        return
       }
       // Fallback to static
       const fromStatic = findArticle(slug || '')
@@ -75,7 +88,7 @@ const ArticlePage = ({ enrichment }: EditorialProps) => {
     }
     load()
     return () => { cancelled = true }
-  }, [slug])
+  }, [slug, attempt])
 
   // Load related articles list (DB + static merged)
   useEffect(() => {
@@ -104,6 +117,14 @@ const ArticlePage = ({ enrichment }: EditorialProps) => {
     }
     window.scrollTo(0, 0)
   }, [page])
+
+  if (failedSlug === slug) {
+    return <><Navbar /><main className="container min-h-[60vh] py-16">
+      <h1 className="font-display text-3xl font-bold">Artikeln kunde inte hämtas</h1>
+      <p className="mt-4 text-muted-foreground">Ett tillfälligt fel uppstod. Försök igen om en stund.</p>
+      <Button className="mt-6" onClick={() => setAttempt(value => value + 1)}>Försök igen</Button>
+    </main><Footer /></>
+  }
 
   if (page === undefined) {
     return (
