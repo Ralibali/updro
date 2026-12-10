@@ -72,4 +72,24 @@ describe('local directory in static HTML and the app', () => {
     expect(duplicate).toHaveLength(3)
     expect(duplicate.filter(item => item.profile).map(item => item.href)).toEqual(['/byra/quicknet'])
   })
+
+  it('describes actual directory entries in static and rendered schema without claiming Updro supplies the service', () => {
+    const path = '/byraer/vasteras/google-ads'
+    const route = routes.find(item => item.path === path)!
+    const doc = new DOMParser().parseFromString(renderStaticHtml(template, route), 'text/html')
+    const graph = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent!)['@graph']
+    const staticDirectory = graph.find((node: { '@type': string }) => node['@type'] === 'CollectionPage')
+    render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/byraer/:stad/:kategori" element={<AgencyCityCategoryPage />} /></Routes></MemoryRouter>)
+    const renderedDirectory = JSON.parse(document.querySelector('#city-cat-directory-jsonld')!.textContent!)
+    expect(renderedDirectory).toEqual(staticDirectory)
+    expect(staticDirectory.publisher).toEqual({ '@id': 'https://updro.se/#organization' })
+    expect(staticDirectory.mainEntity.numberOfItems).toBe(route.directory!.agencies.length)
+    expect(staticDirectory.mainEntity.itemListElement).toEqual(route.directory!.agencies.map((agency, index) => ({
+      '@type': 'ListItem', position: index + 1, name: agency.name, url: new URL(agency.href, 'https://updro.se').href,
+    })))
+    expect(staticDirectory).not.toHaveProperty('provider')
+    expect(staticDirectory).not.toHaveProperty('offers')
+    expect(document.getElementById('city-cat-service-jsonld')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Jämför offerter gratis' })).toHaveAttribute('href', '/publicera?kategori=Google%20Ads')
+  })
 })
