@@ -11,21 +11,6 @@ const corsHeaders = {
 
 
 
-const TRIAL_LEADS = 5;
-const TRIAL_DAYS = 7;
-// Värvning: värvaren får 10 leads, den nya byrån 5 extra.
-const REFERRAL_BONUS_CREDITS = 10;
-const REFERRAL_NEW_SUPPLIER_BONUS = 5;
-
-type CampaignCodeRow = {
-  code: string;
-  trial_days: number;
-  lead_credits: number;
-  max_uses: number;
-  used_count: number;
-  active: boolean;
-};
-
 type SignUpBody = {
   email?: string;
   password?: string;
@@ -191,108 +176,34 @@ serve(async (req) => {
       return userError(existingAccountMessage);
     }
 
-    const { error: profileError } = await adminClient.from("profiles").insert({
-      id: user.id,
-      role,
-      full_name: fullName,
-      email,
-      company_name: companyName || null,
-      city: city || null,
-      phone: phone || null,
-    });
-
-    if (profileError) {
-      if (profileError.code !== "23505") await adminClient.auth.admin.deleteUser(user.id);
-      const message = profileError.code === "23505" ? existingAccountMessage : "Kunde inte skapa profil. Försök igen.";
-      console.error("create-account profile error", profileError);
-      return userError(message);
-    }
-
-    // Kampanjkod valideras innan kontot skapas – ogiltig kod stoppar aldrig
-    // registreringen, den ger bara standardvillkor istället.
-    const campaignCodeInput = normalizeCode(body.campaign_code);
-    const referralCodeInput = normalizeCode(body.referral_code);
-
-    let campaign: CampaignCodeRow | null = null;
-    let campaignInvalid = false;
-    if (role === "supplier" && campaignCodeInput) {
-      const { data: campaignRow, error: campaignError } = await adminClient
-        .from("campaign_codes")
-        .select("code, trial_days, lead_credits, max_uses, used_count, active")
-        .eq("code", campaignCodeInput)
-        .eq("active", true)
-        .maybeSingle();
-      if (campaignError) {
-        console.error("create-account campaign lookup error", campaignError);
-      }
-      if (campaignRow && campaignRow.used_count < campaignRow.max_uses) {
-        campaign = campaignRow as CampaignCodeRow;
-      } else {
-        campaignInvalid = true;
-      }
-    }
-
-    let referrer: { id: string; lead_credits: number | null } | null = null;
-    if (role === "supplier" && referralCodeInput) {
-      const { data: referrerRow, error: referrerError } = await adminClient
-        .from("supplier_profiles")
-        .select("id, lead_credits")
-        .eq("referral_code", referralCodeInput)
-        .neq("id", user.id)
-        .maybeSingle();
-      if (referrerError) {
-        console.error("create-account referral lookup error", referrerError);
-      } else {
-        referrer = referrerRow;
-      }
-    }
-
-    let appliedCampaign: { code: string; trialDays: number; leadCredits: number } | null = null;
-
+    let benefits = { campaign: null, campaignInvalid: false, referralApplied: false };
     if (role === "supplier") {
-      const trialDays = campaign?.trial_days ?? TRIAL_DAYS;
-      const trialLeads = (campaign?.lead_credits ?? TRIAL_LEADS) + (referrer ? REFERRAL_NEW_SUPPLIER_BONUS : 0);
-      const trialEnds = new Date();
-      trialEnds.setDate(trialEnds.getDate() + trialDays);
-
-      const { error: supplierError } = await adminClient.from("supplier_profiles").insert({
-        id: user.id,
-        slug: slugify(companyName || fullName, user.id.slice(0, 6)),
-        plan: "trial",
-        trial_ends_at: trialEnds.toISOString(),
-        lead_credits: trialLeads,
-        trial_leads_used: 0,
-        categories,
-        org_number: orgNumber || null,
-        contact_name: fullName,
-        contact_email: email,
-        contact_phone: phone || null,
-        referral_code: await referralCodeFor(user.id),
-        referred_by: referrer ? referralCodeInput : null,
-        campaign_code: campaign?.code ?? null,
-      });
-
-      if (supplierError) {
-        await adminClient.auth.admin.deleteUser(user.id);
-        console.error("create-account supplier error", supplierError);
+      const args = {
+        p_id: user.id, p_email: email, p_full_name: fullName, p_company: companyName,
+        p_city: city || null, p_phone: phone || null, p_org_number: orgNumber || null,
+        p_slug: slugify(companyName, user.id.slice(0, 6)), p_categories: categories,
+        p_own_referral: await referralCodeFor(user.id),
+        p_campaign: normalizeCode(body.campaign_code) || null,
+        p_referral: normalizeCode(body.referral_code) || null,
+      };
+      let result = await adminClient.rpc("register_supplier_account", args);
+      // A transport failure may arrive after the transaction committed. The receipt makes replay safe.
+      if (result.error && !result.error.code) result = await adminClient.rpc("register_supplier_account", args);
+      if (result.error) {
+        console.error("create-account supplier provisioning failed", result.error.code);
+        if (result.error.code === "23505") return userError(existingAccountMessage);
+        if (/^[0-9A-Z]{5}$/.test(result.error.code ?? "")) await adminClient.auth.admin.deleteUser(user.id);
         return userError("Kunde inte skapa byråprofil. Försök igen.");
       }
-
-      if (campaign) {
-        const { error: campaignUseError } = await adminClient
-          .from("campaign_codes")
-          .update({ used_count: campaign.used_count + 1 })
-          .eq("code", campaign.code);
-        if (campaignUseError) console.error("create-account campaign use-count error", campaignUseError);
-        appliedCampaign = { code: campaign.code, trialDays: campaign.trial_days, leadCredits: campaign.lead_credits };
-      }
-
-      if (referrer) {
-        const { error: referrerBonusError } = await adminClient
-          .from("supplier_profiles")
-          .update({ lead_credits: (referrer.lead_credits ?? 0) + REFERRAL_BONUS_CREDITS })
-          .eq("id", referrer.id);
-        if (referrerBonusError) console.error("create-account referral bonus error", referrerBonusError);
+      benefits = result.data;
+    } else {
+      const { error } = await adminClient.from("profiles").insert({
+        id: user.id, role, full_name: fullName, email, company_name: companyName || null,
+        city: city || null, phone: phone || null,
+      });
+      if (error) {
+        if (error.code !== "23505") await adminClient.auth.admin.deleteUser(user.id);
+        return userError(error.code === "23505" ? existingAccountMessage : "Kunde inte skapa profil. Försök igen.");
       }
     }
 
@@ -302,9 +213,7 @@ serve(async (req) => {
       userId: user.id,
       session: authData.session,
       needsEmailConfirmation: !authData.session,
-      campaign: appliedCampaign,
-      campaignInvalid,
-      referralApplied: Boolean(referrer),
+      ...benefits,
     });
   } catch (error) {
     console.error("create-account error", error);
