@@ -26,6 +26,7 @@ import { shouldIndexPublicAgency } from './seoAgencyProfile'
 import { CITY_DEEP } from './seoCityContent'
 import { BRAND_DESCRIPTION, HOME_TITLE, HOME_DESCRIPTION, HOME_H1, HOME_FAQ } from './homeSeo'
 import { FOOTER_CITY_LINKS, FOOTER_COLUMNS, FOOTER_LEGAL_LINKS } from './footerLinks'
+import { agencyFinderStaticContent, DIGITAL_AGENCY_FINDER, WEB_AGENCY_FINDER } from './agencyFinder'
 
 export { FOOTER_CITY_LINKS, FOOTER_COLUMNS, FOOTER_LEGAL_LINKS } from './footerLinks'
 export type { FooterColumn, FooterLink } from './footerLinks'
@@ -124,8 +125,7 @@ const baseRoutes = (): StaticSeoRoute[] => [
   { path: '/verktyg', ...toolsIndexSeo, intro: toolsIndexSeo.description, priority: 0.8, changefreq: 'weekly' },
   { path: '/stader', title: 'Hitta digitala byråer per stad | Updro', description: 'Utforska digitala byråer per stad och jämför offerter från lokala och nationella specialister.', h1: 'Digitala byråer per stad', priority: 0.8, changefreq: 'weekly' },
   { path: '/jamfor', title: 'Jämför byråer och alternativ | Updro', description: 'Välj byrå för webb, e-handel, SEO eller design. Använd köpguiderna för att jämföra arbetsprover, offerter och ansvar.', h1: 'Så jämför du byråer och offerter', intro: 'Välj den tjänst du behöver. I köpguiderna hittar du frågor att ställa till byrån och underlag att be om innan du skriver avtal.', priority: 0.8, changefreq: 'weekly' },
-  { path: '/hitta-webbyra', title: 'Hitta webbyrå – jämför upp till tre offerter | Updro', description: 'Hitta rätt webbyrå för hemsida, webbapp eller redesign. Beskriv projektet gratis och jämför upp till tre relevanta offerter.', h1: 'Hitta rätt webbyrå utan massutskick', priority: 0.9, changefreq: 'weekly' },
-  { path: '/hitta-digital-byra', title: 'Hitta digital byrå – jämför upp till tre offerter | Updro', description: 'Hitta digital byrå för webb, annonsering, innehåll eller strategi. Beskriv projektet gratis och jämför upp till tre relevanta offerter.', h1: 'Hitta en digital byrå som passar uppdraget', priority: 0.9, changefreq: 'weekly' },
+  ...[WEB_AGENCY_FINDER, DIGITAL_AGENCY_FINDER].map(page => ({ ...agencyFinderStaticContent(page), priority: 0.9, changefreq: 'weekly' as const })),
   {
     path: '/hjalp-med-hemsida',
     title: 'Hjälp med hemsida – jämför offerter | Updro',
