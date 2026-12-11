@@ -22,7 +22,7 @@ import { setSEOMeta } from '@/lib/seoHelpers'
 import { ROLE_HOME } from '@/lib/authRedirect'
 import { readBrowserStorage, writeBrowserStorage } from '@/lib/browserStorage'
 import { clearProjectDraft, readProjectDraft, saveProjectDraft } from '@/lib/projectDrafts'
-import { descriptionHelpMessage, PROJECT_DESCRIPTION_EXAMPLE, resolveWizardCategory } from '@/lib/wizardPrefill'
+import { descriptionHelpMessage, PROJECT_DESCRIPTION_EXAMPLE, resolveWizardBudget, resolveWizardCategory } from '@/lib/wizardPrefill'
 import type { Json } from '@/integrations/supabase/types'
 import { BUDGET_OPTIONS, CATEGORIES, START_TIME_OPTIONS } from '@/lib/constants'
 import type { BudgetRange, Category, StartTime } from '@/types'
@@ -67,6 +67,9 @@ const ProjectWizardV2 = () => {
   const heroBrief = typeof state?.projectBrief === 'string' ? state.projectBrief.slice(0, 5000) : ''
   const initialDescription = heroBrief || prefill.text.slice(0, 5000)
   const initialCategory = resolveWizardCategory(pathKategori, searchParams.get('kategori'))
+  // A price tool may send the budget its estimate points to. Without one the buyer starts on "Vet ej".
+  const prefilledBudget = heroBrief ? '' : resolveWizardBudget(searchParams.get('budget'))
+  const initialBudget: BudgetRange = prefilledBudget || 'unknown'
   const initialTitle = !heroBrief && prefill.hadPlaceholder ? '' : inferTitle(initialDescription)
   const draftSource = heroBrief ? 'home:' + key : prefill.text ? JSON.stringify([initialCategory, initialDescription]) : undefined
 
@@ -102,7 +105,7 @@ const ProjectWizardV2 = () => {
     category: startingCategory as Category | '',
     title: restoredDraft?.title ?? initialTitle,
     description: startingDescription,
-    budget_range: restoredDraft?.budget_range ?? 'unknown' as BudgetRange,
+    budget_range: restoredDraft?.budget_range ?? initialBudget,
     start_time: restoredDraft?.start_time ?? 'flexible' as StartTime,
     is_company: restoredDraft?.is_company ?? true,
     company_name: '',
@@ -120,6 +123,14 @@ const ProjectWizardV2 = () => {
     })
   }, [pathname])
 
+  // In-app links keep the previous page's scroll position, which on a phone opened the form at the help box or footer.
+  // Start at the top like the content pages do. A hash (receipt or help anchor) keeps its own position.
+  useEffect(() => {
+    if (!hash) window.scrollTo(0, 0)
+    // Only on arrival: later step changes move focus to the step heading instead.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // Fire `lead_landing_viewed` at most once per session when the wizard opens.
   useEffect(() => {
     trackOnceInSession('lead_landing_viewed', () => {
@@ -133,7 +144,7 @@ const ProjectWizardV2 = () => {
 
   // Keep the unsent brief on this device. Untouched URL prefill is not a draft.
   const draftChanged = Boolean(restoredDraft || heroBrief) || form.description !== initialDescription
-    || form.title !== initialTitle || form.category !== initialCategory || form.budget_range !== 'unknown'
+    || form.title !== initialTitle || form.category !== initialCategory || form.budget_range !== initialBudget
     || form.start_time !== 'flexible' || !form.is_company
   useEffect(() => {
     if (step > totalSteps || !draftChanged) return
@@ -157,7 +168,7 @@ const ProjectWizardV2 = () => {
       category: initialCategory as Category | '',
       title: heroBrief ? '' : initialTitle,
       description: heroBrief ? '' : initialDescription,
-      budget_range: 'unknown' as BudgetRange,
+      budget_range: initialBudget,
       start_time: 'flexible' as StartTime,
       is_company: true,
     }))
@@ -403,7 +414,12 @@ const ProjectWizardV2 = () => {
                   aria-describedby="project-description-help"
                   aria-invalid={descriptionLength > 0 && !descriptionReady}
                 />
-                <DescriptionHelp length={descriptionLength} />
+                <DescriptionHelp
+                  length={descriptionLength}
+                  message={prefilledBudget && form.description === initialDescription
+                    ? 'Kalkylatorns val finns med. Lägg gärna till vad företaget gör, vad sajten ska leda till och om texter och bilder finns.'
+                    : undefined}
+                />
               </div>
               <fieldset>
                 <legend id="category-label" className="text-sm font-medium">Kategori *</legend>
@@ -455,7 +471,13 @@ const ProjectWizardV2 = () => {
               <p className="text-xs text-muted-foreground">AI-hjälpen är valfri och gratis. Du granskar förslaget innan det sparas i din beskrivning.</p>
               {aiSuggestion && <div className="rounded-xl border p-4 space-y-3"><Label htmlFor="ai-suggestion">Granska AI-förslaget</Label><Textarea id="ai-suggestion" value={aiSuggestion} onChange={e => setAiSuggestion(e.target.value)} maxLength={5000} className="min-h-40" /><div className="flex flex-wrap gap-2"><Button type="button" onClick={() => { setForm(previous => ({ ...previous, description: aiSuggestion })); setAiSuggestion('') }}>Använd förslaget</Button><Button type="button" variant="outline" onClick={() => setAiSuggestion('')}>Behåll min text</Button></div></div>}
 
-              <ChoiceGrid label="Budget *" options={BUDGET_OPTIONS} value={form.budget_range} onSelect={value => setForm(previous => ({ ...previous, budget_range: value as BudgetRange }))} />
+              <ChoiceGrid
+                label="Budget *"
+                hint={prefilledBudget && form.budget_range === prefilledBudget ? 'Förvald utifrån kalkylatorns riktpris. Välj ett annat spann om er budget är en annan.' : undefined}
+                options={BUDGET_OPTIONS}
+                value={form.budget_range}
+                onSelect={value => setForm(previous => ({ ...previous, budget_range: value as BudgetRange }))}
+              />
               <ChoiceGrid label="Önskad start *" options={START_TIME_OPTIONS} value={form.start_time} onSelect={value => setForm(previous => ({ ...previous, start_time: value as StartTime }))} twoColumns />
 
               <div className="grid grid-cols-2 gap-3">
@@ -596,15 +618,16 @@ const ProjectWizardV2 = () => {
 }
 
 
-const DescriptionHelp = ({ length }: { length: number }) => {
-  const message = descriptionHelpMessage(length)
-  const tone = length >= 40 ? 'text-primary' : 'text-muted-foreground'
+const DescriptionHelp = ({ length, message: override }: { length: number; message?: string }) => {
+  const message = override || descriptionHelpMessage(length)
+  const tone = length >= 40 && !override ? 'text-primary' : 'text-muted-foreground'
   return <p id="project-description-help" className={`text-xs mt-1 ${tone}`}>{message} · {length}/5000</p>
 }
 
-const ChoiceGrid = ({ label, options, value, onSelect, twoColumns = false }: { label: string; options: readonly { value: string; label: string }[]; value: string; onSelect: (value: string) => void; twoColumns?: boolean }) => (
+const ChoiceGrid = ({ label, hint, options, value, onSelect, twoColumns = false }: { label: string; hint?: string; options: readonly { value: string; label: string }[]; value: string; onSelect: (value: string) => void; twoColumns?: boolean }) => (
   <div>
     <Label>{label}</Label>
+    {hint && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{hint}</p>}
     <div className={`grid gap-2 mt-2 ${twoColumns ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2'}`}>
       {options.map(option => (
         <button key={option.value} type="button" aria-pressed={value === option.value} onClick={() => onSelect(option.value)} className={`flex min-h-12 items-center gap-3 px-4 py-3 rounded-xl border text-left text-sm font-medium transition-colors ${value === option.value ? 'border-primary bg-primary/5 text-primary ring-1 ring-primary' : 'border-border hover:border-primary/40'}`}>

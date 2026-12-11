@@ -277,6 +277,76 @@ describe('ProjectWizardV2 step 2 budget/start defaults', () => {
   })
 })
 
+describe('ProjectWizardV2 from the price calculator', () => {
+  const calculatorBrief = 'Vi behöver hjälp med företagshemsida, cirka 5 sidor. Ambitionsnivå: Professionell standard. Önskade funktioner: Bokningssystem. Updros kalkylator gav riktpriset 43 000–62 000 kr. Vi vill få en offert utifrån vårt behov.'
+  const calculatorPath = `/publicera?${new URLSearchParams({ kategori: 'Webbutveckling', beskrivning: calculatorBrief, budget: '50k_150k' })}`
+
+  beforeEach(() => {
+    invokeMock.mockReset()
+    trackLeadSubmitted.mockReset()
+    localStorage.clear()
+  })
+
+  it('förväljer budgeten från kalkylatorn, säger varför och skickar den med uppdraget', async () => {
+    invokeMock.mockResolvedValueOnce({ data: { success: true, project_id: 'calc-1', email_sent: true }, error: null })
+    renderWizard(calculatorPath)
+
+    expect(screen.getByLabelText(/Beskriv uppdraget/)).toHaveValue(calculatorBrief)
+    expect(screen.getByText(/Lägg gärna till vad företaget gör/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Nästa/ }))
+
+    expect(screen.getByRole('button', { name: /50 000 – 150 000 kr/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: /Vet ej \/ Diskuteras/ })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByText(/Förvald utifrån kalkylatorns riktpris/)).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText(/E-post/), { target: { value: 'anna@example.com' } })
+    fireEvent.click(screen.getByRole('button', { name: /Granska uppdraget/ }))
+    expect(screen.getByText('50 000 – 150 000 kr')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Skicka uppdrag gratis/ }))
+
+    await waitFor(() => expect(invokeMock).toHaveBeenCalledWith('submit-guest-lead', expect.objectContaining({
+      body: expect.objectContaining({ budget_range: '50k_150k', category: 'Webbutveckling' }),
+    })))
+  })
+
+  it('tar bort förklaringen när köparen väljer en annan budget', () => {
+    renderWizard(calculatorPath)
+    fireEvent.click(screen.getByRole('button', { name: /Nästa/ }))
+    fireEvent.click(screen.getByRole('button', { name: /10 000 – 50 000 kr/ }))
+
+    expect(screen.getByRole('button', { name: /10 000 – 50 000 kr/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByText(/Förvald utifrån kalkylatorns riktpris/)).not.toBeInTheDocument()
+  })
+
+  it('sparar inget utkast för en orörd länk från kalkylatorn', () => {
+    renderWizard(calculatorPath)
+    expect(readProjectDraft()).toBeNull()
+  })
+
+  it('öppnar formuläret överst även när köparen kom från mitten av en lång sida', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    renderWizard(calculatorPath)
+    expect(scrollTo).toHaveBeenCalledWith(0, 0)
+  })
+
+  it('låter ett kvitto i adressen behålla sin position', () => {
+    sessionStorage.setItem('updro:project-receipt:keep-position', 'sent')
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    renderWizard('/publicera#mottaget-keep-position')
+    expect(screen.getByRole('heading', { name: 'Ditt uppdrag är mottaget' })).toBeInTheDocument()
+    expect(scrollTo).not.toHaveBeenCalled()
+    sessionStorage.removeItem('updro:project-receipt:keep-position')
+  })
+
+  it('ignorerar en okänd budget i länken', () => {
+    renderWizard(`/publicera?${new URLSearchParams({ kategori: 'Webbutveckling', beskrivning: calculatorBrief, budget: '{budget}' })}`)
+    expect(screen.queryByText(/Lägg gärna till vad företaget gör/)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Nästa/ }))
+    expect(screen.getByRole('button', { name: /Vet ej \/ Diskuteras/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByText(/Förvald utifrån kalkylatorns riktpris/)).not.toBeInTheDocument()
+  })
+})
+
 describe('ProjectWizardV2 review gate', () => {
   beforeEach(() => {
     trackLeadSubmitted.mockReset()
