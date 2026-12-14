@@ -1,4 +1,5 @@
 import editorialArticles from '../content/editorial/articles.json'
+import websitePriceGuide from '../content/website-price-guide.json'
 
 export type ArticleType = 'guide' | 'news' | 'comparison' | 'case-study'
 
@@ -33,31 +34,7 @@ export const ARTICLE_TYPE_LABEL: Record<ArticleType, string> = {
 
 export const ARTICLES: ArticlePage[] = [
   ...editorialArticles,
-  {
-    slug: 'vad-kostar-en-hemsida-2026',
-    metaTitle: 'Vad kostar en hemsida 2026? Komplett prisguide | Updro',
-    metaDesc: 'Vad kostar det att bygga en hemsida 2026? Prisguide med aktuella priser, tips och jämförelser. Se vad du kan förvänta dig.',
-    h1: 'Vad kostar en hemsida 2026? Komplett prisguide',
-    category: 'Webbutveckling',
-    publishedDate: '2026-01-15',
-    intro: 'En av de vanligaste frågorna vi får är "Vad kostar det att bygga en hemsida?". Svaret beror på vad du behöver, men i den här guiden ger vi dig en komplett prisöversikt för 2026 baserad på oberoende marknadsdata och publicerade priser från svenska byråer.',
-    sections: [
-      { heading: 'Prisöversikt 2026', content: 'Prisintervallen nedan bygger på oberoende marknadsdata och publicerade priser från svenska byråer:\n\n| Typ av hemsida | Prisintervall 2026 |\n|---|---|\n| Enkel landningssida | 5 000 – 15 000 kr |\n| Företagshemsida (5–10 sidor) | 15 000 – 50 000 kr |\n| Hemsida med CMS (WordPress) | 20 000 – 80 000 kr |\n| E-handelsplattform | 30 000 – 200 000 kr |\n| Avancerad webbapplikation | 80 000 – 500 000+ kr |\n| Redesign | 10 000 – 80 000 kr |\n\nDessa priser inkluderar design, utveckling och grundläggande SEO-setup.' },
-      { heading: 'Faktorer som påverkar priset', content: '**Design** – Unik design kostar 15 000–30 000 kr extra jämfört med mallbaserad.\n\n**Funktionalitet** – Varje extra funktion (bokningssystem, betalning, login) ökar priset.\n\n**CMS-val** – WordPress är billigast, Webflow i mellansegmentet, custom-byggt dyrt.\n\n**Antal sidor** – Fler sidor = mer arbete.\n\n**Integrationer** – CRM, betallösningar, ERP-kopplingar.\n\n**Innehåll** – Professionell copywriting kostar 500–2 000 kr per sida.\n\n**Byråns storlek** – Freelancers tar 500–1 000 kr/h, stora byråer 1 200–2 000 kr/h.' },
-      { heading: 'Löpande kostnader', content: '- **Hosting**: 200–2 000 kr/månad\n- **Domän**: 100–200 kr/år\n- **SSL-certifikat**: Gratis (Let\'s Encrypt) – 2 000 kr/år\n- **Underhåll**: 500–3 000 kr/månad\n- **Content updates**: 1 000–5 000 kr/månad\n\nRäkna med 1 000–5 000 kr/månad i löpande kostnader.' },
-      { heading: 'Så sparar du pengar', content: '1. **Jämför offerter** – Använd Updro för att jämföra upp till tre offerter från granskade byråer\n2. **Börja med MVP** – Bygg grunderna först, utöka sedan\n3. **Förbered innehåll** – Ha texter och bilder klara innan projektet startar\n4. **Var tydlig** – En bra kravspecifikation minskar missförstånd\n5. **Överväg templates** – En bra mall kan spara 50% av designkostnaden' },
-    ],
-    faq: [
-      { q: 'Kan jag bygga en hemsida gratis?', a: 'Ja, med verktyg som WordPress.com eller Wix kan du skapa en enkel sida gratis, men den ser ofta oprofessionell ut och saknar viktiga funktioner.' },
-      { q: 'Är det värt att betala för en dyr hemsida?', a: 'En professionell hemsida som konverterar besökare till kunder betalar sig ofta inom månader. En billig sajt som inte konverterar är dyrare i längden.' },
-      { q: 'Hur ofta bör jag uppgradera min hemsida?', a: 'En fullständig redesign vart 3–5 år, med löpande förbättringar och content-uppdateringar däremellan.' },
-    ],
-    relatedLinks: [
-      { label: 'Webbutveckling', href: '/webbutveckling' },
-      { label: 'Webbutveckling pris', href: '/webbutveckling/pris' },
-      { label: 'Bästa webbyrån', href: '/basta-webbyran' },
-    ]
-  },
+  websitePriceGuide,
   {
     "slug": "hjalp-med-hemsida",
     "metaTitle": "Hjälp med hemsida – så hittar du rätt byrå | Updro",

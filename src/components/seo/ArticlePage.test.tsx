@@ -84,6 +84,26 @@ describe('article route metadata', () => {
     expect(document.querySelector('link[rel=canonical]')).toHaveAttribute('href', 'https://updro.se/artiklar/' + fallback.slug)
   })
 
+  it('shows the revised price guide when no CMS row exists, with real dates and visible source links', async () => {
+    readArticle.mockResolvedValue({ data: null, error: null })
+    renderRoute('/artiklar/vad-kostar-en-hemsida-2026')
+
+    await screen.findByRole('heading', { level: 1, name: 'Vad kostar en hemsida 2026? Räkna på din budget' })
+    expect(screen.getByText('Illustrativa budgetexempel, inte marknadspriser.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Google Search Central: SEO Starter Guide' }))
+      .toHaveAttribute('href', 'https://developers.google.com/search/docs/fundamentals/seo-starter-guide')
+    expect(screen.getByRole('link', { name: 'W3C WAI: Planning and Policies Overview' }))
+      .toHaveAttribute('href', 'https://www.w3.org/WAI/planning/')
+    expect(screen.queryByText('Nästa granskning:')).not.toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/spara 50%|betalar sig ofta inom månader|baserad på oberoende marknadsdata/)
+    expect(document.querySelector('link[rel=canonical]'))
+      .toHaveAttribute('href', 'https://updro.se/artiklar/vad-kostar-en-hemsida-2026')
+    await waitFor(() => {
+      const schema = JSON.parse(document.getElementById('articlepage-schema-0')?.textContent || 'null')
+      expect(schema).toMatchObject({ datePublished: '2026-01-15', dateModified: '2026-12-14' })
+    })
+  })
+
   it('does not replace the new article when the previous request fails after navigation', async () => {
     let rejectPrevious!: (reason: Error) => void
     const pending = new Promise((_, reject) => { rejectPrevious = reject })
