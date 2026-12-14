@@ -31,7 +31,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
     metaTitle: 'Webbutveckling – Hitta rätt webbyrå | Updro',
     metaDesc: 'Jämför offerter från de bästa webbbyråerna i Sverige. Få skräddarsydd webbutveckling till rätt pris – kostnadsfritt och utan förpliktelser.',
     h1: 'Webbutveckling – Hitta rätt byrå för ditt projekt',
-    intro: 'Att bygga en professionell webbplats är en av de viktigaste investeringarna för ditt företag. Oavsett om du behöver en enkel företagssida, en avancerad webbapplikation eller en komplett redesign – rätt webbyrå gör hela skillnaden. På Updro jämför du kostnadsfritt offerter från kvalitetssäkrade webbbyråer och hittar den perfekta partnern för ditt projekt.',
+    intro: 'Att bygga en professionell webbplats är en av de viktigaste investeringarna för ditt företag. Oavsett om du behöver en enkel företagssida, en avancerad webbapplikation eller en komplett redesign – rätt webbyrå gör hela skillnaden. På Updro jämför du kostnadsfritt offerter från relevanta webbbyråer. Kontrollera byråns företagsuppgifter och be om arbetsprover innan du väljer.',
     sections: [
       {
         heading: 'Vad är webbutveckling?',
@@ -67,7 +67,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
         title: 'Webbutveckling Stockholm – Hitta webbyrå | Updro',
         h1: 'Webbutveckling i Stockholm',
         metaDesc: 'Hitta de bästa webbbyråerna i Stockholm. Jämför offerter kostnadsfritt och hitta rätt partner för din webbutveckling.',
-        intro: 'Stockholm är Sveriges digitala nav med hundratals webbbyråer att välja bland. Oavsett om du driver ett startup i Södermalm eller ett etablerat företag i Kista – rätt webbyrå kan transformera din digitala närvaro. Via Updro jämför du offerter från kvalitetssäkrade Stockholmsbyråer och hittar den perfekta matchningen.',
+        intro: 'Stockholm är Sveriges digitala nav med hundratals webbbyråer att välja bland. Oavsett om du driver ett startup i Södermalm eller ett etablerat företag i Kista – rätt webbyrå kan transformera din digitala närvaro. Via Updro kan du jämföra offerter från relevanta Stockholmsbyråer. Kontrollera deras företagsuppgifter och erfarenhet av liknande projekt.',
         sections: [
           { heading: 'Webbbyråer i Stockholm', content: 'Stockholms webbyrå-marknad är en av de mest dynamiska i Norden. Här finns allt från boutique-studios med 5 anställda till fullservice-byråer med 200+ medarbetare. Priserna varierar – en enkel hemsida kostar typiskt 20 000–60 000 kr hos Stockholmsbyråer, medan mer avancerade projekt kan kosta 100 000–500 000 kr. Genom att jämföra offerter via Updro hittar du rätt kvalitet till rätt pris.' },
           { heading: 'Varför välja en lokal byrå?', content: 'Att välja en webbyrå i Stockholm ger dig möjlighet till fysiska möten, bättre förståelse för den lokala marknaden och enklare kommunikation. Många företag föredrar en byrå i samma stad för snabbare responstider och starkare partnerskap. Dock kan distanssamarbeten fungera utmärkt – det viktigaste är att byrån förstår dina behov och levererar kvalitet.' },
@@ -256,7 +256,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
     metaTitle: 'Digital marknadsföring – Hitta byrå | Updro',
     metaDesc: 'Jämför offerter från de bästa marknadsföringsbyråerna i Sverige. Google Ads, sociala medier, content – hitta rätt byrå.',
     h1: 'Digital marknadsföring – Nå rätt kunder online',
-    intro: 'Digital marknadsföring är nyckeln till tillväxt i dagens konkurrensutsatta marknad. Genom att kombinera SEO, annonsering, sociala medier och content marketing kan du nå rätt kunder vid rätt tidpunkt. Via Updro jämför du offerter från kvalitetssäkrade marknadsföringsbyråer.',
+    intro: 'Digital marknadsföring är nyckeln till tillväxt i dagens konkurrensutsatta marknad. Genom att kombinera SEO, annonsering, sociala medier och content marketing kan du nå rätt kunder vid rätt tidpunkt. Via Updro kan du jämföra offerter från relevanta marknadsföringsbyråer. Kontrollera byråns företagsuppgifter och be om referenser.',
     sections: [
       { heading: 'Vad ingår i digital marknadsföring?', content: 'Digital marknadsföring omfattar:\n\n- **SEO** – Organisk synlighet i sökmotorer\n- **Google Ads** – Betald annonsering i sökresultat\n- **Sociala medier** – Organiskt och betalt på Facebook, Instagram, LinkedIn\n- **Content marketing** – Bloggar, guider, video\n- **E-postmarknadsföring** – Nyhetsbrev och automatiserade flöden\n- **Konverteringsoptimering** – A/B-testning och UX-förbättringar' },
       { heading: 'Vad kostar digital marknadsföring?', content: '- **SEO-paket**: 5 000 – 30 000 kr/månad\n- **Google Ads-hantering**: 5 000 – 20 000 kr/månad + annonsbudget\n- **Social media-hantering**: 8 000 – 25 000 kr/månad\n- **Content marketing**: 5 000 – 20 000 kr/månad\n- **Komplett digital strategi**: 15 000 – 50 000 kr/månad' },
@@ -683,7 +683,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
       },
       {
         heading: 'Så väljer du rätt Google Ads-byrå',
-        content: '1. **Kontrollera certifieringar** – Google Partner eller Premier Partner\n2. **Be om resultat** – ROAS, CPA, konverteringsdata\n3. **Fråga om transparens** – Har du full tillgång till kontot?\n4. **Undvik långa bindningstider** – Max 3 månader initialt\n5. **Jämför offerter** – Använd Updro för att jämföra 3–5 byråer\n6. **Kontrollera avtalet** – Vem äger kontot? Vad händer vid uppsägning?'
+        content: '1. **Kontrollera certifieringar** – Google Partner eller Premier Partner\n2. **Be om resultat** – ROAS, CPA, konverteringsdata\n3. **Fråga om transparens** – Har du full tillgång till kontot?\n4. **Undvik långa bindningstider** – Max 3 månader initialt\n5. **Jämför offerter** – Använd Updro för att jämföra svar från högst tre byråer\n6. **Kontrollera avtalet** – Vem äger kontot? Vad händer vid uppsägning?'
       },
     ],
     faq: [

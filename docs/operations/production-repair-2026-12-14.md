@@ -35,3 +35,12 @@ Läsande kontroller före och efter reparationen visar:
 - Ingen frontend eller paketfil ändrades av detta arbete, och ingen frontend publicerades. Den befintliga lokala ändringen i `bun.lock` lämnades orörd.
 - Endast denna dokumentationsfil tillkom i projektet. Inga genererade typer eller migrationsfiler ändrades.
 - Förhandsvisningens befintliga typfel gäller de tre saknade offert-RPC:erna. De kvarstår; ingen frontendfix eller typgenerering ingick i denna reparation.
+
+## Separat kontroll för den ännu inte driftsatta offertversioneringen
+
+Frontendens senare kompatibilitetsfix använder en lokal, smal RPC-typ och kontrollerar svar vid körning. De genererade typerna ska fortsätta beskriva den verkliga databasen. Det installerar inte offertmigrationen.
+
+- `bun run verify:schema` kräver fortfarande samtliga sex övriga tabeller och sjutton övriga RPC:er. När hela offertversionsgruppen saknas rapporteras den uttryckligen som `PENDING`; en delvis närvarande grupp stoppar även baskontrollen.
+- Den äldre databasen stöds genom att revideringsknappen kräver `offer.revision` och att endast beslut om version 1 kan falla tillbaka vid saknad versions-RPC. Saknad versionshistorik ska ge ett fel, inte ett påhittat tomt resultat.
+- `bun run verify:schema:offer-revisions` (samma som `verify:schema --require-offer-revisions`) ska vara godkänd innan full offertversionering kan betraktas som driftsatt. Den kräver `offer_revisions`, `offers.revision` och alla tre nya RPC:er och är fortfarande blockerad med nuvarande databassnapshot.
+- Kontrollerna granskar en genererad schemasnapshot. Efter en framtida stödd migration måste typerna genereras om från måldatabasen och produktionsbehörigheter verifieras separat. AI-synlighetens saknade tabeller är fortfarande ett separat drifthinder.
