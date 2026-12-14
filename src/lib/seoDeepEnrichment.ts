@@ -6580,44 +6580,6 @@ export const DEEP_ENRICHMENT: Record<string, DeepBlock> = {
    }
   ]
  },
- "/artiklar/vad-kostar-en-hemsida-2026": {
-  "sections": [
-   {
-    "heading": "Så skapar du en kravspecifikation som håller nere projektpriset",
-    "content": "En otydlig kravspecifikation är den enskilt största orsaken till att ett hemsideprojekt blir dyrare än planerat. När en digitalbyrå ska ge pris på ett odefinierat projekt lägger de ofta till en riskmarginal i sitt pris, eller föreslår ett löpande pris med osäker slutnota. Genom att på förhand klargöra syfte, målgrupp och tekniska krav underlättar du byråns uppskattning och får jämförbara anbud.\n\nTänk på att specificera exakt vad som ingår på din sida. Behöver ni integrationer med CRM, affärssystem eller befintliga nyhetsbrevsverktyg? Skall byrån skapa allt innehåll, eller levererar ni text och bild själva? Ju mer konkret du beskriver funktionalitet och gränssnitt, desto mer exakta prisuppskattningar kan byråerna ge. Det minskar risken för dyra ändringsarbeten under projektets gång."
-   },
-   {
-    "heading": "Teknisk arkitektur och hur val av plattform påverkar budgeten",
-    "content": "Valet av innehållshanteringssystem (CMS) eller utvecklingsramverk sätter ramarna för både den initiala investeringen och den framtida förvaltningen. Under 2026 ser vi att plattformar som Webflow och WordPress täcker behoven för majoriteten av alla små och medelstora företag. En standardiserad WordPress- eller Webflow-lösning ligger ofta i det uppskattade prisintervallet **25 000 till 80 000 kronor** för en professionell företagssida.\n\nSka du däremot bygga en skräddarsydd headless-arkitektur eller en avancerad webbapplikation i exempelvis React eller Next.js kliver du in i en annan prisklass, uppskattningsvis från **100 000 till 300 000 kronor** och uppåt. Skräddarsydd kod ger maximal prestanda och flexibilitet, men innebär också högre timkostnader vid framtida vidareutveckling. Det är därför avgörande att matcha den tekniska komplexiteten med verksamhetens faktiska affärsnytta."
-   },
-   {
-    "heading": "Metoder för att utvärdera byråoffertens faktiska värde",
-    "content": "När du jämför offerter från olika leverantörer är det lätt att bländas av slutsiffran. För att göra en rättvis utvärdering bör du granska vad som faktiskt ingår i uppskattningen. En billigare offert kan sakna avgörande delar som sökordsoptimering (SEO), tillgänglighetsanpassning enligt gällande direktiv eller grundläggande prestandaoptimering, vilket leder till tilläggskostnader längre fram.\n\nGranska även byråns arbetssätt och historik. Har de erfarenhet av din bransch? Ingår projektledning, UX-design och kvalitetssäkring i timmarna eller faktureras det separat? Säkerställ att du får full äganderätt till både designfiler och kod efter slutbetalning. Vissa byråer låser in kunder i egna låsta CMS-system med höga månadskostnader där du inte äger din egen webbplats."
-   },
-   {
-    "heading": "Tidsplan och utvecklingsfaser från start till lansering",
-    "content": "Tidsåtgången för att bygga en ny hemsida påverkar direkt den slutliga prislappen. Ett normalstort webbprojekt för ett medelstort företag tar vanligtvis mellan **6 och 12 veckor** från startmöte till lansering. Projektet delas i regel upp i fyra huvudsakliga faser: förstudie och UX/UI-design, teknisk utveckling, innehållsarbete samt testning och lansering.\n\nFördröjningar uppstår oftast i innehållsfasen när text och bild ska levereras från uppdragsgivaren. Om byrån tvingas vänta på material kan tidsplanen förskjutas, vilket kan medföra extra projektledningskostnader. För att hålla både tid och budget är det starkt rekommenderat att utse en internt ansvarig person hos er som har mandat att ta snabba beslut kring godkännanden och material."
-   }
-  ],
-  "faq": [
-   {
-    "q": "Hur fungerar vanliga betalningsmodeller vid köp av hemsida?",
-    "a": "Det vanligaste upplägget är en delad betalningsplan, till exempel 30% vid projektstart, 40% vid godkänd design och 30% vid godkänd lansering. Vissa byråer erbjuder även löpande räkning med ett uttalat pristak eller fast pris för hela projektet."
-   },
-   {
-    "q": "Ingår sökmotoroptimering (SEO) när man köper en hemsida?",
-    "a": "Grundläggande teknisk SEO brukar ingå hos seriösa byråer, men omfattande sökordsanalys, SEO-anpassad textproduktion och strategiskt länkbyggande är nästan alltid tilläggstjänster. Bekräfta exakt vad som ingår gällande SEO i offerten före avtalsskrivning."
-   },
-   {
-    "q": "Vad händer om vi vill göra ändringar under projektets gång?",
-    "a": "Om du önskar funktioner som inte fanns med i den ursprungliga kravspecifikationen hanteras det som en ändringsbeställning. Byrån lämnar då en separat prisuppskattning eller redovisar tillkommande timdebitering för det extra arbetet innan det påbörjas."
-   },
-   {
-    "q": "Vad kostar det vanligtvis att anlita en frilansare jämfört med en digitalbyrå?",
-    "a": "En frilansare har lägre omkostnader och tar ofta mellan 600 och 1 000 kr i timmen, medan en etablerad byrå brukar ta mellan 1 100 och 1 800 kr i timmen. Byrån erbjuder å andra sidan ett helt team med bredare kompetens inom design, utveckling, SEO och projektledning."
-   }
-  ]
- },
  "/artiklar/hur-valjer-man-webbyra": {
   "sections": [
    {
