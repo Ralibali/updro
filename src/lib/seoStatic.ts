@@ -19,6 +19,7 @@ import { TOOLS, toolsIndexSeo } from './seoTools'
 import { PRICE_GUIDES, guidePriceTable } from './priceGuideData'
 import { cityServiceGuide } from './cityServiceGuide'
 import { localAgencies, type PublicProfile, type LocalAgency } from './localAgencies'
+import { EDITORIAL_AGENCY_DISCLOSURE, isExcludedPublicAgency, isUpdroOperatorAgency, UPDRO_OPERATOR_DISCLOSURE } from './agencyPublicTrust'
 import { canonicalInternalHref, resolveLegacyRedirect } from './seoRedirects'
 import { publicContentHref } from './publicUrl'
 import { categoryLabel } from './constants'
@@ -212,15 +213,16 @@ const cityRoutes = (profiles?: PublicProfile[]): StaticSeoRoute[] => CITIES.flat
 })
 
 const profileRoutes = (profiles: PublicProfile[]): StaticSeoRoute[] => profiles
-  .filter(profile => !!profile.company_name.trim() && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(profile.slug))
+  .filter(profile => !!profile.company_name.trim() && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(profile.slug) && !isExcludedPublicAgency(profile))
   .map(profile => ({
     path: `/byra/${profile.slug}`, title: `${profile.company_name} – Byråprofil | Updro`,
-    description: `Se ${profile.company_name}s profil på Updro. Tjänster, presentation och portfölj. Beskriv ditt projekt och jämför offerter.`,
+    description: `Se ${profile.company_name}s profil på Updro. Tjänster och presentation. Beskriv ditt projekt och jämför offerter.`,
     h1: profile.company_name, intro: profile.bio?.trim() || profile.categories.map(categoryLabel).join(', '),
     agency: profile, priority: 0.6, changefreq: 'monthly',
     // Sparse registrations remain accessible but do not become search landing pages.
     noindex: !shouldIndexPublicAgency(profile),
     sections: [
+      ...(isUpdroOperatorAgency(profile) ? [{ heading: 'Ägarrelation', content: UPDRO_OPERATOR_DISCLOSURE }] : []),
       ...(profile.categories.length ? [{ heading: 'Tjänster', content: profile.categories.map(category => '- ' + categoryLabel(category)).join('\n') }] : []),
       ...(profile.city ? [{ heading: 'Ort', content: profile.city }] : []),
     ],
@@ -274,7 +276,10 @@ export const getAllStaticSeoRoutes = (profiles?: PublicProfile[], cmsArticles: A
     if (!resolveLegacyRedirect(route.path)) map.set(route.path, route)
   }
   const hubs = hubLinks(articles)
-  hubs['/byraer'].push(...agencies.filter(route => !route.noindex).map(route => ({ label: route.h1, href: route.path })))
+  hubs['/byraer'].push(...agencies.filter(route => !route.noindex).map(route => ({
+    label: route.agency && isUpdroOperatorAgency(route.agency) ? route.h1 + ' (driver Updro)' : route.h1,
+    href: route.path,
+  })))
   const noindexPaths = new Set([...map.values()].filter(route => route.noindex).map(route => route.path))
   return [...map.values()].map(route => {
     const enriched = { ...route, sections: [...(route.sections || [])], faq: [...(route.faq || [])] }
@@ -411,9 +416,10 @@ const staticSources = (route: StaticSeoRoute) => route.sources?.length ? `<secti
 const staticDirectory = (directory: StaticSeoRoute['directory']) => {
   if (!directory) return ''
   const cards = directory.agencies.map(agency =>
-    `<li><h3>${esc(agency.name)}</h3><p>${esc(agency.description)}</p><a href="${esc(agency.href)}" aria-label="${esc(agency.name)}, ${agency.profile ? 'Updro-profil' : 'byråns webbplats'}">${agency.profile ? 'Updro-profil' : 'Byråns webbplats'}</a></li>`
+    `<li><h3>${esc(agency.name)}</h3><p>${agency.profile ? 'Profil på Updro' : 'Redaktionell listning'}</p>${agency.operatorOwned ? '<p>' + esc(UPDRO_OPERATOR_DISCLOSURE) + '</p>' : ''}<p>${esc(agency.description)}</p><a href="${esc(agency.href)}" aria-label="${esc(agency.name)}, ${agency.profile ? 'Updro-profil' : 'byråns webbplats'}">${agency.profile ? 'Updro-profil' : 'Byråns webbplats'}</a></li>`
   )
-  return `<section><h2>${esc(directory.heading)}</h2>${cards.length ? '<ul>' + cards.join('') + '</ul>' : '<p>Vi har ännu ingen lokal byrå att visa här.</p>'}</section>`
+  const disclosure = directory.agencies.some(agency => !agency.profile) ? '<p>' + esc(EDITORIAL_AGENCY_DISCLOSURE) + '</p>' : ''
+  return `<section><h2>${esc(directory.heading)}</h2>${disclosure}${cards.length ? '<ul>' + cards.join('') + '</ul>' : '<p>Vi har ännu ingen lokal byrå att visa här.</p>'}</section>`
 }
 const staticNearby = (route: StaticSeoRoute) => route.nearbyLinks?.length
   ? '<nav aria-label="Samma tjänst i närliggande städer"><h2>Samma tjänst i närliggande städer</h2><ul>' + route.nearbyLinks.map(link => `<li><a href="${esc(link.href)}">${esc(link.label)}</a></li>`).join('') + '</ul></nav>'

@@ -73,6 +73,18 @@ describe('local directory in static HTML and the app', () => {
     expect(duplicate.filter(item => item.profile).map(item => item.href)).toEqual(['/byra/quicknet'])
   })
 
+  it('keeps separately registered profiles with the same name while excluding only the confirmed QA profile', () => {
+    const listings = localAgencies('solna', 'google-ads', [
+      profile('nordic-ai-111', 'Nordic Ai Systems'),
+      profile('nordic-ai-222', 'Nordic Ai Systems'),
+      profile('testverkstaden', 'Testverkstaden AB'),
+      profile('test-test-bd4758', 'test test'),
+    ])
+    expect(listings.map(agency => agency.href)).toEqual([
+      '/byra/nordic-ai-111', '/byra/nordic-ai-222', '/byra/testverkstaden',
+    ])
+  })
+
   it('describes actual directory entries in static and rendered schema without claiming Updro supplies the service', () => {
     const path = '/byraer/vasteras/google-ads'
     const route = routes.find(item => item.path === path)!

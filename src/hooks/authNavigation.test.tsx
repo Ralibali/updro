@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js'
 import ProtectedRoute from '@/components/ProtectedRoute'
+import DashboardRedirect from '@/components/DashboardRedirect'
 import { AuthProvider, useAuth } from './useAuth'
 
 const { from, rpc, getSession, onAuthStateChange, insert } = vi.hoisted(() => ({
@@ -39,6 +40,7 @@ function mount(path: string) {
       <AuthProvider>
         <LocationInfo />
         <Routes>
+          <Route path="/dashboard" element={<ProtectedRoute><DashboardRedirect /></ProtectedRoute>} />
           <Route path="/admin/*" element={<ProtectedRoute role="admin"><h1>Admin workspace</h1></ProtectedRoute>} />
           <Route path="/dashboard/buyer/*" element={<ProtectedRoute role="buyer"><h1>Buyer workspace</h1></ProtectedRoute>} />
           <Route path="/dashboard/supplier/*" element={<ProtectedRoute role="supplier"><h1>Supplier workspace</h1></ProtectedRoute>} />
@@ -83,6 +85,27 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
 describe('route access across session transitions', () => {
+  it.each([
+    ['buyer', '/dashboard/buyer', 'Buyer workspace'],
+    ['supplier', '/dashboard/supplier', 'Supplier workspace'],
+    ['admin', '/admin', 'Admin workspace'],
+  ] as const)('opens the shared dashboard only after the %s account is known', async (role, path, label) => {
+    mount('/dashboard?next=/admin')
+    await notify('INITIAL_SESSION', role)
+    expect(screen.queryByText(label)).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Path')).toHaveTextContent('/dashboard?next=/admin')
+    await finishProfile(role, role)
+    expect(await screen.findByRole('heading', { name: label })).toBeInTheDocument()
+    expect(screen.getByLabelText('Path').textContent).toBe(path)
+  })
+
+  it('requires login before choosing a workspace from the shared dashboard', async () => {
+    mount('/dashboard')
+    await notify('INITIAL_SESSION')
+    await waitFor(() => expect(screen.getByLabelText('Path').textContent).toBe('/logga-in?next=%2Fdashboard'))
+    expect(screen.queryByText(/workspace/)).not.toBeInTheDocument()
+  })
+
   it('opens the buyer workspace even if claiming an earlier guest lead is temporarily unavailable', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     rpc.mockRejectedValueOnce(new TypeError('Failed to fetch'))

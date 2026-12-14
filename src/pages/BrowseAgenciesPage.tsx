@@ -9,9 +9,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { CATEGORIES, categoryLabel } from '@/lib/constants'
-import { ArrowRight, Search, MapPin, CheckCircle } from 'lucide-react'
+import { ArrowRight, Search, MapPin } from 'lucide-react'
 import RatingDisplay from '@/components/shared/RatingDisplay'
 import { setSEOMeta } from '@/lib/seoHelpers'
+import { isUpdroOperatorAgency, UPDRO_OPERATOR_DISCLOSURE } from '@/lib/agencyPublicTrust'
 import './agencyPresentation.css'
 
 const quickCategories = ['Webbutveckling', 'E-handel', 'SEO']
@@ -43,7 +44,7 @@ const BrowseAgenciesPage = () => {
         <header className="workspace-header">
           <div>
             <h1 className="workspace-title">Byråkatalogen</h1>
-            <p className="agency-intro">Utforska verifierade byråprofiler. Jämför kompetens, arbetsprover och omdömen för ditt projekt.</p>
+            <p className="agency-intro">Här hittar du byråer med profil på Updro. Jämför deras tjänster och presentationer och be om arbetsprover och referenser inför ditt val.</p>
           </div>
           <Button asChild className="workspace-pill workspace-pill--lime"><Link to={seoLeadPath(filterCat === 'all' ? undefined : filterCat)}>Jämför offerter gratis <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link></Button>
         </header>
@@ -84,13 +85,14 @@ const BrowseAgenciesPage = () => {
                 return <li key={agency.id}>
                   <Link to={`/byra/${agency.slug}`} className="workspace-card workspace-card--white agency-card">
                     <div className="agency-card-meta">
-                      {agency.is_verified && <span className="workspace-badge workspace-badge--lime"><CheckCircle aria-hidden="true" className="h-3.5 w-3.5" />Verifierad</span>}
+                      <span className="workspace-badge workspace-badge--lime">Byråprofil</span>
                       <span className="agency-location"><MapPin aria-hidden="true" className="h-3.5 w-3.5" />{profile?.city || 'Sverige'}</span>
                     </div>
                     <div className="agency-card-heading">
                       <span className="agency-logo agency-logo--small" aria-hidden="true">{profile?.avatar_url ? <img src={profile.avatar_url} alt="" loading="lazy" decoding="async" /> : name[0]}</span>
                       <h2>{name}</h2>
                     </div>
+                    {isUpdroOperatorAgency(agency) && <p className="text-sm text-muted-foreground">{UPDRO_OPERATOR_DISCLOSURE}</p>}
                     <p className="agency-card-services">{(agency.categories || []).slice(0, 3).map(categoryLabel).join(' · ')}</p>
                     {agency.bio && <p className="agency-card-bio">{agency.bio}</p>}
                     <div className="agency-card-evidence">

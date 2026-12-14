@@ -5,6 +5,7 @@ const entryPages = {
   '/registrera/byra': { h1: 'Registrera din byrå', title: 'Registrera din byrå – Skapa byråkonto | Updro', description: 'Registrera din byrå på Updro. Fem gratis leads, högst tre byråer per uppdrag och möjlighet till leadgaranti.' },
   '/aterstall-losenord': { h1: 'Återställ lösenord', title: 'Återställ lösenord | Updro', description: 'Återställ lösenordet till ditt Updro-konto.' },
   '/kundportal': { h1: 'Kundportal', title: 'Kundportal | Updro', description: 'Öppna din kundportal med länken från din byrå.' },
+  '/dashboard': { h1: 'Din översikt', title: 'Din översikt | Updro', description: 'Logga in för att öppna översikten för ditt Updro-konto.' },
   '/dashboard/buyer': { h1: 'Dina uppdrag', title: 'Dina uppdrag | Updro', description: 'Logga in för att följa dina uppdrag och jämföra offerter.' },
   '/dashboard/supplier': { h1: 'Byråns översikt', title: 'Byråns översikt | Updro', description: 'Logga in för att följa byråns uppdrag och offerter.' },
   '/admin': { h1: 'Administration', title: 'Administration | Updro', description: 'Logga in för att öppna administrationen.' },

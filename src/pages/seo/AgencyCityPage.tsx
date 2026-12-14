@@ -126,7 +126,7 @@ const AgencyCityPage = () => {
         : <LocalAgencyList agencies={filtered} heading={'Byråer i ' + city.name} />}
       {error && <div className="container pb-6"><DirectoryStatus loading={false} error retry={retry} /></div>}
       <section className="container pb-10 max-w-3xl">          <p className="mt-5 text-lg text-muted-foreground leading-relaxed">
-            {deep?.intro || `${cityData?.techDescription || city.description} Via Updro jämför du offerter från kvalitetssäkrade byråer i ${city.name} – kostnadsfritt och utan förpliktelser.`}
+            {deep?.intro || `${cityData?.techDescription || city.description} Via Updro kan du beskriva ditt projekt och jämföra offerter från relevanta byråer – kostnadsfritt och utan förpliktelser.`}
           </p>
       </section>
       {/* Service category links – primary 10 with rich names */}

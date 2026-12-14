@@ -34,6 +34,18 @@ describe('agency directory recovery', () => {
     expect(result.current.agencies).toEqual([])
   })
 
+  it('excludes the confirmed QA registration without hiding businesses with similar names', async () => {
+    responses.mockReturnValueOnce({ data: [
+      { id: 'qa', slug: 'test-test-bd4758', company_name: 'test test', city: 'Linköping' },
+      { id: 'real', slug: 'testverkstaden', company_name: 'Testverkstaden AB', city: 'Linköping' },
+      { id: 'nordic-one', slug: 'nordic-ai-111', company_name: 'Nordic Ai Systems', city: 'Linköping' },
+      { id: 'nordic-two', slug: 'nordic-ai-222', company_name: 'Nordic Ai Systems', city: 'Linköping' },
+    ], error: null })
+    const { result } = renderHook(() => useAgencyDirectory({ city: 'Linköping' }))
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    expect(result.current.agencies.map(agency => agency.id)).toEqual(['real', 'nordic-one', 'nordic-two'])
+  })
+
   it('does not replace a newly selected category with an older response', async () => {
     let finishOld: (value: unknown) => void = () => {}
     responses.mockReturnValueOnce(new Promise(resolve => { finishOld = resolve })).mockReturnValueOnce({ data: [{ id: 'new', slug: 'new', profiles: null }], error: null })

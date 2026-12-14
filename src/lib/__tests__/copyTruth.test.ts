@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { ARTICLES } from '@/lib/seoArticles'
 import { COMPARISON_PAGES } from '@/lib/seoComparisons'
+import { CITY_DEEP } from '@/lib/seoCityContent'
+import { CITY_CATEGORY_DEEP } from '@/lib/seoCityCategoryContent'
 import { MAX_OFFERS_PER_PROJECT, STRIPE_PRODUCTS } from '@/lib/constants'
 
 /**
@@ -12,7 +14,8 @@ import { MAX_OFFERS_PER_PROJECT, STRIPE_PRODUCTS } from '@/lib/constants'
  * were live. Updro's real model is 99 kr/lead or 1 995 kr/month, max three
  * agencies per project and 0 % commission. Marketing copy must not claim a
  * proprietary offer dataset, verified reviews, per-close pricing, more than
- * three offers, guaranteed 24h responses or unsourced savings percentages.
+ * three offers, unsupported 24h responses (even with "oftast"), blanket
+ * supplier verification or unsourced savings percentages.
  */
 
 // Claims that must never describe Updro's own platform/data
@@ -30,6 +33,14 @@ const BANNED_PLATFORM_CLAIMS = [
   /upp till fem skräddarsydda offerter/i,
   /minst (3|tre) offerter (från|via|hos) Updro/i,
   /jämför(a)? minst (3|tre) offerter via Updro/i,
+  /(?:upp till |från |på )(?:tre|3) (?:noggrant )?(?:granskade|kvalitetssäkrade|verifierade)/i,
+  /Updro (?:kvalitetssäkrar alla byråer|verifierar byråernas företagsuppgifter)/i,
+  /Vi utvärderar byråernas referenser, ekonomi/i,
+  /F-skatt och kreditvärdighet kontrolleras innan en byrå godkänns/i,
+  /granskade offerter via Updro/i,
+  /Updro[^.!?\n]*\b(?:3[–-]5|tre till fem) byråer/i,
+  /(?:jämför|få|får) (?:tre|3) offerter (?:\||via Updro)/i,
+  /\b(?:Updro|vi)\b[^.!?\n]*(?:kvalitetssäkrade|granskade) (?:aktörer|webb?byråer|byråer|leverantörer)/i,
 ]
 
 // Source files whose rendered copy previously contained the banned claims
@@ -46,6 +57,8 @@ const COPY_FILES = [
   'src/lib/seoDataExpanded.ts',
   'src/lib/seoCities.ts',
   'src/lib/seoCityContent.ts',
+  'src/lib/seoCityCategoryContent.ts',
+  'src/lib/seoHelpers.ts',
   'src/lib/seoAgencyData.ts',
 ]
 
@@ -69,6 +82,26 @@ describe('copy-truth: no unsupported claims in static SEO data', () => {
     }
   })
 
+  for (const [label, pages] of [
+    ['city', CITY_DEEP],
+    ['city/category', CITY_CATEGORY_DEEP],
+  ] as const) {
+    it(`${label} pages do not imply all matched suppliers have been verified`, () => {
+      for (const [slug, page] of Object.entries(pages)) {
+        for (const pattern of BANNED_PLATFORM_CLAIMS) {
+          expect(serialize(page), `${label}/${slug} must not match ${pattern}`).not.toMatch(pattern)
+        }
+      }
+    })
+  }
+
+  it('comparison pages do not assert superior supplier quality without evidence', () => {
+    const blob = serialize(COMPARISON_PAGES)
+    expect(blob).not.toMatch(/(?:mindre rigorös|mindre detaljerad) kvalitetskontroll/i)
+    expect(blob).not.toMatch(/har inte samma typ av manuell granskning/i)
+    expect(blob).not.toMatch(/högre genomsnittlig kvalitet/i)
+  })
+
   it('Updro is never described with success-fee or per-close pricing', () => {
     const blob = serialize(COMPARISON_PAGES)
     expect(blob).not.toMatch(/per avslut, inte per lead/i)
@@ -86,16 +119,11 @@ describe('copy-truth: component and page source stays clean', () => {
     })
   }
 
-  it('no unhedged 24h promise remains in SEO CTA/meta copy', () => {
-    const hedged = /(oftast|vanligtvis) inom 24/i
+  it('no unsupported 24h response claim remains, including hedged wording', () => {
     for (const rel of COPY_FILES) {
       const src = readSrc(rel)
-      for (const match of src.matchAll(/[^'"`\n]*inom 24\s?(timmar|h)/gi)) {
-        expect(
-          hedged.test(match[0]),
-          `${rel}: unhedged 24h promise: "${match[0].trim()}"`,
-        ).toBe(true)
-      }
+      expect(src, `${rel} must not claim a response time without observed evidence`)
+        .not.toMatch(/\b(?:inom|på)\s+24\s*(?:timmar|h)\b/i)
     }
   })
 })
