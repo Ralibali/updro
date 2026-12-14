@@ -138,3 +138,22 @@ describe("create-account handler", () => {
     expect(handler.client.rpc).toHaveBeenCalledWith("register_supplier_account", expect.objectContaining({ p_categories: ["Google Ads"] }));
   });
 });
+
+describe("create-account CAPTCHA token", () => {
+  const created = { data: { user: { id: "new-user", identities: [{ id: "i" }] }, session: null }, error: null };
+
+  it("passes the Turnstile token on to Auth sign-up", async () => {
+    const handler = await registrationHandler(created);
+    await handler.submit({ captcha_token: "turnstile-token" } as Partial<typeof signup>);
+    expect(handler.client.auth.signUp).toHaveBeenCalledWith(expect.objectContaining({
+      options: expect.objectContaining({ captchaToken: "turnstile-token" }),
+    }));
+  });
+
+  it("sends no captchaToken when the app has CAPTCHA off", async () => {
+    const handler = await registrationHandler(created);
+    await handler.submit();
+    const options = handler.client.auth.signUp.mock.calls[0][0].options;
+    expect(options).not.toHaveProperty("captchaToken");
+  });
+});

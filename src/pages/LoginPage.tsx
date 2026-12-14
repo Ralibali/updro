@@ -15,6 +15,7 @@ import { toast } from 'sonner'
 import { Mail } from 'lucide-react'
 import { setSEOMeta } from '@/lib/seoHelpers'
 import { postLoginPath } from '@/lib/authRedirect'
+import { useAuthCaptcha } from '@/hooks/useAuthCaptcha'
 
 const LoginPage = () => {
   const { signIn, profile, loading: accountLoading, isAuthenticated } = useAuth()
@@ -25,6 +26,7 @@ const LoginPage = () => {
   const [loading, setLoading] = useState(false)
   const submitting = useRef(false)
   const [loginError, setLoginError] = useState('')
+  const captcha = useAuthCaptcha('login')
 
   useEffect(() => {
     setSEOMeta(privatePageMeta('/logga-in'))
@@ -42,17 +44,18 @@ const LoginPage = () => {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (submitting.current) return
+    if (submitting.current || captcha.missing) return
     submitting.current = true
     setLoading(true)
     setLoginError('')
     try {
-      const { error } = await signIn(email.trim().toLowerCase(), password)
+      const { error } = await signIn(email.trim().toLowerCase(), password, captcha.token)
       if (error) setLoginError(loginErrorMessage(error))
       else toast.success('Inloggad!')
     } catch {
       setLoginError('Inloggningstjänsten kunde inte nås. Kontrollera anslutningen och försök igen.')
     } finally {
+      captcha.reset()
       submitting.current = false
       setLoading(false)
     }
@@ -110,16 +113,18 @@ const LoginPage = () => {
                   />
                 </div>
 
+                {captcha.field}
+
                 <Button
                   type="submit"
-                  disabled={loading}
+                  disabled={loading || captcha.missing}
                   className="w-full rounded-full py-5"
                 >
                   {loading ? 'Loggar in...' : 'Logga in'}
                 </Button>
                 {loginError && <p role="alert" className="text-sm text-destructive">{loginError}</p>}
               </form>
-              <ResendConfirmation email={email} />
+              <ResendConfirmation email={email} captcha={captcha} />
 
               <div className="mt-4 text-center text-sm">
                 <Link

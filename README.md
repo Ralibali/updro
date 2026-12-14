@@ -155,6 +155,17 @@ Kör `supabase/operations/offer-notification-runtime.sql` en gång efter deploym
 
 Push kräver ett VAPID-nyckelpar: `VAPID_PRIVATE_KEY` och `VAPID_PUBLIC_KEY` som Edge-hemligheter och samma publika nyckel som `VITE_VAPID_PUBLIC_KEY` i frontend. Generera med `npx web-push generate-vapid-keys`. Utan nycklarna går notiserna fortfarande ut i appen och via e-post.
 
+### CAPTCHA vid inloggning (avstängd som standard)
+
+Inloggning, registrering, lösenordsåterställning och ny bekräftelselänk kan visa Cloudflare Turnstile. Funktionen är avstängd tills båda variablerna finns i frontend:
+
+```
+VITE_AUTH_CAPTCHA_ENABLED=true
+VITE_TURNSTILE_SITE_KEY=<site key från Cloudflare>
+```
+
+Slå på den i appen och publicera först. Aktivera därefter CAPTCHA-skydd i Supabase (Authentication → Attack Protection, leverantör Turnstile, med den hemliga nyckeln). I omvänd ordning nekas inloggningar och registreringar som saknar token. `create-account` skickar token vidare till Auth. Inloggning med Google och Apple via OAuth påverkas inte.
+
 ### Auth-inställningar
 
 E-postbekräftelse ska vara aktiverad. Tillåt minst följande redirect-adresser:

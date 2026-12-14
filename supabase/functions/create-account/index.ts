@@ -23,6 +23,7 @@ type SignUpBody = {
   org_number?: string;
   campaign_code?: string;
   referral_code?: string;
+  captcha_token?: string;
 };
 
 function cleanText(value: unknown, max = 160) {
@@ -150,6 +151,10 @@ serve(async (req) => {
       password,
       options: {
         emailRedirectTo,
+        // Only sent when the app has CAPTCHA on; Supabase checks it when Auth has it on.
+        ...(typeof body.captcha_token === "string" && body.captcha_token
+          ? { captchaToken: body.captcha_token.slice(0, 4096) }
+          : {}),
         data: {
           role,
           full_name: fullName,

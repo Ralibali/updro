@@ -1,5 +1,7 @@
 import PasswordInput from '@/components/PasswordInput'
 import { useEffect, useRef, useState } from 'react'
+import { useAuthCaptcha } from '@/hooks/useAuthCaptcha'
+import { captchaOptions } from '@/lib/authCaptcha'
 import { Link } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { Loader2, Mail } from 'lucide-react'
@@ -26,6 +28,7 @@ export default function ResetPasswordPage() {
   const [remaining, setRemaining] = useState(0)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const captcha = useAuthCaptcha('password_reset')
   const busy = useRef(false)
   const activeUserId = useRef<string | null>(null)
 
@@ -101,7 +104,7 @@ export default function ResetPasswordPage() {
 
   const requestReset = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (busy.current || remaining > 0) return
+    if (busy.current || remaining > 0 || captcha.missing) return
     busy.current = true
     setLoading(true)
     setError('')
@@ -109,6 +112,7 @@ export default function ResetPasswordPage() {
     try {
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
         redirectTo: 'https://updro.se/aterstall-losenord',
+        ...captchaOptions(captcha.token),
       })
       if (resetError) {
         setError(resetRequestErrorMessage(resetError))
@@ -120,6 +124,7 @@ export default function ResetPasswordPage() {
     } catch {
       setError('Mejltjänsten kunde inte nås. Kontrollera anslutningen och försök igen.')
     } finally {
+      captcha.reset()
       busy.current = false
       setLoading(false)
     }
@@ -208,7 +213,8 @@ export default function ResetPasswordPage() {
                         <Input id="reset-email" type="email" autoComplete="email" maxLength={254} required disabled={loading} value={email} onChange={event => setEmail(event.target.value)} className="pl-10 rounded-xl" placeholder="din@email.se" />
                       </div>
                     </div>
-                    <Button type="submit" disabled={loading || remaining > 0} className="w-full rounded-full py-5">
+                    {captcha.field}
+                    <Button type="submit" disabled={loading || remaining > 0 || captcha.missing} className="w-full rounded-full py-5">
                       {loading && <Loader2 aria-hidden="true" className="h-4 w-4 mr-2 animate-spin" />}
                       {loading ? 'Skickar…' : remaining > 0 ? `Skicka igen om ${remaining} s` : 'Skicka återställningslänk'}
                     </Button>
