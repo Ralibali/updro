@@ -177,6 +177,26 @@ GRANT EXECUTE ON FUNCTION public.register_supplier_account(uuid,text,text,text,t
 
 -- Public image buckets: images only, 5 MB. SVG is left out because a
 -- public SVG can carry script. Existing files are not touched.
+-- The current limits are saved first so the rollback can restore them,
+-- custom values included. A second run keeps the first saved values.
+CREATE SCHEMA IF NOT EXISTS migration_backup;
+REVOKE ALL ON SCHEMA migration_backup FROM PUBLIC;
+CREATE TABLE IF NOT EXISTS migration_backup.storage_bucket_settings (
+  migration text NOT NULL,
+  bucket_id text NOT NULL,
+  file_size_limit bigint,
+  allowed_mime_types text[],
+  saved_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (migration, bucket_id)
+);
+ALTER TABLE migration_backup.storage_bucket_settings ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON migration_backup.storage_bucket_settings FROM PUBLIC;
+INSERT INTO migration_backup.storage_bucket_settings (migration, bucket_id, file_size_limit, allowed_mime_types)
+SELECT '20261214130000', id, file_size_limit, allowed_mime_types
+FROM storage.buckets
+WHERE id IN ('avatars', 'logos', 'portfolio', 'covers')
+ON CONFLICT (migration, bucket_id) DO NOTHING;
+
 UPDATE storage.buckets
 SET file_size_limit = 5242880,
     allowed_mime_types = ARRAY['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']

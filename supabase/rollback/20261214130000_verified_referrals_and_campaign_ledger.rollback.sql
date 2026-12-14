@@ -1,8 +1,9 @@
 -- Rollback for 20261214130000_verified_referrals_and_campaign_ledger.sql.
 -- Restores register_supplier_account from 20261205123000 (referral bonus at
 -- sign-up, no per-company campaign check), removes the confirmation trigger
--- and the bucket limits. The new columns and campaign_redemptions stay, so no
--- record of pending or paid bonuses is lost. Pending bonuses are not paid
+-- and restores the bucket limits saved before the migration. The new
+-- columns and campaign_redemptions stay, so no record of pending or paid
+-- bonuses is lost. Pending bonuses are not paid
 -- after rollback: list them with
 --   select id, referred_by from public.supplier_profiles where referral_bonus_status = 'pending';
 
@@ -55,7 +56,28 @@ REVOKE ALL ON FUNCTION public.register_supplier_account(uuid,text,text,text,text
 GRANT EXECUTE ON FUNCTION public.register_supplier_account(uuid,text,text,text,text,text,text,text[],text,text,text,text)
   TO service_role;
 
-UPDATE storage.buckets
-SET file_size_limit = NULL,
-    allowed_mime_types = NULL
-WHERE id IN ('avatars', 'logos', 'portfolio', 'covers');
+-- Restore the bucket limits saved by the migration, custom values included.
+-- Buckets without a saved row are left as they are.
+DO $$
+BEGIN
+  IF to_regclass('migration_backup.storage_bucket_settings') IS NULL THEN
+    RAISE NOTICE 'No saved bucket settings; bucket limits left unchanged.';
+    RETURN;
+  END IF;
+  UPDATE storage.buckets b
+  SET file_size_limit = s.file_size_limit,
+      allowed_mime_types = s.allowed_mime_types
+  FROM migration_backup.storage_bucket_settings s
+  WHERE s.migration = '20261214130000' AND s.bucket_id = b.id;
+  DELETE FROM migration_backup.storage_bucket_settings WHERE migration = '20261214130000';
+  IF NOT EXISTS (SELECT 1 FROM migration_backup.storage_bucket_settings) THEN
+    DROP TABLE migration_backup.storage_bucket_settings;
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'migration_backup'
+  ) THEN
+    DROP SCHEMA migration_backup;
+  END IF;
+END
+$$;

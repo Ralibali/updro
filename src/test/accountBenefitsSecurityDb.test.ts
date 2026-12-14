@@ -46,6 +46,8 @@ beforeAll(async () => {
     create schema auth; create table auth.users(id uuid primary key, email_confirmed_at timestamptz);
     create schema storage; create table storage.buckets(id text primary key, public boolean, file_size_limit bigint, allowed_mime_types text[]);
     insert into storage.buckets(id, public) values ('avatars',true),('logos',true),('portfolio',true),('covers',true),('offer-attachments',false);
+    -- A limit someone set by hand in the dashboard: the rollback must bring it back.
+    update storage.buckets set file_size_limit = 2097152, allowed_mime_types = array['image/png','image/svg+xml'] where id = 'logos';
     create table profiles(id uuid primary key, role text, full_name text, email text, company_name text, city text, phone text);
     create table supplier_profiles(id uuid primary key references profiles(id), slug text unique, plan text, trial_ends_at timestamptz,
       lead_credits int, trial_leads_used int, categories text[], org_number text, contact_name text, contact_email text,
@@ -170,11 +172,39 @@ describe('after the migration', () => {
     expect(rows.find((r) => r.id === 'offer-attachments')?.allowed_mime_types).toBeNull()
   })
 
+  it('saves the original bucket limits once, even when the migration runs again', async () => {
+    const { rows } = await db.query<{ bucket_id: string; file_size_limit: number | null; allowed_mime_types: string[] | null }>(
+      `select bucket_id, file_size_limit, allowed_mime_types from migration_backup.storage_bucket_settings
+       where migration = '20261214130000' order by bucket_id`)
+    expect(rows.map((r) => r.bucket_id)).toEqual(['avatars', 'covers', 'logos', 'portfolio'])
+    expect(rows.find((r) => r.bucket_id === 'logos')).toMatchObject({ allowed_mime_types: ['image/png', 'image/svg+xml'] })
+    expect(Number(rows.find((r) => r.bucket_id === 'logos')?.file_size_limit)).toBe(2097152)
+    for (const role of ['anon', 'authenticated']) {
+      await db.exec(`reset role; set role ${role}`)
+      await expect(db.query('select * from migration_backup.storage_bucket_settings')).rejects.toThrow(/permission denied/)
+    }
+  })
+
   it('rolls back to paying at sign-up', async () => {
     await db.exec(rollback)
     await signUp(30, { referral: 'REF1' })
     expect((await supplier(30)).lead_credits).toBe(10)
     const { rows } = await db.query<{ n: number }>(`select count(*)::int n from pg_proc where proname = 'grant_supplier_referral_bonus'`)
     expect(rows[0].n).toBe(0)
+  })
+
+  it('restores the bucket limits that were set before the migration, custom values included', async () => {
+    const { rows } = await db.query<{ id: string; file_size_limit: number | null; allowed_mime_types: string[] | null }>(
+      'select id, file_size_limit, allowed_mime_types from storage.buckets order by id')
+    const byId = Object.fromEntries(rows.map((r) => [r.id, r]))
+    expect(Number(byId.logos.file_size_limit)).toBe(2097152)
+    expect(byId.logos.allowed_mime_types).toEqual(['image/png', 'image/svg+xml'])
+    for (const id of ['avatars', 'portfolio', 'covers']) {
+      expect(byId[id]).toMatchObject({ file_size_limit: null, allowed_mime_types: null })
+    }
+    const left = await db.query<{ n: number }>(`select count(*)::int n from pg_namespace where nspname = 'migration_backup'`)
+    expect(left.rows[0].n).toBe(0)
+    await db.exec(rollback) // a second rollback changes nothing
+    expect(Number((await db.query<{ l: number }>(`select file_size_limit l from storage.buckets where id = 'logos'`)).rows[0].l)).toBe(2097152)
   })
 })
