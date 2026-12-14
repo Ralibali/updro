@@ -57,6 +57,9 @@ export const START_TIME_LABELS: Record<string, string> = {
 
 export const TRIAL_LEADS = 5
 export const TRIAL_DAYS = 7
+// Must match allowed_mime_types on the public image buckets (5 MB).
+export const PUBLIC_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'] as const
+export const PUBLIC_IMAGE_MAX_BYTES = 5 * 1024 * 1024
 export const REFERRAL_CREDITS = 3
 export const MAX_OFFERS_PER_PROJECT = 3
 

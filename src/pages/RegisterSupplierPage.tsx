@@ -113,7 +113,7 @@ const RegisterSupplierPage = () => {
           duration: 8000,
         })
       } else if (referralApplied) {
-        toast.success('Värvningsbonus aktiverad – extra leads har lagts till ditt konto!', {
+        toast.success('Värvningskoden är registrerad. Extra leads läggs till när du har bekräftat din e-post.', {
           duration: 8000,
         })
       }
