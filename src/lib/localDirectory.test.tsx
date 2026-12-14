@@ -56,11 +56,12 @@ describe('local directory in static HTML and the app', () => {
 
   it('counts distinct businesses, includes real profiles and excludes thin pages from the sitemap', () => {
     const two = [profile('ett', 'Ett'), profile('tva', 'Två'), profile('tva-ab', 'Två AB'), profile('annan', 'Annan ort', 'Lund')]
-    const three = [...two, profile('tre', 'Tre')]
+    const sparse = [...two, profile('demo', 'Demo'), { ...profile('tom', 'Tom profil'), bio: null }]
+    const three = [...sparse, profile('tre', 'Tre')]
     const path = '/byraer/solna/google-ads'
     expect(shouldIndexCityService('solna', 'google-ads', two)).toBe(false)
     expect(shouldIndexCityService('solna', 'google-ads', three)).toBe(true)
-    for (const [profiles, index] of [[two, false], [three, true]] as const) {
+    for (const [profiles, index] of [[sparse, false], [three, true]] as const) {
       const inventory = getAllStaticSeoRoutes(profiles)
       expect(generateSitemapXml(inventory.filter(route => !route.noindex)).includes('<loc>https://updro.se' + path + '</loc>')).toBe(index)
       const route = inventory.find(item => item.path === path)!
@@ -70,5 +71,25 @@ describe('local directory in static HTML and the app', () => {
     const duplicate = localAgencies('vasteras', 'google-ads', [profile('quicknet', 'QuickNet AB', ' Västerås ')])
     expect(duplicate).toHaveLength(3)
     expect(duplicate.filter(item => item.profile).map(item => item.href)).toEqual(['/byra/quicknet'])
+  })
+
+  it('describes actual directory entries in static and rendered schema without claiming Updro supplies the service', () => {
+    const path = '/byraer/vasteras/google-ads'
+    const route = routes.find(item => item.path === path)!
+    const doc = new DOMParser().parseFromString(renderStaticHtml(template, route), 'text/html')
+    const graph = JSON.parse(doc.querySelector('script[type="application/ld+json"]')!.textContent!)['@graph']
+    const staticDirectory = graph.find((node: { '@type': string }) => node['@type'] === 'CollectionPage')
+    render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/byraer/:stad/:kategori" element={<AgencyCityCategoryPage />} /></Routes></MemoryRouter>)
+    const renderedDirectory = JSON.parse(document.querySelector('#city-cat-directory-jsonld')!.textContent!)
+    expect(renderedDirectory).toEqual(staticDirectory)
+    expect(staticDirectory.publisher).toEqual({ '@id': 'https://updro.se/#organization' })
+    expect(staticDirectory.mainEntity.numberOfItems).toBe(route.directory!.agencies.length)
+    expect(staticDirectory.mainEntity.itemListElement).toEqual(route.directory!.agencies.map((agency, index) => ({
+      '@type': 'ListItem', position: index + 1, name: agency.name, url: new URL(agency.href, 'https://updro.se').href,
+    })))
+    expect(staticDirectory).not.toHaveProperty('provider')
+    expect(staticDirectory).not.toHaveProperty('offers')
+    expect(document.getElementById('city-cat-service-jsonld')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Jämför offerter gratis' })).toHaveAttribute('href', '/publicera?kategori=Google%20Ads')
   })
 })

@@ -117,7 +117,7 @@ const CookieConsent = () => {
           <p className="text-xs sm:text-sm text-foreground/80 flex-1">
             <span id="cookie-consent-title" className="font-semibold text-foreground">Cookies: </span>
             nödvändiga för inloggning och säkerhet. Statistik och marknadsföring är frivilliga.{' '}
-            <Link to="/cookies" className="text-primary underline">Läs mer</Link>
+            <Link to="/cookies" className="text-primary underline">Läs om cookies</Link>
           </p>
           <div className="grid grid-cols-3 gap-2 sm:flex sm:shrink-0">
             <Button variant="ghost" size="sm" className="min-h-11 h-auto whitespace-normal rounded-xl px-2 py-2" onClick={() => setShowDetails(v => !v)} aria-expanded={showDetails}>Anpassa</Button>

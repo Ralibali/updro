@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import OfferComparison, { type BuyerOffer } from './OfferComparison'
+import { offerClarificationState } from '@/lib/offerClarification'
 
 const offer = (id: string, name: string, overrides: Partial<BuyerOffer> = {}): BuyerOffer => ({
   id, supplier_id: `s-${id}`, title: `Förslag från ${name}`, price: 45_000, delivery_weeks: 6, payment_plan: 'fixed',
@@ -14,10 +15,18 @@ const offer = (id: string, name: string, overrides: Partial<BuyerOffer> = {}): B
 const renderComparison = (offers: BuyerOffer[], handlers = { onAccept: vi.fn(), onShowOffer: vi.fn() }) => {
   render(
     <MemoryRouter>
-      <OfferComparison projectId="p1" budgetRange="10k_50k" offers={offers} {...handlers} />
+      <Routes>
+        <Route path="/" element={<OfferComparison projectId="p1" budgetRange="10k_50k" offers={offers} {...handlers} />} />
+        <Route path="/dashboard/buyer/chatt" element={<ChatDestination />} />
+      </Routes>
     </MemoryRouter>,
   )
   return handlers
+}
+
+function ChatDestination() {
+  const { search, state } = useLocation()
+  return <output>{JSON.stringify({ search, state })}</output>
 }
 
 afterEach(cleanup)
@@ -41,17 +50,17 @@ describe('OfferComparison', () => {
   })
 
   it('compares estimated hours with a fixed total while preserving the original offer', () => {
-    const handlers = renderComparison([offer('a', 'Timbyrån', { price: 800, payment_plan: 'hourly' }), offers[1]])
+    const handlers = renderComparison([offer('a', 'Timbyrån', { price: 800.02, payment_plan: 'hourly' }), { ...offers[1], price: 62_000.35 }])
     const input = screen.getByLabelText('Räkna på antal timmar')
     fireEvent.change(input, { target: { value: '12,5' } })
     const estimate = screen.getByRole('rowheader', { name: 'Vid 12,5 timmar' }).closest('tr')!
-    expect(estimate.textContent?.replace(/\s/g, '')).toContain('10000kr')
-    expect(estimate.textContent?.replace(/\s/g, '')).toContain('62000kr')
+    expect(estimate.textContent?.replace(/\s/g, '')).toContain('10000,25kr')
+    expect(estimate.textContent?.replace(/\s/g, '')).toContain('62000,35kr')
     fireEvent.change(input, { target: { value: '-2' } })
     expect(input).toHaveAttribute('aria-invalid', 'true')
     expect(screen.queryByText('Din uppskattade kostnad')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Välj Timbyrån' }))
-    expect(handlers.onAccept).toHaveBeenCalledWith(expect.objectContaining({ price: 800, payment_plan: 'hourly' }))
+    expect(handlers.onAccept).toHaveBeenCalledWith(expect.objectContaining({ price: 800.02, payment_plan: 'hourly' }))
   })
 
   it('summarizes scope, price per hour and delivery before opening full offers on mobile', () => {
@@ -77,6 +86,25 @@ describe('OfferComparison', () => {
     expect(handlers.onAccept).toHaveBeenCalledWith(expect.objectContaining({ id: 'b' }))
     fireEvent.click(screen.getAllByRole('button', { name: 'Läs hela offerten' })[0])
     expect(handlers.onShowOffer).toHaveBeenCalledWith('a')
+  })
+
+  it.each(['mobile', 'desktop'])('opens the selected price question for the right agency from the %s comparison', layout => {
+    const handlers = renderComparison([
+      offer('a', 'Timbyrån', { payment_plan: 'hourly', price: 950, description: 'Utveckling' }),
+      offer('b', 'Studion', { delivery_weeks: null, description: 'Design' }),
+    ])
+    const view = layout === 'mobile' ? screen.getByRole('list', { name: 'Offerter i korthet' }) : screen.getByRole('table')
+    const comparison = within(view)
+    expect(comparison.queryByRole('link', { name: 'Fråga om totalkostnad – Studion' })).not.toBeInTheDocument()
+    expect(comparison.getByRole('link', { name: 'Fråga om leveranstid – Studion' })).toHaveAttribute('href', '/dashboard/buyer/chatt?project=p1&user=s-b')
+    expect(comparison.queryByRole('link', { name: 'Fråga om leveranstid – Timbyrån' })).not.toBeInTheDocument()
+
+    fireEvent.click(comparison.getByRole('link', { name: 'Fråga om totalkostnad – Timbyrån' }))
+    expect(JSON.parse(screen.getByRole('status').textContent!)).toEqual({
+      search: '?project=p1&user=s-a',
+      state: offerClarificationState('p1', 's-a', 'price'),
+    })
+    expect(handlers.onAccept).not.toHaveBeenCalled()
   })
 
   it('stays out of the way with fewer than two open offers or after a decision', () => {

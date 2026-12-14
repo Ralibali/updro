@@ -9,6 +9,7 @@ import { resolve } from 'node:path'
 const TYPES_PATH = resolve(process.cwd(), 'src/integrations/supabase/types.ts')
 
 const REQUIRED_TABLES = [
+  'offer_revisions',
   'project_agreements',
   'project_agreement_events',
   'project_attribution',
@@ -21,6 +22,9 @@ const REQUIRED_RPCS = [
   'submit_project_offer',
   'unlock_project_for_supplier',
   'decide_project_offer',
+  'decide_project_offer_version',
+  'get_offer_revisions',
+  'revise_project_offer',
   'close_project_without_offer',
   'get_unlocked_project_contact',
   'get_buyer_project_offers',

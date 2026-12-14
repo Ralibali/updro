@@ -10,7 +10,7 @@ export async function loadAdminOverview(client: SupabaseClient<Database>) {
     client.from('offers').select('id', { count: 'exact', head: true }),
     client.from('unlocked_leads').select('id', { count: 'exact', head: true }),
     client.from('projects').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-    client.from('supplier_profiles').select('id', { count: 'exact', head: true }).eq('is_verified', false),
+    client.from('supplier_profiles').select('id', { count: 'exact', head: true }).not('is_verified', 'is', true),
     client.from('guest_leads').select('id, projects!left(id)', { count: 'exact', head: true }).is('projects.id', null),
   ])
   // A missing count or failed request is unknown, never a business zero.

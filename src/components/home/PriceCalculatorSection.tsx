@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Clock3, WalletCards } from 'lucide-react'
 import { PRICE_GUIDES, PRICE_MATRIX, PROJECT_TYPES, type LevelKey } from '@/lib/priceGuideData'
 import { LEVEL_LABELS } from '@/lib/categoryPriceMap'
@@ -13,7 +12,6 @@ interface PriceCalculatorSectionProps {
 }
 
 const PriceCalculatorSection = ({ defaultTypeId }: PriceCalculatorSectionProps) => {
-  const reduce = useReducedMotion()
   const initialType = PROJECT_TYPES.find(type => type.id === defaultTypeId) ?? PROJECT_TYPES[0]
   const [typeId, setTypeId] = useState(initialType.id)
   const [level, setLevel] = useState<LevelKey>('standard')
@@ -27,15 +25,14 @@ const PriceCalculatorSection = ({ defaultTypeId }: PriceCalculatorSectionProps) 
   const publishUrl = `/publicera?kategori=${encodeURIComponent(projectType.category)}&beskrivning=${encodeURIComponent(briefSeed)}`
 
   return (
-    <section id="prisindikator" className="py-16 md:py-20 bg-surface-alt border-b border-border" aria-labelledby="priskalkylator-rubrik">
+    <section id="prisindikator" className="edition-prices py-16 md:py-20 border-b border-border" aria-labelledby="priskalkylator-rubrik">
       <div className="container">
         <div className="max-w-3xl mx-auto text-center">
-          <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Prisindikator</p>
           <h2 id="priskalkylator-rubrik" className="mt-3 font-display text-3xl md:text-5xl font-bold tracking-tight text-foreground [text-wrap:balance]">
-            Få ett prisankare – <span className="text-accent">innan offerterna.</span>
+            Vad kan ditt projekt kosta?
           </h2>
           <p className="mt-4 text-muted-foreground leading-relaxed">
-            Välj projekttyp och omfattning för ett första riktvärde från Updros prisguider. Det är ett planeringsunderlag, inte en offert eller prisgaranti.
+            Välj vad du vill göra och hur stort projektet är. Då får du ett uppskattat pris och en tidsplan från Updros prisguider.
           </p>
         </div>
 
@@ -61,7 +58,7 @@ const PriceCalculatorSection = ({ defaultTypeId }: PriceCalculatorSectionProps) 
             {levelCopy && <p className="mt-3 text-xs text-muted-foreground leading-relaxed"><span className="font-semibold text-foreground">{levelCopy.label} brukar innebära:</span> {levelCopy.includes}</p>}
           </div>
 
-          <motion.div key={`${typeId}-${level}`} initial={reduce ? undefined : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="p-5 md:p-7 bg-background">
+          <div key={`${typeId}-${level}`} className="p-5 md:p-7 bg-background motion-safe:animate-fade-in">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex items-start gap-3">
                 <WalletCards className="mt-0.5 h-5 w-5 text-accent shrink-0" aria-hidden="true" />
@@ -86,7 +83,7 @@ const PriceCalculatorSection = ({ defaultTypeId }: PriceCalculatorSectionProps) 
               {guide && <Link to={`/priser/${guide.slug}`} className="text-sm font-semibold text-foreground underline underline-offset-4 hover:text-accent">Se antaganden i prisguiden för {guide.serviceLabel}</Link>}
             </div>
             <p className="mt-4 text-xs text-muted-foreground">Offerter kan ligga både under och över riktvärdet beroende på scope, teknik, integrationsbehov och leveransupplägg.</p>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

@@ -70,33 +70,33 @@ export default function AboutPage() {
             <p className="updro-eyebrow">Företaget bakom Updro</p>
             <h2 className="mt-4 text-2xl">Aurora Media AB</h2>
             <dl className="mt-6 space-y-5 text-sm">
-              <div className="flex gap-3">
-                <Building2 className="h-5 w-5 text-primary" />
-                <div>
-                  <dt className="text-muted-foreground">Organisationsnummer</dt>
-                  <dd className="mt-1 font-medium">559272-0220</dd>
-                </div>
+              <div className="relative pl-8">
+                <dt className="text-muted-foreground">
+                  <Building2 aria-hidden="true" className="absolute left-0 top-0 h-5 w-5 text-primary" />
+                  Organisationsnummer
+                </dt>
+                <dd className="mt-1 font-medium">559272-0220</dd>
               </div>
-              <div className="flex gap-3">
-                <MapPin className="h-5 w-5 text-primary" />
-                <div>
-                  <dt className="text-muted-foreground">Säte</dt>
-                  <dd className="mt-1 font-medium">Linköping, Sverige</dd>
-                </div>
+              <div className="relative pl-8">
+                <dt className="text-muted-foreground">
+                  <MapPin aria-hidden="true" className="absolute left-0 top-0 h-5 w-5 text-primary" />
+                  Säte
+                </dt>
+                <dd className="mt-1 font-medium">Linköping, Sverige</dd>
               </div>
-              <div className="flex gap-3">
-                <Mail className="h-5 w-5 text-primary" />
-                <div>
-                  <dt className="text-muted-foreground">Kontakt</dt>
-                  <dd className="mt-1">
-                    <a
-                      href="mailto:info@auroramedia.se"
-                      className="text-primary underline underline-offset-4"
-                    >
-                      info@auroramedia.se
-                    </a>
-                  </dd>
-                </div>
+              <div className="relative pl-8">
+                <dt className="text-muted-foreground">
+                  <Mail aria-hidden="true" className="absolute left-0 top-0 h-5 w-5 text-primary" />
+                  Kontakt
+                </dt>
+                <dd className="mt-1">
+                  <a
+                    href="mailto:info@auroramedia.se"
+                    className="text-primary underline underline-offset-4"
+                  >
+                    info@auroramedia.se
+                  </a>
+                </dd>
               </div>
             </dl>
           </aside>

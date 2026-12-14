@@ -7,6 +7,7 @@ import { readOfferDraft } from '@/lib/offerDrafts'
 const mocks = vi.hoisted(() => ({
   from: vi.fn(), unlock: vi.fn(), contact: vi.fn(), submit: vi.fn(), success: vi.fn(), error: vi.fn(),
   slots: vi.fn(), user: { id: 'supplier' }, refresh: vi.fn(), existing: false, unlocked: false,
+  attachment: vi.fn(),
 }))
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: mocks.user, supplierProfile: { lead_credits: 3 }, refreshProfile: mocks.refresh, hasActiveSubscription: false }) }))
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: mocks.from } }))
@@ -15,18 +16,21 @@ vi.mock('@/lib/marketplaceActions', async importOriginal => ({
   getProjectSlotSummaries: mocks.slots,
   getUnlockedProjectContact: mocks.contact, unlockProject: mocks.unlock, submitProjectOffer: mocks.submit,
   OFFER_ATTACHMENT_ACCEPT: '.pdf', OFFER_ATTACHMENT_BUCKET: 'offer-attachments',
-  uploadOfferAttachment: vi.fn(), validateOfferAttachment: vi.fn(),
+  uploadOfferAttachment: vi.fn(), validateOfferAttachment: mocks.attachment,
 }))
 vi.mock('@/lib/analytics', () => ({ trackLeadViewed: vi.fn(), trackLeadUnlocked: vi.fn(), trackLeadUnlockStarted: vi.fn(), trackOfferSubmitted: vi.fn(), trackFirstOfferReceived: vi.fn() }))
 vi.mock('@/components/supplier/LeadRefundDialog', () => ({ default: () => null }))
 vi.mock('sonner', () => ({ toast: { success: mocks.success, error: mocks.error, info: vi.fn() } }))
 
-const renderPage = () => render(<MemoryRouter initialEntries={['/uppdrag/project']}><Routes><Route path="/uppdrag/:id" element={<ProjectUnlock />} /></Routes></MemoryRouter>)
+const page = () => <MemoryRouter initialEntries={['/uppdrag/project']}><Routes><Route path="/uppdrag/:id" element={<ProjectUnlock />} /></Routes></MemoryRouter>
+const renderPage = () => render(page())
 beforeEach(() => {
   vi.clearAllMocks()
   localStorage.clear()
   mocks.existing = false
   mocks.unlocked = false
+  mocks.user = { id: 'supplier' }
+  mocks.attachment.mockReturnValue({ ok: true, extension: 'pdf', contentType: 'application/pdf' })
   mocks.refresh.mockResolvedValue(undefined)
   mocks.slots.mockResolvedValue(null)
   mocks.from.mockImplementation((table: string) => {
@@ -42,6 +46,61 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
 describe('supplier offer flow', () => {
+  it('adds the agency’s own scope to the saved draft without replacing existing terms', async () => {
+    mocks.unlocked = true
+    renderPage()
+    const description = await screen.findByLabelText('Beskrivning *')
+    fireEvent.change(description, { target: { value: 'Vi levererar i två etapper.' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Använd offertmall' }))
+    const apply = screen.getByRole('button', { name: 'Lägg till i beskrivningen' })
+    expect(apply).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('Det här ingår'), { target: { value: 'Fem färdiga sidor.' } })
+    fireEvent.change(screen.getByLabelText('Det här ingår inte (valfritt)'), { target: { value: 'Löpande drift.' } })
+    fireEvent.click(apply)
+    const expected = 'Vi levererar i två etapper.\n\nDet här ingår\nFem färdiga sidor.\n\nDet här ingår inte\nLöpande drift.'
+    expect(description).toHaveValue(expected)
+    expect(readOfferDraft('supplier', 'project')?.description).toBe(expected)
+    expect(screen.getByLabelText('Offert-titel *')).toHaveValue('Offert: Testuppdrag')
+    expect(mocks.submit).not.toHaveBeenCalled()
+  })
+
+  it('preserves the original text when additions exceed the description limit', async () => {
+    mocks.unlocked = true
+    renderPage()
+    const description = await screen.findByLabelText('Beskrivning *')
+    const original = 'a'.repeat(19995)
+    fireEvent.change(description, { target: { value: original } })
+    fireEvent.click(screen.getByRole('button', { name: 'Använd offertmall' }))
+    fireEvent.change(screen.getByLabelText('Det här ingår'), { target: { value: 'En extra leverans.' } })
+    expect(screen.getByRole('alert')).toHaveTextContent('Korta texten')
+    expect(screen.getByRole('button', { name: 'Lägg till i beskrivningen' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Tillbaka till offerten' }))
+    expect(description).toHaveValue(original)
+    expect(readOfferDraft('supplier', 'project')?.description).toBe(original)
+  })
+
+  it('keeps the selected attachment and unsent form when the same account refreshes its session', async () => {
+    mocks.unlocked = true
+    const mounted = renderPage()
+    fireEvent.change(await screen.findByLabelText('Offert-titel *'), { target: { value: 'Pågående offert' } })
+    fireEvent.change(screen.getByLabelText('Beskrivning *'), { target: { value: 'Ett utkast som ska överleva en ny sessionstoken.' } })
+    const file = new File(['synthetic'], 'offertutkast.pdf', { type: 'application/pdf' })
+    fireEvent.change(document.getElementById('offer-attachment')!, { target: { files: [file] } })
+    expect(screen.getByText('offertutkast.pdf')).toBeInTheDocument()
+    const queriesBefore = mocks.from.mock.calls.length
+    mocks.user = { id: 'supplier' }
+    mounted.rerender(page())
+    expect(screen.getByLabelText('Offert-titel *')).toHaveValue('Pågående offert')
+    expect(screen.getByText('offertutkast.pdf')).toBeInTheDocument()
+    expect(mocks.from).toHaveBeenCalledTimes(queriesBefore)
+
+    mocks.user = { id: 'different-supplier' }
+    mounted.rerender(page())
+    expect(await screen.findByLabelText('Offert-titel *')).toHaveValue('')
+    expect(screen.queryByText('offertutkast.pdf')).not.toBeInTheDocument()
+    expect(readOfferDraft('supplier', 'project')?.title).toBe('Pågående offert')
+  })
+
   it('restores an account draft and submits only after the preview is confirmed', async () => {
     mocks.unlocked = true
     mocks.contact.mockResolvedValue({ full_name: 'Testkund' })

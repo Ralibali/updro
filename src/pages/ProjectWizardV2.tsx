@@ -19,6 +19,7 @@ import { trackCategorySelected, trackLeadStarted, trackLeadSubmitted, trackOnceI
 import { attributionPayload, getStoredAttribution } from '@/lib/attribution'
 import { sanitizePrefill } from '@/lib/prefill'
 import { setSEOMeta } from '@/lib/seoHelpers'
+import { ROLE_HOME } from '@/lib/authRedirect'
 import { readBrowserStorage, writeBrowserStorage } from '@/lib/browserStorage'
 import { clearProjectDraft, readProjectDraft, saveProjectDraft } from '@/lib/projectDrafts'
 import { descriptionHelpMessage, PROJECT_DESCRIPTION_EXAMPLE, resolveWizardCategory } from '@/lib/wizardPrefill'
@@ -56,7 +57,7 @@ const SUBMISSION_KEY = 'updro:last_guest_lead_submission'
 const RECEIPT_KEY = 'updro:project-receipt:'
 
 const ProjectWizardV2 = () => {
-  const { user, isAuthenticated } = useAuth()
+  const { user, isAuthenticated, profile, loading: accountLoading } = useAuth()
   const navigate = useNavigate()
   const { pathname, search, hash, state, key } = useLocation()
   const { kategori: pathKategori } = useParams<{ kategori: string }>()
@@ -172,7 +173,9 @@ const ProjectWizardV2 = () => {
   const descriptionReady = descriptionLength >= 10
   const detailsReady = Boolean(form.category && form.budget_range && form.start_time)
   const contactReady = isAuthenticated || validEmail(form.email)
-  const canSubmit = descriptionReady && detailsReady && contactReady
+  const canReview = descriptionReady && detailsReady && contactReady
+  const wrongAccountRole = isAuthenticated && profile && profile.role !== 'buyer'
+  const canSubmit = canReview && !accountLoading && (!isAuthenticated || profile?.role === 'buyer')
 
   const improveDescription = async () => {
     if (!form.category || form.description.trim().length < 10 || aiLoading) return
@@ -215,6 +218,9 @@ const ProjectWizardV2 = () => {
   }, [step, form.category, form.budget_range])
 
   const submitBlockReason = (() => {
+    if (accountLoading) return 'Kontrollerar ditt konto innan uppdraget kan skickas.'
+    if (wrongAccountRole) return 'Använd ett beställarkonto för att publicera uppdraget.'
+    if (isAuthenticated && !profile) return 'Ditt konto kunde inte kontrolleras. Öppna din arbetsyta och försök igen.'
     const missing: string[] = []
     if (!form.category) missing.push('kategori')
     if (!form.budget_range) missing.push('budget')
@@ -331,6 +337,11 @@ const ProjectWizardV2 = () => {
     }
   }
 
+  const chooseCategory = (category: Category) => {
+    setForm(previous => ({ ...previous, category }))
+    trackCategorySelected(category)
+  }
+
   const step1DisabledHint = !descriptionReady
     ? descriptionLength === 0
       ? 'Skriv några ord om vad du behöver hjälp med.'
@@ -347,7 +358,7 @@ const ProjectWizardV2 = () => {
   return (
     <div className="updro-content-page min-h-screen flex flex-col">
       <Navbar />
-      <main className="flex-1 bg-surface-alt py-10 md:py-14 px-4">
+      <main className="flex-1 bg-surface-alt px-4 py-5 sm:py-10 md:py-14">
         <div className={step <= totalSteps ? 'mx-auto grid max-w-5xl gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12' : 'max-w-2xl mx-auto'}>
           <div className="min-w-0 rounded-xl border bg-card p-5 sm:p-8">
           {step <= totalSteps && (
@@ -356,14 +367,21 @@ const ProjectWizardV2 = () => {
                 <span>Steg {step} av {totalSteps}</span>
                 <span>Gratis · ingen bindning</span>
               </div>
-              <Progress aria-label="Steg i publiceringen" value={(step / totalSteps) * 100} className="mb-8 h-2" />
+              <Progress aria-label="Steg i publiceringen" value={(step / totalSteps) * 100} className="mb-5 h-1.5 sm:mb-8" />
+              {wrongAccountRole && (
+                <section aria-labelledby="publication-account-title" className="mb-6 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
+                  <h2 id="publication-account-title" className="font-semibold">Publicera från ett beställarkonto</h2>
+                  <p className="mt-2 leading-relaxed">Du är inloggad med {profile.role === 'supplier' ? 'ett byråkonto' : 'ett administratörskonto'}. Du kan fortsätta redigera din brief här. För att publicera behöver du logga ut via din arbetsyta och använda ett beställarkonto.</p>
+                  <Button asChild variant="outline" className="mt-3 rounded-full"><Link to={ROLE_HOME[profile.role]}>Till min arbetsyta</Link></Button>
+                </section>
+              )}
             </>
           )}
 
           {step === 1 && (
             <div className="space-y-6">
               <div>
-                <h1 ref={stepHeading} tabIndex={-1} className="font-display text-2xl font-bold scroll-mt-24 outline-none">Vad behöver du hjälp med?</h1>
+                <h1 ref={stepHeading} tabIndex={-1} className="scroll-mt-24 font-display text-3xl font-bold leading-tight outline-none">Vad behöver du hjälp med?</h1>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{initialCategory === 'Webbutveckling' ? 'Beskriv ditt webbprojekt och jämför upp till tre offerter.' : 'Beskriv behovet med egna ord och jämför upp till tre offerter.'} Gratis för dig som beställare. Ingen registrering krävs.</p>
                 <a href="#forfragan-hjalp" className="mt-2 inline-block text-sm text-primary underline underline-offset-4 lg:hidden">Så fungerar det och kontakt</a>
               </div>
@@ -381,27 +399,36 @@ const ProjectWizardV2 = () => {
                   onChange={event => setForm(previous => ({ ...previous, description: event.target.value }))}
                   placeholder={PROJECT_DESCRIPTION_EXAMPLE}
                   maxLength={5000}
-                  className="rounded-xl mt-1 min-h-[180px]"
+                  className="mt-1 min-h-28 rounded-xl text-base sm:min-h-36"
                   aria-describedby="project-description-help"
                   aria-invalid={descriptionLength > 0 && !descriptionReady}
                 />
                 <DescriptionHelp length={descriptionLength} />
               </div>
-              <div>
-                <Label htmlFor="project-title">Rubrik (valfritt)</Label>
-                <Input id="project-title" value={form.title} onChange={event => setForm(previous => ({ ...previous, title: event.target.value }))} placeholder="Skapas automatiskt om du lämnar tomt" maxLength={100} className="rounded-xl mt-1" />
-              </div>
-              <div>
-                <Label>Kategori *</Label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2">
+              <fieldset>
+                <legend id="category-label" className="text-sm font-medium">Kategori *</legend>
+                <select
+                  aria-labelledby="category-label"
+                  value={form.category}
+                  onChange={event => chooseCategory(event.target.value as Category)}
+                  className="mt-1 min-h-11 w-full rounded-xl border border-input bg-card px-3 text-base focus-visible:outline-ring sm:hidden"
+                >
+                  <option value="" disabled>Välj kategori</option>
+                  {CATEGORIES.map(category => <option key={category} value={category}>{categoryLabel(category)}</option>)}
+                </select>
+                <div className="mt-2 hidden gap-3 sm:grid sm:grid-cols-4">
                   {CATEGORIES.map(category => (
-                    <button key={category} type="button" aria-pressed={form.category === category} onClick={() => { setForm(previous => ({ ...previous, category })); trackCategorySelected(category) }} className={`relative flex flex-col items-center gap-1.5 min-h-11 min-w-11 p-3 rounded-xl border text-sm font-medium transition-colors ${form.category === category ? 'border-primary bg-primary/5 text-primary ring-1 ring-primary' : 'border-border hover:border-primary/40'}`}>
+                    <button key={category} type="button" aria-pressed={form.category === category} onClick={() => chooseCategory(category)} className={`relative flex flex-col items-center gap-1.5 min-h-11 min-w-11 p-3 rounded-xl border text-sm font-medium transition-colors ${form.category === category ? 'border-primary bg-primary/5 text-primary ring-1 ring-primary' : 'border-border hover:border-primary/40'}`}>
                       {(() => { const Icon = CATEGORY_ICON_COMPONENTS[category] || Code2; return <Icon className="h-6 w-6" aria-hidden="true" /> })()}
                       <span className="text-xs text-center">{categoryLabel(category)}</span>
                       {form.category === category && <Check className="absolute right-2 top-2 h-3.5 w-3.5" aria-hidden="true" />}
                     </button>
                   ))}
                 </div>
+              </fieldset>
+              <div>
+                <Label htmlFor="project-title">Rubrik (valfritt)</Label>
+                <Input id="project-title" value={form.title} onChange={event => setForm(previous => ({ ...previous, title: event.target.value }))} placeholder="Skapas automatiskt om du lämnar tomt" maxLength={100} className="rounded-xl mt-1" />
               </div>
               <div>
                 <Button type="button" onClick={goToDetails} disabled={!descriptionReady || !form.category} className="w-full rounded-xl py-5">
@@ -415,7 +442,7 @@ const ProjectWizardV2 = () => {
           {step === 2 && (
             <div className="space-y-6">
               <div>
-                <h1 ref={stepHeading} tabIndex={-1} className="font-display text-2xl font-bold scroll-mt-24 outline-none">Sista detaljerna</h1>
+                <h1 ref={stepHeading} tabIndex={-1} className="scroll-mt-24 font-display text-3xl font-bold leading-tight outline-none">Sista detaljerna</h1>
                 <p className="mt-2 text-sm text-muted-foreground">{isAuthenticated ? 'Bekräfta budget och start så skickar vi uppdraget för granskning.' : 'Bekräfta budget och start – och vart byråerna når dig.'}</p>
               </div>
 
@@ -479,7 +506,7 @@ const ProjectWizardV2 = () => {
                 {submissionError && <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{submissionError} Dina uppgifter finns kvar här.</p>}
                 <div className="flex gap-3">
                   <Button type="button" variant="outline" onClick={() => setStep(1)}><ArrowLeft className="mr-2 h-4 w-4" />Tillbaka</Button>
-                  <Button type="button" onClick={() => { setEmailTouched(true); if (canSubmit) setStep(3) }} disabled={!canSubmit} className="flex-1">Granska uppdraget <ArrowRight className="ml-2 h-4 w-4" /></Button>
+                  <Button type="button" onClick={() => { setEmailTouched(true); if (canReview) setStep(3) }} disabled={!canReview} className="flex-1">Granska uppdraget <ArrowRight className="ml-2 h-4 w-4" /></Button>
                 </div>
                 {submitBlockReason && !loading && <p className="text-xs text-muted-foreground text-center" aria-live="polite">{submitBlockReason}</p>}
               </div>
@@ -487,7 +514,7 @@ const ProjectWizardV2 = () => {
           )}
 
           {step === 3 && <div className="space-y-6">
-            <h1 ref={stepHeading} tabIndex={-1} className="font-display text-2xl font-bold scroll-mt-24 outline-none">Granska ditt uppdrag</h1>
+            <h1 ref={stepHeading} tabIndex={-1} className="scroll-mt-24 font-display text-3xl font-bold leading-tight outline-none">Granska ditt uppdrag</h1>
             <p className="text-sm text-muted-foreground">Kontrollera uppgifterna. Uppdraget skickas först när du bekräftar nedan.</p>
             <section className="rounded-xl border p-4 space-y-3"><div className="flex justify-between gap-3"><h2 className="font-semibold">Beskrivning och kategori</h2><button type="button" className="min-h-11 text-primary underline" onClick={() => setStep(1)} aria-label="Redigera beskrivning och kategori">Redigera</button></div><p className="font-semibold">{form.title || inferTitle(form.description)}</p><p className="whitespace-pre-wrap break-words">{form.description}</p><p className="text-sm text-muted-foreground">{categoryLabel(form.category)}</p></section>
             <section className="rounded-xl border p-4 space-y-3"><div className="flex justify-between gap-3"><h2 className="font-semibold">Budget, start och kontakt</h2><button type="button" className="min-h-11 text-primary underline" onClick={() => setStep(2)} aria-label="Redigera budget, start och kontakt">Redigera</button></div><dl className="space-y-2 text-sm">
@@ -499,6 +526,7 @@ const ProjectWizardV2 = () => {
               <div><dt className="text-muted-foreground">Nyheter och tips</dt><dd>{form.newsletter_opt_in ? 'Ja' : 'Nej'}</dd></div>
             </dl></section>
             {submissionError && <p role="alert" className="rounded-xl border border-destructive p-3 text-sm text-destructive">{submissionError} Dina uppgifter finns kvar här.</p>}
+            {submitBlockReason && <p className="text-sm text-muted-foreground" aria-live="polite">{submitBlockReason}</p>}
             <div className="flex flex-wrap gap-3"><Button type="button" variant="outline" disabled={loading} onClick={() => setStep(2)}>Tillbaka</Button><Button type="button" onClick={publish} disabled={loading || !canSubmit} className="flex-1">{loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Skickar...</> : <>{isAuthenticated ? 'Skicka in gratis' : 'Skicka uppdrag gratis'}<Sparkles className="ml-2 h-4 w-4" /></>}</Button></div>
           </div>}
 

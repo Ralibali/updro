@@ -90,7 +90,7 @@ export default function PortalWorkspace({
     }
   };
   return (
-    <div className="space-y-4">
+    <div className="workspace-page space-y-4">
       {error && (
         <div
           role="alert"
@@ -103,7 +103,7 @@ export default function PortalWorkspace({
           </p>
           {!portal && (
             <Button
-              className="mt-3"
+              className="workspace-pill mt-3"
               variant="outline"
               onClick={() => void load()}
             >

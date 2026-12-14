@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import MatchedProjectsPage from './MatchedProjectsPage'
 
-const mocks = vi.hoisted(() => ({ fail: false, from: vi.fn(), rpc: vi.fn(), user: { id: 'supplier' }, projectRows: null as unknown[] | null, unlockedRows: null as unknown[] | null }))
+const mocks = vi.hoisted(() => ({ fail: false, from: vi.fn(), rpc: vi.fn(), categoryFilter: vi.fn(), user: { id: 'supplier' }, projectRows: null as unknown[] | null, unlockedRows: null as unknown[] | null }))
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: mocks.user, supplierProfile: { categories: ['Webbutveckling'], lead_credits: 2 }, profile: null }) }))
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: mocks.from, rpc: mocks.rpc } }))
 vi.mock('@/components/TrialBanner', () => ({ default: () => null }))
@@ -14,6 +14,7 @@ beforeEach(() => {
   mocks.from.mockImplementation((table: string) => {
     const chain: Record<string, any> = {}
     chain.select = chain.eq = chain.order = chain.limit = () => chain
+    chain.in = (column: string, values: string[]) => { mocks.categoryFilter(column, values); return chain }
     chain.then = (resolve: (value: unknown) => void) => Promise.resolve(resolve({
       data: mocks.fail ? null : table === 'projects'
         ? mocks.projectRows ?? [project, { ...project, id: 'full', title: 'Fullt uppdrag', offer_count: 3 }]
@@ -25,7 +26,29 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 const open = () => render(<MemoryRouter><MatchedProjectsPage /></MemoryRouter>)
+function LocationControls() {
+  const { search } = useLocation()
+  const navigate = useNavigate()
+  return <><output aria-label="Adressens urval">{search}</output><button onClick={() => navigate(-1)}>Tillbaka</button></>
+}
 describe('browsing supplier projects', () => {
+  it('restores the linked view and browser history while preserving other query parameters', async () => {
+    mocks.projectRows = [project, { ...project, id: 'design', title: 'Ny logotyp', category: 'Grafisk design/UX' }]
+    render(<MemoryRouter initialEntries={['/dashboard/supplier/uppdrag?vy=upplasta&ref=test']}><MatchedProjectsPage /><LocationControls /></MemoryRouter>)
+    expect(await screen.findByRole('link', { name: 'Tidigare upplåst uppdrag' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Upplåsta' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Mina kategorier' }))
+    expect(await screen.findByRole('link', { name: 'Ny webbplats' })).toBeInTheDocument()
+    expect(mocks.categoryFilter).toHaveBeenCalledWith('category', expect.arrayContaining(['Webbutveckling']))
+    expect(screen.queryByText('Ny logotyp')).not.toBeInTheDocument()
+    expect(screen.queryByText('Tidigare upplåst uppdrag')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Adressens urval')).toHaveTextContent('?vy=matchade&ref=test')
+    fireEvent.click(screen.getByRole('button', { name: 'Alla uppdrag' }))
+    expect(screen.getByLabelText('Adressens urval')).toHaveTextContent('?ref=test')
+    fireEvent.click(screen.getByRole('button', { name: 'Tillbaka' }))
+    expect(screen.getByRole('button', { name: 'Mina kategorier' })).toHaveAttribute('aria-pressed', 'true')
+    await screen.findByRole('link', { name: 'Ny webbplats' })
+  })
   it('lets suppliers inspect available projects and keeps closed unlocked projects accessible', async () => {
     open()
     expect(await screen.findByRole('link', { name: 'Ny webbplats' })).toHaveAttribute('href', '/dashboard/supplier/uppdrag/open')

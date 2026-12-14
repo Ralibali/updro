@@ -4,6 +4,7 @@ import { getCategoryBySlug, getCityBySlug } from '@/lib/seoAgencyData'
 import { setSEOMeta, setJsonLd, setBreadcrumb } from '@/lib/seoHelpers'
 import { useLocalAgencies } from '@/hooks/useLocalAgencies'
 import { localAgencies } from '@/lib/localAgencies'
+import { localDirectorySchema } from '@/lib/localDirectorySchema'
 import { cityServiceGuide } from '@/lib/cityServiceGuide'
 import { shouldIndexCityService } from '@/lib/seoCityIndexing'
 import { SERVICE_CATEGORIES } from '@/lib/seoCities'
@@ -34,13 +35,19 @@ export default function AgencyCityCategoryPage() {
       '@context': 'https://schema.org', '@type': 'FAQPage',
       mainEntity: page.faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
     })
-    setJsonLd('city-cat-service-jsonld', {
-      '@context': 'https://schema.org', '@type': 'Service', name: page.h1, serviceType: service.name,
-      areaServed: { '@type': 'City', name: city.name }, provider: { '@id': 'https://updro.se/#organization' },
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'SEK', description: 'Gratis offertjämförelse' },
-    })
     window.scrollTo(0, 0)
   }, [city, service])
+
+  useEffect(() => {
+    if (!city || !service) return
+    const page = cityServiceGuide(city, service, listings)
+    setJsonLd('city-cat-directory-jsonld', localDirectorySchema({
+      url: `https://updro.se/byraer/${city.slug}/${service.slug}`,
+      name: page.h1,
+      description: page.description,
+      agencies: listings,
+    }))
+  }, [city, service, listings])
 
   if (!city || !service) return <NotFound />
   const page = cityServiceGuide(city, service, listings)

@@ -22,7 +22,7 @@ export function editorialPage(Page: ComponentType<EditorialProps>) {
       requests.set(path, request)
     }
     return <Await key={path} resolve={request} errorElement={<Page />}>
-      {(block: DeepBlock) => <Page enrichment={block} />}
+      {(block) => <Page enrichment={block} />}
     </Await>
   }
 }

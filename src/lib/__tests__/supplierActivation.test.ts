@@ -55,6 +55,12 @@ describe('computeActivationSteps', () => {
     expect(state.steps.find(s => s.id === 'send_offer')?.optional).toBe(true)
   })
 
+  it('opens unlocked projects when the agency is ready to write its first offer', () => {
+    const { nextStep } = computeActivationSteps({ ...base, offerCount: 0 })
+    expect(nextStep?.id).toBe('send_offer')
+    expect(nextStep?.href).toBe('/dashboard/supplier/uppdrag?vy=upplasta')
+  })
+
   it('reacts when categories are removed', () => {
     const state = computeActivationSteps({
       ...base,

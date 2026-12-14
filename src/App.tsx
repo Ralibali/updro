@@ -2,19 +2,27 @@ import RouteSeoGuard from './components/RouteSeoGuard'
 import { lazy, Suspense } from "react";
 import { MotionConfig } from "framer-motion";
 import { usePageTracking } from "@/hooks/usePageTracking";
-import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import AccountQueryProvider from "@/components/AccountQueryProvider";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "next-themes";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import CookieConsent from "@/components/CookieConsent";
+import SkipToContent from "@/components/SkipToContent";
 import { COMPARISON_SLUGS } from "./lib/seoComparisonSlugs";
 import { canonicalPagePath } from "./lib/seoRedirects";
 
 import Index from "./pages/Index";
+
+const AdminToaster = lazy(() => import("@/components/ui/toaster").then(module => ({ default: module.Toaster })));
+function AdminToastNotifications() {
+  const { pathname } = useLocation();
+  return /^\/admin(?:\/|$)/i.test(pathname)
+    ? <Suspense fallback={null}><AdminToaster /></Suspense>
+    : null;
+}
 
 const AiVisibilityPage = lazy(() => import("./pages/AiVisibilityPage"));
 const LocalVisibilityPage = lazy(() => import("./pages/LocalVisibilityPage"));
@@ -29,7 +37,7 @@ const BrowseAgenciesPage = lazy(() => import("./pages/BrowseAgenciesPage"));
 const AgencyProfilePage = lazy(() => import("./pages/AgencyProfilePage"));
 const ChatPage = lazy(() => import("./pages/ChatPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
-const PlaceholderPage = lazy(() => import("./pages/PlaceholderPage"));
+const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
 const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
 const ProspectingPrivacyNoticePage = lazy(() => import("./pages/ProspectingPrivacyNoticePage"));
 const ReportContentPage = lazy(() => import("./pages/ReportContentPage"));
@@ -108,16 +116,14 @@ const AdminNewsletter = lazy(() => import("./pages/admin/AdminNewsletter"));
 const AdminAdsAI = lazy(() => import("./pages/admin/AdminAdsAI"));
 const AdminAiVisibility = lazy(() => import("./pages/admin/AdminAiVisibility"));
 
-const queryClient = new QueryClient();
 const PageLoader = () => <div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" /></div>;
 const PageTracker = () => { usePageTracking(); return null; };
 
 const App = () => (
   <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider><Toaster /><Sonner /><BrowserRouter><AuthProvider><MotionConfig reducedMotion="user">
-      <a href="#main-content" className="skip-link">Hoppa till innehåll</a><PageTracker /><RouteSeoGuard />
-      <Suspense fallback={<PageLoader />}><div id="main-content"><CanonicalRoutes><Routes>
+    <TooltipProvider><Sonner /><BrowserRouter><AdminToastNotifications /><AuthProvider><AccountQueryProvider><MotionConfig reducedMotion="user">
+      <SkipToContent /><PageTracker /><RouteSeoGuard />
+      <Suspense fallback={<PageLoader />}><div><CanonicalRoutes><Routes>
         <Route path="/ai-synlighet" element={<AiVisibilityPage />} />
         <Route path="/lokal-synlighet" element={<LocalVisibilityPage />} />
         <Route path="/" element={<Index />} />
@@ -139,7 +145,7 @@ const App = () => (
         <Route path="/logga-in" element={<LoginPage />} />
         <Route path="/registrera" element={<RegisterPage />} />
         <Route path="/registrera/byra" element={<RegisterSupplierPage />} />
-        <Route path="/aterstall-losenord" element={<PlaceholderPage title="Återställ lösenord" />} />
+        <Route path="/aterstall-losenord" element={<ResetPasswordPage />} />
         <Route path="/sitemap" element={<SitemapPage />} />
         <Route path="/landing" element={<LandingPage />} />
         <Route path="/for-byraer" element={<SupplierLandingPage />} />
@@ -190,8 +196,8 @@ const App = () => (
         <Route path="/:category/:sub" element={<SubPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes></CanonicalRoutes></div></Suspense><CookieConsent />
-    </MotionConfig></AuthProvider></BrowserRouter></TooltipProvider>
-  </QueryClientProvider></ThemeProvider>
+    </MotionConfig></AccountQueryProvider></AuthProvider></BrowserRouter></TooltipProvider>
+  </ThemeProvider>
 );
 
 export default App;

@@ -38,6 +38,12 @@ type NotificationRow = {
 }
 type Recipient = { email: string; name: string }
 
+class NotificationDataReadError extends Error {
+  constructor(table: 'notifications' | 'profiles' | 'supplier_profiles') {
+    super(`${table}_read_failed`)
+  }
+}
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
 
@@ -69,10 +75,14 @@ async function isAuthorized(request: Request, admin: AdminClient): Promise<boole
 async function loadRecipients(admin: AdminClient, userIds: string[]): Promise<Map<string, Recipient>> {
   const recipients = new Map<string, Recipient>()
   if (!userIds.length) return recipients
-  const [{ data: profiles }, { data: suppliers }] = await Promise.all([
+  const [profileResult, supplierResult] = await Promise.all([
     admin.from('profiles').select('id, email, full_name, role').in('id', userIds),
     admin.from('supplier_profiles').select('id, contact_email, contact_name').in('id', userIds),
   ])
+  if (profileResult.error) throw new NotificationDataReadError('profiles')
+  if (supplierResult.error) throw new NotificationDataReadError('supplier_profiles')
+  const profiles = profileResult.data
+  const suppliers = supplierResult.data
   const agencyContacts = new Map(((suppliers || []) as { id: string; contact_email: string | null; contact_name: string | null }[])
     .map(row => [row.id, row]))
   for (const profile of (profiles || []) as { id: string; email: string | null; full_name: string | null; role: string | null }[]) {
@@ -151,11 +161,28 @@ Deno.serve(async request => {
   let failed = 0
   let skipped = 0
   if (claimed.length) {
-    const { data: notificationRows } = await admin.from('notifications')
-      .select('id, user_id, type, title, message, link, is_read, created_at')
-      .in('id', claimed.map(row => row.notification_id))
-    const notifications = new Map(((notificationRows || []) as NotificationRow[]).map(row => [row.id, row]))
-    const recipients = await loadRecipients(admin, [...new Set(claimed.map(row => row.user_id))])
+    let notifications: Map<string, NotificationRow>
+    let recipients: Map<string, Recipient>
+    try {
+      const { data: notificationRows, error: notificationError } = await admin.from('notifications')
+        .select('id, user_id, type, title, message, link, is_read, created_at')
+        .in('id', claimed.map(row => row.notification_id))
+      if (notificationError) throw new NotificationDataReadError('notifications')
+      notifications = new Map(((notificationRows || []) as NotificationRow[]).map(row => [row.id, row]))
+      recipients = await loadRecipients(admin, [...new Set(claimed.map(row => row.user_id))])
+    } catch (error) {
+      // A failed lookup does not prove that the notification or recipient is
+      // missing. Release every claimed row before sending anything, so the
+      // next scheduled run can retry without losing or duplicating e-mails.
+      const reason = error instanceof NotificationDataReadError ? error.message : 'notification_data_read_failed'
+      const exhausted = claimed.filter(row => (row.attempts || 0) >= MAX_ATTEMPTS).map(row => row.id)
+      const retryable = claimed.filter(row => (row.attempts || 0) < MAX_ATTEMPTS).map(row => row.id)
+      await finish(retryable, 'pending', { last_error: reason })
+      await finish(exhausted, 'failed', { last_error: reason })
+      const meta = { processed: claimed.length, sent: 0, failed: claimed.length, skipped: 0 }
+      await logCall(admin, { status: 500, duration_ms: Date.now() - started, error: reason, meta })
+      return json({ error: 'Notification data could not be loaded', ...meta }, 500)
+    }
     const emailed = new Set<string>(EMAILED_NOTIFICATION_TYPES)
 
     const groups = new Map<string, { rows: QueueRow[]; items: NotificationRow[] }>()

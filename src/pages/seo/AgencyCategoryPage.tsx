@@ -1,3 +1,4 @@
+import JsonLd from '@/components/seo/JsonLd'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getCategoryBySlug, SEO_CITIES } from '@/lib/seoAgencyData'
@@ -66,7 +67,7 @@ const AgencyCategoryPage = () => {
   return (
     <div className="updro-content-page min-h-screen flex flex-col">
       <Navbar />
-      {schemas.map((s, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(s) }} />)}
+      {schemas.map((s, i) => <JsonLd key={i} id={`agencycategorypage-schema-${i}`} data={s} />)}
 
       <div className="container pt-6">
         <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">

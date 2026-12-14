@@ -1,8 +1,9 @@
 import { categoryLabel } from '@/lib/constants'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Building2, CalendarClock, CreditCard, Gauge, Loader2, Lock, Mail, MessageCircle, Paperclip, Phone, Sparkles, Unlock, User, X } from 'lucide-react'
+import { Building2, CalendarClock, CreditCard, Gauge, Loader2, Lock, Mail, MessageCircle, Paperclip, Phone, Unlock, User, X } from 'lucide-react'
 import { toast } from 'sonner'
+import OfferScopeTemplate from '@/components/supplier/OfferScopeTemplate'
 import LeadRefundDialog from '@/components/supplier/LeadRefundDialog'
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/integrations/supabase/client'
@@ -81,10 +82,7 @@ const scoreProject = (project: any) => {
   return { score: normalized, label, tone, reasons }
 }
 
-const getOfferTemplate = (project: any) => ({
-  title: `Offert: ${project?.title || 'digitalt projekt'}`,
-  description: `Hej!\n\nTack för en tydlig projektbeskrivning. Vi kan hjälpa er med ${project?.category?.toLowerCase?.() || 'det digitala projektet'} och föreslår att vi börjar med ett kort uppstartsmöte där vi går igenom mål, omfattning, tidsplan och tekniska krav.\n\nFörslag på upplägg:\n1. Uppstart och kravgenomgång\n2. Design/struktur och prioritering av funktioner\n3. Produktion och löpande avstämningar\n4. Test, lansering och överlämning\n\nI offerten ingår tydlig projektledning, löpande kommunikation och rekommendationer för nästa steg.\n\nVänliga hälsningar`,
-})
+const OFFER_DESCRIPTION_MAX = 20000
 
 type Contact = {
   full_name?: string | null
@@ -98,6 +96,7 @@ const ProjectUnlock = () => {
   const { id } = useParams()
   const { user, supplierProfile, refreshProfile, hasActiveSubscription, trialExpired } = useAuth()
   const navigate = useNavigate()
+  const userId = user?.id
   const [project, setProject] = useState<any>(null)
   const [contactError, setContactError] = useState(false)
   const [loadError, setLoadError] = useState(false)
@@ -142,7 +141,7 @@ const ProjectUnlock = () => {
   }, [])
 
   useEffect(() => {
-    if (!id || !user) return
+    if (!id || !userId) return
     let cancelled = false
     const fetchData = async () => {
       setPageLoading(true)
@@ -159,8 +158,8 @@ const ProjectUnlock = () => {
       try {
         const [projectResult, unlockResult, offerResult] = await Promise.all([
           supabase.from('projects').select('*').eq('id', id).single(),
-          supabase.from('unlocked_leads').select('id').eq('supplier_id', user.id).eq('project_id', id).maybeSingle(),
-          supabase.from('offers').select('id').eq('supplier_id', user.id).eq('project_id', id).maybeSingle(),
+          supabase.from('unlocked_leads').select('id').eq('supplier_id', userId).eq('project_id', id).maybeSingle(),
+          supabase.from('offers').select('id').eq('supplier_id', userId).eq('project_id', id).maybeSingle(),
         ])
         if (projectResult.error) throw projectResult.error
         if (unlockResult.error) throw unlockResult.error
@@ -169,9 +168,9 @@ const ProjectUnlock = () => {
         setProject(projectResult.data)
         setIsUnlocked(Boolean(unlockResult.data))
         setExistingOffer(Boolean(offerResult.data))
-        if (offerResult.data) clearOfferDraft(user.id, id)
+        if (offerResult.data) clearOfferDraft(userId, id)
         else if (unlockResult.data) {
-          const draft = readOfferDraft(user.id, id)
+          const draft = readOfferDraft(userId, id)
           if (draft) { setForm(draft); setDraftInfo('Ditt sparade utkast har återställts. Välj eventuell bilaga igen.') }
         }
         try { trackLeadViewed(id, { category: projectResult.data.category, city: projectResult.data.city || undefined }) } catch { /* Best effort */ }
@@ -186,7 +185,9 @@ const ProjectUnlock = () => {
     }
     void fetchData()
     return () => { cancelled = true }
-  }, [id, user, reload, loadContact, loadSlots])
+  // A token refresh replaces auth.user without changing accounts. Keep the
+  // current text, selected attachment and preview intact in that case.
+  }, [id, userId, reload, loadContact, loadSlots])
 
   const translateUnlockError = (error: any): string => {
     const raw = typeof error?.message === 'string' ? error.message : ''
@@ -261,16 +262,6 @@ const ProjectUnlock = () => {
     setDraftInfo(saveOfferDraft(user.id, id, next)
       ? 'Utkastet är sparat på den här enheten.'
       : 'Utkastet kunde inte sparas på enheten. Behåll sidan öppen eller kopiera texten.')
-  }
-
-  const applyOfferTemplate = () => {
-    if (!project) return
-    const template = getOfferTemplate(project)
-    updateDraft({
-      title: form.title || template.title,
-      description: form.description || template.description,
-    })
-    toast.success('Offertmall ifylld')
   }
 
   const handleSubmit = async () => {
@@ -432,13 +423,14 @@ const ProjectUnlock = () => {
             <div className="bg-card rounded-xl border p-5">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <h2 className="font-display text-lg font-semibold">Skicka offert</h2>
-                <Button type="button" variant="outline" size="sm" onClick={applyOfferTemplate} className="gap-1.5"><Sparkles className="h-4 w-4" />Snabb offertmall</Button>
+                <OfferScopeTemplate key={userId + '/' + id} description={form.description} maxLength={OFFER_DESCRIPTION_MAX}
+                  onApply={description => updateDraft({ description, title: form.title || `Offert: ${project.title}`.slice(0, 200) })} />
               </div>
               <p className="mb-4 text-sm text-muted-foreground">Beskriv vad som ingår och ange priset. Granska offerten innan den skickas till beställaren.</p>
               {draftInfo && <p role="status" className="mb-4 rounded-lg bg-muted p-3 text-sm">{draftInfo}</p>}
               <form onSubmit={event => { event.preventDefault(); setPreviewOpen(true) }} className="space-y-4">
                 <div><Label htmlFor="offer-title">Offert-titel *</Label><Input id="offer-title" minLength={3} maxLength={200} value={form.title} onChange={event => updateDraft({ title: event.target.value })} className="rounded-xl mt-1" required /></div>
-                <div><Label htmlFor="offer-description">Beskrivning *</Label><Textarea id="offer-description" minLength={20} maxLength={20000} value={form.description} onChange={event => updateDraft({ description: event.target.value })} className="rounded-xl mt-1 min-h-[120px]" required /></div>
+                <div><Label htmlFor="offer-description">Beskrivning *</Label><Textarea id="offer-description" minLength={20} maxLength={OFFER_DESCRIPTION_MAX} value={form.description} onChange={event => updateDraft({ description: event.target.value })} className="rounded-xl mt-1 min-h-[120px]" required /></div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div><Label htmlFor="offer-price">{form.payment_plan === 'hourly' ? 'Timpris (kr/timme) *' : 'Totalpris (kr) *'}</Label><Input id="offer-price" type="number" min="0.01" max="100000000" step="0.01" value={form.price} onChange={event => updateDraft({ price: event.target.value })} className="rounded-xl mt-1" required /></div>
                   <div><Label htmlFor="offer-weeks">Leveranstid (veckor)</Label><Input id="offer-weeks" type="number" min="1" max="520" step="1" value={form.delivery_weeks} onChange={event => updateDraft({ delivery_weeks: event.target.value })} className="rounded-xl mt-1" /></div>

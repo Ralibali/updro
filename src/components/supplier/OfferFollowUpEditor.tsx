@@ -92,7 +92,7 @@ export default function OfferFollowUpEditor({
   const due = isSupplierFollowUpDue(followUp?.follow_up_at)
 
   return (
-    <details className="mt-4 rounded-xl border bg-muted/20 p-4">
+    <details className="mt-5 rounded-[20px] bg-[var(--workspace-panel)] p-4">
       <summary className="cursor-pointer list-none">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold">Privat säljplan</span>
@@ -135,9 +135,9 @@ export default function OfferFollowUpEditor({
             onChange={event => setPrivateNote(event.target.value)}
           />
         </div>
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-[11px] text-muted-foreground">Beställaren kan inte läsa detta.</p>
-          <Button size="sm" onClick={() => void save()} disabled={saving}>
+          <Button className="workspace-pill workspace-pill--lime" size="sm" onClick={() => void save()} disabled={saving}>
             <Save className="mr-1 h-4 w-4" />{saving ? 'Sparar…' : 'Spara säljplan'}
           </Button>
         </div>

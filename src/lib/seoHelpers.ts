@@ -72,8 +72,8 @@ const PAGE_TYPE_DEFAULTS: Array<{ test: (path: string) => boolean; key: string; 
     description: 'Kalkylatorer och mallar som hjälper dig planera, prissätta och kravställa ditt nästa digitala projekt.',
   }},
   { key: 'jamfor', test: p => p.startsWith('/jamfor') || /^\/basta-/.test(p), defaults: {
-    title: 'Jämför bästa byråerna i Sverige | Updro',
-    description: 'Oberoende jämförelser av Sveriges bästa byråer inom webb, SEO, e-handel och digital marknadsföring.',
+    title: 'Jämför byråer och alternativ | Updro',
+    description: 'Välj byrå för webb, e-handel, SEO eller design. Använd köpguiderna för att jämföra arbetsprover, offerter och ansvar.',
   }},
   { key: 'byraer', test: p => p.startsWith('/byraer'), defaults: {
     title: 'Hitta byråer i Sverige | Updro',
@@ -247,9 +247,16 @@ export const setJsonLd = (id: string, data: object) => {
   const staticSchema = document.getElementById('updro-static-schema')
   const type = (data as { '@type'?: string })['@type']
   if (staticSchema?.textContent && type) {
-    const graph = JSON.parse(staticSchema.textContent)
-    graph['@graph'] = graph['@graph'].filter((node: { '@type': string }) => node['@type'] !== type)
-    staticSchema.textContent = JSON.stringify(graph)
+    try {
+      const graph = JSON.parse(staticSchema.textContent)
+      if (Array.isArray(graph['@graph'])) {
+        graph['@graph'] = graph['@graph'].filter((node: { '@type': string }) => node['@type'] !== type)
+        staticSchema.textContent = JSON.stringify(graph).replace(/</g, '\\u003c')
+      }
+    } catch {
+      // An invalid old document must not stop the page's fresh metadata.
+      staticSchema.remove()
+    }
   }
   const existing = document.getElementById(id)
   if (existing) existing.remove()
@@ -257,8 +264,9 @@ export const setJsonLd = (id: string, data: object) => {
   script.id = id
   script.type = 'application/ld+json'
   script.dataset.updroSeoRoute = window.location.pathname.replace(/\/+$/, '') || '/'
-  script.text = JSON.stringify(data)
+  script.textContent = JSON.stringify(data).replace(/</g, '\\u003c')
   document.head.appendChild(script)
+  return script
 }
 
 /**

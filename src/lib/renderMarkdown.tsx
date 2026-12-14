@@ -80,7 +80,7 @@ export function renderMarkdown(text: string): React.ReactNode[] {
 }
 
 /** Convert **bold** markers to <strong> elements */
-function inlineMarkdown(text: string): React.ReactNode {
+export function inlineMarkdown(text: string): React.ReactNode {
   const parts = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/)
   if (parts.length === 1) return text
 

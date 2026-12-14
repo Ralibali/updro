@@ -106,6 +106,16 @@ describe('seoStatic routes', () => {
 })
 
 describe('renderStaticHtml head-metadata', () => {
+  it('preloads the responsive home hero before JavaScript, only on the homepage', () => {
+    const doc = new DOMParser().parseFromString(render('/'), 'text/html')
+    const preload = doc.head.querySelector('link[rel=preload][as=image]')!
+    expect(preload.getAttribute('href')).toBe('/images/home/studio-hero.webp')
+    expect(preload.getAttribute('imagesrcset')).toContain('studio-hero-small.webp 720w')
+    expect(preload.getAttribute('imagesizes')).toContain('calc(100vw - 32px)')
+    for (const path of ['/byraer', '/seo/pris']) {
+      expect(render(path)).not.toContain('studio-hero')
+    }
+  })
   it('ger exakt en title, description, canonical, robots, H1 och JSON-LD', () => {
     for (const path of ['/', '/seo', '/byraer', '/priser/seo', '/byraer/stockholm/webbutveckling']) {
       const html = render(path)
@@ -228,8 +238,8 @@ describe('brödsmulor och BreadcrumbList', () => {
     expect(breadcrumbList).toBeDefined()
     expect(breadcrumbList!.itemListElement![0]).toEqual({ '@type': 'ListItem', position: 1, name: 'Hem', item: `${SITE_URL}/` })
     expect(breadcrumbList!.itemListElement!.at(-1)!.item).toBe(`${SITE_URL}/byraer/stockholm`)
-    // Befintliga scheman ska finnas kvar.
-    for (const type of ['Organization', 'WebSite', 'WebPage']) {
+    // Stadskatalogen är en CollectionPage; organisation och webbplats finns kvar.
+    for (const type of ['Organization', 'WebSite', 'CollectionPage']) {
       expect(graph.some(node => node['@type'] === type), type).toBe(true)
     }
   })

@@ -1,3 +1,4 @@
+import JsonLd from '@/components/seo/JsonLd'
 import type { SEOPillarPage, SEOSubPage } from '@/lib/seoData'
 
 interface SchemaMarkupProps {
@@ -19,16 +20,16 @@ const SchemaMarkup = ({ page, type, parentCategory, parentSlug }: SchemaMarkupPr
   if (isPillar) {
     breadcrumbItems.push({
       '@type': 'ListItem', position: 2, name: pillar.categoryName,
-      item: `https://updro.se/${pillar.categorySlug}/`
+      item: `https://updro.se/${pillar.categorySlug}`
     })
   } else if (parentSlug && parentCategory) {
     breadcrumbItems.push({
       '@type': 'ListItem', position: 2, name: parentCategory,
-      item: `https://updro.se/${parentSlug}/`
+      item: `https://updro.se/${parentSlug}`
     })
     breadcrumbItems.push({
       '@type': 'ListItem', position: 3, name: sub.h1,
-      item: `https://updro.se/${parentSlug}/${sub.slug}/`
+      item: `https://updro.se/${parentSlug}/${sub.slug}`
     })
   }
 
@@ -92,7 +93,7 @@ const SchemaMarkup = ({ page, type, parentCategory, parentSlug }: SchemaMarkupPr
   return (
     <>
       {schemas.map((schema, i) => (
-        <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+        <JsonLd key={i} id={`schemamarkup-schema-${i}`} data={schema} />
       ))}
     </>
   )

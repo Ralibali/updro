@@ -11,6 +11,8 @@ import { supabase } from '@/integrations/supabase/client'
 import { setSEOMeta } from '@/lib/seoHelpers'
 import AuthorBio from '@/components/shared/AuthorBio'
 import ShareButtons from '@/components/shared/ShareButtons'
+import { inlineMarkdown } from '@/lib/renderMarkdown'
+import JsonLd from '@/components/seo/JsonLd'
 
 /** Simple markdown-ish renderer for guide content (handles ##, **, -, \n) */
 const renderContent = (content: string) => {
@@ -25,7 +27,7 @@ const renderContent = (content: string) => {
           {listItems.map((item, i) => (
             <li key={i} className="flex items-start gap-2 text-muted-foreground">
               <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
-              <span dangerouslySetInnerHTML={{ __html: boldify(item) }} />
+              <span>{inlineMarkdown(item)}</span>
             </li>
           ))}
         </ul>
@@ -53,16 +55,13 @@ const renderContent = (content: string) => {
     } else {
       flushList()
       elements.push(
-        <p key={i} className="text-muted-foreground leading-relaxed my-3" dangerouslySetInnerHTML={{ __html: boldify(line) }} />
+        <p key={i} className="text-muted-foreground leading-relaxed my-3">{inlineMarkdown(line)}</p>
       )
     }
   }
   flushList()
   return elements
 }
-
-const boldify = (text: string) =>
-  text.replace(/\*\*(.+?)\*\*/g, '<strong class="text-foreground font-semibold">$1</strong>')
 
 const GuidePage = () => {
   const { slug } = useParams<{ slug: string }>()
@@ -238,10 +237,9 @@ const GuidePage = () => {
       <Footer />
 
       {/* Article JSON-LD */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
+      <JsonLd id="guide-article-schema" data={articleSchema} />
       {/* Breadcrumb JSON-LD */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{
-        __html: JSON.stringify({
+      <JsonLd id="guide-breadcrumb-schema" data={{
           '@context': 'https://schema.org',
           '@type': 'BreadcrumbList',
           itemListElement: [
@@ -249,7 +247,6 @@ const GuidePage = () => {
             { '@type': 'ListItem', position: 2, name: 'Guider', item: 'https://updro.se/guider' },
             { '@type': 'ListItem', position: 3, name: guide.title },
           ],
-        }),
       }} />
     </div>
   )

@@ -104,126 +104,72 @@ const ProfilePage = () => {
   }
 
   return (
-      <div className="max-w-lg">
-        <h1 className="font-display text-2xl font-bold mb-6">Min profil</h1>
-
-        <div className="space-y-4">
-          {/* Logo upload for suppliers */}
-          {!isBuyer && (
-            <div>
-              <Label>Logotyp</Label>
-              <div className="mt-2 flex items-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => fileRef.current?.click()}
-                  aria-label="Ladda upp logotyp"
-                  className="relative h-20 w-20 rounded-xl border-2 border-dashed border-border hover:border-primary/50 transition-colors flex items-center justify-center overflow-hidden bg-muted group"
-                >
-                  {uploadingLogo ? (
-                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                  ) : logoPreview ? (
-                    <>
-                      <img src={logoPreview} alt="" className="h-full w-full object-contain" />
-                      <div className="absolute inset-0 bg-background/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <Camera className="h-5 w-5 text-foreground" />
-                      </div>
-                    </>
-                  ) : (
-                    <Camera className="h-6 w-6 text-muted-foreground" />
-                  )}
-                </button>
-                <div className="text-xs text-muted-foreground">
-                  <p>Ladda upp er logotyp</p>
-                  <p>PNG eller JPG, max 5 MB</p>
-                </div>
+    <div className="workspace-page workspace-profile-form">
+      <header className="workspace-header"><h1 className="workspace-title">{isBuyer ? 'Min profil' : 'Byråprofil'}</h1></header>
+      <form className="space-y-6" onSubmit={event => { event.preventDefault(); void handleSave() }}>
+        <div className={isBuyer ? 'max-w-2xl' : 'workspace-grid-2'}>
+          <div className="space-y-6">
+            <section className="workspace-card workspace-card--white">
+              <h2 className="workspace-subheading">{isBuyer ? 'Dina uppgifter' : 'Konto och företag'}</h2>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div><Label htmlFor="profile-name">Namn</Label><Input id="profile-name" autoComplete="name" value={form.full_name} onChange={e => setForm(p => ({ ...p, full_name: e.target.value }))} className="mt-2" /></div>
+                <div><Label htmlFor="profile-company">Företagsnamn</Label><Input id="profile-company" autoComplete="organization" value={form.company_name} onChange={e => setForm(p => ({ ...p, company_name: e.target.value }))} className="mt-2" /></div>
+                <div><Label htmlFor="profile-city">Stad</Label><Input id="profile-city" autoComplete="address-level2" value={form.city} onChange={e => setForm(p => ({ ...p, city: e.target.value }))} className="mt-2" /></div>
+                <div><Label htmlFor="profile-phone">Telefon</Label><Input id="profile-phone" type="tel" autoComplete="tel" value={form.phone} onChange={e => setForm(p => ({ ...p, phone: e.target.value }))} className="mt-2" /></div>
               </div>
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleLogoUpload}
-              />
-            </div>
-          )}
-
-          <div>
-            <Label>Namn</Label>
-            <Input value={form.full_name} onChange={e => setForm(p => ({ ...p, full_name: e.target.value }))} className="rounded-xl mt-1" />
+            </section>
+            {!isBuyer && <section className="workspace-card workspace-card--white space-y-6">
+              <h2 className="workspace-subheading">Presentation</h2>
+              <div className="flex items-center gap-4">
+                <button type="button" onClick={() => fileRef.current?.click()} aria-label="Ladda upp logotyp" disabled={uploadingLogo}
+                  className="relative grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl border border-dashed border-input bg-muted hover:bg-secondary">
+                  {uploadingLogo ? <Loader2 className="h-6 w-6 animate-spin" /> : logoPreview
+                    ? <img src={logoPreview} alt="" className="h-full w-full object-contain" />
+                    : <Camera className="h-6 w-6 text-muted-foreground" />}
+                </button>
+                <div><p className="text-sm font-semibold">Byråns logotyp</p><p className="workspace-project-meta mt-1">PNG eller JPG, max 5 MB</p></div>
+                <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} />
+              </div>
+              <div>
+                <Label htmlFor="profile-bio">Beskrivning av företaget</Label>
+                <Textarea id="profile-bio" value={form.bio} onChange={e => setForm(p => ({ ...p, bio: e.target.value }))}
+                  className="mt-2 min-h-[150px]" placeholder="Berätta om byråns tjänster och erfarenhet." maxLength={2000} aria-describedby="profile-bio-count" />
+                <p id="profile-bio-count" className="mt-1 text-right text-xs text-muted-foreground">{form.bio.length} / 2 000</p>
+              </div>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div><Label htmlFor="profile-website">Hemsida</Label><Input id="profile-website" value={form.website_url} onChange={e => setForm(p => ({ ...p, website_url: e.target.value }))} className="mt-2" placeholder="https://" /></div>
+                <div><Label htmlFor="profile-org">Organisationsnummer</Label><Input id="profile-org" value={form.org_number} onChange={e => setForm(p => ({ ...p, org_number: e.target.value }))} className="mt-2" placeholder="XXXXXX-XXXX" /></div>
+              </div>
+            </section>}
           </div>
-          <div>
-            <Label>Företagsnamn</Label>
-            <Input value={form.company_name} onChange={e => setForm(p => ({ ...p, company_name: e.target.value }))} className="rounded-xl mt-1" />
-          </div>
-          <div>
-            <Label>Stad</Label>
-            <Input value={form.city} onChange={e => setForm(p => ({ ...p, city: e.target.value }))} className="rounded-xl mt-1" />
-          </div>
-          <div>
-            <Label>Telefon</Label>
-            <Input value={form.phone} onChange={e => setForm(p => ({ ...p, phone: e.target.value }))} className="rounded-xl mt-1" />
-          </div>
-
-          {!isBuyer && (
-            <>
+          {!isBuyer && <div className="space-y-6">
+            <section className="workspace-card">
               <fieldset>
-                <legend className="text-sm font-medium">Kategorier (välj minst en)</legend>
-                <p className="mt-1 text-sm text-muted-foreground">Välj tjänsterna ni erbjuder så att ni kan matchas med rätt uppdrag.</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {CATEGORIES.map(category => (
-                    <Button key={category} type="button" size="sm" variant={form.categories.includes(category) ? 'default' : 'outline'} aria-pressed={form.categories.includes(category)} onClick={() => setForm(previous => ({ ...previous, categories: previous.categories.includes(category) ? previous.categories.filter(value => value !== category) : [...previous.categories, category] }))}>
-                      {categoryLabel(category)}
-                    </Button>
-                  ))}
+                <legend className="workspace-subheading">Tjänstekategorier</legend>
+                <p className="workspace-project-meta mb-4">Välj minst en tjänst för att matchas med relevanta uppdrag.</p>
+                <div className="workspace-filter-pills">
+                  {CATEGORIES.map(category => <Button key={category} type="button" className="workspace-filter-chip" aria-pressed={form.categories.includes(category)}
+                    onClick={() => setForm(previous => ({ ...previous, categories: previous.categories.includes(category) ? previous.categories.filter(value => value !== category) : [...previous.categories, category] }))}>
+                    {categoryLabel(category)}
+                  </Button>)}
                 </div>
               </fieldset>
-              <div>
-                <Label>Beskrivning av företaget</Label>
-                <p className="text-xs text-muted-foreground mt-0.5 mb-1">Berätta om er byrå – vad ni gör, er erfarenhet och vad som gör er unika.</p>
-                <Textarea
-                  value={form.bio}
-                  onChange={e => setForm(p => ({ ...p, bio: e.target.value }))}
-                  className="rounded-xl mt-1 min-h-[120px]"
-                  placeholder="Vi är en fullservice-byrå med 10 års erfarenhet inom..."
-                  maxLength={2000}
-                />
-                <p className="text-xs text-muted-foreground text-right mt-1">{form.bio.length} / 2 000</p>
+            </section>
+            <section className="workspace-card workspace-card--white">
+              <h2 className="workspace-subheading">Kontakt för beställare</h2>
+              <div className="space-y-5">
+                <div><Label htmlFor="profile-contact-name">Kontaktpersonens namn</Label><Input id="profile-contact-name" value={form.contact_name} onChange={e => setForm(p => ({ ...p, contact_name: e.target.value }))} className="mt-2" /></div>
+                <div><Label htmlFor="profile-contact-email">Kontakt e-post</Label><Input id="profile-contact-email" type="email" value={form.contact_email} onChange={e => setForm(p => ({ ...p, contact_email: e.target.value }))} className="mt-2" /></div>
+                <div><Label htmlFor="profile-contact-phone">Kontakt telefon</Label><Input id="profile-contact-phone" type="tel" value={form.contact_phone} onChange={e => setForm(p => ({ ...p, contact_phone: e.target.value }))} className="mt-2" /></div>
               </div>
-              <div>
-                <Label>Hemsida</Label>
-                <Input value={form.website_url} onChange={e => setForm(p => ({ ...p, website_url: e.target.value }))} className="rounded-xl mt-1" placeholder="https://..." />
-              </div>
-              <div>
-                <Label>Org-nummer</Label>
-                <Input value={form.org_number} onChange={e => setForm(p => ({ ...p, org_number: e.target.value }))} className="rounded-xl mt-1" placeholder="XXXXXX-XXXX" />
-              </div>
-
-              <div className="border-t border-border pt-4 mt-4">
-                <h2 className="font-display text-lg font-semibold mb-3">Kontaktperson</h2>
-                <p className="text-sm text-muted-foreground mb-4">Visas för beställare som vill nå er direkt.</p>
-                <div className="space-y-4">
-                  <div>
-                    <Label>Kontaktpersonens namn</Label>
-                    <Input value={form.contact_name} onChange={e => setForm(p => ({ ...p, contact_name: e.target.value }))} className="rounded-xl mt-1" />
-                  </div>
-                  <div>
-                    <Label>Kontakt e-post</Label>
-                    <Input type="email" value={form.contact_email} onChange={e => setForm(p => ({ ...p, contact_email: e.target.value }))} className="rounded-xl mt-1" />
-                  </div>
-                  <div>
-                    <Label>Kontakt telefon</Label>
-                    <Input value={form.contact_phone} onChange={e => setForm(p => ({ ...p, contact_phone: e.target.value }))} className="rounded-xl mt-1" />
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
-
-          <Button onClick={handleSave} disabled={loading} className="w-full bg-primary hover:bg-primary/90 rounded-xl">
-            {loading ? 'Sparar...' : 'Spara ändringar'}
-          </Button>
+            </section>
+          </div>}
         </div>
-      </div>
+        <Button type="submit" disabled={loading || uploadingLogo} className="workspace-pill workspace-pill--lime w-full sm:w-auto">
+          {loading ? 'Sparar…' : 'Spara ändringar'}
+        </Button>
+      </form>
+    </div>
   )
 }
 

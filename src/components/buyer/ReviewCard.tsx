@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Loader2, Star } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -17,6 +17,7 @@ const RATING_LABELS: Record<number, string> = {
 
 interface ReviewCardProps {
   projectId: string
+  supplierId: string
   /** The accepted agency's name, from the buyer's offer list. */
   supplierName?: string | null
 }
@@ -26,60 +27,46 @@ interface ReviewCardProps {
  * Ett omdöme per projekt (unik constraint i databasen). Omdömet visas
  * publikt på byråns profilsida och driver dess betyg.
  */
-const ReviewCard = ({ projectId, supplierName }: ReviewCardProps) => {
-  const { user } = useAuth()
+const ReviewCard = ({ projectId, supplierId, supplierName }: ReviewCardProps) => {
+  const buyerId = useAuth().user?.id
+  const agency = supplierName || 'byrån'
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [supplier, setSupplier] = useState<{ id: string; name: string } | null>(null)
+  const [loadError, setLoadError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [existing, setExisting] = useState<{ rating: number; comment: string | null } | null>(null)
   const [rating, setRating] = useState(0)
   const [hovered, setHovered] = useState(0)
   const [comment, setComment] = useState('')
 
-  const load = useCallback(async () => {
-    if (!user) return
-    setLoading(true)
-    const { data: offer } = await supabase
-      .from('offers')
-      .select('supplier_id, profiles!offers_supplier_id_fkey(company_name, full_name)')
-      .eq('project_id', projectId)
-      .eq('status', 'accepted')
-      .maybeSingle()
-
-    if (!offer) {
-      setSupplier(null)
-      setLoading(false)
-      return
-    }
-
-    const profile = Array.isArray(offer.profiles) ? offer.profiles[0] : offer.profiles
-    setSupplier({
-      id: offer.supplier_id,
-      // Buyers cannot read agency profiles directly; the offer list passes the name in.
-      name: supplierName || profile?.company_name || profile?.full_name || 'byrån',
-    })
-
-    const { data: review } = await supabase
-      .from('reviews')
-      .select('rating, comment')
-      .eq('project_id', projectId)
-      .eq('buyer_id', user.id)
-      .maybeSingle()
-    setExisting(review)
-    setLoading(false)
-  }, [projectId, supplierName, user])
-
   useEffect(() => {
-    load()
-  }, [load])
+    if (!buyerId) return
+    let active = true
+    setLoading(true)
+    setLoadError(false)
+    async function readReview() {
+      try {
+        const { data, error } = await supabase.from('reviews')
+          .select('rating, comment').eq('project_id', projectId).eq('buyer_id', buyerId).maybeSingle()
+        if (error) throw error
+        if (active) setExisting(data)
+      } catch {
+        if (active) setLoadError(true)
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+    void readReview()
+    return () => { active = false }
+  }, [buyerId, projectId, attempt])
 
   const submit = async () => {
-    if (!user || !supplier || rating < 1) return
+    if (!buyerId || rating < 1) return
     setSaving(true)
     const { error } = await supabase.from('reviews').insert({
       project_id: projectId,
-      buyer_id: user.id,
-      supplier_id: supplier.id,
+      buyer_id: buyerId,
+      supplier_id: supplierId,
       rating,
       comment: comment.trim() || null,
     })
@@ -99,11 +86,15 @@ const ReviewCard = ({ projectId, supplierName }: ReviewCardProps) => {
     toast.success('Tack! Ditt omdöme hjälper andra beställare att välja rätt.')
   }
 
-  if (loading || !supplier) return null
+  if (loading) return <p role="status" className="mt-4 text-sm text-muted-foreground">Hämtar omdömet…</p>
+  if (loadError) return <div role="alert" className="mt-4 rounded-xl border p-4">
+    <p className="text-sm">Ditt omdöme kunde inte hämtas.</p>
+    <Button variant="outline" size="sm" className="mt-2" onClick={() => setAttempt(value => value + 1)}>Försök igen</Button>
+  </div>
 
   return (
     <section className="mt-4 rounded-xl border bg-card p-5" aria-label="Lämna omdöme">
-      <h3 className="font-display font-semibold">Omdöme om {supplier.name}</h3>
+      <h3 className="font-display font-semibold">Omdöme om {agency}</h3>
 
       {existing ? (
         <div className="mt-3">
@@ -121,7 +112,7 @@ const ReviewCard = ({ projectId, supplierName }: ReviewCardProps) => {
             <p className="mt-2 text-sm text-muted-foreground whitespace-pre-wrap">”{existing.comment}”</p>
           )}
           <p className="mt-3 text-xs text-muted-foreground">
-            Tack för ditt omdöme – det visas på {supplier.name}s offentliga profil.
+            Tack för ditt omdöme – det visas på byråns offentliga profil.
           </p>
         </div>
       ) : (

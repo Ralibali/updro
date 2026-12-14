@@ -1,3 +1,4 @@
+import JsonLd from '@/components/seo/JsonLd'
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getKnowledgeArticle, SEO_KNOWLEDGE_ARTICLES } from '@/lib/seoAgencyData'
@@ -41,8 +42,7 @@ const KnowledgeArticlePage = () => {
   return (
     <div className="updro-content-page min-h-screen flex flex-col">
       <Navbar />
-      {schemas.map((s, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(s) }} />)}
-      <link rel="canonical" href={`https://updro.se/kunskapsbank/${article.slug}`} />
+      {schemas.map((s, i) => <JsonLd key={i} id={`knowledgearticlepage-schema-${i}`} data={s} />)}
 
       <div className="container pt-6">
         <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">

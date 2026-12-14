@@ -88,10 +88,10 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
 },
   {
     slug: 'basta-webbyran',
-    metaTitle: 'Bästa webbyrån 2026 – Topp 10 i Sverige | Updro',
-    metaDesc: 'Jämför de bästa webbbyråerna i Sverige 2026. Design, utveckling, pris – hitta rätt webbyrå för ditt projekt.',
-    h1: 'Bästa webbyrån 2026 – Topp 10 i Sverige',
-    intro: 'Att välja rätt webbyrå är en av de viktigaste besluten för ditt företags digitala närvaro. Vi har jämfört Sveriges bästa webbbyråer baserat på design, teknisk kompetens, kundnöjdhet och prisvärdighet.',
+    metaTitle: 'Välja webbyrå – jämför offerter och referenser | Updro',
+    metaDesc: 'Välj webbyrå efter vad webbplatsen ska göra. Fråga vem som ansvarar för innehåll, utveckling, lansering och support när du jämför offerter.',
+    h1: 'Hur väljer du webbyrå för din webbplats?',
+    intro: 'Be två byråer beskriva hur de skulle lösa samma uppgift på din webbplats, till exempel att göra det lättare att boka ett besök. Jämför förslagen, be om en liknande referens och ta reda på vem som sköter webbplatsen efter lanseringen.',
     sections: [
       { heading: 'Vad gör en webbyrå bäst?', content: 'De bästa webbbyråerna utmärker sig genom:\n\n- **Stark portfolio** – Imponerande webbplatser som konverterar\n- **Teknisk bredd** – WordPress, React, Webflow, custom\n- **UX-fokus** – Användarvänlig design som driver resultat\n- **Projektledning** – Tydlig process och kommunikation\n- **Efterservice** – Löpande support och underhåll' },
       { heading: 'Prisöversikt', content: '| Projekt | Prisintervall |\n|---|---|\n| Enkel företagssida | 15 000 – 50 000 kr |\n| Avancerad hemsida | 30 000 – 120 000 kr |\n| E-handelsplattform | 40 000 – 200 000 kr |\n| Webbapplikation | 80 000 – 500 000+ kr |' },
@@ -109,16 +109,16 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-webbyran-stockholm',
-    metaTitle: 'Bästa webbyrån i Stockholm 2026 | Updro',
-    metaDesc: 'Jämför de bästa webbbyråerna i Stockholm. Topp 10 listan med priser, specialiteter och recensioner.',
-    h1: 'Bästa webbyrån i Stockholm 2026',
-    intro: 'Stockholm har Sveriges bredaste urval av webbbyråer – från boutique-studios till stora fullservice-byråer. Vi har utvärderat marknaden och presenterar de bästa alternativen för ditt projekt.',
+    metaTitle: 'Välja webbyrå i Stockholm – frågor inför offerten | Updro',
+    metaDesc: 'Vill du träffa din webbyrå i Stockholm? Jämför vilka som deltar i mötena, hur de arbetar med din webbplats och vad som ingår efter lansering.',
+    h1: 'Vilken webbyrå i Stockholm passar ditt projekt?',
+    intro: 'Behöver du mötas i Stockholm, be byrån ange vilka i projektteamet du kan träffa och om workshops ingår. Jämför sedan arbetsprover och offerter för samma uppdrag.',
     sections: [
-      { heading: 'Stockholms webbyrå-landskap', content: 'Med över 500 webbbyråer i Stockholmsregionen finns det en byrå för varje behov och budget. De vanligaste områdena för webbbyråer är Södermalm, Kungsholmen och Vasastan.' },
-      { heading: 'Priser i Stockholm', content: 'Stockholmsbyråer ligger generellt 10–20% högre i pris än rikssnittet. En enkel företagssida kostar typiskt 20 000–60 000 kr, medan avancerade projekt kostar 80 000–300 000 kr.' },
+      { heading: 'Möten med projektteamet', content: 'Ska kollegor från försäljning och kundservice delta i en workshop? Ange var och när de kan träffas och be om en agenda med vad ni ska ha beslutat efter mötet.' },
+      { heading: 'Priser i Stockholm', content: 'Skicka samma underlag till de byråer du jämför. Be om separata belopp för workshops, design, utveckling och löpande underhåll.' },
     ],
     faq: [
-      { q: 'Är webbbyråer i Stockholm dyrare?', a: 'Ja, typiskt 10–20% högre än rikssnittet. Men kvaliteten och utbudet är också störst.' },
+      { q: 'Hur jämför jag två webbprojekt med olika pris?', a: 'Stäm av om båda offerterna omfattar text, bilder, innehållsflytt och stöd efter lansering. Be om separata priser för de delar som endast finns i den ena offerten.' },
     ],
     relatedLinks: [
       { label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' },
@@ -128,10 +128,10 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-ehandel-byran',
-    metaTitle: 'Bästa e-handelsbyrån 2026 – Topp 10 | Updro',
-    metaDesc: 'Jämför de bästa e-handelsbyråerna i Sverige. Shopify, WooCommerce, Magento – hitta rätt byrå för din webbutik.',
-    h1: 'Bästa e-handelsbyrån 2026 – Topp 10 i Sverige',
-    intro: 'Rätt e-handelsbyrå kan vara skillnaden mellan en medelmåttig och en framgångsrik webbutik. Vi jämför de bästa e-handelsbyråerna i Sverige baserat på plattformsexpertis, resultat och kundnöjdhet.',
+    metaTitle: 'Välja e-handelsbyrå – jämför plattform och drift | Updro',
+    metaDesc: 'Jämför e-handelsbyråer utifrån kassa, lagerkopplingar och löpande drift. Be om ett referensprojekt med samma behov som din butik.',
+    h1: 'Hur väljer du e-handelsbyrå för din butik?',
+    intro: 'Be byrån visa ett köp från varukorg till lageruppdatering i en butik den byggt. Kontrollera vilka integrationer, tester och kostnader för drift som ingår i din offert.',
     sections: [
       { heading: 'Hur vi utvärderar', content: 'Vi bedömer byråerna baserat på:\n- Plattformskompetens (Shopify, WooCommerce, Magento)\n- Konverteringsoptimering\n- UX/UI-design för e-handel\n- Integrationer och betallösningar\n- Kundrecensioner och case studies' },
       { heading: 'Kostnader för e-handelsutveckling', content: '| Plattform | Prisintervall |\n|---|---|\n| Shopify Basic | 15 000 – 40 000 kr |\n| Shopify Plus | 100 000 – 300 000 kr |\n| WooCommerce | 20 000 – 80 000 kr |\n| Magento | 200 000 – 1 000 000+ kr |' },
@@ -147,10 +147,10 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-apputvecklare',
-    metaTitle: 'Bästa apputvecklare 2026 – Topp 10 Sverige | Updro',
-    metaDesc: 'Jämför de bästa apputvecklarna i Sverige. iOS, Android, cross-platform – hitta rätt partner för din app.',
-    h1: 'Bästa apputvecklare 2026 – Topp 10 i Sverige',
-    intro: 'Att bygga en app kräver rätt partner. Vi har utvärderat Sveriges bästa apputvecklare baserat på teknisk kompetens, design, projektleverans och kundnöjdhet.',
+    metaTitle: 'Välja apputvecklare för iOS och Android | Updro',
+    metaDesc: 'Jämför utvecklare utifrån appens viktigaste användarflöde, plattformsval, publicering och underhåll. Be om en app som går att prova.',
+    h1: 'Vilken apputvecklare passar din produkt?',
+    intro: 'Be utvecklaren visa en publicerad app med ett användarflöde som liknar ditt. Kontrollera vilka plattformar offerten omfattar och vem som sköter butikskonton och uppdateringar efter lanseringen.',
     sections: [
       { heading: 'Vad utmärker toppbyråerna?', content: '- Native utveckling (Swift/Kotlin) och cross-platform (React Native/Flutter)\n- Stark UX/UI-design för mobil\n- Agil projektmetodik\n- App Store-optimering\n- Löpande underhåll och vidareutveckling' },
       { heading: 'Apputveckling priser', content: '| Typ | Pris |\n|---|---|\n| Enkel app (en plattform) | 100 000 – 300 000 kr |\n| Avancerad app | 300 000 – 800 000 kr |\n| Enterprise-app | 500 000 – 2 000 000+ kr |' },
@@ -166,10 +166,10 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-marknadsforingsbyra',
-    metaTitle: 'Bästa marknadsföringsbyrån 2026 – Topp 10 | Updro',
-    metaDesc: 'Jämför de bästa marknadsföringsbyråerna i Sverige. SEO, Google Ads, sociala medier – hitta rätt partner.',
-    h1: 'Bästa marknadsföringsbyrån 2026 – Topp 10 i Sverige',
-    intro: 'Digital marknadsföring är komplext och rätt byrå kan göra enorm skillnad för dina resultat. Vi jämför de bästa marknadsföringsbyråerna i Sverige.',
+    metaTitle: 'Välja marknadsföringsbyrå – jämför uppdrag och mål | Updro',
+    metaDesc: 'Jämför vad marknadsföringsbyrån tar betalt för, vem som producerar materialet och hur ni följer upp resultatet i era egna konton.',
+    h1: 'Hur väljer du marknadsföringsbyrå?',
+    intro: 'Skriv vilket affärsmål byrån ska hjälpa dig med och be om ett konkret förslag på den första insatsen. Skilj kostnaden för arbetet från annonsbudgeten när du jämför offerterna.',
     sections: [
       { heading: 'Utvärderingskriterier', content: '- Bredd av tjänster (SEO, SEM, sociala medier, content)\n- ROI och dokumenterade resultat\n- Transparens i rapportering\n- Branschexpertis\n- Kundnöjdhet och långsiktiga samarbeten' },
       { heading: 'Prisöversikt', content: '| Tjänst | Månadspris |\n|---|---|\n| SEO | 5 000 – 30 000 kr |\n| Google Ads | 5 000 – 25 000 kr + annonsbudget |\n| Sociala medier | 8 000 – 25 000 kr |\n| Fullservice | 20 000 – 80 000 kr |' },
@@ -185,10 +185,10 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-designbyran',
-    metaTitle: 'Bästa designbyrån 2026 – Topp 10 Sverige | Updro',
-    metaDesc: 'Jämför de bästa designbyråerna i Sverige. Logotyper, grafisk profil, UX/UI – hitta rätt byrå.',
-    h1: 'Bästa designbyrån 2026 – Topp 10 i Sverige',
-    intro: 'Design är grunden för hur ditt varumärke uppfattas. Vi har utvärderat de bästa designbyråerna i Sverige baserat på kreativitet, teknisk kompetens och kundnöjdhet.',
+    metaTitle: 'Välja designbyrå – bedöm arbetsprover och leverans | Updro',
+    metaDesc: 'Jämför designbyråers process, arbetsprover, originalfiler och användningsrättigheter innan du beställer en ny visuell identitet.',
+    h1: 'Vilken designbyrå passar ditt varumärke?',
+    intro: 'Be att få se hur en tidigare kund använder byråns design i verkligheten. För en grafisk profil behöver du veta vilka mallar, originalfiler och användningsrättigheter som följer med.',
     sections: [
       { heading: 'Vad utmärker toppbyråerna?', content: '- Stark och varierad portfolio\n- UX/UI-kompetens\n- Strategiskt tänkande, inte bara estetik\n- Tydlig designprocess\n- Bra kommunikation och samarbete' },
     ],
@@ -203,10 +203,10 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-it-konsulten',
-    metaTitle: 'Bästa IT-konsulten 2026 – Topp 10 | Updro',
-    metaDesc: 'Jämför de bästa IT-konsulterna i Sverige. Strategi, implementation, support – hitta rätt IT-partner.',
-    h1: 'Bästa IT-konsulten 2026 – Topp 10 i Sverige',
-    intro: 'Rätt IT-konsult hjälper ditt företag att navigera den digitala transformationen. Vi jämför de bästa IT-konsulterna baserat på kompetens, erfarenhet och kundnöjdhet.',
+    metaTitle: 'Välja IT-konsult – jämför kompetens och ansvar | Updro',
+    metaDesc: 'Beskriv din IT-miljö och jämför hur konsulterna skulle lösa samma uppgift. Kontrollera vem som dokumenterar arbetet och tar över vid avslut.',
+    h1: 'Hur väljer du IT-konsult för ett uppdrag?',
+    intro: 'Beskriv ett konkret problem i din nuvarande miljö och be konsulten förklara hur det skulle undersökas. Jämför relevant erfarenhet, tillgänglighet och vilka delar av lösningen ditt team ska förvalta.',
     sections: [
       { heading: 'Utvärderingskriterier', content: '- Teknisk bredd och djup\n- Branscherfarenhet\n- Projektleverans och tidshållning\n- Support och tillgänglighet\n- Pris/kvalitet-förhållande' },
     ],
@@ -221,10 +221,10 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-sociala-medier-byran',
-    metaTitle: 'Bästa byrån för sociala medier 2026 | Updro',
-    metaDesc: 'Jämför de bästa byråerna för sociala medier i Sverige. Strategi, annonsering, content – hitta rätt partner.',
-    h1: 'Bästa byrån för sociala medier 2026',
-    intro: 'Sociala medier är en avgörande kanal för de flesta företag. Vi jämför de bästa social media-byråerna baserat på strategi, kreativitet och dokumenterade resultat.',
+    metaTitle: 'Välja byrå för sociala medier – innehåll och annonser | Updro',
+    metaDesc: 'Jämför produktion, publicering, moderering och annonsering när du tar in offerter från byråer för sociala medier.',
+    h1: 'Hur väljer du byrå för sociala medier?',
+    intro: 'Be byrån visa vad den skulle publicera i en kanal där dina kunder redan finns. Jämför hur många produktioner, återkopplingsrundor och timmar för moderering som ingår.',
     sections: [
       { heading: 'Vad utmärker de bästa?', content: '- Stark content-produktion\n- Datadriven annonsering\n- Plattformsexpertis (Instagram, TikTok, LinkedIn)\n- Influencer-samarbeten\n- ROI-fokuserad rapportering' },
     ],
@@ -239,10 +239,10 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-ai-byran',
-    metaTitle: 'Bästa AI-byrån 2026 – Topp 10 Sverige | Updro',
-    metaDesc: 'Jämför de bästa AI-byråerna och AI-utvecklarna i Sverige. Chatbots, automation, maskininlärning.',
-    h1: 'Bästa AI-byrån 2026 – Topp 10 i Sverige',
-    intro: 'AI revolutionerar företag i alla branscher. Hitta rätt AI-partner för chatbots, automation, dataanalys och maskininlärning.',
+    metaTitle: 'Välja AI-byrå – jämför pilotprojekt och drift | Updro',
+    metaDesc: 'Be AI-byrån beskriva hur en pilot ska utvärderas, vem som kontrollerar svaren och vad löpande användning kostar.',
+    h1: 'Hur väljer du AI-byrå för ett pilotprojekt?',
+    intro: 'Ge byrån en avgränsad arbetsuppgift och några representativa exempel som du får dela. Be om kriterier för vad piloten ska klara, hur fel upptäcks och vad driften skulle kosta.',
     sections: [
       { heading: 'AI-tjänster att jämföra', content: '- Chatbots och virtuella assistenter\n- Processautomation\n- Prediktiv analys\n- NLP och textanalys\n- Datorseende\n- AI-strategi och rådgivning' },
     ],
@@ -257,10 +257,10 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-google-ads-byran',
-    metaTitle: 'Bästa Google Ads-byrån 2026 – Topp 10 Sverige | Updro',
-    metaDesc: 'Jämför de bästa Google Ads-byråerna i Sverige 2026. Certifieringar, resultat och priser – hitta rätt PPC-partner.',
-    h1: 'Bästa Google Ads-byrån 2026 – Topp 10 i Sverige',
-    intro: 'En kompetent Google Ads-byrå kan vara skillnaden mellan att slösa bort din annonsbudget och att generera lönsam tillväxt. Vi har utvärderat Sveriges bästa Google Ads-byråer baserat på certifieringar, dokumenterade resultat och kundnöjdhet.',
+    metaTitle: 'Välja Google Ads-byrå – budget, mätning och konto | Updro',
+    metaDesc: 'Jämför Google Ads-byråer genom att skilja arvode från annonsbudget. Stäm av vem som äger kontot och vilka resultat ni ska mäta.',
+    h1: 'Hur väljer du Google Ads-byrå?',
+    intro: 'Be byrån beskriva hur den följer ett köp eller en förfrågan från annons till resultat. Jämför arvode, annonsbudget och vilka ändringar byrån gör i ett konto som ditt företag har tillgång till.',
     sections: [
       { heading: 'Våra urvalskriterier', content: '- **Google Partner-certifiering** – Verifierad kompetens\n- **ROAS (Return On Ad Spend)** – Dokumenterad avkastning\n- **Konverteringsoptimering** – Inte bara klick, utan resultat\n- **Transparens** – Full insyn i konto och resultat\n- **Kundrecensioner** – Referenser från tidigare kunder\n- **Budgetstorlek** – Erfarenhet med din budget-nivå' },
       { heading: 'Priser för Google Ads-hantering', content: '| Servicenivå | Byråavgift/mån | Typisk annonsbudget |\n|---|---|---|\n| Basic | 3 000 – 8 000 kr | 5 000 – 15 000 kr |\n| Standard | 8 000 – 15 000 kr | 15 000 – 50 000 kr |\n| Premium | 15 000 – 30 000 kr | 50 000 – 200 000 kr |\n| Enterprise | 25 000+ kr | 200 000+ kr |\n\nVissa byråer tar procent av annonsbudgeten (10–20%) istället för fast pris.' },
@@ -283,10 +283,10 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-ux-byran',
-    metaTitle: 'Bästa UX-byrån 2026 – Topp 10 Sverige | Updro',
-    metaDesc: 'Jämför de bästa UX/UI-byråerna i Sverige. Användarupplevelse, prototyping och design – hitta rätt byrå.',
-    h1: 'Bästa UX-byrån 2026 – Topp 10 i Sverige',
-    intro: 'Användarupplevelsen avgör om dina kunder stannar eller lämnar. Vi jämför Sveriges bästa UX/UI-byråer baserat på metodik, portfolio och kundresultat.',
+    metaTitle: 'Välja UX-byrå – jämför användartester och prototyper | Updro',
+    metaDesc: 'Jämför UX-byråer utifrån vilka användare de testar med och hur insikterna omsätts i förbättringar som ditt team kan genomföra.',
+    h1: 'Hur väljer du UX-byrå för din tjänst?',
+    intro: 'Välj ett flöde som användarna har svårt att slutföra. Be byrån beskriva hur den hittar rätt testpersoner, dokumenterar problemen och lämnar över lösningar som utvecklarna kan använda.',
     sections: [
       { heading: 'Vad gör en UX-byrå?', content: '- **Användarforskning** – Intervjuer, enkäter, användartester\n- **Informationsarkitektur** – Struktur och navigation\n- **Wireframing** – Skisser på sidlayout och flöden\n- **Prototyping** – Interaktiva prototyper i Figma/Sketch\n- **Visuell design** – UI-design med design systems\n- **Användartestning** – Validering med riktiga användare\n- **Design systems** – Återanvändbara komponenter och riktlinjer' },
       { heading: 'UX-design priser', content: '| Tjänst | Prisintervall |\n|---|---|\n| UX-audit | 15 000 – 40 000 kr |\n| Wireframes & prototyp | 20 000 – 60 000 kr |\n| Fullständig UX/UI-design | 40 000 – 150 000 kr |\n| Design system | 50 000 – 200 000 kr |\n| Löpande UX-konsulting | 10 000 – 30 000 kr/mån |' },
@@ -303,16 +303,16 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-webbyran-goteborg',
-    metaTitle: 'Bästa webbyrån i Göteborg 2026 | Updro',
-    metaDesc: 'Jämför de bästa webbbyråerna i Göteborg. Design, utveckling, priser – hitta rätt byrå för ditt projekt.',
-    h1: 'Bästa webbyrån i Göteborg 2026',
-    intro: 'Göteborg har ett starkt utbud av webbbyråer med allt från kreativa boutique-studios till etablerade fullservice-byråer. Vi har jämfört och rankat de bästa alternativen.',
+    metaTitle: 'Välja webbyrå i Göteborg – jämför arbetsprov | Updro',
+    metaDesc: 'Vill du anlita en webbyrå i Göteborg? Jämför hur teamet tar fram innehåll och design, vem som deltar på plats och vad driften kostar.',
+    h1: 'Hur väljer du webbyrå i Göteborg?',
+    intro: 'Om ni ska arbeta på plats i Göteborg, berätta vilka personer från ditt företag som behöver delta. Be byrån visa en tidigare leverans med motsvarande krav på design, innehåll eller integrationer.',
     sections: [
-      { heading: 'Göteborgs webbyrå-marknad', content: 'Göteborg har över 200 aktiva webbbyråer. Marknaden präglas av stark designtradition (HDK Valand, Chalmers) och innovativa tech-miljöer som Lindholmen Science Park. Priserna ligger generellt 10–20% lägre än Stockholm.' },
+      { heading: 'Granska projekt som liknar ditt', content: 'Öppna en webbplats som byrån har byggt och prova den uppgift som dina egna kunder ska kunna lösa. Be byrån beskriva vilken del av arbetet den ansvarade för och vem som sköter webbplatsen i dag.' },
       { heading: 'Priser i Göteborg', content: '| Projekt | Prisintervall |\n|---|---|\n| Enkel företagssida | 15 000 – 45 000 kr |\n| Avancerad hemsida | 30 000 – 100 000 kr |\n| E-handelsplattform | 35 000 – 180 000 kr |\n| Webbapplikation | 60 000 – 400 000+ kr |' },
     ],
     faq: [
-      { q: 'Är webbbyråer i Göteborg billigare än Stockholm?', a: 'Ja, generellt 10–20% lägre priser med jämförbar kvalitet. Göteborg har starka designskolor och tech-miljöer.' },
+      { q: 'Hur jämför jag en Göteborgsbyrå med ett team på distans?', a: 'Be om offerter för samma arbetsmoment. Om fysiska möten behövs, jämför också restid, resekostnader och vilka personer som deltar.' },
     ],
     relatedLinks: [
       { label: 'Webbutveckling Göteborg', href: '/byraer/goteborg/webbutveckling' },
@@ -322,15 +322,15 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-webbyran-malmo',
-    metaTitle: 'Bästa webbyrån i Malmö 2026 | Updro',
-    metaDesc: 'Jämför de bästa webbbyråerna i Malmö. Design, utveckling, priser – hitta din perfekta webbyrå.',
-    h1: 'Bästa webbyrån i Malmö 2026',
-    intro: 'Malmö har en snabbväxande webbyrå-marknad med kreativa byråer som erbjuder hög kvalitet till konkurrenskraftiga priser. Närheten till Köpenhamn ger internationell inspiration.',
+    metaTitle: 'Välja webbyrå i Malmö – underlag för offert | Updro',
+    metaDesc: 'Jämför webbyråer i Malmö med samma brief. Ange om uppdraget gäller flera språk och vilka möten du vill kunna hålla på plats.',
+    h1: 'Hur väljer du webbyrå i Malmö?',
+    intro: 'Skriv vad du behöver hjälp med och vilka delar av arbetet du vill göra tillsammans i Malmö. Behöver webbplatsen fungera på flera språk, be byrån visa hur redaktören uppdaterar och kontrollerar översättningarna.',
     sections: [
-      { heading: 'Malmös webbyrå-marknad', content: 'Malmös webbscen har vuxit explosivt de senaste åren. Media Evolution City och MINC har skapat en dynamisk miljö för tech och kreativitet. Priserna ligger generellt 15–25% lägre än Stockholm.' },
+      { heading: 'Testa redaktörens arbetsflöde', content: 'Be om en genomgång där du själv provar att ändra en kontaktsida och publicera en nyhet. För en flerspråkig sajt kan du också testa att ändra öppettider på två språk.' },
     ],
     faq: [
-      { q: 'Hur hittar jag webbyrå i Malmö?', a: 'Jämför offerter gratis via Updro. Vi matchar dig med kvalitetssäkrade Malmöbyråer baserat på dina behov.' },
+      { q: 'Hur hittar jag webbyrå i Malmö?', a: 'Beskriv projektet och ange om möten i Malmö är ett krav. Updro granskar förfrågan och upp till tre byråer kan lämna offert. Det är gratis för beställaren.' },
     ],
     relatedLinks: [
       { label: 'Webbutveckling Malmö', href: '/webbutveckling/malmo' },
@@ -395,6 +395,6 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
 export const findComparisonPage = (slug: string) => COMPARISON_PAGES.find(p => p.slug === slug)
 
 export const getComparisonNavLinks = () => COMPARISON_PAGES.map(p => ({
-  label: p.h1.replace(' – Topp 10 i Sverige', '').replace(' – Topp 10 Sverige', '').replace(' 2026', ''),
+  label: p.h1,
   href: `/${p.slug}`,
 }))

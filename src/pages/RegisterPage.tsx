@@ -1,6 +1,7 @@
+import PasswordInput from '@/components/PasswordInput'
 import { privatePageMeta } from '@/lib/privateSeo'
 import ResendConfirmation from '@/components/ResendConfirmation'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Building2, User } from 'lucide-react'
 import { toast } from 'sonner'
@@ -22,6 +23,7 @@ const RegisterPage = () => {
   const prefilledEmail = searchParams.get('email')?.trim().toLowerCase() || ''
   const linkedProject = searchParams.get('project') || ''
   const [loading, setLoading] = useState(false)
+  const submitting = useRef(false)
   const [registrationError, setRegistrationError] = useState('')
   const [form, setForm] = useState({
     full_name: '',
@@ -37,7 +39,7 @@ const RegisterPage = () => {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (loading) return
+    if (submitting.current) return
     if (!form.acceptedTerms) {
       toast.error('Du måste godkänna villkoren.')
       return
@@ -46,36 +48,42 @@ const RegisterPage = () => {
     const email = form.email.trim().toLowerCase()
     setRegistrationError('')
     setLoading(true)
-    const { error } = await signUp({
-      email,
-      password: form.password,
-      role: 'buyer',
-      full_name: form.full_name.trim(),
-    })
+    submitting.current = true
+    try {
+      const { error } = await signUp({
+        email,
+        password: form.password,
+        role: 'buyer',
+        full_name: form.full_name.trim(),
+      })
 
-    if (error) {
-      setLoading(false)
-      setRegistrationError(error.message || 'Registreringen kunde inte slutföras.')
-      toast.error(error.message || 'Något gick fel.')
-      return
-    }
-
-    if (form.newsletter) {
-      const { error: newsletterError } = await supabase
-        .from('newsletter_subscribers')
-        .insert({ email, source: 'buyer_registration' })
-
-      if (newsletterError && newsletterError.code !== '23505') {
-        console.warn('Newsletter opt-in could not be saved', newsletterError)
+      if (error) {
+        setRegistrationError(error.message || 'Registreringen kunde inte slutföras.')
+        return
       }
-    }
 
-    trackSignUp('buyer')
-    setLoading(false)
-    toast.success('Konto skapat! Kolla din inkorg (och skräpposten) för att bekräfta din e-post.', {
-      duration: 8000,
-    })
-    navigate(`/logga-in?${new URLSearchParams({ email, check_email: 'true' })}`)
+      if (form.newsletter) {
+        try {
+          const { error: newsletterError } = await supabase
+            .from('newsletter_subscribers')
+            .insert({ email, source: 'buyer_registration' })
+          if (newsletterError && newsletterError.code !== '23505') throw newsletterError
+        } catch {
+          toast.info('Kontot är skapat, men prenumerationen på nyhetsbrevet kunde inte bekräftas.')
+        }
+      }
+
+      try { trackSignUp('buyer') } catch { /* The account is already created. */ }
+      toast.success('Konto skapat! Kolla din inkorg (och skräpposten) för att bekräfta din e-post.', {
+        duration: 8000,
+      })
+      navigate(`/logga-in?${new URLSearchParams({ email, check_email: 'true' })}`)
+    } catch {
+      setRegistrationError('Registreringstjänsten kunde inte nås. Dina uppgifter finns kvar här. Kontrollera anslutningen och försök igen.')
+    } finally {
+      submitting.current = false
+      setLoading(false)
+    }
   }
 
   return (
@@ -89,12 +97,12 @@ const RegisterPage = () => {
           </div>
 
           <div className="grid grid-cols-2 gap-4 mb-6">
-            <div className="bg-card rounded-2xl border-2 border-brand-blue p-5 text-center" aria-current="true">
-              <User className="h-8 w-8 mx-auto mb-2 text-brand-blue" />
+            <div className="bg-card rounded-2xl border-2 border-primary p-5 text-center" aria-current="true">
+              <User className="h-8 w-8 mx-auto mb-2 text-primary" />
               <h2 className="font-display font-semibold text-sm">Beställare</h2>
               <p className="text-xs text-muted-foreground mt-1">Publicera uppdrag gratis</p>
             </div>
-            <Link to="/registrera/byra" className="bg-card rounded-2xl border p-5 text-center hover:border-brand-blue transition-colors">
+            <Link to="/registrera/byra" className="bg-card rounded-2xl border p-5 text-center hover:border-primary transition-colors">
               <Building2 className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
               <h2 className="font-display font-semibold text-sm">Byrå</h2>
               <p className="text-xs text-muted-foreground mt-1">Få 5 gratis leads</p>
@@ -102,8 +110,8 @@ const RegisterPage = () => {
           </div>
 
           {linkedProject && (
-            <div className="mb-4 rounded-xl border border-brand-blue/30 bg-brand-blue/5 p-4 text-sm">
-              <p className="font-semibold text-brand-blue">Du har en offert som väntar</p>
+            <div className="mb-4 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">
+              <p className="font-semibold text-primary">Följ ditt uppdrag</p>
               <p className="text-muted-foreground mt-1">Använd samma e-postadress som du angav när du publicerade uppdraget. Uppdraget kopplas efter att du har bekräftat e-postadressen och loggat in.</p>
             </div>
           )}
@@ -120,15 +128,15 @@ const RegisterPage = () => {
               </div>
               <div>
                 <Label htmlFor="buyer-password">Lösenord *</Label>
-                <Input id="buyer-password" type="password" autoComplete="new-password" value={form.password} onChange={event => setForm(prev => ({ ...prev, password: event.target.value }))} className="rounded-xl mt-1" minLength={8} required />
+                <PasswordInput id="buyer-password" autoComplete="new-password" value={form.password} onChange={event => setForm(prev => ({ ...prev, password: event.target.value }))} minLength={8} required />
                 <p className="mt-1 text-xs text-muted-foreground">Minst åtta tecken.</p>
               </div>
 
               <div className="flex items-start gap-2 pt-2">
                 <Checkbox id="buyer-terms" checked={form.acceptedTerms} onCheckedChange={value => setForm(prev => ({ ...prev, acceptedTerms: value === true }))} />
                 <label htmlFor="buyer-terms" className="text-xs text-muted-foreground leading-tight cursor-pointer">
-                  Jag godkänner <Link to="/villkor" className="text-brand-blue hover:underline">villkoren</Link> och{' '}
-                  <Link to="/integritetspolicy" className="text-brand-blue hover:underline">integritetspolicyn</Link> *
+                  Jag godkänner <Link to="/villkor" className="text-primary hover:underline">villkoren</Link> och{' '}
+                  <Link to="/integritetspolicy" className="text-primary hover:underline">integritetspolicyn</Link> *
                 </label>
               </div>
 
@@ -139,7 +147,7 @@ const RegisterPage = () => {
                 </label>
               </div>
 
-              <Button type="submit" disabled={loading} className="w-full bg-brand-blue hover:bg-brand-blue-hover text-primary-foreground rounded-xl py-5">
+              <Button type="submit" disabled={loading} className="w-full rounded-full py-5">
                 {loading ? 'Skapar konto...' : 'Skapa beställarkonto'}
               </Button>
             </form>
@@ -147,7 +155,7 @@ const RegisterPage = () => {
           </div>
 
           <p className="text-center text-sm text-muted-foreground mt-6">
-            Har du konto? <Link to="/logga-in" className="text-brand-blue hover:underline font-medium">Logga in</Link>
+            Har du konto? <Link to="/logga-in" className="text-primary hover:underline font-medium">Logga in</Link>
           </p>
         </div>
       </main>
