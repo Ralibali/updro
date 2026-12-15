@@ -56,9 +56,17 @@ Omdirigeringarna i `src/lib/seoRedirects.ts` används av Vites förhandsvisning 
 
 Privata sidor under `/admin`, `/dashboard`, registrering, inloggning och lösenordsåterställning får `noindex`.
 
+### HTTP-status i Vercel och lokal förhandsvisning
+
+`vercel.ts` och `build/runtimeRoutes.ts` tillåter bara appens definierade rutter. Saknade sidor och filer får HTTP 404. `middleware.ts` kontrollerar dynamiska artikel- och byråadresser mot den publika katalogen innan de får appens HTML; ett tillfälligt katalogfel ger 503 så att en befintlig sida inte felaktigt märks som borttagen. Vites förhandsvisning använder samma kontroll.
+
+Kör `bun run test:http-routing -- https://din-deployment.example` efter driftsättning. Koden måste köras på en värd som använder Vercels routning eller motsvarande serverhantering; en push till GitHub ändrar inte i sig en annan värds HTTP-status.
+
 ## Produktionsdrift i Lovable/Supabase
 
 ### Migrationer
+
+De avgränsade rättningarna för profilbehörighet, AI-arbetsytor och offertversioner kan köras direkt från den granskade koden med `bun run runtime:plan` och det manuella GitHub-flödet **Updro runtime database**. Se [driftguiden](docs/operations/updro-runtime-migrations.md) för åtkomst, förkontroll och körning. Standardläget kontaktar ingen databas. En vanlig push till `main` installerar inga databasmigrationer.
 
 Produktionen får sina migrationer via Lovable Cloud. Senaste migrationen för offertflödet är:
 

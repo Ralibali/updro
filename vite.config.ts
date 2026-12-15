@@ -1,3 +1,4 @@
+import { publicSupabaseConfig } from './src/lib/publicSupabaseConfig'
 import { canonicalRouting } from './build/canonicalRouting'
 import { prerender } from './build/prerender'
 import { fetchPublicProfiles, fetchPublishedArticles } from './build/publicContent'
@@ -75,8 +76,7 @@ function seoBuildPlugin(routes: StaticSeoRoute[]): Plugin {
 // https://vitejs.dev/config/
 export default defineConfig(async ({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const publicUrl = env.VITE_SUPABASE_URL || 'https://opgjoevvlwhsddscqmpe.supabase.co';
-  const publicKey = env.VITE_SUPABASE_PUBLISHABLE_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9wZ2pvZXZ2bHdoc2Rkc2NxbXBlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI5NjQ4MjksImV4cCI6MjA4ODU0MDgyOX0.RzQd73CM17YP3tXgp3L9od0RvCS4oYJhyAvLP2t6fj4';
+  const { origin: publicUrl, key: publicKey } = publicSupabaseConfig(env);
   const [profiles, articles] = command === 'build' && mode === 'production'
     ? await Promise.all([fetchPublicProfiles(publicUrl, publicKey), fetchPublishedArticles(publicUrl, publicKey)])
     : [[], []];
@@ -113,7 +113,7 @@ export default defineConfig(async ({ mode, command }) => {
     },
     plugins: [
       react(),
-      canonicalRouting(),
+      canonicalRouting({ origin: publicUrl, key: publicKey }),
       mode === "development" && componentTagger(),
       editorialPages(routes.filter(route => !route.noindex).map(route => route.path)),
       seoBuildPlugin(routes),

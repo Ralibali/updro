@@ -50,5 +50,8 @@ jobs:
       - name: Verify Supabase schema contract
         run: bun run verify:schema
 
+      - name: Verify reviewed runtime migration sources without database access
+        run: bun run runtime:plan
+
       - name: Build production app
         run: bun run build

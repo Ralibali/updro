@@ -1,4 +1,5 @@
 import { LEGACY_PREFIX_REDIRECTS, LEGACY_REDIRECTS } from './src/lib/seoRedirects'
+import { runtimeRewrites } from './build/runtimeRoutes'
 
 const redirect = (source: string, destination: string) => ({
   source: source + '{/}*',
@@ -15,21 +16,19 @@ const movedChildren = LEGACY_PREFIX_REDIRECTS.flatMap(prefix =>
 )
 
 export const config = {
-  headers: [{ source: '/app.html', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] }],
+  headers: [
+    { source: '/app.html', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
+    ...['/admin/:path*', '/dashboard/:path*'].map(source => ({
+      source, headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+    })),
+  ],
   redirects: [
     ...LEGACY_REDIRECTS.map(({ from, to }) => redirect(from, to)),
     ...movedChildren,
     ...LEGACY_PREFIX_REDIRECTS.map(({ from, to }) => redirect(from + '/:slug', to + '/:slug')),
     { source: '/:page+{/}+', destination: '/:page', statusCode: 301 },
   ],
-  // Vercel serves prerendered documents before these React Router entry points.
-  rewrites: [
-    { source: '/admin/(.+)', destination: '/admin/index.html' },
-    { source: '/dashboard/buyer/(.+)', destination: '/dashboard/buyer/index.html' },
-    { source: '/dashboard/supplier/(.+)', destination: '/dashboard/supplier/index.html' },
-    ...['/publicera', '/byra', '/byraer', '/artiklar'].map(base => ({
-      source: base + '/([^/]+)',
-      destination: '/app.html',
-    })),
-  ],
+  // Filesystem pages/assets win. Unknown paths fall through to dist/404.html
+  // with HTTP 404; only declared app routes can load a client entry point.
+  rewrites: runtimeRewrites,
 }
