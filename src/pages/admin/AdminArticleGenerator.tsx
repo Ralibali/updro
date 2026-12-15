@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
 import { Loader2, Sparkles, Eye, ChevronLeft, ExternalLink, AlertCircle, CheckCircle2, FileEdit } from "lucide-react";
 import { setSEOMeta } from "@/lib/seoHelpers";
+import { AdminLayout } from './AdminDashboard';
 
 interface Section { heading: string; content: string }
 interface FaqItem { q: string; a: string }
@@ -237,8 +238,8 @@ const AdminArticleGenerator = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container max-w-7xl py-8">
+    <AdminLayout>
+      <div className="max-w-7xl">
         <div className="flex items-center gap-3 mb-6">
           <Button variant="ghost" size="sm" asChild>
             <Link to="/admin"><ChevronLeft className="h-4 w-4 mr-1" /> Admin</Link>
@@ -445,7 +446,7 @@ const AdminArticleGenerator = () => {
           </div>
         </div>
       </div>
-    </div>
+    </AdminLayout>
   );
 };
 

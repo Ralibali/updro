@@ -2,6 +2,7 @@ import { CATEGORY_VALUES as CATEGORIES } from '../_shared/categories.ts';
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.99.0";
 import { existingAccountMessage, signupAuthErrorMessage } from "./auth-errors.ts";
+import { isMissingFunction, provisionSupplierLegacy, type Benefits } from "./legacy-supplier.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -181,7 +182,7 @@ serve(async (req) => {
       return userError(existingAccountMessage);
     }
 
-    let benefits = { campaign: null, campaignInvalid: false, referralApplied: false };
+    let benefits: Benefits = { campaign: null, campaignInvalid: false, referralApplied: false };
     if (role === "supplier") {
       const args = {
         p_id: user.id, p_email: email, p_full_name: fullName, p_company: companyName,
@@ -194,13 +195,23 @@ serve(async (req) => {
       let result = await adminClient.rpc("register_supplier_account", args);
       // A transport failure may arrive after the transaction committed. The receipt makes replay safe.
       if (result.error && !result.error.code) result = await adminClient.rpc("register_supplier_account", args);
-      if (result.error) {
+      if (result.error && isMissingFunction(result.error)) {
+        // The account-benefit migrations are not applied yet: keep today's provisioning.
+        console.warn("create-account: register_supplier_account missing, using legacy provisioning");
+        const legacy = await provisionSupplierLegacy(adminClient, args);
+        if ("failure" in legacy) {
+          if (legacy.failure === "existing") return userError(existingAccountMessage);
+          return userError(legacy.failure === "profile" ? "Kunde inte skapa profil. Försök igen." : "Kunde inte skapa byråprofil. Försök igen.");
+        }
+        benefits = legacy.benefits;
+      } else if (result.error) {
         console.error("create-account supplier provisioning failed", result.error.code);
         if (result.error.code === "23505") return userError(existingAccountMessage);
         if (/^[0-9A-Z]{5}$/.test(result.error.code ?? "")) await adminClient.auth.admin.deleteUser(user.id);
         return userError("Kunde inte skapa byråprofil. Försök igen.");
+      } else {
+        benefits = result.data;
       }
-      benefits = result.data;
     } else {
       const { error } = await adminClient.from("profiles").insert({
         id: user.id, role, full_name: fullName, email, company_name: companyName || null,

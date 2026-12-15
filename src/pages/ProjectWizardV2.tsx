@@ -442,8 +442,8 @@ const ProjectWizardV2 = () => {
           {step === 2 && (
             <div className="space-y-6">
               <div>
-                <h1 ref={stepHeading} tabIndex={-1} className="scroll-mt-24 font-display text-3xl font-bold leading-tight outline-none">Sista detaljerna</h1>
-                <p className="mt-2 text-sm text-muted-foreground">{isAuthenticated ? 'Bekräfta budget och start så skickar vi uppdraget för granskning.' : 'Bekräfta budget och start – och vart byråerna når dig.'}</p>
+                <h1 ref={stepHeading} tabIndex={-1} className="scroll-mt-24 font-display text-3xl font-bold leading-tight outline-none">{isAuthenticated ? 'Budget och start' : 'Budget och kontakt'}</h1>
+                <p className="mt-2 text-sm text-muted-foreground">{isAuthenticated ? 'Välj budget och önskad start. Du granskar uppdraget i nästa steg.' : 'Välj budget, start och hur byråerna når dig. Du granskar allt i nästa steg.'}</p>
               </div>
 
               {form.category && (

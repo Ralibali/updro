@@ -102,7 +102,7 @@ describe('brief from the homepage', () => {
     const entry = { pathname: '/publicera', search: '?kategori=E-handel', key: 'from-home', state: { projectBrief: brief } }
     const openEntry = () => render(<MemoryRouter initialEntries={[entry]}><ProjectWizardV2 /></MemoryRouter>)
     const first = openEntry()
-    expect(screen.getByRole('heading', { name: 'Sista detaljerna' })).toHaveFocus()
+    expect(screen.getByRole('heading', { name: 'Budget och kontakt' })).toHaveFocus()
     fireEvent.click(screen.getByRole('button', { name: 'Tillbaka' }))
     expect(screen.getByLabelText(/Beskriv uppdraget/)).toHaveValue(brief)
     fireEvent.change(screen.getByLabelText(/Beskriv uppdraget/), { target: { value: brief + 'Vi använder Shopify.' } })
@@ -373,7 +373,7 @@ describe('ProjectWizardV2 recovery and mobile navigation', () => {
     fireEvent.change(screen.getByLabelText(/Beskriv uppdraget/), { target: { value: '  Ny hemsida  ' } })
     expect(screen.getByLabelText(/Beskriv uppdraget/)).toHaveAttribute('aria-invalid', 'false')
     fireEvent.click(screen.getByRole('button', { name: /Nästa/ }))
-    expect(screen.getByRole('heading', { name: 'Sista detaljerna' })).toHaveFocus()
+    expect(screen.getByRole('heading', { name: 'Budget och kontakt' })).toHaveFocus()
     fireEvent.click(screen.getByRole('button', { name: /Tillbaka/ }))
     expect(screen.getByRole('heading', { name: 'Vad behöver du hjälp med?' })).toHaveFocus()
     expect(screen.getByLabelText(/Beskriv uppdraget/)).toHaveValue('  Ny hemsida  ')

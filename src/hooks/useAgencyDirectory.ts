@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@/integrations/supabase/client'
+import { isExcludedPublicAgency } from '@/lib/agencyPublicTrust'
 
 export interface DirectoryAgency {
   id: string
@@ -46,7 +47,7 @@ export function useAgencyDirectory({ city, category }: { city?: string; category
           if (!data || data.length < pageSize) break
         }
         const cityName = city?.trim().toLocaleLowerCase('sv-SE')
-        setAgencies(result.filter(agency => agency.slug && (!cityName || agency.profiles?.city?.trim().toLocaleLowerCase('sv-SE') === cityName)))
+        setAgencies(result.filter(agency => agency.slug && !isExcludedPublicAgency(agency) && (!cityName || agency.profiles?.city?.trim().toLocaleLowerCase('sv-SE') === cityName)))
       } catch {
         if (active) setError(true)
       } finally {

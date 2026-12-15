@@ -1,44 +1,47 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/integrations/supabase/client'
+import type { Tables } from '@/integrations/supabase/types'
+import { auditActionLabel, auditDetails, auditTargetLabel } from '@/lib/adminAuditPresentation'
 import { AdminLayout } from './AdminDashboard'
 import { Shield, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
-interface AuditEntry {
-  id: string
-  admin_id: string
-  action: string
-  target_type: string
-  target_id: string | null
-  details: Record<string, any>
-  created_at: string
-}
+type AuditEntry = Pick<Tables<'audit_log'>, 'id' | 'admin_id' | 'action' | 'target_type' | 'details' | 'created_at'>
 
 const AdminAuditLog = () => {
   const [entries, setEntries] = useState<AuditEntry[]>([])
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
   const [adminNames, setAdminNames] = useState<Map<string, string>>(new Map())
 
-  const fetchEntries = async () => {
+  const fetchEntries = useCallback(async () => {
     setLoading(true)
-    const { data } = await supabase.from('audit_log').select('*').order('created_at', { ascending: false }).limit(200)
-    if (data) {
-      setEntries(data as AuditEntry[])
-      const ids = [...new Set(data.map(e => e.admin_id))]
+    setFailed(false)
+    try {
+      const { data, error } = await supabase.from('audit_log')
+        .select('id, admin_id, action, target_type, details, created_at')
+        .order('created_at', { ascending: false }).limit(200)
+      if (error) throw error
+      setEntries(data || [])
+      setAdminNames(new Map())
+      const ids = [...new Set((data || []).map(e => e.admin_id))]
       if (ids.length > 0) {
-        const { data: profiles } = await supabase.from('profiles').select('id, full_name, email').in('id', ids)
+        const { data: profiles } = await supabase.from('profiles').select('id, full_name').in('id', ids)
         if (profiles) {
           const map = new Map<string, string>()
-          profiles.forEach(p => map.set(p.id, p.full_name || p.email || 'Admin'))
+          profiles.forEach(p => map.set(p.id, p.full_name || 'Användare'))
           setAdminNames(map)
         }
       }
+    } catch {
+      setFailed(true)
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
-  }
+  }, [])
 
-  useEffect(() => { fetchEntries() }, [])
+  useEffect(() => { void fetchEntries() }, [fetchEntries])
 
   const actionColor = (action: string) => {
     if (action.includes('create') || action.includes('add')) return 'bg-emerald-50 text-emerald-700'
@@ -55,32 +58,34 @@ const AdminAuditLog = () => {
           <RefreshCw className={cn('h-4 w-4 mr-1', loading && 'animate-spin')} />Uppdatera
         </Button>
       </div>
+      <p className="mb-6 text-sm text-muted-foreground">Kontakter och fria texter från loggdetaljerna döljs i denna översikt.</p>
 
       {loading && entries.length === 0 ? (
         <p className="text-muted-foreground">Laddar...</p>
+      ) : failed ? (
+        <p role="alert" className="text-sm text-destructive">Loggen kunde inte hämtas. Försök igen med Uppdatera.</p>
       ) : entries.length === 0 ? (
         <p className="text-muted-foreground">Inga loggposter ännu. Admin-åtgärder loggas här automatiskt.</p>
       ) : (
         <div className="space-y-2">
           {entries.map(e => (
-            <div key={e.id} className="bg-card rounded-xl border p-4 flex items-center gap-4">
+            <div key={e.id} className="bg-card rounded-xl border p-4 flex flex-wrap items-start gap-4">
               <div className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center shrink-0">
                 <Shield className="h-5 w-5 text-muted-foreground" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className={cn('text-[10px] font-semibold rounded-full px-2 py-0.5', actionColor(e.action))}>
-                    {e.action}
+                    {auditActionLabel(e.action)}
                   </span>
-                  <span className="text-[10px] font-semibold rounded-full px-2 py-0.5 bg-muted text-muted-foreground">{e.target_type}</span>
+                  <span className="text-[10px] font-semibold rounded-full px-2 py-0.5 bg-muted text-muted-foreground">{auditTargetLabel(e.target_type)}</span>
                 </div>
                 <p className="text-sm mt-1">
-                  <span className="font-medium">{adminNames.get(e.admin_id) || 'Admin'}</span>
-                  {e.target_id && <span className="text-muted-foreground"> → {e.target_id.slice(0, 8)}...</span>}
+                  <span className="text-muted-foreground">Utförd av </span><span className="font-medium">{adminNames.get(e.admin_id) || 'Användare'}</span>
                 </p>
-                {Object.keys(e.details || {}).length > 0 && (
-                  <p className="text-[10px] text-muted-foreground font-mono truncate">{JSON.stringify(e.details)}</p>
-                )}
+                <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                  {auditDetails(e.details).map(detail => <div key={detail.label} className="flex gap-1"><dt>{detail.label}:</dt><dd>{detail.value}</dd></div>)}
+                </dl>
               </div>
               <span className="text-[10px] text-muted-foreground whitespace-nowrap shrink-0">
                 {new Date(e.created_at).toLocaleString('sv-SE')}

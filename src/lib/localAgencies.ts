@@ -1,6 +1,7 @@
 import { CITIES } from './seoCities'
 
 import { CATEGORY_BY_SLUG } from './constants'
+import { isExcludedPublicAgency, isUpdroOperatorAgency } from './agencyPublicTrust'
 
 export interface PublicProfile {
   slug: string
@@ -12,13 +13,14 @@ export interface PublicProfile {
 }
 
 declare const __UPDRO_LOCAL_PROFILES__: PublicProfile[]
-export const builtProfiles: PublicProfile[] = typeof __UPDRO_LOCAL_PROFILES__ === 'undefined' ? [] : __UPDRO_LOCAL_PROFILES__
+export const builtProfiles: PublicProfile[] = typeof __UPDRO_LOCAL_PROFILES__ === 'undefined' ? [] : __UPDRO_LOCAL_PROFILES__.filter(profile => !isExcludedPublicAgency(profile))
 
 export interface LocalAgency {
   name: string
   href: string
   description: string
   profile: boolean
+  operatorOwned?: boolean
   rating?: number | null
 }
 
@@ -67,18 +69,23 @@ export function localAgencies(citySlug: string, serviceSlug?: string, profiles =
   const entries = new Map<string, LocalAgency>()
   for (const item of editorial) {
     if (!item.cities.includes(citySlug) || (serviceSlug && !item.services.includes(serviceSlug))) continue
-    entries.set(nameKey(item.name), { name: item.name, description: item.description, href: item.href, profile: false })
+    entries.set('editorial:' + nameKey(item.name), { name: item.name, description: item.description, href: item.href, profile: false })
   }
   for (const row of profiles) {
+    if (isExcludedPublicAgency(row)) continue
     if (row.city.trim().toLocaleLowerCase('sv') !== city.name.toLocaleLowerCase('sv')) continue
     if (serviceSlug && (!category || !row.categories.includes(category))) continue
     if (!row.company_name.trim() || !/^[\w-]+$/.test(row.slug)) continue
-    const key = nameKey(row.company_name)
+    // Keep distinct registered profiles. A shared display name is not proof
+    // that two registrations belong to the same legal business.
+    const key = 'profile:' + row.slug
+    entries.delete('editorial:' + nameKey(row.company_name))
     const bio = row.bio?.trim().replace(/\s+/g, ' ')
     const description = bio && bio.length > 200 ? bio.slice(0, 197).replace(/\s+\S*$/, '') + '…' : bio
     entries.set(key, {
       name: row.company_name.trim(), href: '/byra/' + row.slug, profile: true, rating: row.avg_rating,
-      description: description || entries.get(key)?.description || row.categories.join(', '),
+      operatorOwned: isUpdroOperatorAgency(row),
+      description: description || row.categories.join(', '),
     })
   }
   return [...entries.values()].sort((a, b) => Number(b.profile) - Number(a.profile) || a.name.localeCompare(b.name, 'sv'))

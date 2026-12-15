@@ -88,7 +88,7 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
   },
   'malmo/digital-marknadsforing': {
     title: 'Digital marknadsföringsbyrå Malmö – jämför offerter | Updro',
-    metaDesc: 'Hitta digital marknadsföringsbyrå i Malmö. Jämför offerter från upp till tre granskade byråer – kostnadsfritt och utan förpliktelser.',
+    metaDesc: 'Hitta digital marknadsföringsbyrå i Malmö. Jämför offerter från upp till tre relevanta byråer – kostnadsfritt och utan förpliktelser.',
     h1: 'Digital marknadsföringsbyrå i Malmö',
     intro: 'Malmö är Skånes digitala centrum och en av norra Europas tätaste byråmarknader. Här konkurrerar kreativa studios kring Media Evolution City med vassare performance-byråer om samma uppdrag – vilket pressar priserna till din fördel. En digital marknadsföringsbyrå i Malmö kostar dessutom ofta 15–25 procent mindre än motsvarande byrå i Stockholm, utan att kompetensen är sämre.',
     sections: [
@@ -124,7 +124,7 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
 
   'norrkoping/digital-marknadsforing': {
     title: 'Digital marknadsföring Norrköping – jämför byråer | Updro',
-    metaDesc: 'Hitta byrå för digital marknadsföring i Norrköping. Jämför offerter från upp till tre granskade byråer – gratis och utan förpliktelser.',
+    metaDesc: 'Hitta byrå för digital marknadsföring i Norrköping. Jämför offerter från upp till tre relevanta byråer – gratis och utan förpliktelser.',
     h1: 'Digital marknadsföring i Norrköping',
     intro: 'Norrköping har på tjugo år förvandlats från industristad till kunskapsstad, med Campus Norrköping och ett starkt kluster inom visualisering och medieteknik. För dig som köpare betyder det en byråmarknad med hög kompetens men prisnivåer tydligt under storstädernas – ofta 20–30 procent lägre än Stockholm för samma arbete.',
     sections: [
@@ -177,7 +177,7 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
 
   'helsingborg/digital-marknadsforing': {
     title: 'Digital marknadsföring Helsingborg – jämför byråer | Updro',
-    metaDesc: 'Hitta byrå för digital marknadsföring i Helsingborg. Jämför offerter från upp till tre granskade byråer – gratis och utan förpliktelser.',
+    metaDesc: 'Hitta byrå för digital marknadsföring i Helsingborg. Jämför offerter från upp till tre relevanta byråer – gratis och utan förpliktelser.',
     h1: 'Digital marknadsföring i Helsingborg',
     intro: 'Helsingborg kombinerar en av landets starkaste handels- och logistiktraditioner med närheten till både Malmö och Danmark. Byråmarknaden är kreativ, entreprenöriell och prispressad – och med Campus Helsingborg i stan tillkommer ständigt ny kompetens. Ett bra ställe att köpa digital marknadsföring på.',
     sections: [
@@ -213,7 +213,7 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
 
   'boras/digital-marknadsforing': {
     title: 'Digital marknadsföringsbyrå Borås – jämför offerter | Updro',
-    metaDesc: 'Hitta digital marknadsföringsbyrå i Borås. Jämför offerter från upp till tre granskade byråer – gratis och utan förpliktelser.',
+    metaDesc: 'Hitta digital marknadsföringsbyrå i Borås. Jämför offerter från upp till tre relevanta byråer – gratis och utan förpliktelser.',
     h1: 'Digital marknadsföringsbyrå i Borås',
     intro: 'Borås är Sveriges e-handelshuvudstad. Här växte Ellos-gruppen, Nelly och flera av landets största textil- och modehandlar fram, och Textilhögskolan fyller ständigt på med ny kompetens. Få svenska städer har en så koncentrerad kunskap om digital försäljning – det märks i byråutbudet.',
     sections: [
@@ -249,7 +249,7 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
 
   'lund/digital-marknadsforing': {
     title: 'Digital marknadsföringsbyrå Lund – jämför offerter | Updro',
-    metaDesc: 'Hitta digital marknadsföringsbyrå i Lund. Jämför offerter från upp till tre granskade byråer – gratis och utan förpliktelser.',
+    metaDesc: 'Hitta digital marknadsföringsbyrå i Lund. Jämför offerter från upp till tre relevanta byråer – gratis och utan förpliktelser.',
     h1: 'Digital marknadsföringsbyrå i Lund',
     intro: 'Lund är en av Sveriges mest kunskapstäta städer. Med Lunds universitet, Ideon Science Park och forskningsanläggningarna MAX IV och ESS finns här ett ovanligt stort utbud av tekniknära byråer – ofta med spets inom B2B, deep tech och internationell marknadsföring.',
     sections: [
@@ -285,7 +285,7 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
 
   'kalmar/digital-marknadsforing': {
     title: 'Digital marknadsföring Kalmar – jämför byråer gratis | Updro',
-    metaDesc: 'Hitta byrå för digital marknadsföring i Kalmar. Jämför offerter från upp till tre granskade byråer – gratis och utan förpliktelser.',
+    metaDesc: 'Hitta byrå för digital marknadsföring i Kalmar. Jämför offerter från upp till tre relevanta byråer – gratis och utan förpliktelser.',
     h1: 'Digital marknadsföring i Kalmar',
     intro: 'Kalmar är en liten men slagkraftig byråmarknad. Staden har fostrat flera framgångsrika e-handelsbolag, Linnéuniversitetet levererar ny kompetens varje år, och närheten till Öland ger ett starkt inslag av turismnäring. Konkurrensen om de lokala uppdragen är begränsad – vilket gör det extra viktigt att jämföra innan du väljer.',
     sections: [
@@ -300,7 +300,7 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
         heading: 'Prisnivåer i Kalmar',
         paragraphs: [
           'Kalmar har några av landets mest fördelaktiga priser på digital marknadsföring. Löpande SEO-arbete kostar typiskt 6 000–14 000 kr i månaden, Google Ads-förvaltning 2 500–6 000 kr i månaden utöver annonsbudgeten, och timpriser för seniora specialister ligger runt 800–1 100 kr.',
-          'Eftersom utbudet av byråer i stan är begränsat kan det löna sig att även ta in offerter från byråer i Växjö, Karlskrona eller på distans. Via Updro får du upp till tre offerter och kan jämföra nivåerna direkt.',
+          'Eftersom utbudet av byråer i stan är begränsat kan det löna sig att även ta in offerter från byråer i Växjö, Karlskrona eller på distans. Via Updro kan högst tre byråer lämna offert på samma uppdrag. Jämför de svar som kommer in utifrån omfattning och ansvar.',
         ],
       },
       {
@@ -321,7 +321,7 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
 
   'jonkoping/digital-marknadsforing': {
     title: 'Marknadsföringsbyrå Jönköping – jämför offerter | Updro',
-    metaDesc: 'Hitta marknadsföringsbyrå i Jönköping. Jämför offerter från upp till tre granskade byråer – gratis och utan förpliktelser.',
+    metaDesc: 'Hitta marknadsföringsbyrå i Jönköping. Jämför offerter från upp till tre relevanta byråer – gratis och utan förpliktelser.',
     h1: 'Marknadsföringsbyrå i Jönköping',
     intro: 'Jönköping är entreprenörsstaden mitt i Småland – med ett av landets starkaste logistiklägen, internationellt kända mässor på Elmia och en företagartradition som genomsyrar hela regionen. Byråmarknaden är praktisk, prismedveten och van vid tillverkande företag som vill se konkreta resultat.',
     sections: [
@@ -357,7 +357,7 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
 
   'boras/seo': {
     title: 'SEO-byrå Borås – jämför offerter från experter | Updro',
-    metaDesc: 'Hitta SEO-byrå i Borås. Jämför offerter från upp till tre granskade SEO-experter – gratis och utan förpliktelser.',
+    metaDesc: 'Hitta SEO-byrå i Borås. Jämför offerter från upp till tre relevanta SEO-experter – gratis och utan förpliktelser.',
     h1: 'SEO-byrå i Borås',
     intro: 'I e-handelsstaden Borås är SEO inte en teknisk detalj – det är kärnverksamhet. Stadens textil- och e-handelsarv har skapat en ovanligt stark kompetens inom just e-handels-SEO: kategorisidor, produktflöden och struktur som rankar. För dig som säljer online är Borås ett av landets bästa ställen att leta SEO-byrå på.',
     sections: [
@@ -393,7 +393,7 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
 
   'karlstad/seo': {
     title: 'SEO-byrå Karlstad – jämför offerter gratis | Updro',
-    metaDesc: 'Hitta SEO-byrå i Karlstad. Jämför offerter från upp till tre granskade SEO-byråer – gratis och utan förpliktelser.',
+    metaDesc: 'Hitta SEO-byrå i Karlstad. Jämför offerter från upp till tre relevanta SEO-byråer – gratis och utan förpliktelser.',
     h1: 'SEO-byrå i Karlstad',
     intro: 'Karlstad är Värmlands centrum med ett näringsliv som spänner från pappers- och förpackningsindustri till turism och tjänsteföretag. Konkurrensen i de lokala sökresultaten är fortfarande låg – vilket gör SEO till en av de mest kostnadseffektiva investeringarna för ett Karlstadsföretag just nu.',
     sections: [
@@ -429,7 +429,7 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
 
   'jonkoping/grafisk-design': {
     title: 'Designbyrå Jönköping – jämför offerter gratis | Updro',
-    metaDesc: 'Hitta designbyrå i Jönköping. Jämför offerter från upp till tre granskade byråer inom grafisk design och varumärke – gratis.',
+    metaDesc: 'Hitta designbyrå i Jönköping. Jämför offerter från upp till tre relevanta byråer inom grafisk design och varumärke – gratis.',
     h1: 'Designbyrå i Jönköping',
     intro: 'Jönköpings designscen bärs av stadens entreprenörsanda: här finns massor av tillverkande företag, e-handlare och mässutställare som ständigt behöver förpackningar, profiler och kampanjmaterial. Det har skapat designbyråer som är vana vid deadlines, produktion och konkret nytta – inte bara snygga presentationer.',
     sections: [
@@ -465,7 +465,7 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
 
   'linkoping/grafisk-design': {
     title: 'Designbyrå Linköping – jämför offerter gratis | Updro',
-    metaDesc: 'Hitta designbyrå i Linköping. Jämför offerter från upp till tre granskade byråer inom grafisk design och varumärke – gratis.',
+    metaDesc: 'Hitta designbyrå i Linköping. Jämför offerter från upp till tre relevanta byråer inom grafisk design och varumärke – gratis.',
     h1: 'Designbyrå i Linköping',
     intro: 'Linköping är en av Sveriges starkaste teknikstäder – och det märks i designutbudet. Här finns byråer som är specialiserade på att göra komplex teknik begriplig: infografik, produktvisualisering, UX-nära grafisk design och varumärken för B2B-bolag som säljer svårförklarade saker.',
     sections: [
@@ -501,7 +501,7 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
 
   'gavle/webbutveckling': {
     title: 'Webbdesign Gävle – jämför webbyråer gratis | Updro',
-    metaDesc: 'Hitta webbyrå för webbdesign i Gävle. Jämför offerter från upp till tre granskade byråer – gratis och utan förpliktelser.',
+    metaDesc: 'Hitta webbyrå för webbdesign i Gävle. Jämför offerter från upp till tre relevanta byråer – gratis och utan förpliktelser.',
     h1: 'Webbdesign i Gävle',
     intro: 'Gävle ligger en timme från Stockholm men prissätts som en helt annan marknad. Stadens byråer levererar webbdesign och webbutveckling till hamn- och logistikbolag, industri och lokal handel – ofta till priser 20–30 procent under huvudstaden, med kortare ledtider som bonus.',
     sections: [
@@ -537,7 +537,7 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
 
   'stockholm/webbutveckling': {
     title: 'Webbyrå i Stockholm – jämför byråer och priser',
-    metaDesc: 'Webbyrå Stockholm: jämför offerter på webbutveckling i Stockholm från upp till tre granskade byråer. Kostnadsfritt och utan förpliktelser.',
+    metaDesc: 'Webbyrå Stockholm: jämför offerter på webbutveckling i Stockholm från upp till tre relevanta byråer. Kostnadsfritt och utan förpliktelser.',
     h1: 'Webbyrå i Stockholm',
     intro: 'Stockholm har Sveriges djupaste utvecklarmarknad och samtidigt landets högsta timpriser. Här samsas techkonsultbolag med hundratals anställda, produktnära designstudios i Södermalms- och Hammarby-kvarteren och en lång svans av små specialistteam. Det gör att samma kravspec kan generera offerter som skiljer sig med en faktor tre – därför är jämförelsen viktigare i Stockholm än någon annanstans i landet.',
     sections: [
@@ -572,8 +572,8 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
   },
 
   'stockholm/seo': {
-    title: 'SEO-byrå Stockholm – jämför tre offerter | Updro',
-    metaDesc: 'SEO-byrå Stockholm: jämför offerter på SEO i Stockholm från upp till tre granskade byråer. Kostnadsfritt och utan bindningstid.',
+    title: 'SEO-byrå Stockholm – jämför offerter | Updro',
+    metaDesc: 'SEO-byrå Stockholm: jämför offerter på SEO i Stockholm från upp till tre relevanta byråer. Kostnadsfritt och utan bindningstid.',
     h1: 'SEO-byrå Stockholm – SEO Stockholm',
     intro: 'Stockholm är den svåraste SEO-marknaden i Sverige, helt enkelt för att nästan alla nationella aktörer sitter här och slåss om samma sökord. En SEO-byrå i Stockholm arbetar därför sällan med enkla lokala sökord utan med bredare konkurrensutsatta termer, vilket kräver längre horisont och mer innehållsarbete än i mindre städer.',
     sections: [
@@ -609,7 +609,7 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
 
   'stockholm/digital-marknadsforing': {
     title: 'Digital marknadsföringsbyrå Stockholm | Updro',
-    metaDesc: 'Digital marknadsföringsbyrå Stockholm: jämför offerter på digital marknadsföring i Stockholm från upp till tre granskade byråer.',
+    metaDesc: 'Digital marknadsföringsbyrå Stockholm: jämför offerter på digital marknadsföring i Stockholm från upp till tre relevanta byråer.',
     h1: 'Digital marknadsföringsbyrå Stockholm – digital marknadsföring Stockholm',
     intro: 'I Stockholm finns landets största koncentration av performance-byråer, och de flesta arbetar mot bolag som redan har en etablerad annonsbudget. Det märks i upplägget: du möts ofta av team med separata specialister för annonsering, analys och innehåll i stället för en generalist som gör allt. För mindre företag kan det bli onödigt tungt – för bolag med spend över några hundra tusen om året är det tvärtom förutsättningen för att pengarna ska arbeta.',
     sections: [
@@ -662,7 +662,7 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
 
   'goteborg/digital-marknadsforing': {
     title: 'Digital marknadsföringsbyrå Göteborg | Updro',
-    metaDesc: 'Digital marknadsföringsbyrå Göteborg: jämför offerter på digital marknadsföring i Göteborg från upp till tre granskade byråer.',
+    metaDesc: 'Digital marknadsföringsbyrå Göteborg: jämför offerter på digital marknadsföring i Göteborg från upp till tre relevanta byråer.',
     h1: 'Digital marknadsföringsbyrå Göteborg – digital marknadsföring Göteborg',
     intro: 'Göteborg har en marknadsföringsmarknad där B2B väger tyngre än i resten av landet. Industri, logistik och teknikbolag i regionen köper sällan impulsköp – de köper långa säljprocesser med flera beslutsfattare. Byråerna här är därför ofta duktiga på leadgenerering, LinkedIn och innehåll som ska hålla i månader, snarare än på snabba kampanjer mot konsument.',
     sections: [
@@ -697,8 +697,8 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
   },
 
   'uppsala/webbutveckling': {
-    title: 'Webbyrå Uppsala – jämför tre offerter | Updro',
-    metaDesc: 'Webbyrå Uppsala: jämför offerter på webbutveckling i Uppsala från upp till tre granskade byråer. Kostnadsfritt att jämföra.',
+    title: 'Webbyrå Uppsala – jämför offerter | Updro',
+    metaDesc: 'Webbyrå Uppsala: jämför offerter på webbutveckling i Uppsala från upp till tre relevanta byråer. Kostnadsfritt att jämföra.',
     h1: 'Webbyrå Uppsala – webbutveckling Uppsala',
     intro: 'Uppsalas webbmarknad formas av universitetet, life science-sektorn och en offentlig sektor med hårda krav på tillgänglighet. Det syns i uppdragen: många byråer här har erfarenhet av WCAG-krav, flerspråkiga sajter och forskningsnära organisationer där innehållet ska granskas av flera personer innan publicering.',
     sections: [
@@ -734,7 +734,7 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
 
   'vasteras/digital-marknadsforing': {
     title: 'Digital marknadsföringsbyrå Västerås | Updro',
-    metaDesc: 'Digital marknadsföringsbyrå Västerås: jämför offerter på digital marknadsföring i Västerås från upp till tre granskade byråer.',
+    metaDesc: 'Digital marknadsföringsbyrå Västerås: jämför offerter på digital marknadsföring i Västerås från upp till tre relevanta byråer.',
     h1: 'Digital marknadsföringsbyrå Västerås – digital marknadsföring Västerås',
     intro: 'Västerås näringsliv domineras av industri, energi och automation, med ett stort antal underleverantörer runt de större bolagen. Många av dem har byggt sin försäljning på relationer och mässor och är först nu på väg in i digitala kanaler. Det präglar byråmarknaden: uppdragen handlar oftare om att bygga upp en grundstruktur för leadgenerering än om att optimera en redan mogen kanalmix.',
     sections: [
@@ -789,8 +789,8 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
   },
 
   'goteborg/seo': {
-    title: 'SEO-byrå Göteborg – jämför tre offerter | Updro',
-    metaDesc: 'SEO-byrå Göteborg: jämför offerter på SEO i Göteborg från upp till tre granskade byråer. Kostnadsfritt och utan bindningstid.',
+    title: 'SEO-byrå Göteborg – jämför offerter | Updro',
+    metaDesc: 'SEO-byrå Göteborg: jämför offerter på SEO i Göteborg från upp till tre relevanta byråer. Kostnadsfritt och utan bindningstid.',
     h1: 'SEO-byrå Göteborg – SEO Göteborg',
     intro: 'SEO i Göteborg handlar för många bolag om två parallella spår: lokala sökningar i Västsverige och nationella branschtermer där konkurrensen kommer från Stockholm. Regionens tyngdpunkt inom industri och handel gör att en stor del av arbetet läggs på produkt- och kategorisidor snarare än på bloggartiklar.',
     sections: [
@@ -825,8 +825,8 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
   },
 
   'linkoping/webbutveckling': {
-    title: 'Webbyrå Linköping – jämför tre offerter | Updro',
-    metaDesc: 'Webbyrå Linköping: jämför offerter på webbutveckling i Linköping från upp till tre granskade byråer. Gratis och utan förpliktelser.',
+    title: 'Webbyrå Linköping – jämför offerter | Updro',
+    metaDesc: 'Webbyrå Linköping: jämför offerter på webbutveckling i Linköping från upp till tre relevanta byråer. Gratis och utan förpliktelser.',
     h1: 'Webbyrå Linköping – webbutveckling Linköping',
     intro: 'Linköping har en ovanligt teknisk byråmarknad för sin storlek, driven av universitetet, Mjärdevi-klustret och en lång tradition av mjukvaruutveckling inom flyg och säkerhet. Här finns fler utvecklingsdrivna team än designdrivna studios, vilket märks när projektet innehåller inloggning, API:er eller datahantering.',
     sections: [
