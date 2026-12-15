@@ -12,6 +12,20 @@ const row = (index: number) => ({
 })
 
 describe('published content build', () => {
+  it('keeps legitimate account slugs with Swedish letters or truncation hyphens in both build data and sitemap', async () => {
+    const slugs = ['söder-byrå-123abc', `${'a'.repeat(71)}--123abc`]
+    const profiles = slugs.map(slug => ({ slug, company_name: 'Söder Byrå', city: 'Stockholm', categories: ['Webbutveckling'], bio: 'Vi bygger webbplatser för föreningar.' }))
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(profiles))))
+    const exported = await fetchPublicProfiles('https://public.example', 'anonymous-key')
+    expect(exported.map(profile => profile.slug)).toEqual(slugs)
+    const routes = getAllStaticSeoRoutes(exported)
+    const sitemap = generateSitemapXml(routes.filter(route => !route.noindex))
+    for (const slug of slugs) {
+      expect(routes.some(route => route.path === `/byra/${slug}`)).toBe(true)
+      expect(sitemap).toContain(`/byra/${slug}</loc>`)
+    }
+  })
+
   it('excludes confirmed QA data from the public build, routes and schema without matching ordinary business names', async () => {
     const profiles = [
       { company_name: 'test test', slug: 'test-test-bd4758', city: 'Linköping', categories: ['Webbutveckling'], bio: 'TEST Hark. Inget riktigt arbete.' },

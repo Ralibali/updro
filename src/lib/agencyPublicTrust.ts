@@ -1,5 +1,9 @@
 type PublicAgencyIdentity = { slug?: unknown }
 
+/** Matches existing account slugs, including Swedish letters and truncation hyphens. */
+export const isPublicAgencySlug = (value: unknown): value is string => typeof value === 'string'
+  && value.length <= 180 && /^[a-z0-9åäö](?:[a-z0-9åäö-]*[a-z0-9åäö])?$/u.test(value)
+
 // This exact registration was confirmed as QA data. Do not infer test accounts
 // from company names: legitimate businesses can contain words such as "test".
 const excludedPublicSlugs = new Set(['test-test-bd4758'])

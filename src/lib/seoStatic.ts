@@ -19,7 +19,7 @@ import { TOOLS, toolsIndexSeo } from './seoTools'
 import { PRICE_GUIDES, guidePriceTable } from './priceGuideData'
 import { cityServiceGuide } from './cityServiceGuide'
 import { localAgencies, type PublicProfile, type LocalAgency } from './localAgencies'
-import { EDITORIAL_AGENCY_DISCLOSURE, isExcludedPublicAgency, isUpdroOperatorAgency, UPDRO_OPERATOR_DISCLOSURE } from './agencyPublicTrust'
+import { EDITORIAL_AGENCY_DISCLOSURE, isExcludedPublicAgency, isPublicAgencySlug, isUpdroOperatorAgency, UPDRO_OPERATOR_DISCLOSURE } from './agencyPublicTrust'
 import { canonicalInternalHref, resolveLegacyRedirect } from './seoRedirects'
 import { publicContentHref } from './publicUrl'
 import { categoryLabel } from './constants'
@@ -213,7 +213,7 @@ const cityRoutes = (profiles?: PublicProfile[]): StaticSeoRoute[] => CITIES.flat
 })
 
 const profileRoutes = (profiles: PublicProfile[]): StaticSeoRoute[] => profiles
-  .filter(profile => !!profile.company_name.trim() && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(profile.slug) && !isExcludedPublicAgency(profile))
+  .filter(profile => !!profile.company_name.trim() && isPublicAgencySlug(profile.slug) && !isExcludedPublicAgency(profile))
   .map(profile => ({
     path: `/byra/${profile.slug}`, title: `${profile.company_name} – Byråprofil | Updro`,
     description: `Se ${profile.company_name}s profil på Updro. Tjänster och presentation. Beskriv ditt projekt och jämför offerter.`,

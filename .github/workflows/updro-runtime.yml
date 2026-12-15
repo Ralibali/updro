@@ -1,0 +1,115 @@
+name: Updro runtime database
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "plan is offline; preflight and dry-run are read-only; apply commits the reviewed migrations"
+        required: true
+        default: plan
+        type: choice
+        options:
+          - plan
+          - preflight
+          - dry-run
+          - apply
+      confirm_project:
+        description: "For apply only: enter opgjoevvlwhsddscqmpe"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: updro-runtime-database
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the selected main commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.2.0
+
+      - name: Install reviewed dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Verify the fixed migration manifest without database access
+        run: bun run runtime:plan
+
+      - name: Test migration permissions, rollback and replay locally
+        run: bun run test:runtime-db
+
+  runtime:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && inputs.mode != 'plan'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the same verified commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.2.0
+
+      - name: Install reviewed dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Validate requested operation
+        env:
+          RUNTIME_MODE: ${{ inputs.mode }}
+          CONFIRM_PROJECT: ${{ inputs.confirm_project }}
+        run: |
+          case "$RUNTIME_MODE" in
+            preflight|dry-run) ;;
+            apply)
+              if [ "$CONFIRM_PROJECT" != 'opgjoevvlwhsddscqmpe' ]; then
+                echo '::error::Apply requires the exact Updro project reference.'
+                exit 1
+              fi
+              ;;
+            *) echo '::error::Unsupported runtime operation.'; exit 1 ;;
+          esac
+
+      - name: Run the scoped database operation
+        env:
+          UPDRO_MIGRATION_DATABASE_URL: ${{ secrets.UPDRO_MIGRATION_DATABASE_URL }}
+          RUNTIME_MODE: ${{ inputs.mode }}
+        run: |
+          if [ -z "$UPDRO_MIGRATION_DATABASE_URL" ]; then
+            echo '::error::Set UPDRO_MIGRATION_DATABASE_URL as a production environment or repository Actions secret. Do not paste credentials into logs or workflow inputs.'
+            exit 1
+          fi
+          if [ "$RUNTIME_MODE" = 'apply' ]; then
+            node scripts/updro-runtime-migrate.mjs apply --confirm-project=opgjoevvlwhsddscqmpe
+          else
+            node scripts/updro-runtime-migrate.mjs "$RUNTIME_MODE"
+          fi
