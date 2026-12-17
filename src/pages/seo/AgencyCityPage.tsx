@@ -32,8 +32,8 @@ const AgencyCityPage = () => {
     if (!city) return
     const url = `https://updro.se/byraer/${city.slug}`
     setSEOMeta({
-      title: `Digitala byråer i ${city.name} – jämför offerter | Updro`,
-      description: `Hitta digitala byråer i ${city.name}. Webbutveckling, SEO, e-handel, Google Ads, design – jämför offerter kostnadsfritt. Högst tre byråer kan lämna offert.`,
+      title: deep?.searchTitle ?? `Digitala byråer i ${city.name} – jämför offerter | Updro`,
+      description: deep?.searchDescription ?? `Hitta digitala byråer i ${city.name}. Webbutveckling, SEO, e-handel, Google Ads, design – jämför offerter kostnadsfritt. Högst tre byråer kan lämna offert.`,
       canonical: url,
     })
     setBreadcrumb([
@@ -60,10 +60,10 @@ const AgencyCityPage = () => {
     setJsonLd('city-page-jsonld', localDirectorySchema({
       url: `https://updro.se/byraer/${city.slug}`,
       name: `Digitala byråer i ${city.name}`,
-      description: `Jämför digitala byråer i ${city.name}.`,
+      description: deep?.searchDescription ?? `Jämför digitala byråer i ${city.name}.`,
       agencies: listings,
     }))
-  }, [city, listings])
+  }, [city, deep, listings])
 
 
   if (!city) return <NotFound />
@@ -98,16 +98,16 @@ const AgencyCityPage = () => {
           <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight">
             Digitala byråer i {city.name}
           </h1>
-
+          {deep?.leadLabel && <p className="mt-4 text-lg text-muted-foreground leading-relaxed">{deep.intro}</p>}
 
           <div className="mt-7 flex flex-wrap gap-3">
             <Button size="lg" className="rounded-xl shadow-blue" asChild><Link to="/publicera">
-                Publicera uppdrag i {city.name} <ArrowRight className="ml-2 h-4 w-4" />
+                {deep?.leadLabel ?? `Publicera uppdrag i ${city.name}`} <ArrowRight className="ml-2 h-4 w-4" />
               </Link></Button>
           </div>
 
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1.5"><Calendar className="h-3 w-3" /> Senast uppdaterad: {LAST_UPDATED}</span>
+            <span className="flex items-center gap-1.5"><Calendar className="h-3 w-3" /> Senast uppdaterad: {deep?.reviewedAt ?? LAST_UPDATED}</span>
             <span className="flex items-center gap-1.5"><Check className="h-3 w-3 text-accent" /> Gratis offertjämförelse</span>
             <span className="flex items-center gap-1.5"><Check className="h-3 w-3 text-accent" /> Upp till 3 offerter</span>
           </div>
@@ -125,10 +125,11 @@ const AgencyCityPage = () => {
         ? <p className="container pb-8" role="status">Ingen byrå matchar din sökning.</p>
         : <LocalAgencyList agencies={filtered} heading={'Byråer i ' + city.name} />}
       {error && <div className="container pb-6"><DirectoryStatus loading={false} error retry={retry} /></div>}
-      <section className="container pb-10 max-w-3xl">          <p className="mt-5 text-lg text-muted-foreground leading-relaxed">
+      {!deep?.leadLabel && <section className="container pb-10 max-w-3xl">
+          <p className="mt-5 text-lg text-muted-foreground leading-relaxed">
             {deep?.intro || `${cityData?.techDescription || city.description} Via Updro kan du beskriva ditt projekt och jämföra offerter från relevanta byråer – kostnadsfritt och utan förpliktelser.`}
           </p>
-      </section>
+      </section>}
       {/* Service category links – primary 10 with rich names */}
       <section className="container pb-12">
         <h2 className="font-display text-2xl font-bold mb-6">Tjänster i {city.name}</h2>

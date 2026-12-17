@@ -2,6 +2,10 @@
 // Prisnivåer och marknadsbeskrivningar är uppskattningar, inte verifierad statistik.
 
 export interface CityDeepContent {
+  searchTitle?: string
+  searchDescription?: string
+  reviewedAt?: string
+  leadLabel?: string
   intro: string
   sections: { heading: string; paragraphs: string[] }[]
   faq: { q: string; a: string }[]
@@ -263,31 +267,35 @@ export const CITY_DEEP: Record<string, CityDeepContent> = {
     ],
   },
   'jonkoping': {
-    intro: 'Jönköpings företagsklimat präglas av en stark entreprenörstradition där e-handel, tillverkningsindustri och logistik möts. För företag som letar efter en digital byrå i Jönköping finns ett brett utbad av aktörer som är vana vid att leverera mätbara resultat för både B2B och B2C. Genom nära kopplingar till Jönköping University hålls den tekniska och strategiska höjden hög hos stadens leverantörer. Updro hjälper dig att kostnadsfritt jämföra upp till tre relevanta byråer i Jönköping så att du enkelt hittar rätt partner för ditt webb- eller marknadsföringsprojekt.',
+    reviewedAt: '2026-12-17',
+    leadLabel: 'Beskriv ditt projekt gratis',
+    searchTitle: 'Digitalbyrå i Jönköping – jämför webb, e-handel och SEO | Updro',
+    searchDescription: 'Jämför digitalbyråer i Jönköping. Se vad Affärsdesign, Kreofix och Toxic erbjuder och vad du kan be om i en offert för webb, e-handel eller SEO.',
+    intro: 'Letar du efter en digitalbyrå i Jönköping? Här kan du jämföra byråernas inriktning och besöka deras egna webbplatser. Du kan också beskriva ditt projekt gratis på Updro. Vilka byråer som kan svara beror på uppdraget.',
     sections: [
-      { heading: 'E-handel, logistik och Smålands entreprenörsanda präglar Jönköpings byråmarknad', paragraphs: [
-        'Jönköping har på senare år etablerat sig som en nyckelregion för svensk e-handel och digital handel tack vare sitt strategiska läge utmed E4:an och täta logistiknätverk. Detta har i sin tur format lokala byråer i Jönköping till att bli särskilt starka inom konverteringsoptimering, prestanda och skalbara webblösningar. Samtidigt finns det en djup förankring i den småländska tillverkningsindustrin, vilket innebär att många aktörer har stor erfarenhet av komplexa B2B-projekt där målet är långsiktig generering av affärsmöjligheter och integrationer mot befintliga affärssystem.',
-        'På marknaden hittar du allt från mindre nischade webbyråer i Jönköping till fullservicebyråer som hanterar hela den digitala närvaron. Entreprenörsandan i regionen gör att uppdragsgivare ofta förväntar sig konkreta resultat framför teoretiska rapporter. Detta har skapat ett byråklimat där fokus ligger på pragmatiska lösningar, kostnadseffektivitet och direkt affärsnytta. Oavsett om ditt företag behöver en komplett ny webbplats eller riktad sökmotormarknadsföring finns det lokala leverantörer med dokumenterad erfarenhet från liknande uppdrag.',
+      { heading: 'Vilken byrå passar ditt projekt?', paragraphs: [
+        'Om du behöver både en ny webbplats och innehåll till den kan du börja med Affärsdesign på Gjuterigatan. De arbetar med webbproduktion, text och sökmotoroptimering. Be om ett exempel där de ansvarat för både teknik och innehåll.',
+        'För en webbutik som behöver löpande förvaltning kan du jämföra hur Kreofix arbetar med e-handel och support. Om kunderna ska se egna priser eller lagersaldon från ett affärssystem kan du också titta på Toxics kundportaler och integrationer.',
+      ] },
+      { heading: 'Så gör du offerterna jämförbara', paragraphs: [
+        'Ett exempel är en grossist i Jönköping som vill låta återförsäljare beställa på nätet. Be varje byrå visa hur en inloggad kund hittar sitt avtalspris, lägger en order och får en bekräftelse. Fråga vad som händer om kopplingen till affärssystemet ligger nere.',
+        'Be om separata belopp för design, produktimport, integration och test. Lägg drift, support och licenser på egna rader. Fråga vem som rättar fel efter lansering och hur ni får ut kod och kunddata om ni byter leverantör.',
       ] },
       { heading: 'Vad kostar det att anlita en webbyrå i Jönköping?', paragraphs: [
-        'Prisbilden hos digitala byråer i Jönköping ligger generellt något lägre än i storstadsregioner som Stockholm och Göteborg, vilket beror på lägre lokalkostnader och en konkurrenskraftig lokal marknad. Timpriset för en senior utvecklare, SEO-specialist eller UX-designer brukar typiskt landa på mellan 850 och 1 350 kronor i timmen. Det innebär att du som köpare ofta får mer arbetad tid för budgeten utan att tumma på den tekniska kvaliteten eller den strategiska kompetensen under projektets gång.',
-        'För ett avgränsat projekt, exempelvis en ny företagssajt i WordPress eller Umbraco, brukar fasta priser uppskattningsvis hamna mellan 45 000 och 120 000 kronor. Om det istället gäller en mer avancerad e-handelsplattform med anpassade integrationer mot affärssystem och betallösningar ligger totalkostnaden typiskt kring 100 000 till 300 000 kronor. Löpande marknadsföringsinsatser eller sökmotoroptimering avtalas vanligtvis som månadsvisa retainers som ofta börjar runt 10 000 kronor per månad.',
+        'Som räkneexempel för en första budget kan du använda 850 till 1 350 kronor per timme för specialistarbete. Beloppen är Updros uppskattningar. Byråerna i listan sätter sina egna priser.',
+        'Exempel på projektbudgetar är 45 000 till 120 000 kronor för en företagssajt och 100 000 till 300 000 kronor för e-handel med integrationer. Ett separat exempel för löpande marknadsföring är 10 000 kronor per månad. Be byrån specificera omfattning och vad som tillkommer.',
       ] },
-      { heading: 'Kompetensförsörjning från Jönköping University gynnar köpare', paragraphs: [
-        'En av de största styrkorna för digitala byråer i Jönköping är den starka kopplingen till Jönköping University. Tekniska Högskolan och Internationella Handelshögskolan examinerar löpande talanger inom systemutveckling, grafisk design och digital marknadsföring. Det gör att byråerna i regionen har god tillgång på välutbildad personal som är uppdaterad på de senaste ramverken, datadrivna arbetsmetoderna och användarbeteendena. För dig som beställare innebär detta innovativa lösningar som bygger på modern forskning och etablerade branschstandarder.',
-        'Den lokala närvaron av framstående e-handelsföretag och entreprenörshubbar har också skapat ett naturligt kunskapsutbyte mellan högskola och näringsliv. Byråerna arbetar ofta i nära anslutning till dessa nätverk, vilket ger dem en djupare förståelse för hela den digitala värdekedjan. När du anlitar en lokal partner får du därför del av insikter som sträcker sig längre än bara ren källkod eller snygg design, vilket är avgörande för projektets långsiktiga lönsamhet.',
-      ] },
-      { heading: 'Så väljer du rätt digital partner i Jönköpingsregionen', paragraphs: [
-        'När du ska välja bland alla byråer i Jönköping är det viktigt att först definiera vilket primärt mål ditt företag har med investeringen. Behöver ni en teknisk tungviktare för komplex kodning, eller en partner som är bäst på varumärkesbyggande och innehållsproduktion? Be om att få se fallstudier från tidigare kundprojekt inom samma bransch eller med liknande tekniska utmaningar. Kontrollera även hur byråns arbetssätt ser ut gällande projektledning, avstämningar och uppföljning av uppsatta nyckeltal.',
-        'Att utvärdera flera offerter på egen hand kan vara tidsödande och svårt om man saknar djupare teknisk kunskap. Genom att använda Updro slipper du lägga timmar på efterforskningar. Vi matchar ditt specifika kravställande mot upp till tre relevanta lokala byråer som har rätt kompetens och kapacitet för ert projekt. Tjänsten är helt kostnadsfri och utan köpkrav, vilket ger dig ett tryggt beslutsunderlag inför valet av din framtida digitala leverantör.',
+      { heading: 'Exempel på en offertförfrågan', paragraphs: [
+        '”Vi säljer till företag från vårt lager i Jönköping. Vi vill testa en webbshop med en kundgrupp först. Visa gärna ett liknande uppdrag. Vad ingår i första versionen, vad kostar kopplingen till vårt affärssystem och vem sköter driften efteråt?”',
+        'Ange gärna önskat lanseringsdatum och om ni behöver möten på plats. Updro granskar förfrågan innan relevanta byråer kan svara. Du väljer själv om du vill gå vidare.',
       ] },
     ],
     faq: [
-      { q: 'Vad kostar det att anlita en digital byrå i Jönköping?', a: 'Timkostnaden för digitala tjänster i Jönköping ligger typiskt kring 850 till 1 350 kronor per timme. Priset påverkas av projektets komplexitet, val av teknik och specialistkompetens. Ett mindre webbprojekt brukar landa på cirka 45 000 kronor, medan större e-handelssatsningar kan kosta från 150 000 kronor och uppåt. Genom att begära in prisförslag från flera aktörer får du en tydlig bild av marknadsläget.' },
-      { q: 'Hur skiljer sig en webbyrå i Jönköping från byråer i Stockholm?', a: 'Webbyråer i Jönköping erbjuder ofta mer konkurrenskraftiga priser tack vare lägre omkostnader, utan att göra avkall på teknisk höjd. Den småländska företagskulturen präglas av nära kundrelationer, personlig service och fokus på mätbar affärsnytta. Dessutom har lokala byråer ofta spetskompetens inom e-handel och B2B-integrationer grundat i regionens starka industri- och logistikarv.' },
-      { q: 'Kan lokala byråer i Jönköping hjälpa till med hela den digitala affären?', a: 'Ja, i Jönköping finns både specialiserade nischbyråer och fullserviceaktörer. Många byråer täcker hela kedjan från koncept, UX-design och webbutveckling till sökmotoroptimering, betald annonsering och strategisk rådgivning. Om du har ett mer komplext behov kan Updro hjälpa dig att hitta en partner som har alla nödvändiga kompetenser samlade under ett och samma tak.' },
-      { q: 'Vad kostar det att använda Updro för att hitta byråer i Jönköping?', a: 'Det är helt gratis för dig som beställare att använda Updro. Du beskriver ditt projekt och dina krav på sidan, varpå vi matchar dig med upp till tre relevanta byråer i Jönköping. Du förbinder dig inte till något och kan i lugn och ro jämföra offerter, metodik och prisförslag innan du bestämmer dig för vilket alternativ som passar er bäst.' },
-      { q: 'Vilka branscher har byråerna i Jönköping störst erfarenhet av?', a: 'Lokala byråer har särskilt tung erfarenhet inom B2B, e-handel, logistik och tillverkningsindustri på grund av det regionala näringslivets struktur. Det finns även god vana av att arbeta med tjänsteföretag, startups kopplade till Jönköping University samt offentliga aktörer. Oavsett vilken bransch ditt företag tillhör kan du hitta leverantörer som förstår er målgrupp och era specifika försäljningscykler.' },
+      { q: 'Vad kostar det att anlita en digital byrå i Jönköping?', a: 'Med ett antaget timpris på 850 till 1 350 kronor kan du jämföra hur många timmar som ryms i din budget. Som exempel kan du be om två olika förslag, en mindre webbplats för 45 000 kronor eller en e-handelslösning för 150 000 kronor. Be byrån ange vad budgeten räcker till.' },
+      { q: 'Hur väljer jag mellan en lokal byrå och en byrå på distans?', a: 'Skriv in vilka möten som behöver ske på plats i Jönköping. Be båda byråerna ange vem som deltar och om resor ingår i offerten.' },
+      { q: 'Vad ska jag fråga en SEO-byrå om?', a: 'Välj en tjänst du säljer och be byrån visa vilken befintlig sida den skulle förbättra först. Fråga hur ni kan följa vägen från en sökning till en inskickad förfrågan.' },
+      { q: 'Får jag offerter från byråerna i listan?', a: 'En redaktionell listning innebär ingen anslutning till Updro. Du kan kontakta byråerna via deras webbplatser. Om du publicerar ett uppdrag på Updro kan högst tre byråer svara. Antalet svar och varifrån de kommer varierar.' },
+      { q: 'Vad kostar det att använda Updro?', a: 'Det är kostnadsfritt för dig som beställare att beskriva uppdraget och jämföra offerter. Du avgör själv om du vill anlita en byrå.' },
     ],
   },
   'umea': {
