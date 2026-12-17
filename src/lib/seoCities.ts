@@ -150,7 +150,7 @@ export const getCityHubData = (citySlug: string): CityHubData | undefined => {
     metaTitle: `Digitala byråer i ${city.name} – Jämför offerter | Updro`,
     metaDesc: `Hitta de bästa digitala byråerna i ${city.name}. Webbutveckling, SEO, e-handel, apputveckling – jämför offerter kostnadsfritt.`,
     h1: `Digitala tjänster i ${city.name}`,
-    intro: `${city.name} (${city.population} invånare, ${city.region}). ${city.description} ${city.techDescription} Via Updro jämför du offerter från kvalitetssäkrade byråer i ${city.name} – kostnadsfritt och utan förpliktelser.`,
+    intro: `${city.name} (${city.population} invånare, ${city.region}). ${city.description} ${city.techDescription} Via Updro kan du jämföra offerter för ditt projekt i ${city.name} – kostnadsfritt och utan förpliktelser. Läs byråprofilerna och kontrollera företagsuppgifterna med den byrå du överväger.`,
     description: city.techDescription,
     services: SERVICE_CATEGORIES.map(s => ({
       name: `${s.name} i ${city.name}`,

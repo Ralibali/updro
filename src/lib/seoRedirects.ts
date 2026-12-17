@@ -129,6 +129,8 @@ export const renderLegacyRedirectHtml = (to: string): string => {
 <html lang="sv">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
     <title>Sidan har flyttat | Updro</title>
     <link rel="canonical" href="${target}" />
     <meta http-equiv="refresh" content="0; url=${to}" />

@@ -1,3 +1,4 @@
+import PasswordInput from '@/components/PasswordInput'
 import { privatePageMeta } from '@/lib/privateSeo'
 import ResendConfirmation from '@/components/ResendConfirmation'
 import { loginErrorMessage } from '@/lib/authMessages'
@@ -11,7 +12,7 @@ import Navbar from '@/components/Navbar'
 import AccountLoadState from '@/components/AccountLoadState'
 import Footer from '@/components/Footer'
 import { toast } from 'sonner'
-import { Mail, Lock } from 'lucide-react'
+import { Mail } from 'lucide-react'
 import { setSEOMeta } from '@/lib/seoHelpers'
 import { postLoginPath } from '@/lib/authRedirect'
 
@@ -100,19 +101,13 @@ const LoginPage = () => {
 
                 <div>
                   <Label htmlFor="password">Lösenord</Label>
-                  <div className="relative mt-1">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      id="password"
-                      type="password"
-                      value={password}
-                      onChange={(event) => setPassword(event.target.value)}
-                      className="pl-10 rounded-xl"
-                      placeholder="••••••••"
-                      autoComplete="current-password"
-                      required
-                    />
-                  </div>
+                  <PasswordInput
+                    id="password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    autoComplete="current-password"
+                    required
+                  />
                 </div>
 
                 <Button

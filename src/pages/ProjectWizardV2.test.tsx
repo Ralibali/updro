@@ -102,7 +102,7 @@ describe('brief from the homepage', () => {
     const entry = { pathname: '/publicera', search: '?kategori=E-handel', key: 'from-home', state: { projectBrief: brief } }
     const openEntry = () => render(<MemoryRouter initialEntries={[entry]}><ProjectWizardV2 /></MemoryRouter>)
     const first = openEntry()
-    expect(screen.getByRole('heading', { name: 'Sista detaljerna' })).toHaveFocus()
+    expect(screen.getByRole('heading', { name: 'Budget och kontakt' })).toHaveFocus()
     fireEvent.click(screen.getByRole('button', { name: 'Tillbaka' }))
     expect(screen.getByLabelText(/Beskriv uppdraget/)).toHaveValue(brief)
     fireEvent.change(screen.getByLabelText(/Beskriv uppdraget/), { target: { value: brief + 'Vi använder Shopify.' } })
@@ -142,14 +142,14 @@ const goToStep2 = () => {
 }
 
 describe('ProjectWizardV2 step 1 helper/placeholder', () => {
-  it('visar konkret exempel som placeholder och tom-helper', () => {
+  it('visar ett konkret exempel i fältet och ett separat skrivtips', () => {
     renderWizard('/publicera')
 
     expect(screen.getByLabelText(/Beskriv uppdraget/)).toHaveAttribute(
       'placeholder',
       PROJECT_DESCRIPTION_EXAMPLE,
     )
-    expect(screen.getByText(PROJECT_DESCRIPTION_EXAMPLE, { exact: false })).toBeInTheDocument()
+    expect(screen.getByText(/Ta gärna med mål, omfattning och önskad tidsplan/)).toBeInTheDocument()
     expect(screen.queryByText(/minst 10 tecken/i)).not.toBeInTheDocument()
   })
 
@@ -172,6 +172,14 @@ describe('ProjectWizardV2 step 1 category', () => {
 
     expect(screen.getByRole('button', { name: /Nästa/ })).toBeDisabled()
     expect(screen.getByText('Välj en kategori för att fortsätta.')).toBeInTheDocument()
+  })
+
+  it('låter mobilens kategoriväljare aktivera Nästa och behåller valet vid en breddändring', () => {
+    renderWizard('/publicera')
+    fillDescription()
+    fireEvent.change(screen.getByRole('combobox', { name: 'Kategori *' }), { target: { value: 'SEO' } })
+    expect(screen.getByRole('button', { name: 'SEO' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Nästa' })).toBeEnabled()
   })
 
   it('låter köparen välja kategori på steg 1 och då aktivera Nästa', () => {
@@ -365,7 +373,7 @@ describe('ProjectWizardV2 recovery and mobile navigation', () => {
     fireEvent.change(screen.getByLabelText(/Beskriv uppdraget/), { target: { value: '  Ny hemsida  ' } })
     expect(screen.getByLabelText(/Beskriv uppdraget/)).toHaveAttribute('aria-invalid', 'false')
     fireEvent.click(screen.getByRole('button', { name: /Nästa/ }))
-    expect(screen.getByRole('heading', { name: 'Sista detaljerna' })).toHaveFocus()
+    expect(screen.getByRole('heading', { name: 'Budget och kontakt' })).toHaveFocus()
     fireEvent.click(screen.getByRole('button', { name: /Tillbaka/ }))
     expect(screen.getByRole('heading', { name: 'Vad behöver du hjälp med?' })).toHaveFocus()
     expect(screen.getByLabelText(/Beskriv uppdraget/)).toHaveValue('  Ny hemsida  ')

@@ -61,7 +61,7 @@ interface PageTypeDefault {
 const PAGE_TYPE_DEFAULTS: Array<{ test: (path: string) => boolean; key: string; defaults: PageTypeDefault }> = [
   { key: 'home', test: p => p === '/', defaults: {
     title: 'Updro – Hitta rätt byrå för ditt projekt',
-    description: 'Updro är marknadsplatsen för digitala projekt. Publicera ditt uppdrag gratis och få offerter från kvalitetssäkrade byråer i Sverige.',
+    description: 'Updro är marknadsplatsen för digitala projekt. Beskriv ditt uppdrag gratis. Efter granskning kan högst tre byråer lämna offert.',
   }},
   { key: 'artiklar', test: p => p.startsWith('/artiklar'), defaults: {
     title: 'Artiklar & guider om digitala projekt | Updro',
@@ -72,12 +72,12 @@ const PAGE_TYPE_DEFAULTS: Array<{ test: (path: string) => boolean; key: string; 
     description: 'Kalkylatorer och mallar som hjälper dig planera, prissätta och kravställa ditt nästa digitala projekt.',
   }},
   { key: 'jamfor', test: p => p.startsWith('/jamfor') || /^\/basta-/.test(p), defaults: {
-    title: 'Jämför bästa byråerna i Sverige | Updro',
-    description: 'Oberoende jämförelser av Sveriges bästa byråer inom webb, SEO, e-handel och digital marknadsföring.',
+    title: 'Jämför byråer och alternativ | Updro',
+    description: 'Välj byrå för webb, e-handel, SEO eller design. Använd köpguiderna för att jämföra arbetsprover, offerter och ansvar.',
   }},
   { key: 'byraer', test: p => p.startsWith('/byraer'), defaults: {
     title: 'Hitta byråer i Sverige | Updro',
-    description: 'Bläddra bland kvalitetssäkrade byråer per stad och kategori. Hitta rätt partner för ditt nästa projekt.',
+    description: 'Hitta byråer per stad och kategori. Läs profilerna, be om arbetsprover och jämför erfarenhet av liknande projekt.',
   }},
   { key: 'stader', test: p => p.startsWith('/stader'), defaults: {
     title: 'Byråer per stad i Sverige | Updro',

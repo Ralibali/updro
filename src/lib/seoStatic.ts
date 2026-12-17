@@ -5,6 +5,7 @@ import { getOgImage } from './seoHelpers'
 import { completeMetaDescription } from './metaDescription'
 import { mergeDeep } from './seoDeepEnrichment'
 import { shouldIndexCityService } from './seoCityIndexing'
+import { localDirectorySchema } from './localDirectorySchema'
 import { PARTNA_FACTS, PARTNA_FAQS } from './partnaComparison'
 
 export { shouldIndexCityService } from './seoCityIndexing'
@@ -18,6 +19,7 @@ import { TOOLS, toolsIndexSeo } from './seoTools'
 import { PRICE_GUIDES, guidePriceTable } from './priceGuideData'
 import { cityServiceGuide } from './cityServiceGuide'
 import { localAgencies, type PublicProfile, type LocalAgency } from './localAgencies'
+import { EDITORIAL_AGENCY_DISCLOSURE, isExcludedPublicAgency, isPublicAgencySlug, isUpdroOperatorAgency, UPDRO_OPERATOR_DISCLOSURE } from './agencyPublicTrust'
 import { canonicalInternalHref, resolveLegacyRedirect } from './seoRedirects'
 import { publicContentHref } from './publicUrl'
 import { categoryLabel } from './constants'
@@ -25,6 +27,7 @@ import { shouldIndexPublicAgency } from './seoAgencyProfile'
 import { CITY_DEEP } from './seoCityContent'
 import { BRAND_DESCRIPTION, HOME_TITLE, HOME_DESCRIPTION, HOME_H1, HOME_FAQ } from './homeSeo'
 import { FOOTER_CITY_LINKS, FOOTER_COLUMNS, FOOTER_LEGAL_LINKS } from './footerLinks'
+import { agencyFinderStaticContent, DIGITAL_AGENCY_FINDER, WEB_AGENCY_FINDER } from './agencyFinder'
 
 export { FOOTER_CITY_LINKS, FOOTER_COLUMNS, FOOTER_LEGAL_LINKS } from './footerLinks'
 export type { FooterColumn, FooterLink } from './footerLinks'
@@ -122,9 +125,8 @@ const baseRoutes = (): StaticSeoRoute[] => [
   { path: '/artiklar', title: 'Artiklar och guider om digitala projekt | Updro', description: 'Guider om webb, SEO, e-handel, annonsering och digitala byråval för dig som ska köpa digitala tjänster.', h1: 'Artiklar och guider', priority: 0.8, changefreq: 'weekly', links: ARTICLES.map(article => ({ label: article.h1, href: `/artiklar/${article.slug}` })) },
   { path: '/verktyg', ...toolsIndexSeo, intro: toolsIndexSeo.description, priority: 0.8, changefreq: 'weekly' },
   { path: '/stader', title: 'Hitta digitala byråer per stad | Updro', description: 'Utforska digitala byråer per stad och jämför offerter från lokala och nationella specialister.', h1: 'Digitala byråer per stad', priority: 0.8, changefreq: 'weekly' },
-  { path: '/jamfor', title: 'Jämför byråer och alternativ | Updro', description: 'Jämförelser av byråer, plattformar och alternativ för digitala projekt.', h1: 'Jämför alternativ', priority: 0.8, changefreq: 'weekly' },
-  { path: '/hitta-webbyra', title: 'Hitta webbyrå – jämför upp till tre offerter | Updro', description: 'Hitta rätt webbyrå för hemsida, webbapp eller redesign. Beskriv projektet gratis och jämför upp till tre relevanta offerter.', h1: 'Hitta rätt webbyrå utan massutskick', priority: 0.9, changefreq: 'weekly' },
-  { path: '/hitta-digital-byra', title: 'Hitta digital byrå – jämför upp till tre offerter | Updro', description: 'Hitta digital byrå för webb, annonsering, innehåll eller strategi. Beskriv projektet gratis och jämför upp till tre relevanta offerter.', h1: 'Hitta en digital byrå som passar uppdraget', priority: 0.9, changefreq: 'weekly' },
+  { path: '/jamfor', title: 'Jämför byråer och alternativ | Updro', description: 'Välj byrå för webb, e-handel, SEO eller design. Använd köpguiderna för att jämföra arbetsprover, offerter och ansvar.', h1: 'Så jämför du byråer och offerter', intro: 'Välj den tjänst du behöver. I köpguiderna hittar du frågor att ställa till byrån och underlag att be om innan du skriver avtal.', priority: 0.8, changefreq: 'weekly' },
+  ...[WEB_AGENCY_FINDER, DIGITAL_AGENCY_FINDER].map(page => ({ ...agencyFinderStaticContent(page), priority: 0.9, changefreq: 'weekly' as const })),
   {
     path: '/hjalp-med-hemsida',
     title: 'Hjälp med hemsida – jämför offerter | Updro',
@@ -206,20 +208,22 @@ const cityRoutes = (profiles?: PublicProfile[]): StaticSeoRoute[] => CITIES.flat
     intro: cityDeep?.intro, directory: { heading: 'Byråer i ' + city.name, agencies: localAgencies(city.slug, undefined, profiles) },
     sections: cityDeep?.sections.map(section => ({ heading: section.heading, content: section.paragraphs.join('\n\n') })),
     priority: 0.8, changefreq: 'weekly' as const, faq: cityDeep?.faq, lastmod: cityDeep?.reviewedAt,
+    cta: cityDeep?.leadLabel ? { label: cityDeep.leadLabel, href: '/publicera' } : undefined,
     links: services.filter(page => !page.noindex).map(page => ({ label: page.h1, href: page.path })),
   }, ...services]
 })
 
 const profileRoutes = (profiles: PublicProfile[]): StaticSeoRoute[] => profiles
-  .filter(profile => !!profile.company_name.trim() && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(profile.slug))
+  .filter(profile => !!profile.company_name.trim() && isPublicAgencySlug(profile.slug) && !isExcludedPublicAgency(profile))
   .map(profile => ({
     path: `/byra/${profile.slug}`, title: `${profile.company_name} – Byråprofil | Updro`,
-    description: `Se ${profile.company_name}s profil på Updro. Tjänster, presentation och portfölj. Beskriv ditt projekt och jämför offerter.`,
+    description: `Se ${profile.company_name}s profil på Updro. Tjänster och presentation. Beskriv ditt projekt och jämför offerter.`,
     h1: profile.company_name, intro: profile.bio?.trim() || profile.categories.map(categoryLabel).join(', '),
     agency: profile, priority: 0.6, changefreq: 'monthly',
     // Sparse registrations remain accessible but do not become search landing pages.
     noindex: !shouldIndexPublicAgency(profile),
     sections: [
+      ...(isUpdroOperatorAgency(profile) ? [{ heading: 'Ägarrelation', content: UPDRO_OPERATOR_DISCLOSURE }] : []),
       ...(profile.categories.length ? [{ heading: 'Tjänster', content: profile.categories.map(category => '- ' + categoryLabel(category)).join('\n') }] : []),
       ...(profile.city ? [{ heading: 'Ort', content: profile.city }] : []),
     ],
@@ -273,7 +277,10 @@ export const getAllStaticSeoRoutes = (profiles?: PublicProfile[], cmsArticles: A
     if (!resolveLegacyRedirect(route.path)) map.set(route.path, route)
   }
   const hubs = hubLinks(articles)
-  hubs['/byraer'].push(...agencies.filter(route => !route.noindex).map(route => ({ label: route.h1, href: route.path })))
+  hubs['/byraer'].push(...agencies.filter(route => !route.noindex).map(route => ({
+    label: route.agency && isUpdroOperatorAgency(route.agency) ? route.h1 + ' (driver Updro)' : route.h1,
+    href: route.path,
+  })))
   const noindexPaths = new Set([...map.values()].filter(route => route.noindex).map(route => route.path))
   return [...map.values()].map(route => {
     const enriched = { ...route, sections: [...(route.sections || [])], faq: [...(route.faq || [])] }
@@ -343,7 +350,10 @@ export const getBreadcrumbs = (route: StaticSeoRoute): Breadcrumb[] => {
 
 const jsonLd = (route: StaticSeoRoute) => {
   const breadcrumbs = getBreadcrumbs(route)
-  return JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'Updro', legalName: 'Aurora Media AB', description: BRAND_DESCRIPTION, url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo-updro.png`, width: 800, height: 512 }, email: 'info@auroramedia.se' }, { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, url: SITE_URL, name: 'Updro', publisher: { '@id': `${SITE_URL}/#organization` }, inLanguage: 'sv-SE' }, { '@type': 'WebPage', '@id': `${abs(route.path)}#webpage`, url: abs(route.path), name: route.title, headline: route.h1, description: route.description, inLanguage: 'sv-SE' }, ...(breadcrumbs.length ? [{ '@type': 'BreadcrumbList', '@id': `${abs(route.path)}#breadcrumb`, itemListElement: breadcrumbs.map((crumb, index) => ({ '@type': 'ListItem', position: index + 1, name: crumb.name, item: abs(crumb.path) })) }] : []), ...(route.agency ? [{ '@type': 'ProfessionalService', '@id': abs(route.path), name: route.agency.company_name, url: abs(route.path), description: route.agency.bio || route.description, areaServed: route.agency.city || 'Sverige', ...(route.agency.city ? { address: { '@type': 'PostalAddress', addressLocality: route.agency.city, addressCountry: 'SE' } } : {}) }] : []), ...(route.article ? [{ '@type': 'Article', '@id': `${abs(route.path)}#article`, headline: route.h1, description: route.description, ...(route.article.published ? { datePublished: route.article.published } : {}), ...(route.article.modified ? { dateModified: route.article.modified } : {}), author: { '@type': 'Organization', name: 'Updro-redaktionen', url: `${SITE_URL}/redaktionell-policy` }, publisher: { '@id': `${SITE_URL}/#organization` }, mainEntityOfPage: { '@id': `${abs(route.path)}#webpage` }, image: ogImageFor(route.path), inLanguage: 'sv-SE' }] : []), ...(route.faq?.length ? [{ '@type': 'FAQPage', mainEntity: route.faq.map(faq => ({ '@type': 'Question', name: faq.q, acceptedAnswer: { '@type': 'Answer', text: faq.a } })) }] : [])] }).replace(/</g, '\\u003c')
+  const pageSchema = route.directory
+    ? localDirectorySchema({ url: abs(route.path), name: route.h1, description: route.description, agencies: route.directory.agencies })
+    : { '@type': 'WebPage', '@id': `${abs(route.path)}#webpage`, url: abs(route.path), name: route.title, headline: route.h1, description: route.description, inLanguage: 'sv-SE' }
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'Updro', legalName: 'Aurora Media AB', description: BRAND_DESCRIPTION, url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo-updro.png`, width: 800, height: 512 }, email: 'info@auroramedia.se' }, { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, url: SITE_URL, name: 'Updro', publisher: { '@id': `${SITE_URL}/#organization` }, inLanguage: 'sv-SE' }, pageSchema, ...(breadcrumbs.length ? [{ '@type': 'BreadcrumbList', '@id': `${abs(route.path)}#breadcrumb`, itemListElement: breadcrumbs.map((crumb, index) => ({ '@type': 'ListItem', position: index + 1, name: crumb.name, item: abs(crumb.path) })) }] : []), ...(route.agency ? [{ '@type': 'ProfessionalService', '@id': abs(route.path), name: route.agency.company_name, url: abs(route.path), description: route.agency.bio || route.description, areaServed: route.agency.city || 'Sverige', ...(route.agency.city ? { address: { '@type': 'PostalAddress', addressLocality: route.agency.city, addressCountry: 'SE' } } : {}) }] : []), ...(route.article ? [{ '@type': 'Article', '@id': `${abs(route.path)}#article`, headline: route.h1, description: route.description, ...(route.article.published ? { datePublished: route.article.published } : {}), ...(route.article.modified ? { dateModified: route.article.modified } : {}), author: { '@type': 'Organization', name: 'Updro-redaktionen', url: `${SITE_URL}/redaktionell-policy` }, publisher: { '@id': `${SITE_URL}/#organization` }, mainEntityOfPage: { '@id': `${abs(route.path)}#webpage` }, image: ogImageFor(route.path), inLanguage: 'sv-SE' }] : []), ...(route.faq?.length ? [{ '@type': 'FAQPage', mainEntity: route.faq.map(faq => ({ '@type': 'Question', name: faq.q, acceptedAnswer: { '@type': 'Answer', text: faq.a } })) }] : [])] }).replace(/</g, '\\u003c')
 }
 
 export const ogImageFor = (path: string): string => {
@@ -407,9 +417,10 @@ const staticSources = (route: StaticSeoRoute) => route.sources?.length ? `<secti
 const staticDirectory = (directory: StaticSeoRoute['directory']) => {
   if (!directory) return ''
   const cards = directory.agencies.map(agency =>
-    `<li><h3>${esc(agency.name)}</h3><p>${esc(agency.description)}</p><a href="${esc(agency.href)}" aria-label="${esc(agency.name)}, ${agency.profile ? 'Updro-profil' : 'byråns webbplats'}">${agency.profile ? 'Updro-profil' : 'Byråns webbplats'}</a></li>`
+    `<li><h3>${esc(agency.name)}</h3><p>${agency.profile ? 'Profil på Updro' : 'Redaktionell listning'}</p>${agency.operatorOwned ? '<p>' + esc(UPDRO_OPERATOR_DISCLOSURE) + '</p>' : ''}<p>${esc(agency.description)}</p><a href="${esc(agency.href)}" aria-label="${esc(agency.name)}, ${agency.profile ? 'Updro-profil' : 'byråns webbplats'}">${agency.profile ? 'Updro-profil' : 'Byråns webbplats'}</a></li>`
   )
-  return `<section><h2>${esc(directory.heading)}</h2>${cards.length ? '<ul>' + cards.join('') + '</ul>' : '<p>Vi har ännu ingen lokal byrå att visa här.</p>'}</section>`
+  const disclosure = directory.agencies.some(agency => !agency.profile) ? '<p>' + esc(EDITORIAL_AGENCY_DISCLOSURE) + '</p>' : ''
+  return `<section><h2>${esc(directory.heading)}</h2>${disclosure}${cards.length ? '<ul>' + cards.join('') + '</ul>' : '<p>Vi har ännu ingen lokal byrå att visa här.</p>'}</section>`
 }
 const staticNearby = (route: StaticSeoRoute) => route.nearbyLinks?.length
   ? '<nav aria-label="Samma tjänst i närliggande städer"><h2>Samma tjänst i närliggande städer</h2><ul>' + route.nearbyLinks.map(link => `<li><a href="${esc(link.href)}">${esc(link.label)}</a></li>`).join('') + '</ul></nav>'

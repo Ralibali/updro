@@ -5,7 +5,7 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { supabase } from '@/integrations/supabase/client'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { MapPin, CheckCircle, Globe, ArrowRight, ArrowLeft, ExternalLink } from 'lucide-react'
+import { MapPin, Globe, ArrowRight, ArrowLeft, ExternalLink } from 'lucide-react'
 import RatingDisplay from '@/components/shared/RatingDisplay'
 import { CATEGORY_PRICE_MAP } from '@/lib/categoryPriceMap'
 import { setSEOMeta, setJsonLd } from '@/lib/seoHelpers'
@@ -14,6 +14,7 @@ import { seoLeadPath } from '@/lib/seoLeadPath'
 import NotFound from '@/pages/NotFound'
 import { publicWebUrl } from '@/lib/publicUrl'
 import { shouldIndexPublicAgency } from '@/lib/seoAgencyProfile'
+import { isExcludedPublicAgency, isUpdroOperatorAgency, UPDRO_OPERATOR_DISCLOSURE } from '@/lib/agencyPublicTrust'
 import './agencyPresentation.css'
 
 const AgencyProfilePage = () => {
@@ -25,7 +26,13 @@ const AgencyProfilePage = () => {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!slug) { setLoading(false); return }
+    if (!slug || isExcludedPublicAgency({ slug })) {
+      setAgency(null)
+      setProfile(null)
+      setError(false)
+      setLoading(false)
+      return
+    }
     let cancelled = false
     const fetchAgency = async () => {
       setLoading(true)
@@ -36,8 +43,9 @@ const AgencyProfilePage = () => {
         const { data, error: queryError } = await supabase.rpc('get_public_agencies').eq('slug', slug).maybeSingle()
         if (cancelled) return
         if (queryError) throw queryError
-        setAgency(data)
-        setProfile(data)
+        const publicAgency = data && !isExcludedPublicAgency(data) ? data : null
+        setAgency(publicAgency)
+        setProfile(publicAgency)
       } catch {
         if (!cancelled) setError(true)
       } finally {
@@ -49,12 +57,12 @@ const AgencyProfilePage = () => {
   }, [slug, attempt])
 
   useEffect(() => {
-    if (agency && profile) {
+    if (agency && profile && !isExcludedPublicAgency({ slug }) && !isExcludedPublicAgency(agency)) {
       const name = profile.company_name || profile.full_name || 'Byrå'
       const url = `https://updro.se/byra/${slug}`
       setSEOMeta({
         title: `${name} – Byråprofil | Updro`,
-        description: `Se ${name}s profil på Updro. Tjänster, presentation och portfölj. Beskriv ditt projekt och jämför offerter.`,
+        description: `Se ${name}s profil på Updro. Tjänster och presentation. Beskriv ditt projekt och jämför offerter.`,
         canonical: url,
         ogType: 'profile',
         noindex: !shouldIndexPublicAgency(agency),
@@ -84,9 +92,12 @@ const AgencyProfilePage = () => {
           worstRating: 1,
         }
       }
-      setJsonLd('agency-jsonld', schema)
+      const schemaElement = setJsonLd('agency-jsonld', schema)
+      return () => schemaElement?.remove()
     }
   }, [agency, profile, slug])
+
+  if (isExcludedPublicAgency({ slug })) return <NotFound />
 
   if (loading) return (
     <div className="updro-content-page agency-presentation min-h-screen flex flex-col">
@@ -118,10 +129,11 @@ const AgencyProfilePage = () => {
           <div className="agency-profile-name">
             <h1 className="workspace-title">{name}</h1>
             <div className="agency-profile-meta">
-              {agency.is_verified && <span className="workspace-badge workspace-badge--lime"><CheckCircle aria-hidden="true" className="h-3.5 w-3.5" />Verifierad byrå</span>}
+              <span className="workspace-badge workspace-badge--lime">Byråprofil på Updro</span>
               <span className="agency-location"><MapPin aria-hidden="true" className="h-3.5 w-3.5" />{profile?.city || 'Sverige'}</span>
               <RatingDisplay avgRating={agency.avg_rating || 0} reviewCount={agency.review_count || 0} />
             </div>
+            {isUpdroOperatorAgency(agency) && <p className="mt-3 text-sm text-muted-foreground">{UPDRO_OPERATOR_DISCLOSURE}</p>}
           </div>
         </header>
 
@@ -146,7 +158,7 @@ const AgencyProfilePage = () => {
               {portfolioUrls.length > 0 && <section className="workspace-card workspace-card--white">
                 <h2 className="workspace-subheading">Arbetsprover</h2>
                 <ul className="agency-portfolio-list">{portfolioUrls.map((url: string) => <li key={url}>
-                  <a href={url} target="_blank" rel="noopener noreferrer"><span>{url.replace(/^https?:\/\//, '')}</span><ExternalLink aria-hidden="true" className="h-4 w-4 shrink-0" /></a>
+                  <a href={url} target="_blank" rel="ugc noopener noreferrer"><span>{url.replace(/^https?:\/\//, '')}</span><ExternalLink aria-hidden="true" className="h-4 w-4 shrink-0" /></a>
                 </li>)}</ul>
               </section>}
             </TabsContent>
@@ -171,9 +183,9 @@ const AgencyProfilePage = () => {
               <dl className="agency-company-info">
                 <div><dt>Ort</dt><dd>{profile?.city || 'Sverige'}</dd></div>
                 {agency.created_at && <div><dt>På Updro sedan</dt><dd>{new Date(agency.created_at).getFullYear()}</dd></div>}
-                {agency.is_verified && <div><dt>Profilstatus</dt><dd>Verifierad på Updro</dd></div>}
+                <div><dt>Profilstatus</dt><dd>Publicerad på Updro</dd></div>
               </dl>
-              {websiteUrl && <a className="agency-website" href={websiteUrl} target="_blank" rel="noopener noreferrer"><span className="inline-flex items-center gap-2"><Globe aria-hidden="true" className="h-4 w-4" />Besök byråns hemsida</span><ExternalLink aria-hidden="true" className="h-4 w-4" /></a>}
+              {websiteUrl && <a className="agency-website" href={websiteUrl} target="_blank" rel="ugc noopener noreferrer"><span className="inline-flex items-center gap-2"><Globe aria-hidden="true" className="h-4 w-4" />Besök byråns hemsida</span><ExternalLink aria-hidden="true" className="h-4 w-4" /></a>}
             </section>
             {(agency.categories || []).some((category: string) => CATEGORY_PRICE_MAP[category]) && <section className="workspace-card workspace-card--white">
               <h2 className="workspace-subheading">Vad kostar det?</h2>

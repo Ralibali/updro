@@ -1,4 +1,5 @@
 import editorialArticles from '../content/editorial/articles.json'
+import websitePriceGuide from '../content/website-price-guide.json'
 
 export type ArticleType = 'guide' | 'news' | 'comparison' | 'case-study'
 
@@ -33,62 +34,76 @@ export const ARTICLE_TYPE_LABEL: Record<ArticleType, string> = {
 
 export const ARTICLES: ArticlePage[] = [
   ...editorialArticles,
+  websitePriceGuide,
   {
-    slug: 'vad-kostar-en-hemsida-2026',
-    metaTitle: 'Vad kostar en hemsida 2026? Komplett prisguide | Updro',
-    metaDesc: 'Vad kostar det att bygga en hemsida 2026? Prisguide med aktuella priser, tips och jämförelser. Se vad du kan förvänta dig.',
-    h1: 'Vad kostar en hemsida 2026? Komplett prisguide',
-    category: 'Webbutveckling',
-    publishedDate: '2026-01-15',
-    intro: 'En av de vanligaste frågorna vi får är "Vad kostar det att bygga en hemsida?". Svaret beror på vad du behöver, men i den här guiden ger vi dig en komplett prisöversikt för 2026 baserad på oberoende marknadsdata och publicerade priser från svenska byråer.',
-    sections: [
-      { heading: 'Prisöversikt 2026', content: 'Prisintervallen nedan bygger på oberoende marknadsdata och publicerade priser från svenska byråer:\n\n| Typ av hemsida | Prisintervall 2026 |\n|---|---|\n| Enkel landningssida | 5 000 – 15 000 kr |\n| Företagshemsida (5–10 sidor) | 15 000 – 50 000 kr |\n| Hemsida med CMS (WordPress) | 20 000 – 80 000 kr |\n| E-handelsplattform | 30 000 – 200 000 kr |\n| Avancerad webbapplikation | 80 000 – 500 000+ kr |\n| Redesign | 10 000 – 80 000 kr |\n\nDessa priser inkluderar design, utveckling och grundläggande SEO-setup.' },
-      { heading: 'Faktorer som påverkar priset', content: '**Design** – Unik design kostar 15 000–30 000 kr extra jämfört med mallbaserad.\n\n**Funktionalitet** – Varje extra funktion (bokningssystem, betalning, login) ökar priset.\n\n**CMS-val** – WordPress är billigast, Webflow i mellansegmentet, custom-byggt dyrt.\n\n**Antal sidor** – Fler sidor = mer arbete.\n\n**Integrationer** – CRM, betallösningar, ERP-kopplingar.\n\n**Innehåll** – Professionell copywriting kostar 500–2 000 kr per sida.\n\n**Byråns storlek** – Freelancers tar 500–1 000 kr/h, stora byråer 1 200–2 000 kr/h.' },
-      { heading: 'Löpande kostnader', content: '- **Hosting**: 200–2 000 kr/månad\n- **Domän**: 100–200 kr/år\n- **SSL-certifikat**: Gratis (Let\'s Encrypt) – 2 000 kr/år\n- **Underhåll**: 500–3 000 kr/månad\n- **Content updates**: 1 000–5 000 kr/månad\n\nRäkna med 1 000–5 000 kr/månad i löpande kostnader.' },
-      { heading: 'Så sparar du pengar', content: '1. **Jämför offerter** – Använd Updro för att jämföra upp till tre offerter från granskade byråer\n2. **Börja med MVP** – Bygg grunderna först, utöka sedan\n3. **Förbered innehåll** – Ha texter och bilder klara innan projektet startar\n4. **Var tydlig** – En bra kravspecifikation minskar missförstånd\n5. **Överväg templates** – En bra mall kan spara 50% av designkostnaden' },
+    "slug": "hjalp-med-hemsida",
+    "metaTitle": "Hjälp med hemsida – så hittar du rätt byrå | Updro",
+    "metaDesc": "Jämför webbprojekt på samma underlag. Använd en mall för leverans, tillägg, drift och godkännande innan du väljer webbyrå.",
+    "h1": "Hjälp med hemsidan: så jämför du byråernas offerter",
+    "category": "Webbutveckling",
+    "publishedDate": "2026-08-06",
+    "updatedDate": "2026-12-09",
+    "type": "guide",
+    "editorialNote": "AI-assisterad originalguide. Mallen och prisexemplet är redaktionella exempel.",
+    "sources": [
+      {
+        "label": "Upphandlingsmyndigheten: krav på varan eller tjänsten",
+        "href": "https://www.upphandlingsmyndigheten.se/inkopsprocessen/genomfor-upphandlingen/krav-pa-foremalet-for-upphandlingen/"
+      },
+      {
+        "label": "Upphandlingsmyndigheten: följ upp funktionskrav",
+        "href": "https://www.upphandlingsmyndigheten.se/rapporter-och-statistik/publikationer/metodblad-folja-upp-funktionskrav/"
+      }
     ],
-    faq: [
-      { q: 'Kan jag bygga en hemsida gratis?', a: 'Ja, med verktyg som WordPress.com eller Wix kan du skapa en enkel sida gratis, men den ser ofta oprofessionell ut och saknar viktiga funktioner.' },
-      { q: 'Är det värt att betala för en dyr hemsida?', a: 'En professionell hemsida som konverterar besökare till kunder betalar sig ofta inom månader. En billig sajt som inte konverterar är dyrare i längden.' },
-      { q: 'Hur ofta bör jag uppgradera min hemsida?', a: 'En fullständig redesign vart 3–5 år, med löpande förbättringar och content-uppdateringar däremellan.' },
+    "intro": "Börja med att avgöra om ni behöver laga en fungerande hemsida, förbättra ett par viktiga sidor eller bygga om den. Beskriv sedan samma leverans för varje byrå. När svaren kommer, jämför vad som ingår, vad som tillkommer och hur ni tillsammans ska avgöra att arbetet är klart. Om den ena byrån lovar en ny sajt och den andra lovar en ny startsida har ni två olika köp, även om båda kallar dem webbprojekt.\n\nHär får du en mall att använda för de offerter du redan har och för nästa förfrågan. Börja gärna med en enda uppgift: skriv ner vad besökaren ska kunna göra på den färdiga webbplatsen som är svårt att göra i dag.",
+    "sections": [
+      {
+        "heading": "Välj rätt sorts hjälp innan du ber om pris",
+        "content": "En långsam eller otydlig hemsida behöver inte alltid göras om. Om besökaren hittar fram men inte kan skicka formuläret på mobilen kan en avgränsad felrättning vara rätt köp. Be i så fall om ett pris för felsökning, en beskrivning av vad som kan ingå i reparationen och ett enkelt test för att bekräfta att felet är borta. Det är också rimligt att be om ett stopp efter felsökningen om det ännu inte går att prissätta rättningen.\n\nOm tjänstesidorna inte längre förklarar vad ni säljer är innehåll och struktur kanske viktigare än själva plattformen. Be byrån visa utkast till en typisk tjänstesida innan ni beställer revision av alla sidor. Då blir det tydligare vilka texter, bilder och beslut ni själva behöver bidra med.\n\nOm verksamheten har vuxit ur hur den befintliga sajten förvaltas kan ett större byte vara motiverat. Då är det värt att skilja på det som besökaren märker och det som personalen behöver kunna göra. En ansvarig på företaget kanske måste kunna ändra en öppettid på två minuter, medan kunden behöver hitta rätt kontaktväg utan att leta i tre menyer. Skriv båda sakerna. De kan kräva olika delar i offerten."
+      },
+      {
+        "heading": "Ge alla samma brief, också när något är oklart",
+        "content": "Skicka samma grundtext, referenser och senaste version till alla ni ber om offert. Säg vilken typ av kund sidan ska hjälpa, vilka sidor eller flöden som berörs och vilken information ni redan har. Beskriv tidpunkten om den har en verklig orsak, till exempel en mässa. Om datumet är önskvärt snarare än fast, säg det. Då kan byrån föreslå vad som behöver vara färdigt till mässan och vad som kan komma senare.\n\nBudget är en egen uppgift. Har ni ett beslutat intervall, dela det om det hjälper byrån att avgränsa arbetet. Har ni inget, skriv att budgeten ska diskuteras. En kalkylators riktpris kan vara ett bra sätt att förbereda samtalet, men det är varken er beslutade budget eller en offert. [Updros priskalkylator för hemsidor](/verktyg/hemsida-pris-kalkylator) kan hjälpa er att jämföra scenarier innan ni väljer vilka delar ni vill be om pris på.\n\nOm en leverantör hittar ett behov som de andra inte har räknat med kan du skicka samma förtydligande till alla. Håll isär två saker: det ni ber varje byrå prissätta och de förbättringar byrån föreslår på eget initiativ. Lägg de senare som separata alternativ. Då behöver ni inte välja bort ett bra råd bara för att det är svårt att jämföra med grundpriset."
+      },
+      {
+        "heading": "Sätt ord på vad som ska fungera",
+        "content": "En bra rad i briefen innehåller någon som ska göra något och ett resultat ni kan kontrollera tillsammans. ”Modernt formulär” säger ganska lite. ”En ny besökare ska kunna skicka en förfrågan från en vanlig mobil, få en tydlig bekräftelse och nå vår gemensamma inkorg” går att kontrollera. Samma tanke fungerar för en bokning, en nedladdning eller en enkel ändring i sidans innehåll.\n\n[Upphandlingsmyndigheten beskriver funktionskrav](https://www.upphandlingsmyndigheten.se/inkopsprocessen/genomfor-upphandlingen/krav-pa-foremalet-for-upphandlingen/) som ett sätt att ange vilken funktion man behöver, i stället för att alltid bestämma lösningen på förhand. Principen går att låna för ett mindre privat webbköp. Ni behöver inte göra en offentlig upphandling eller använda dess formalia för att be om ett konkret arbetssätt.\n\nBe sedan varje byrå ange hur just det viktigaste kravet kontrolleras. Vem deltar? På vilken miljö? Ska ni se ett exempel tillsammans eller ska någon på företaget kunna prova själv? Om ni behöver att webbplatsen fungerar med tangentbord, säger det mer att be om ett prov av meny och formulär än att acceptera en ensam rad som säger ”tillgänglig design”. En sådan kontroll är en del av bedömningen, inte ett bevis för att hela sajten uppfyller en standard."
+      },
+      {
+        "heading": "Jämför rad för rad, inte bara totalsumman",
+        "content": "Använd samma radnamn för alla offerter och skriv ”saknas” när en uppgift inte framgår. Gissa inte vad leverantören räknat med. Här är en enkel mall att kopiera till ett dokument eller kalkylblad:\n\n| Rad | Fråga varje byrå | Skriv in i jämförelsen |\n| --- | --- | --- |\n| Omfattning | Vilka sidor och flöden bygger ni? | Ingår, alternativ, eller utanför |\n| Innehåll | Vem skriver, väljer bilder och lägger in material? | Vårt arbete och byråns arbete |\n| Granskning | Hur många omgångar ingår, och när? | Milstolpar och hur tillägg beställs |\n| Publicering | Vem planerar själva släppet? | Ansvar, tid och kontroll efteråt |\n| Kontroll | Hur provar vi viktigaste flödet före leverans? | Test, medverkande och förväntat resultat |\n| Drift | Vad återkommer varje månad eller år? | Pris, leverantör och vem som betalar |\n| Efterarbete | Vem tar ett upptäckt fel efter start? | Kontakt, omfattning och tidsperiod |\n| Åtkomst | Vilka konton och filer ska vi själva ha tillgång till? | Namngiven ansvarig och leveranspunkt |\n\nMarkera det som är avgörande för er. För den lilla mottagningen kan formulär och ändring av öppettider vara viktigare än sex nya kampanjsidor. För en webbutik kan fungerande kvitto och tydlig returinformation vara nödvändiga redan första dagen. Be om ett skriftligt förtydligande av oklara krav. När en byrå bekräftar något viktigt i ett samtal, be att samma sak förs in i uppdragsbeskrivningen som båda utgår från."
+      },
+      {
+        "heading": "Lägg ihop kostnaderna för samma tid",
+        "content": "Dela upp engångsarbetet, tillvalen, återkommande kostnader och sådant ni själva måste ordna. Räkna för samma period och på samma momsbasis för alla alternativ. Efter den första perioden kan licenser förnyas på olika datum. Anteckna om ni betalar en sådan kostnad till byrån eller direkt till leverantören och när priset som står i offerten gäller.\n\n**Påhittat exempel:** Byrå A erbjuder grundleverans för 38 000 kr, saknar hjälp med texterna och tar 600 kr i månaden för den drift ni behöver. För att jämföra frågar ni vad samma textarbete kostar. Byrån anger 8 000 kr. Första årets jämförbara totalsumma blir då 53 200 kr. Byrå B anger 46 000 kr där samma textomfattning ingår och 400 kr per månad för motsvarande drift. Det blir 50 800 kr första året. Alla belopp i exemplet är exklusive moms och inte marknadspriser. Om B dessutom förutsätter att ni förbereder intervjuerna själva är det en förutsättning att skriva upp, inte något kalkylen gör gratis åt er.\n\nFör ett köp med rörlig tid, be om en uppskattning per fas och en avstämning före nästa fas. För ett fast pris, fråga vad som händer om ni ändrar något efter godkänd design eller om en befintlig koppling fungerar på ett annat sätt än alla antagit. Båda modellerna går att jämföra bättre när ni vet vilken osäkerhet respektive pris omfattar."
+      },
+      {
+        "heading": "Knyt beslutet till en liten leveranskontroll",
+        "content": "Bestäm vad ni behöver kunna säga ja till innan ni avslutar projektet. Ett användbart första prov kan vara att en person som inte arbetat med sajten hittar en tjänst, skickar en påhittad förfrågan i en testmiljö och förklarar vad som händer därefter. En annan person, den som ska sköta sajten, provar att ändra en text och hitta kontaktinformationen till den som ansvarar för driften. Notera var ni blir osäkra i stället för att förklara hur gränssnittet är tänkt att fungera.\n\nSkriv kort vad som händer om ett viktigt fel hittas. Vissa saker kan vänta till nästa sprint; andra stoppar den publika lanseringen. Ett stavfel i en textruta och ett formulär som tappar beställningar hamnar rimligen i olika kategorier. Uppföljning kan vara enkel: vad testades, vilket resultat fick ni, vem rättar och när testar ni igen? [Upphandlingsmyndighetens metodblad om uppföljning av funktionskrav](https://www.upphandlingsmyndigheten.se/rapporter-och-statistik/publikationer/metodblad-folja-upp-funktionskrav/) ger stöd för att redan vid kravställningen tänka på hur resultatet kan följas upp.\n\nEn hel offert behöver inte innehålla varje klick i testet. Ett tydligt exempel räcker ofta för att bedöma om byrån förstått vilket resultat ni behöver. Vill ni fördjupa vad som ska följa med när arbetet är klart finns [Updros guide till överlämning av en hemsida](/artiklar/overlamning-hemsida-material-ansvar). Använd den som bilaga i stället för att göra överlämningen beroende av en muntlig överenskommelse."
+      },
+      {
+        "heading": "Tre frågor innan ni väljer byrå",
+        "content": "1. **Vad saknas om vi väljer grundalternativet?** Svaret ska hjälpa er upptäcka material, funktioner och kostnader ni annars behöver ordna senare. Be om en separat rad för de tillval ni faktiskt överväger.\n2. **Vad behöver ni av oss, och när?** En snabb tidsplan hjälper inte om bilderna, besluten eller texterna inte finns. Sätt ett namn på vem som ordnar varje underlag och vem som har mandat att säga ja.\n3. **Vad kan vi själva göra dagen efter lansering?** Det kan vara att uppdatera en tjänstesida, hantera en förfrågan eller hitta rätt kontakt vid problem. Välj den uppgift som säger mest om hur webbplatsen ska fungera i vardagen.\n\nOm ni fortfarande har två nästan likvärdiga svar, be båda ge ett exempel på hur de hanterar en faktiskt trolig förändring: verksamheten vill lägga till en andra ort, ett formulär behöver ett nytt fält eller support ska gå till en gemensam adress. Lyssna efter hur de avgränsar arbetet, hur de kommunicerar pris och när ni får ta ställning. Det säger ofta mer än ytterligare en presentation om teknikval."
+      },
+      {
+        "heading": "Nästa steg: skriv en rad ni faktiskt vill köpa",
+        "content": "Kopiera mallen och börja med högst tre krav som behöver fungera vid leverans. Lägg till den roll som ska prova varje krav. Markera uppgifter som ännu inte är beslutade, och separera tillval från basen. Använd listan själv om ni redan har offerter. Om ni behöver nya förslag kan ni [beskriva ert webbprojekt på Updro](/publicera/webbutveckling). Uppdraget granskas och högst tre relevanta byråer kan lämna offert. Det viktiga är att varje svar går att läsa mot samma behov och att ni vet vad ni ber om ett beslut på."
+      }
     ],
-    relatedLinks: [
-      { label: 'Webbutveckling', href: '/webbutveckling' },
-      { label: 'Webbutveckling pris', href: '/webbutveckling/pris' },
-      { label: 'Bästa webbyrån', href: '/basta-webbyran' },
-    ]
-  },
-  {
-    slug: 'hjalp-med-hemsida',
-    metaTitle: 'Hjälp med hemsida – så hittar du rätt byrå | Updro',
-    metaDesc: 'Behöver du hjälp med hemsidan? Guide om när du bör ta in en byrå, vad olika insatser kostar och hur du jämför offerter utan massutskick.',
-    h1: 'Hjälp med hemsida – så hittar du rätt byrå',
-    category: 'Webbutveckling',
-    publishedDate: '2026-08-06',
-    updatedDate: '2026-08-06',
-    type: 'guide',
-    intro: 'Att be om hjälp med hemsidan är sällan svårt – det svåra är att veta vilken sorts hjälp du faktiskt behöver, vad den bör kosta och vem du ska fråga. Den här guiden går igenom de vanligaste situationerna, vad varje insats brukar kosta i Sverige och hur du tar in offerter utan att skicka ut din förfrågan till tjugo byråer.',
-    sections: [
-      { heading: 'Vilken typ av hjälp behöver du?', content: 'De flesta som söker hjälp med hemsidan hamnar i något av fyra spår:\n\n**Ny hemsida från grunden** – du saknar sajt, eller den befintliga är så gammal att det är billigare att bygga nytt än att lappa. Här behöver du en byrå som kan både design och utveckling.\n\n**Redesign eller ombyggnad** – innehållet fungerar men sajten känns daterad, är långsam eller fungerar dåligt i mobilen. Ofta ett kortare projekt än en helt ny sajt.\n\n**Löpande förvaltning** – uppdateringar, säkerhetspatchar, nya sidor och småfixar. Köps som timbank eller månadsavtal.\n\n**Punktinsats** – en specifik sak: sidan laddar långsamt, formuläret går inte fram, du behöver en integration eller hjälp med SEO-grunderna. Här räcker ofta några timmars konsulttid.\n\nAtt själv sätta ord på vilket spår du är i sparar mest tid av allt. Det är också det som avgör om du ska prata med en frilansare, en liten specialistbyrå eller en fullservicebyrå.' },
-      { heading: 'När det lönar sig att ta in professionell hjälp', content: 'Byggverktyg som Wix, Squarespace och WordPress gör det fullt möjligt att komma i gång själv. Det är oftast rätt val om sajten är en enkel närvaro med några få sidor och du har tid att lägga.\n\nTa in en byrå när något av det här stämmer:\n\n- Hemsidan är en säljkanal – den ska generera leads eller order, inte bara finnas.\n- Du behöver integrationer mot affärssystem, bokning, betalning eller CRM.\n- Kraven på tillgänglighet, prestanda eller GDPR är höga.\n- Du har redan lagt många kvällar på egen fix och inte kommit i mål.\n- Din tid är värd mer per timme än vad byrån tar betalt.\n\nDen sista punkten är den som oftast avgör. Räknar du om egen tid till pengar blir en extern insats nästan alltid billigare än det ser ut på fakturan.' },
-      { heading: 'Vad kostar hjälp med hemsidan?', content: 'Prisbilden i Sverige varierar med omfattning och vem som utför arbetet. Ungefärliga intervall:\n\n| Insats | Vanligt prisintervall |\n|---|---|\n| Punktinsats/felsökning | 1 000 – 10 000 kr |\n| Enkel landningssida | 5 000 – 15 000 kr |\n| Företagshemsida (fem till tio sidor) | 15 000 – 50 000 kr |\n| Hemsida med CMS | 20 000 – 80 000 kr |\n| Redesign av befintlig sajt | 10 000 – 80 000 kr |\n| E-handel | 30 000 – 200 000 kr |\n| Löpande förvaltning | 500 – 3 000 kr/månad |\n\nTimpriser ligger normalt på 500–1 000 kr för frilansare och 1 200–2 000 kr för etablerade byråer. Lägg till löpande kostnader för hosting, domän och underhåll – räkna med några hundralappar upp till några tusen i månaden beroende på lösning.\n\nVill du räkna på ditt eget fall finns [prisguiden för hemsidor](/artiklar/vad-kostar-en-hemsida-2026) och [kalkylatorn](/verktyg/hemsida-pris-kalkylator).' },
-      { heading: 'Var hittar du byråer – och vad skiljer alternativen åt', content: '**Google och lokala sökningar** ger många träffar men ingen förhandsgranskning; du får själv sålla och kontakta en i taget.\n\n**Rekommendationer från nätverket** är ofta träffsäkra, men urvalet begränsas till vem dina kontakter råkar känna.\n\n**Frilansplattformar** passar avgränsade punktinsatser, sällan längre projekt med förvaltningsansvar.\n\n**Marknadsplatser för uppdrag** – som Updro – låter dig beskriva behovet en gång och få byråer att komma till dig i stället för tvärtom. På Updro granskas uppdraget innan det öppnas, och högst tre relevanta byråer kan lämna offert. Det håller nere antalet samtal du behöver ta och gör offerterna jämförbara.' },
-      { heading: 'Så skriver du en förfrågan som ger jämförbara offerter', content: 'En bra förfrågan behöver inte vara lång, men den ska svara på fem saker:\n\n1. **Vad du har i dag** – plattform, antal sidor, vad som fungerar och inte.\n2. **Vad du vill uppnå** – fler förfrågningar, snabbare sajt, enklare att uppdatera själv.\n3. **Omfattning** – ny sajt, redesign eller punktinsats, samt vem som producerar text och bild.\n4. **Budgetspann** – ett intervall räcker och sparar tid för båda parter.\n5. **Tidsram** – när du vill vara i gång och om något datum är hårt.\n\nSaknas budget och tidsram får du offerter som inte går att jämföra, eftersom varje byrå gissar olika. Med spannet på plats offererar alla mot samma verklighet.' },
-      { heading: 'Så jämför du offerterna', content: 'Titta på mer än slutsumman:\n\n- **Vad ingår** – design, utveckling, innehåll, tester, lansering, utbildning?\n- **Vem äger resultatet** – får du koden, kontona och domänen?\n- **Plattform** – blir du inlåst i ett proprietärt system eller kan en annan byrå ta över?\n- **Förvaltning efteråt** – vad kostar löpande stöd, och vilken svarstid gäller?\n- **Referenser** – be om två liknande projekt och hör av dig till kunderna.\n- **Kontaktperson** – vem gör jobbet, och vem svarar när något strular?\n\nEn offert som är trettio procent dyrare men innehåller innehållsproduktion och tre månaders förvaltning kan vara den billigare affären.' },
-      { heading: 'Vanliga misstag att undvika', content: '- **Välja på pris ensamt.** Den lägsta offerten saknar ofta något du ändå måste köpa senare.\n- **Otydlig kravbild.** Ändringar mitt i projektet är den vanligaste orsaken till att budgeten spricker.\n- **Glömma innehållet.** Texter och bilder är oftast beställarens ansvar och den vanligaste förseningen.\n- **Ingen plan för förvaltning.** En sajt utan underhåll blir en säkerhetsrisk inom ett år.\n- **Skicka samma förfrågan till tio byråer.** Du får många samtal, sämre engagemang och offerter som inte går att ställa mot varandra.' },
-    ],
-    faq: [
-      { q: 'Vad kostar det att få hjälp med hemsidan?', a: 'En mindre punktinsats landar ofta på 1 000–10 000 kr, en företagshemsida på 15 000–50 000 kr och e-handel från cirka 30 000 kr. Timpriset ligger normalt på 500–2 000 kr beroende på om du anlitar frilansare eller etablerad byrå.' },
-      { q: 'Kan jag fixa hemsidan själv i stället?', a: 'Ja, för en enkel sajt med några sidor räcker ofta ett byggverktyg. Behöver du integrationer, hög prestanda eller sajten som säljkanal blir extern hjälp normalt både snabbare och billigare räknat på din egen tid.' },
-      { q: 'Hur många offerter bör jag ta in?', a: 'Två till tre välmatchade offerter räcker för att se prisbilden. Fler ger sällan bättre beslutsunderlag men kostar mycket tid. På Updro kan högst tre byråer lämna offert per uppdrag.' },
-      { q: 'Hur lång tid tar det att bygga en ny hemsida?', a: 'En landningssida kan vara klar på en till två veckor. En företagshemsida tar normalt fyra till åtta veckor och e-handel längre. Innehållsproduktion är oftast det som styr tidsplanen.' },
-      { q: 'Vad kostar det att använda Updro som beställare?', a: 'Ingenting. Att publicera ett uppdrag och ta emot offerter är gratis för beställare, och du väljer bara byrå om något av förslagen känns rätt.' },
-    ],
-    relatedLinks: [
-      { label: 'Vad kostar en hemsida 2026?', href: '/artiklar/vad-kostar-en-hemsida-2026' },
-      { label: 'Hur väljer man webbyrå?', href: '/artiklar/hur-valjer-man-webbyra' },
-      { label: 'Webbutveckling', href: '/webbutveckling' },
-      { label: 'Priskalkylator för hemsida', href: '/verktyg/hemsida-pris-kalkylator' },
+    "faq": [],
+    "relatedLinks": [
+      {
+        "label": "Hur väljer man webbyrå?",
+        "href": "/artiklar/hur-valjer-man-webbyra"
+      },
+      {
+        "label": "Priskalkylator för hemsida",
+        "href": "/verktyg/hemsida-pris-kalkylator"
+      },
+      {
+        "label": "Överlämning av en hemsida",
+        "href": "/artiklar/overlamning-hemsida-material-ansvar"
+      }
     ]
   },
   {
@@ -101,7 +116,7 @@ export const ARTICLES: ArticlePage[] = [
     intro: 'Att välja webbyrå är ett av de viktigaste besluten för ditt företags digitala satsning. Med hundratals byråer att välja bland kan det kännas överväldigande. Här är 10 beprövade tips.',
     sections: [
       { heading: '1. Definiera dina behov', content: 'Innan du kontaktar byråer bör du ha klart för dig:\n- Vad är syftet med hemsidan?\n- Vilka funktioner behöver du?\n- Vem är din målgrupp?\n- Vilken budget har du?\n- När behöver du vara klar?' },
-      { heading: '2. Jämför flera offerter', content: 'Kontakta aldrig bara en byrå. Via Updro kan du kostnadsfritt jämföra offerter från kvalitetssäkrade byråer och hitta rätt pris för ditt projekt.' },
+      { heading: '2. Jämför flera offerter', content: 'Kontakta aldrig bara en byrå. Via Updro kan du kostnadsfritt jämföra offerter från relevanta byråer och hitta rätt pris för ditt projekt.' },
       { heading: '3–10. Ytterligare tips', content: '3. **Granska portfolion** – Matchar deras stil din vision?\n4. **Kontrollera referenser** – Ring befintliga kunder\n5. **Diskutera process** – Hur jobbar de? Agilt? Vattenfall?\n6. **Fråga om teknik** – Vilken stack rekommenderar de?\n7. **Förstå prissättningen** – Fast pris eller löpande?\n8. **Kolla avtalet** – Vem äger koden? Support?\n9. **Testa kemin** – Ni ska jobba tätt tillsammans\n10. **Tänk långsiktigt** – Kan byrån växa med er?' },
     ],
     faq: [
@@ -521,21 +536,22 @@ export const ARTICLES: ArticlePage[] = [
       { heading: 'Steg 1: Bestäm vad hemsidan ska åstadkomma', content: 'Innan du pratar med en enda byrå: skriv ner vad hemsidan ska göra för affären. "Synas" är inte ett mål – "fem nya förfrågningar i veckan" eller "tio procent av försäljningen online" är det.\n\nDe tre vanligaste typerna av företagshemsidor:\n\n- **Visitkortssajt** (3–8 sidor): presenterar företaget, bygger förtroende, tar emot förfrågningar\n- **Säljsajt**: optimerad för konvertering med landningssidor, case och tydliga kontaktvägar\n- **Webbutik**: säljer produkter direkt med betalning, frakt och lagerkoppling\n\nVilken typ du behöver styr både budget och val av plattform.' },
       { heading: 'Steg 2: Välj plattform', content: '| Plattform | Passar för | Prisnivå |\n|---|---|---|\n| WordPress | De flesta företag, mycket innehåll | 20 000–80 000 kr |\n| Webflow | Designkänsliga sajter utan avancerade funktioner | 25 000–90 000 kr |\n| Shopify | E-handel, enkelt till medelstort sortiment | 30 000–120 000 kr |\n| WooCommerce | E-handel med WordPress-flexibilitet | 30 000–100 000 kr |\n| Custom-byggt | Unika funktioner, systemintegrationer | 80 000–500 000+ kr |\n\n**Tumregeln:** Välj inte custom-byggt om inte en standardplattform tydligt brister. De flesta företag klarar sig utmärkt på WordPress eller Shopify – och slipper bli beroende av en enda utvecklare.' },
       { heading: 'Steg 3: Förstå vad det kostar', content: 'Priset bestäms av tre saker: design, funktion och innehåll.\n\n- **Enkel landningssida:** 5 000–15 000 kr\n- **Företagshemsida (5–10 sidor):** 15 000–50 000 kr\n- **Hemsida med unik design och CMS:** 40 000–100 000 kr\n- **Webbutik:** 30 000–200 000 kr\n\nGlöm inte de löpande kostnaderna: hosting (200–2 000 kr/månad), domän (cirka 150 kr/år) och underhåll (500–3 000 kr/månad). En hemsida är inte ett engångsköp – den är en kanal som behöver skötas.\n\nDet billigaste alternativet är sällan billigast i slutänden. En sajt för 8 000 kr som inte genererar en enda förfrågan är dyrare än en sajt för 45 000 kr som betalar sig på tre månader.' },
-      { heading: 'Steg 4: Hitta rätt byrå eller frilansare', content: 'Du har tre alternativ, med tydliga trade-offs:\n\n**Gör det själv** (Wix, Squarespace, WordPress-mall): 0–5 000 kr men kräver din tid. Passar enbart för enklaste möjliga visitkortssajt.\n\n**Frilansare:** 500–1 000 kr/timme. Ofta bästa värdet för mindre projekt, men kvaliteten varierar enormt – be alltid om referenser.\n\n**Byrå:** 900–2 000 kr/timme men med process, projektledning och ansvar. Rätt val när sajten är affärskritisk.\n\nOavsett väg: jämför minst tre offerter. Prisspannet för samma uppdrag är ofta 100–200 procent, och utan jämförelse vet du inte var marknadspriset ligger. Via Updro beskriver du projektet en gång och får upp till tre offerter från granskade byråer – gratis.' },
+      { heading: 'Steg 4: Hitta rätt byrå eller frilansare', content: 'Du har tre alternativ, med tydliga trade-offs:\n\n**Gör det själv** (Wix, Squarespace, WordPress-mall): 0–5 000 kr men kräver din tid. Passar enbart för enklaste möjliga visitkortssajt.\n\n**Frilansare:** 500–1 000 kr/timme. Ofta bästa värdet för mindre projekt, men kvaliteten varierar enormt – be alltid om referenser.\n\n**Byrå:** 900–2 000 kr/timme men med process, projektledning och ansvar. Rätt val när sajten är affärskritisk.\n\nBe om jämförbara offerter på samma underlag. Kontrollera vilka sidor, texter, funktioner, test och löpande kostnader som ingår. Via Updro beskriver du projektet en gång. Efter granskning av briefen kan högst tre byråer lämna offert – gratis för dig som beställare. Antalet svar beror på vilka byråer som kan ta uppdraget; du behöver inte välja någon offert.' },
       { heading: 'Steg 5: Innehållet – där de flesta projekt fastnar', content: 'Den vanligaste orsaken till försenade webbprojekt är inte byrån – det är att kunden inte levererar texter och bilder. Börja med innehållet direkt:\n\n1. **Startsida:** vad du gör, för vem, varför du – på tio sekunder\n2. **Tjänster/produkter:** en sida per huvudområde, skriven för kundens problem\n3. **Om oss:** människorna bakom, gärna med riktiga bilder\n4. **Referenser/case:** konkreta resultat med siffror\n5. **Kontakt:** kort formulär, telefon och e-post – inte bara ett formulär\n\nProfessionell copywriting kostar 500–2 000 kr per sida och är ofta den bästa investeringen i hela projektet.' },
-      { heading: 'Vanliga misstag – och hur du undviker dem', content: '**1. Börja med design istället för mål.** En vacker sajt som inte konverterar är ett konstverk, inte ett verktyg.\n\n**2. Glömma ägarskapet.** Domän, hosting, publiceringsverktyg och allt material ska stå på dig. Skriftliggör det innan start.\n\n**3. Ingen spårning.** Installera analyseverktyg från dag ett – annars vet du aldrig om sajten fungerar.\n\n**4. Lansa och glömma.** En hemsida behöver uppdateras löpande för att ranka i Google och kännas aktuell.\n\n**5. En offert.** Jämför alltid minst tre – det är det enskilt enklaste sättet att spara pengar.' },
+      { heading: 'Vanliga misstag – och hur du undviker dem', content: '**1. Börja med design istället för mål.** En vacker sajt som inte konverterar är ett konstverk, inte ett verktyg.\n\n**2. Glömma ägarskapet.** Domän, hosting, publiceringsverktyg och allt material ska stå på dig. Skriftliggör det innan start.\n\n**3. Ingen spårning.** Installera analyseverktyg från dag ett – annars vet du aldrig om sajten fungerar.\n\n**4. Lansa och glömma.** En hemsida behöver uppdateras löpande för att ranka i Google och kännas aktuell.\n\n**5. Olika underlag.** Jämför svaren på samma krav och för samma tidsperiod. Om du bara får en offert kan du fortfarande be om ett skriftligt förtydligande av vad som ingår och vad som tillkommer.' },
     ],
     faq: [
       { q: 'Vad kostar det att skapa en hemsida för företaget?', a: 'En professionell företagshemsida kostar typiskt 15 000–50 000 kr beroende på omfattning och design. Enklare landningssidor börjar runt 5 000 kr, webbutiker runt 30 000 kr. Tillkommer löpande kostnader på cirka 1 000–5 000 kr i månaden för hosting och underhåll.' },
       { q: 'Kan jag skapa en företagshemsida själv?', a: 'Ja, med verktyg som Wix eller WordPress kan du bygga en enkel sajt själv för några hundralappar i månaden. Det passar för en enkel visitkortssajt – men räkna med att lägga 20–40 timmar av egen tid, och att resultatet sällan håller samma standard som ett proffsjobb.' },
       { q: 'Hur lång tid tar det att skapa en företagshemsida?', a: 'En enkel sajt tar tre till sex veckor, en större sajt med unik design åtta till sexton veckor. Den vanligaste flaskhalsen är innehållet – har du texter och bilder klara innan start går projektet markant snabbare.' },
       { q: 'Vilken plattform är bäst för en företagshemsida?', a: 'WordPress är det vanligaste och mest flexibla valet för de flesta företag. Webflow passar designkänsliga sajter, Shopify är standardvalet för e-handel. Välj custom-byggt enbart om du har behov som standardplattformarna inte klarar.' },
-      { q: 'Behöver jag anlita en byrå eller räcker en frilansare?', a: 'En frilansare räcker ofta för mindre projekt och kostar hälften så mycket. En byrå är rätt val när sajten är affärskritisk och du behöver process, projektledning och någon som tar helhetsansvar. Jämför alltid minst tre offerter oavsett väg.' },
+      { q: 'Behöver jag anlita en byrå eller räcker en frilansare?', a: 'En frilansare kan passa ett avgränsat projekt. En byrå kan passa när du behöver flera kompetenser, projektledning och löpande förvaltning. Jämför omfattning, leveranskontroll och drift på samma underlag; priset avgörs av den faktiska offerten.' },
     ],
     relatedLinks: [
       { label: 'Vad kostar en hemsida 2026?', href: '/artiklar/vad-kostar-en-hemsida-2026' },
       { label: 'Hitta rätt webbyrå', href: '/hitta-webbyra' },
       { label: 'Så väljer man webbyrå', href: '/artiklar/hur-valjer-man-webbyra' },
+      { label: 'Mall för att jämföra byråofferter', href: '/artiklar/hjalp-med-hemsida' },
       { label: 'Publicera ditt uppdrag gratis', href: '/publicera' },
     ],
   },

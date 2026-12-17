@@ -9,6 +9,7 @@ import InlineBriefForm from '@/components/shared/InlineBriefForm'
 import { uxBuyerQuestion, categoryAdvice, categoryAgencyLabel, categoryMeta } from '@/lib/agencyCategoryCopy'
 import { supabase } from '@/integrations/supabase/client'
 import { shouldIndexCityService } from '@/lib/seoCityIndexing'
+import { isUpdroOperatorAgency, UPDRO_OPERATOR_DISCLOSURE } from '@/lib/agencyPublicTrust'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import NotFound from '@/pages/NotFound'
@@ -116,13 +117,14 @@ const AgencyCategoryPage = () => {
         <h2 className="font-display text-xl font-semibold mb-6">Byråprofiler inom {category.name.toLowerCase()} i Sverige</h2>
         {loading || error ? <DirectoryStatus loading={loading} error={error} retry={retry} /> : agencies.length === 0 ? (
           <div className="text-center py-12">
-            <p className="text-muted-foreground">Just nu visas inga verifierade byråprofiler i denna kategori. Beskriv ditt behov för att ge relevanta byråer möjlighet att svara.</p>
+            <p className="text-muted-foreground">Just nu visas inga publicerade byråprofiler i denna kategori. Beskriv ditt behov för att ge relevanta byråer möjlighet att svara.</p>
           </div>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {agencies.map(a => (
               <Link key={a.id} to={`/byra/${a.slug}`} className="bg-card rounded-xl border p-5 hover:shadow-md transition-shadow">
                 <h3 className="font-display font-semibold">{a.profiles?.company_name || a.profiles?.full_name || 'Byrå'}</h3>
+                {isUpdroOperatorAgency(a) && <p className="mt-1 text-sm text-muted-foreground">{UPDRO_OPERATOR_DISCLOSURE}</p>}
                 <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
                   {a.profiles?.city && <><MapPin className="h-3 w-3" /> {a.profiles.city}</>}
                   {(a.avg_rating || 0) > 0 && <><Star className="h-3 w-3 ml-2 text-amber-500" /> {a.avg_rating}</>}

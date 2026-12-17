@@ -2,6 +2,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import type { PublicProfile } from '../src/lib/localAgencies'
 import type { ArticlePage } from '../src/lib/seoArticles'
 import { publicArticle } from '../src/lib/seoArticleContent'
+import { isExcludedPublicAgency, isPublicAgencySlug } from '../src/lib/agencyPublicTrust'
 
 async function readPublicRows<T>(url: URL, anonKey: string): Promise<T[]> {
   for (let attempt = 1; ; attempt++) {
@@ -30,7 +31,7 @@ export async function fetchPublicProfiles(origin: string, anonKey: string): Prom
     url.searchParams.set('offset', String(offset))
     const page = await readPublicRows<PublicProfile>(url, anonKey)
     for (const row of page) {
-      if (typeof row?.company_name !== 'string' || !row.company_name.trim() || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(row.slug) || !Array.isArray(row.categories)) continue
+      if (typeof row?.company_name !== 'string' || !row.company_name.trim() || !isPublicAgencySlug(row.slug) || !Array.isArray(row.categories) || isExcludedPublicAgency(row)) continue
       profiles.push({
         company_name: row.company_name.trim(), slug: row.slug,
         city: typeof row.city === 'string' ? row.city.trim() : '',

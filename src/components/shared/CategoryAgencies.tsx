@@ -4,6 +4,7 @@ import { useAgencyDirectory } from '@/hooks/useAgencyDirectory'
 import DirectoryStatus from './DirectoryStatus'
 import InlineBriefForm from './InlineBriefForm'
 import { Input } from '@/components/ui/input'
+import { isUpdroOperatorAgency, UPDRO_OPERATOR_DISCLOSURE } from '@/lib/agencyPublicTrust'
 
 export default function CategoryAgencies({ category, label }: { category?: string; label: string }) {
   const { agencies, loading, error, retry } = useAgencyDirectory({ category })
@@ -18,7 +19,9 @@ export default function CategoryAgencies({ category, label }: { category?: strin
       <select aria-label="Filtrera på ort" className="updro-select h-11 rounded-lg border border-input bg-background pl-3 pr-9 text-sm" value={city} onChange={e => setCity(e.target.value)}><option value="">Alla orter</option>{cities.map(value => <option key={value}>{value}</option>)}</select>
     </div>
     {loading || error ? <DirectoryStatus loading={loading} error={error} retry={retry} /> : visible.length ? <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{visible.map(a => <Link key={a.id} to={`/byra/${a.slug}`} className="rounded-xl border bg-card p-5 hover:border-primary focus-visible:ring-2 focus-visible:ring-ring">
-      <h3 className="font-display text-lg font-semibold">{a.profiles?.company_name || 'Byrå'}</h3><p className="mt-1 text-sm text-muted-foreground">{a.profiles?.city || 'Sverige'}</p><p className="mt-3 text-sm line-clamp-3">{a.bio}</p><span className="mt-4 inline-block text-primary font-semibold text-sm">Se byråprofil →</span>
+      <h3 className="font-display text-lg font-semibold">{a.profiles?.company_name || 'Byrå'}</h3>
+      {isUpdroOperatorAgency(a) && <p className="mt-1 text-sm text-muted-foreground">{UPDRO_OPERATOR_DISCLOSURE}</p>}
+      <p className="mt-1 text-sm text-muted-foreground">{a.profiles?.city || 'Sverige'}</p><p className="mt-3 text-sm line-clamp-3">{a.bio}</p><span className="mt-4 inline-block text-primary font-semibold text-sm">Se byråprofil →</span>
     </Link>)}</div> : <div className="max-w-2xl rounded-xl border bg-card p-6">
       <h3 className="font-semibold">Hitta rätt byrå för ditt projekt</h3><p className="mt-2 text-sm text-muted-foreground">{query || city ? 'Ingen byrå matchar filtren. Prova en annan ort eller beskriv ditt uppdrag.' : 'Här finns ännu inga publicerade byråprofiler i kategorin. Beskriv ditt uppdrag så kan relevanta byråer lämna offert.'}</p>
       {(query || city) && <button className="mt-3 min-h-11 text-primary underline" onClick={() => { setQuery(''); setCity('') }}>Rensa filter</button>}

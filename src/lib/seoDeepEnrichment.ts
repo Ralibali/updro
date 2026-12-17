@@ -958,42 +958,42 @@ export const DEEP_ENRICHMENT: Record<string, DeepBlock> = {
  },
  "/digital-marknadsforing/pris": {
   "sections": [
-   {
-    "heading": "Faktorer som styr timpris och månadsarvode för digitala marknadsföringstjänster",
-    "content": "Priset på digital marknadsföring formas främst av uppdragets komplexitet, valda kanaler och vilken senioritet som krävs från marknadsföringsteamet. Ett löpande avtal för små till medelstora företag brukar ligga på ett uppskattat månadsarvode mellan 15 000 och 50 000 SEK exklusive den faktiska annonsbudgeten. Om uppdraget omfattar flera tekniska kanaler som datadriven SEO, avancerad Google Ads-optimering och direkt integration mot CRM-system hamnar kostnaden i det övre intervallet.\n\nVid timbaserad debitering varierar priset beroende på leverantörens struktur. Frilansare och mindre lokalbyråer tar ofta runt 750 till 1 100 SEK per timme. Etablerade nischbyråer och medelstora aktörer ligger normalt i spannet 1 200 till 1 700 SEK per timme, medan specialiserade storkoncernbyråer kan ta 1 800 till 2 500 SEK per timme. Att förstå vad som driver arbetstimmarna – exempelvis kontinuerlig A/B-testning, skribentarbete eller videoproduktion – gör det enklare att bedöma om prisofferten är rimlig i förhållande till din förväntade affärsnytta."
-   },
-   {
-    "heading": "Val av ersättningsmodell: Fast arvode, löpande räkning eller performance-modell",
-    "content": "När du ska köpa digital marknadsföring möts du oftast av tre huvudsakliga ersättningsmodeller: fast månadsarvode, löpande räkning per timme eller en resultatbaserad prismodell. Fast månadsarvode ger trygghet och förutsägbarhet i budgeteringen, vilket passar bra för etablerad förvaltning och kontinuerlig optimering. Det kräver dock att leveransomfånget är tydligt definierat så att inte vissa avgörande moment hamnar utanför avtalet och debiteras extra.\n\nLöpande räkning lämpar sig bäst för utvecklingsprojekt, lanseringar eller analysfaser där det exakta tidsbehovet är svårt att förutse på förhand. Resultatbaserad ersättning (performance pricing) innebär att arvodet delvis kopplas till uppnådda mål som genererade leads eller försäljning. Denna modell minskar din ekonomiska risk men kräver en mycket mätbar digital infrastruktur samt att byrån får stort utrymme att påverka hela konverteringsresan. Oftast kombineras en lägre fast grundavgift med en rörlig bonuskomponent."
-   },
-   {
-    "heading": "Vanliga dolda kostnader och fallgropar att undvika i byråavtalet",
-    "content": "En av de vanligaste fallgroparna när företag jämför pris på digital marknadsföring är att blanda ihop konsultarvodet med själva mediabudgeten. Annonskostnader hos Meta, Google eller LinkedIn betalas direkt till plattformarna och ingår inte i byråns timmar. Om avtalet inte tydliggör detta kan din totala marknadsföringsbudget snabbt fördubblas jämfört med vad du ursprungligen kalkylera med.\n\nAndra dolda kostnader kan vara engångsavgifter för onboarding, uppsättning av spårning (Google Tag Manager, GA4), licenser för tredje parts verktyg samt grafisk produktion. Kontrollera alltid om bild- och videomaterial ingår i arvodet eller om det tillkommer extra debitering. Se också över villkoren kring äganderätt. Det är avgörande att ditt företag står som juridisk ägare till alla annonskonton, dataströmmar och spårningsskript om samarbetet någon gång skulle avslutas."
-   },
-   {
-    "heading": "Så kravställer och utvärderar du offerter för bästa avkastning (ROI)",
-    "content": "För att kunna utvärdera offerter effektivt behöver du kravställa utifrån affärsmål snarare än specifika timmar eller enskilda aktiviteter. Istället för att be om 'tio timmar SEO i månaden' bör du efterfråga en strategisk plan för att öka den organiska konverteringen med en viss procentsats. Be leverantörerna redovisa förväntad ROI, uppskattad tidslinje till resultat samt vilka nyckeltal (KPI:er) som ska följas upp vid de månatliga avstämningarna.\n\nNär du jämför inkomna prisförslag bör du gå igenom följande punkter:\n- Speglar priset senioriteten hos experterna som faktiskt utför arbetet och inte bara säljteamet?\n- Innehåller offerten en tydlig resursfördelning mellan strategi, operativt arbete och rapportering?\n- Vilka garanti- och uppsägningsvillkor gäller under de första tre till sex månaderna?\n\nGenom att strukturera jämförelsen utifrån dessa kriterier säkerställer du att du inte bara väljer det billigaste alternativet, utan den partner som ger bäst långsiktig avkastning på investerat kapital."
-   }
+    {
+      "heading": "Vad ska ingå i offerten?",
+      "content": "Be varje byrå svara på samma underlag. Ange vilken tjänst eller produkt du vill sälja, målgrupp, marknad, kanaler och önskad start. Sätt ett tak för hela budgeten och skilj engångsarbete från löpande arbete.\n\n- **Byråarbete:** vilka uppgifter ingår, vem utför dem och hur ofta får du en genomgång?\n- **Annonsbudget:** vilket belopp går till annonser, vem betalar plattformen och tar byrån något påslag?\n- **Produktion:** hur många texter, bilder, videor eller annonsvarianter ingår, med hur många ändringsrundor?\n- **Verktyg:** vilka licenser behövs, vem står på avtalet och vad händer när samarbetet slutar?\n- **Uppstart:** vad kostar analys, kontouppsättning och mätning en gång?\n\nOm en post ingår i ett paket ska offerten säga det. En tom rad behöver förtydligas innan du jämför slutsummorna."
+    },
+    {
+      "heading": "Fast pris, timpris eller ersättning per resultat",
+      "content": "Vid fast månadspris behöver omfattningen och priset för extra arbete stå i offerten. Vid timpris behöver du också en uppskattning av antalet timmar och en gräns för när ytterligare arbete ska godkännas. Ett lågt timpris säger inte vad uppdraget kostar totalt.\n\nOm ersättningen beror på resultat: skriv ned vad som räknas som ett resultat, hur det mäts och hur dubbletter, avbokningar och befintliga kunder hanteras. Räkna in både fast och rörlig ersättning när du jämför alternativen."
+    },
+    {
+      "heading": "Räkna på hela avtalsperioden",
+      "content": "Lägg ihop startkostnaden och alla återkommande kostnader under samma antal månader. Ta även med beslutade tillägg. Kontrollera bindningstid, uppsägningstid, när priset får ändras och vad en överlämning kostar.\n\nBe om tillgång till företagets annonskonton, mätning och material från början. Specificera vad ni får behålla och hur det lämnas över. De villkoren behöver vara begripliga även om ni väljer att avsluta samarbetet."
+    },
+    {
+      "heading": "Bedöm utfallet utan löften om avkastning",
+      "content": "Bestäm före start vad ni ska följa upp: exempelvis kvalificerade förfrågningar, bokningar eller försäljning. Be byrån redovisa vilka antaganden en prognos bygger på och vad som behöver ändras om utfallet blir sämre.\n\nJämför periodens totala kostnad med täckningsbidraget från nya affärer, alltså det som återstår efter affärernas rörliga kostnader. Klick och visningar kan hjälpa er förstå utvecklingen, men räcker inte för att avgöra om arbetet lönar sig."
+    },
+    {
+      "heading": "Jämför offerter med samma underlag",
+      "content": "Använd tabellen ovan för att jämföra offertens leveranser, kostnader och villkor. Har du ännu inga offerter kan du [beskriva ditt marknadsföringsuppdrag](/publicera/digital-marknadsforing). Updro granskar förfrågan och högst tre relevanta byråer kan lämna offert. Antalet svar beror på vilka byråer som vill ta uppdraget.\n\nGuidens räkneexempel och innehåll granskades den 10 december 2026. Vi redovisar inget uppmätt genomsnittspris för marknaden på den här sidan."
+    }
   ],
   "faq": [
-   {
-    "q": "Hur lång uppsägningstid är rimlig i ett avtal för digital marknadsföring?",
-    "a": "En standarduppsägningstid för löpande marknadsföringsavtal är oftast 1 till 3 månader. Det ger byrån rimlig tid att avsluta och lämna över kampanjer samtidigt som du inte blir fastlåst i ett ineffektivt samarbete. Projektbaserade uppdrag avslutas normalt när leveransen är godkänd."
-   },
-   {
-    "q": "Ingår mediabudget och annonskostnader i byråns månadsarvode?",
-    "a": "Nej, mediabudgeten som betalas direkt till plattformar som Google, Meta eller LinkedIn ingår nästan aldrig i byråns arvode. Byråns pris täcker strategi, optimering, analys och produktion. Annonsbudgeten faktureras separat av plattformarna eller vidarefaktureras utan påslag beroende på avtalsform."
-   },
-   {
-    "q": "Hur vet jag om priset jag fått från en marknadsföringsbyrå är marknadsmässigt?",
-    "a": "Jämför minst tre oberoende offerter där arbetstimmar, leveranser och kompetensnivå specificeras tydligt. Kontrollera vad som ingår i form av rapportering, strategi och produktion. Ett marknadsmässigt timpris i Sverige ligger oftast mellan 1 100 och 1 700 SEK för specialister."
-   },
-   {
-    "q": "Vilka verktygskostnader kan tillkomma utöver byråns timpris?",
-    "a": "Licenser för analysverktyg, SEO-programvaror (som Ahrefs eller Semrush), marketing automation-system och e-postplattformar kan tillkomma. I vissa fall ingår byråns egna licenser i arvodet, men om verktygen installeras i er egna miljö står ni oftast för licenskostnaderna själva."
-   }
+    {
+      "q": "Ingår annonskostnader i byråns månadsarvode?",
+      "a": "Det måste framgå av offerten. Be om separata belopp för byråarbete och annonser, även om de faktureras tillsammans. Kontrollera vem som betalar annonsplattformen och om något påslag tillkommer."
+    },
+    {
+      "q": "Hur jämför jag två olika månadspriser?",
+      "a": "Jämför samma kanaler, leveranser och tidsperiod. Lägg till uppstart, annonser, produktion och verktyg där de inte redan ingår. Jämför även bindningstid och uppsägningstid."
+    },
+    {
+      "q": "Kan jag välja byrå enbart utifrån timpris?",
+      "a": "Timpriset behöver kombineras med uppskattad tidsåtgång, konkreta leveranser och villkor för extraarbete. Be om ett kostnadstak eller ett fast pris för en avgränsad första leverans."
+    }
   ]
- },
+},
  "/digital-marknadsforing/byra": {
   "sections": [
    {
@@ -6577,44 +6577,6 @@ export const DEEP_ENRICHMENT: Record<string, DeepBlock> = {
    {
     "q": "Hur lång bindningstid är rimlig att acceptera vid löpande avtal?",
     "a": "Vid löpande tjänster som SEO eller digital annonsering är 3 till 6 månaders bindningstid standard på den svenska marknaden, då det tar tid att bygga resultat. Undvik avtal med 12 månaders bindningstid i ett inledande skede om inte leverantören kan påvisa starka skäl för det."
-   }
-  ]
- },
- "/artiklar/vad-kostar-en-hemsida-2026": {
-  "sections": [
-   {
-    "heading": "Så skapar du en kravspecifikation som håller nere projektpriset",
-    "content": "En otydlig kravspecifikation är den enskilt största orsaken till att ett hemsideprojekt blir dyrare än planerat. När en digitalbyrå ska ge pris på ett odefinierat projekt lägger de ofta till en riskmarginal i sitt pris, eller föreslår ett löpande pris med osäker slutnota. Genom att på förhand klargöra syfte, målgrupp och tekniska krav underlättar du byråns uppskattning och får jämförbara anbud.\n\nTänk på att specificera exakt vad som ingår på din sida. Behöver ni integrationer med CRM, affärssystem eller befintliga nyhetsbrevsverktyg? Skall byrån skapa allt innehåll, eller levererar ni text och bild själva? Ju mer konkret du beskriver funktionalitet och gränssnitt, desto mer exakta prisuppskattningar kan byråerna ge. Det minskar risken för dyra ändringsarbeten under projektets gång."
-   },
-   {
-    "heading": "Teknisk arkitektur och hur val av plattform påverkar budgeten",
-    "content": "Valet av innehållshanteringssystem (CMS) eller utvecklingsramverk sätter ramarna för både den initiala investeringen och den framtida förvaltningen. Under 2026 ser vi att plattformar som Webflow och WordPress täcker behoven för majoriteten av alla små och medelstora företag. En standardiserad WordPress- eller Webflow-lösning ligger ofta i det uppskattade prisintervallet **25 000 till 80 000 kronor** för en professionell företagssida.\n\nSka du däremot bygga en skräddarsydd headless-arkitektur eller en avancerad webbapplikation i exempelvis React eller Next.js kliver du in i en annan prisklass, uppskattningsvis från **100 000 till 300 000 kronor** och uppåt. Skräddarsydd kod ger maximal prestanda och flexibilitet, men innebär också högre timkostnader vid framtida vidareutveckling. Det är därför avgörande att matcha den tekniska komplexiteten med verksamhetens faktiska affärsnytta."
-   },
-   {
-    "heading": "Metoder för att utvärdera byråoffertens faktiska värde",
-    "content": "När du jämför offerter från olika leverantörer är det lätt att bländas av slutsiffran. För att göra en rättvis utvärdering bör du granska vad som faktiskt ingår i uppskattningen. En billigare offert kan sakna avgörande delar som sökordsoptimering (SEO), tillgänglighetsanpassning enligt gällande direktiv eller grundläggande prestandaoptimering, vilket leder till tilläggskostnader längre fram.\n\nGranska även byråns arbetssätt och historik. Har de erfarenhet av din bransch? Ingår projektledning, UX-design och kvalitetssäkring i timmarna eller faktureras det separat? Säkerställ att du får full äganderätt till både designfiler och kod efter slutbetalning. Vissa byråer låser in kunder i egna låsta CMS-system med höga månadskostnader där du inte äger din egen webbplats."
-   },
-   {
-    "heading": "Tidsplan och utvecklingsfaser från start till lansering",
-    "content": "Tidsåtgången för att bygga en ny hemsida påverkar direkt den slutliga prislappen. Ett normalstort webbprojekt för ett medelstort företag tar vanligtvis mellan **6 och 12 veckor** från startmöte till lansering. Projektet delas i regel upp i fyra huvudsakliga faser: förstudie och UX/UI-design, teknisk utveckling, innehållsarbete samt testning och lansering.\n\nFördröjningar uppstår oftast i innehållsfasen när text och bild ska levereras från uppdragsgivaren. Om byrån tvingas vänta på material kan tidsplanen förskjutas, vilket kan medföra extra projektledningskostnader. För att hålla både tid och budget är det starkt rekommenderat att utse en internt ansvarig person hos er som har mandat att ta snabba beslut kring godkännanden och material."
-   }
-  ],
-  "faq": [
-   {
-    "q": "Hur fungerar vanliga betalningsmodeller vid köp av hemsida?",
-    "a": "Det vanligaste upplägget är en delad betalningsplan, till exempel 30% vid projektstart, 40% vid godkänd design och 30% vid godkänd lansering. Vissa byråer erbjuder även löpande räkning med ett uttalat pristak eller fast pris för hela projektet."
-   },
-   {
-    "q": "Ingår sökmotoroptimering (SEO) när man köper en hemsida?",
-    "a": "Grundläggande teknisk SEO brukar ingå hos seriösa byråer, men omfattande sökordsanalys, SEO-anpassad textproduktion och strategiskt länkbyggande är nästan alltid tilläggstjänster. Bekräfta exakt vad som ingår gällande SEO i offerten före avtalsskrivning."
-   },
-   {
-    "q": "Vad händer om vi vill göra ändringar under projektets gång?",
-    "a": "Om du önskar funktioner som inte fanns med i den ursprungliga kravspecifikationen hanteras det som en ändringsbeställning. Byrån lämnar då en separat prisuppskattning eller redovisar tillkommande timdebitering för det extra arbetet innan det påbörjas."
-   },
-   {
-    "q": "Vad kostar det vanligtvis att anlita en frilansare jämfört med en digitalbyrå?",
-    "a": "En frilansare har lägre omkostnader och tar ofta mellan 600 och 1 000 kr i timmen, medan en etablerad byrå brukar ta mellan 1 100 och 1 800 kr i timmen. Byrån erbjuder å andra sidan ett helt team med bredare kompetens inom design, utveckling, SEO och projektledning."
    }
   ]
  },

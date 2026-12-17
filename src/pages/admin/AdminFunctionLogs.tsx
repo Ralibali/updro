@@ -138,6 +138,8 @@ const AdminFunctionLogs = () => {
           </div>
         </div>
 
+        {!loading && !serverSummaries && <p role="status" className="mb-4 text-sm text-muted-foreground">Begränsat loggunderlag: siffrorna bygger på högst 500 körningar under den valda perioden. En äldre körning kan saknas här.</p>}
+
         <div className="grid gap-4 sm:grid-cols-2 mb-6">
           {summaries.map(summary => {
             const healthy = summary.errorRate < 5 && !summary.silent
@@ -158,7 +160,7 @@ const AdminFunctionLogs = () => {
                   <div><p className="text-xs text-muted-foreground">Median</p><p className="font-semibold text-lg">{summary.median} ms</p></div>
                   <div><p className="text-xs text-muted-foreground">p95</p><p className="font-semibold text-lg">{summary.p95} ms</p></div>
                 </div>
-                <p className="mt-3 text-xs text-muted-foreground">{summary.silent ? `${summary.lastRun ? `Senaste körning ${timeAgo(summary.lastRun)}` : 'Har aldrig körts'} – kontrollera schemalagt jobb och hemlighet.` : summary.lastRun ? `Senaste körning ${timeAgo(summary.lastRun)}` : 'Inga anrop i perioden.'}</p>
+                <p className="mt-3 text-xs text-muted-foreground">{summary.silent ? `${summary.lastRun ? `Senaste körning ${timeAgo(summary.lastRun)}` : 'Ingen körning syns i det hämtade loggunderlaget'} – kontrollera schemalagt jobb och hemlighet.` : summary.lastRun ? `Senaste körning ${timeAgo(summary.lastRun)}` : 'Inga anrop i perioden.'}</p>
               </button>
             )
           })}

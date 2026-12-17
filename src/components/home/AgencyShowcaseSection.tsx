@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BadgeCheck, MapPin } from 'lucide-react'
+import { ArrowRight, MapPin } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
 import { categoryLabel } from '@/lib/constants'
+import { isExcludedPublicAgency, isUpdroOperatorAgency } from '@/lib/agencyPublicTrust'
 
 type ShowcaseAgency = {
   id: string
@@ -14,14 +15,14 @@ type ShowcaseAgency = {
   avatar_url: string | null
 }
 
-/** Below this many verified agencies the section would undersell the marketplace. */
+/** Show a selection only when enough public profiles are available. */
 export const MIN_SHOWCASE_AGENCIES = 3
 const MAX_SHOWCASE_AGENCIES = 8
 
 const initials = (name: string) =>
   name.split(/\s+/).filter(word => /^[\p{L}\p{N}]/u.test(word)).slice(0, 2).map(word => word[0]).join('').toUpperCase() || 'U'
 
-/** Real, verified agency profiles as social proof. Renders nothing until there are enough. */
+/** Published agency profiles. Renders nothing until there are enough. */
 export default function AgencyShowcaseSection() {
   const [agencies, setAgencies] = useState<ShowcaseAgency[]>([])
 
@@ -36,7 +37,7 @@ export default function AgencyShowcaseSection() {
           .limit(24)
         if (error || !active) return
         setAgencies((data || [])
-          .filter(agency => agency.slug && agency.company_name?.trim())
+          .filter(agency => agency.slug && agency.company_name?.trim() && !isExcludedPublicAgency(agency))
           .slice(0, MAX_SHOWCASE_AGENCIES)
           .map(agency => ({
             id: agency.id,
@@ -61,8 +62,8 @@ export default function AgencyShowcaseSection() {
     <section className="agency-showcase container" aria-labelledby="agency-showcase-title">
       <div className="section-heading">
         <div>
-          <div className="eyebrow">Verifierade byråer på Updro</div>
-          <h2 id="agency-showcase-title">Riktiga byråer. Granskade profiler.</h2>
+          <div className="eyebrow">Ur byråkatalogen</div>
+          <h2 id="agency-showcase-title">Byråer med profil på Updro.</h2>
         </div>
         <Link to="/byraer" className="text-link">
           Se alla byråer <ArrowRight />
@@ -81,8 +82,8 @@ export default function AgencyShowcaseSection() {
                 <span className="agency-showcase-body">
                   <span className="agency-showcase-name">
                     {agency.company_name}
-                    <BadgeCheck aria-label="Verifierad byrå" />
                   </span>
+                  {isUpdroOperatorAgency(agency) && <span className="block text-xs text-muted-foreground">Driver Updro</span>}
                   <span className="agency-showcase-meta">
                     {category && <span>{categoryLabel(category)}</span>}
                     {agency.city && <span><MapPin aria-hidden="true" />{agency.city}</span>}

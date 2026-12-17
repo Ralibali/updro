@@ -9,8 +9,8 @@ export default function Footer() {
   return (
     <footer className="updro-footer" role="contentinfo">
       <div className="container py-12 md:py-16">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
-          <div>
+        <div className="grid grid-cols-1 gap-x-6 gap-y-8 min-[380px]:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
+          <div className="min-[380px]:col-span-2 lg:col-span-1">
             <Logo />
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted-foreground">
               Ett tydligare sätt att hitta och samarbeta med digitala byråer.
@@ -27,13 +27,13 @@ export default function Footer() {
           </div>
           {FOOTER_COLUMNS.map((column) => (
             <nav key={column.title} aria-label={column.title}>
-              <h2 className="mb-5 text-sm font-semibold">{column.title}</h2>
-              <ul className="space-y-3">
+              <h2 className="mb-2 text-sm font-semibold md:mb-5">{column.title}</h2>
+              <ul className="md:space-y-3">
                 {column.links.map((link) => (
                   <li key={link.href}>
                     <Link
                       to={link.href}
-                      className="text-sm text-muted-foreground transition-colors hover:text-primary"
+                      className="inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors md:min-h-0 hover:text-primary"
                     >
                       {link.label}
                     </Link>
@@ -43,14 +43,14 @@ export default function Footer() {
             </nav>
           ))}
         </div>
-        <div className="mt-10 border-t pt-6 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground">
+        <div className="mt-10 border-t pt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
           <span>Byråer i</span>
           {FOOTER_CITY_LINKS.map((city) => (
-            <Link key={city.href} to={city.href} className="hover:text-primary">
+            <Link key={city.href} to={city.href} className="inline-flex min-h-11 items-center hover:text-primary md:min-h-0">
               {city.label}
             </Link>
           ))}
-          <Link to="/stader" className="text-primary">
+          <Link to="/stader" className="inline-flex min-h-11 items-center text-primary md:min-h-0">
             Alla städer
           </Link>
         </div>

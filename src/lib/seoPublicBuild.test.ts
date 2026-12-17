@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchPublishedArticles, fetchPublicProfiles } from '../../build/publicContent'
 import { generateSitemapXml, getAllStaticSeoRoutes, renderStaticHtml } from './seoStatic'
 import { shouldIndexPublicAgency } from './seoAgencyProfile'
+import { UPDRO_OPERATOR_DISCLOSURE } from './agencyPublicTrust'
 
 afterEach(() => vi.unstubAllGlobals())
 beforeEach(() => vi.stubGlobal('AbortSignal', { timeout: () => new AbortController().signal }))
@@ -11,6 +12,45 @@ const row = (index: number) => ({
 })
 
 describe('published content build', () => {
+  it('keeps legitimate account slugs with Swedish letters or truncation hyphens in both build data and sitemap', async () => {
+    const slugs = ['söder-byrå-123abc', `${'a'.repeat(71)}--123abc`]
+    const profiles = slugs.map(slug => ({ slug, company_name: 'Söder Byrå', city: 'Stockholm', categories: ['Webbutveckling'], bio: 'Vi bygger webbplatser för föreningar.' }))
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(profiles))))
+    const exported = await fetchPublicProfiles('https://public.example', 'anonymous-key')
+    expect(exported.map(profile => profile.slug)).toEqual(slugs)
+    const routes = getAllStaticSeoRoutes(exported)
+    const sitemap = generateSitemapXml(routes.filter(route => !route.noindex))
+    for (const slug of slugs) {
+      expect(routes.some(route => route.path === `/byra/${slug}`)).toBe(true)
+      expect(sitemap).toContain(`/byra/${slug}</loc>`)
+    }
+  })
+
+  it('excludes confirmed QA data from the public build, routes and schema without matching ordinary business names', async () => {
+    const profiles = [
+      { company_name: 'test test', slug: 'test-test-bd4758', city: 'Linköping', categories: ['Webbutveckling'], bio: 'TEST Hark. Inget riktigt arbete.' },
+      { company_name: 'Testverkstaden AB', slug: 'testverkstaden', city: 'Linköping', categories: ['Webbutveckling'], bio: 'Vi hjälper företag med testning.' },
+      { company_name: 'Aurora Media AB', slug: 'aurora-media-ab', city: 'Linköping', categories: ['Webbutveckling'], bio: 'Vi bygger webbplatser.' },
+    ]
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(profiles))))
+    expect((await fetchPublicProfiles('https://public.example', 'anonymous-key')).map(profile => profile.slug))
+      .toEqual(['testverkstaden', 'aurora-media-ab'])
+    // The static-route consumer must also be safe when supplied stale build data.
+    const routes = getAllStaticSeoRoutes(profiles)
+    expect(routes.some(route => route.path === '/byra/test-test-bd4758')).toBe(false)
+    expect(JSON.stringify(routes)).not.toContain('test-test-bd4758')
+    const sitemap = generateSitemapXml(routes.filter(route => !route.noindex))
+    expect(sitemap).toContain('/byra/testverkstaden</loc>')
+    expect(sitemap).not.toContain('test-test-bd4758')
+    const template = '<html><head></head><body><div id="root"></div></body></html>'
+    for (const path of ['/byraer/linkoping', '/byra/aurora-media-ab']) {
+      const html = renderStaticHtml(template, routes.find(route => route.path === path)!)
+      expect(html).toContain(UPDRO_OPERATOR_DISCLOSURE)
+      expect(html).not.toContain('TEST Hark')
+      expect(html).not.toContain('test-test-bd4758')
+    }
+  })
+
   it('paginates all published articles in stable order without selecting private CMS fields', async () => {
     const requests: URL[] = []
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
