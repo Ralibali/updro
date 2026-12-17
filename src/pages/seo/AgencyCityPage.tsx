@@ -32,7 +32,7 @@ const AgencyCityPage = () => {
     if (!city) return
     const url = `https://updro.se/byraer/${city.slug}`
     setSEOMeta({
-      title: `Digitala byråer i ${city.name} – jämför offerter | Updro`,
+      title: city.slug === 'jonkoping' ? 'Digitalbyrå i Jönköping – jämför byråer och offerter | Updro' : `Digitala byråer i ${city.name} – jämför offerter | Updro`,
       description: `Hitta digitala byråer i ${city.name}. Webbutveckling, SEO, e-handel, Google Ads, design – jämför offerter kostnadsfritt. Högst tre byråer kan lämna offert.`,
       canonical: url,
     })
@@ -100,6 +100,11 @@ const AgencyCityPage = () => {
           </h1>
 
 
+          {city.slug === 'jonkoping' && (
+            <p className="mt-4 max-w-2xl text-lg text-muted-foreground leading-relaxed">
+              Letar du efter en digitalbyrå i Jönköping? Jämför byråernas inriktning inom webb, e-handel och marknadsföring. Beskriv ditt projekt, din budget och önskad leveranstid för att kunna jämföra relevanta offerter på samma villkor.
+            </p>
+          )}
           <div className="mt-7 flex flex-wrap gap-3">
             <Button size="lg" className="rounded-xl shadow-blue" asChild><Link to="/publicera">
                 Publicera uppdrag i {city.name} <ArrowRight className="ml-2 h-4 w-4" />
