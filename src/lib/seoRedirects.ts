@@ -66,7 +66,53 @@ export const LEGACY_REDIRECTS: readonly LegacyRedirect[] = [
   { from: '/seo-byra-stockholm', to: '/seo/stockholm', reason: 'gammal lokal SEO-URL' },
   { from: '/seo-byra-goteborg', to: '/seo/goteborg', reason: 'gammal lokal SEO-URL' },
   { from: '/seo-byra-malmo', to: '/seo/malmo', reason: 'gammal lokal SEO-URL' },
-] as const
+
+  // Removed pages that were once in the sitemap (found in git history 2026-12).
+  { from: '/basta-app-byran', to: '/basta-apputvecklare', reason: 'borttagen sida, samma sökintention' },
+  { from: '/ux-ui-design', to: '/byraer/kategori/ux-ui-design', reason: 'borttagen kategorisida' },
+  { from: '/artiklar/seo-guide-nyborjare', to: '/artiklar/seo-guide-foretag', reason: 'borttagen artikel, samma ämne' },
+  { from: '/kunskapsbank/kostnad-ny-hemsida', to: '/artiklar/vad-kostar-en-hemsida-2026', reason: 'borttagen artikel, samma ämne' },
+  { from: '/kunskapsbank/skapa-hemsida-med-egen-doman', to: '/artiklar/skapa-hemsida-foretag-guide', reason: 'borttagen artikel, samma ämne' },
+  { from: '/kunskapsbank/hitta-grafisk-designer', to: '/basta-designbyran', reason: 'borttagen artikel, samma sökintention' },
+  { from: '/kunskapsbank/konsult-marknadsforing', to: '/basta-marknadsforingsbyra', reason: 'borttagen artikel, samma sökintention' },
+  ...legacyCityServiceRedirects(),
+]
+
+/**
+ * Old `/<service>/<city>` pages for services that no longer have their own
+ * city pages. Each maps to the national page for the same service. City pages
+ * under /byraer are not used as targets: they turn noindex when a city has
+ * fewer than three agencies, and a redirect must land on an indexable page.
+ * Services with no close match (affarsutveckling, video-foto, varumarke-pr,
+ * mjukvaruutveckling, it-support) are left as 404.
+ */
+function legacyCityServiceRedirects(): LegacyRedirect[] {
+  const cities = ['goteborg', 'helsingborg', 'jonkoping', 'linkoping', 'lund', 'malmo', 'norrkoping', 'orebro', 'umea', 'uppsala', 'vasteras']
+  const services: Record<string, () => string> = {
+    'webbdesign': () => '/basta-webbyran',
+    'app-utveckling': () => '/basta-apputvecklare',
+    'sociala-medier': () => '/basta-sociala-medier-byran',
+    'ai-utveckling': () => '/basta-ai-byran',
+    'it-konsult': () => '/basta-it-konsulten',
+  }
+  // Already redirected above, or still a live page.
+  const handled = new Set([
+    '/webbdesign/goteborg', '/webbdesign/stockholm', '/webbdesign/malmo',
+    '/app-utveckling/goteborg', '/app-utveckling/malmo',
+    '/it-konsult/goteborg', '/it-konsult/malmo',
+  ])
+  const out: LegacyRedirect[] = []
+  for (const [service, target] of Object.entries(services)) {
+    for (const city of cities) {
+      const from = `/${service}/${city}`
+      if (!handled.has(from)) out.push({ from, to: target(), reason: 'borttagen stadssida för tjänst' })
+    }
+  }
+  for (const city of ['goteborg', 'malmo', 'stockholm']) {
+    out.push({ from: `/byraer/${city}/webb`, to: `/byraer/${city}`, reason: 'gammal kort kategoriadress' })
+  }
+  return out
+}
 
 /**
  * Single-segment prefix aliases: `<from>/<slug>` -> `<to>/<slug>`.
