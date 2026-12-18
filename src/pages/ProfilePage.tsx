@@ -1,4 +1,4 @@
-import { CATEGORIES, categoryLabel } from '@/lib/constants'
+import { CATEGORIES, categoryLabel, PUBLIC_IMAGE_MAX_BYTES, PUBLIC_IMAGE_TYPES } from '@/lib/constants'
 import { useState, useRef } from 'react'
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/integrations/supabase/client'
@@ -33,11 +33,11 @@ const ProfilePage = () => {
     const file = e.target.files?.[0]
     if (!file || !user) return
 
-    if (!file.type.startsWith('image/')) {
-      toast.error('Vänligen välj en bildfil.')
+    if (!(PUBLIC_IMAGE_TYPES as readonly string[]).includes(file.type)) {
+      toast.error('Välj en JPG-, PNG-, WebP-, GIF- eller AVIF-bild.')
       return
     }
-    if (file.size > 5 * 1024 * 1024) {
+    if (file.size > PUBLIC_IMAGE_MAX_BYTES) {
       toast.error('Bilden får vara max 5 MB.')
       return
     }
@@ -128,7 +128,7 @@ const ProfilePage = () => {
                     : <Camera className="h-6 w-6 text-muted-foreground" />}
                 </button>
                 <div><p className="text-sm font-semibold">Byråns logotyp</p><p className="workspace-project-meta mt-1">PNG eller JPG, max 5 MB</p></div>
-                <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} />
+                <input ref={fileRef} type="file" accept={PUBLIC_IMAGE_TYPES.join(',')} className="hidden" onChange={handleLogoUpload} />
               </div>
               <div>
                 <Label htmlFor="profile-bio">Beskrivning av företaget</Label>

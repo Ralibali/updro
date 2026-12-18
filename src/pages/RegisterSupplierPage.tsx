@@ -1,6 +1,7 @@
 import PasswordInput from '@/components/PasswordInput'
 import { privatePageMeta } from '@/lib/privateSeo'
 import ResendConfirmation from '@/components/ResendConfirmation'
+import { useAuthCaptcha } from '@/hooks/useAuthCaptcha'
 import { categoryLabel } from '@/lib/constants'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -28,6 +29,7 @@ const RegisterSupplierPage = () => {
   const [loading, setLoading] = useState(false)
   const submitting = useRef(false)
   const [registrationError, setRegistrationError] = useState('')
+  const captcha = useAuthCaptcha('signup')
   const [form, setForm] = useState({
     company_name: '',
     full_name: '',
@@ -57,7 +59,7 @@ const RegisterSupplierPage = () => {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (submitting.current) return
+    if (submitting.current || captcha.missing) return
     if (!form.accepted) {
       toast.error('Du måste godkänna villkoren.')
       return
@@ -84,6 +86,7 @@ const RegisterSupplierPage = () => {
         org_number: form.org_number.trim() || undefined,
         campaign_code: campaignCode || undefined,
         referral_code: referralCode || undefined,
+        captcha_token: captcha.token || undefined,
       })
 
       if (error) {
@@ -113,7 +116,7 @@ const RegisterSupplierPage = () => {
           duration: 8000,
         })
       } else if (referralApplied) {
-        toast.success('Värvningsbonus aktiverad – extra leads har lagts till ditt konto!', {
+        toast.success('Värvningskoden är registrerad. Extra leads läggs till när du har bekräftat din e-post.', {
           duration: 8000,
         })
       }
@@ -124,6 +127,7 @@ const RegisterSupplierPage = () => {
     } catch {
       setRegistrationError('Registreringstjänsten kunde inte nås. Dina uppgifter finns kvar här. Kontrollera anslutningen och försök igen.')
     } finally {
+      captcha.reset()
       submitting.current = false
       setLoading(false)
     }
@@ -214,11 +218,13 @@ const RegisterSupplierPage = () => {
                 <label htmlFor="supplier-newsletter" className="text-xs text-muted-foreground leading-tight cursor-pointer">Ja, jag vill ta emot nyheter och tips via e-post</label>
               </div>
 
-              <Button type="submit" disabled={loading} className="w-full rounded-full py-6 text-base font-semibold">
+              {captcha.field}
+
+              <Button type="submit" disabled={loading || captcha.missing} className="w-full rounded-full py-6 text-base font-semibold">
                 {loading ? 'Skapar konto...' : 'Skapa byråkonto'}
               </Button>
             </form>
-            {registrationError && <div className="mt-4"><p role="alert" className="text-sm text-destructive">{registrationError}</p><ResendConfirmation email={form.email} /></div>}
+            {registrationError && <div className="mt-4"><p role="alert" className="text-sm text-destructive">{registrationError}</p><ResendConfirmation email={form.email} captcha={captcha} /></div>}
 
             <p className="text-center text-sm text-muted-foreground mt-5">Har ni redan konto? <Link to="/logga-in" className="text-primary hover:underline font-medium">Logga in</Link></p>
           </div>

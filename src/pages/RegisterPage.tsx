@@ -1,6 +1,7 @@
 import PasswordInput from '@/components/PasswordInput'
 import { privatePageMeta } from '@/lib/privateSeo'
 import ResendConfirmation from '@/components/ResendConfirmation'
+import { useAuthCaptcha } from '@/hooks/useAuthCaptcha'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Building2, User } from 'lucide-react'
@@ -25,6 +26,7 @@ const RegisterPage = () => {
   const [loading, setLoading] = useState(false)
   const submitting = useRef(false)
   const [registrationError, setRegistrationError] = useState('')
+  const captcha = useAuthCaptcha('signup')
   const [form, setForm] = useState({
     full_name: '',
     email: prefilledEmail,
@@ -39,7 +41,7 @@ const RegisterPage = () => {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (submitting.current) return
+    if (submitting.current || captcha.missing) return
     if (!form.acceptedTerms) {
       toast.error('Du måste godkänna villkoren.')
       return
@@ -55,6 +57,7 @@ const RegisterPage = () => {
         password: form.password,
         role: 'buyer',
         full_name: form.full_name.trim(),
+        captcha_token: captcha.token || undefined,
       })
 
       if (error) {
@@ -81,6 +84,7 @@ const RegisterPage = () => {
     } catch {
       setRegistrationError('Registreringstjänsten kunde inte nås. Dina uppgifter finns kvar här. Kontrollera anslutningen och försök igen.')
     } finally {
+      captcha.reset()
       submitting.current = false
       setLoading(false)
     }
@@ -147,11 +151,13 @@ const RegisterPage = () => {
                 </label>
               </div>
 
-              <Button type="submit" disabled={loading} className="w-full rounded-full py-5">
+              {captcha.field}
+
+              <Button type="submit" disabled={loading || captcha.missing} className="w-full rounded-full py-5">
                 {loading ? 'Skapar konto...' : 'Skapa beställarkonto'}
               </Button>
             </form>
-            {registrationError && <div className="mt-4"><p role="alert" className="text-sm text-destructive">{registrationError}</p><ResendConfirmation email={form.email} /></div>}
+            {registrationError && <div className="mt-4"><p role="alert" className="text-sm text-destructive">{registrationError}</p><ResendConfirmation email={form.email} captcha={captcha} /></div>}
           </div>
 
           <p className="text-center text-sm text-muted-foreground mt-6">

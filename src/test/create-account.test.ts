@@ -35,7 +35,9 @@ async function registrationHandler(authResult: unknown, profileError: unknown = 
   const deleteUser = vi.fn();
   const client = {
     auth: { signUp: vi.fn().mockResolvedValue(authResult), admin: { deleteUser } },
-    rpc: vi.fn().mockResolvedValue({ data: true, error: null }),
+    rpc: vi.fn(async (name: string, _args: unknown) => name === "register_supplier_account"
+      ? { data: { campaign: null, campaignInvalid: false, referralApplied: false }, error: profileError }
+      : { data: true, error: null }),
     from,
   };
   let serve: (request: Request) => Promise<Response>;
@@ -118,15 +120,14 @@ describe("create-account handler", () => {
   it("preserves an existing unconfirmed account when its profile already exists", async () => {
     const handler = await registrationHandler({ data: { user: { id: "existing-user", identities: [{ id: "identity" }] }, session: null }, error: null }, { code: "23505" });
     expect(await (await handler.submit()).json()).toEqual({ error: existingAccountMessage });
-    expect(handler.from).toHaveBeenCalledTimes(1);
+    expect(handler.client.rpc).toHaveBeenCalledWith("register_supplier_account", expect.objectContaining({p_id: "existing-user"}));
     expect(handler.deleteUser).not.toHaveBeenCalled();
   });
 
-  it("still creates a new supplier profile with five trial credits", async () => {
+  it("provisions a new supplier with backend-controlled trial terms", async () => {
     const handler = await registrationHandler({ data: { user: { id: "new-supplier", identities: [{ id: "identity" }] }, session: null }, error: null });
     expect(await (await handler.submit()).json()).toMatchObject({ userId: "new-supplier", needsEmailConfirmation: true });
-    expect(handler.from.mock.calls.map(([table]) => table)).toEqual(["profiles", "supplier_profiles"]);
-    expect(handler.insert).toHaveBeenLastCalledWith(expect.objectContaining({ id: "new-supplier", plan: "trial", lead_credits: 5 }));
+    expect(handler.client.rpc).toHaveBeenCalledWith("register_supplier_account", expect.objectContaining({ p_id: "new-supplier", p_campaign: null, p_referral: null }));
     expect(handler.deleteUser).not.toHaveBeenCalled();
   });
 
@@ -134,6 +135,25 @@ describe("create-account handler", () => {
     const handler = await registrationHandler({ data: { user: { id: "ads-supplier", identities: [{ id: "identity" }] }, session: null }, error: null });
     const response = await handler.submit({ categories: ["Google Ads"] });
     expect(response.status).toBe(200);
-    expect(handler.insert).toHaveBeenLastCalledWith(expect.objectContaining({ categories: ["Google Ads"] }));
+    expect(handler.client.rpc).toHaveBeenCalledWith("register_supplier_account", expect.objectContaining({ p_categories: ["Google Ads"] }));
+  });
+});
+
+describe("create-account CAPTCHA token", () => {
+  const created = { data: { user: { id: "new-user", identities: [{ id: "i" }] }, session: null }, error: null };
+
+  it("passes the Turnstile token on to Auth sign-up", async () => {
+    const handler = await registrationHandler(created);
+    await handler.submit({ captcha_token: "turnstile-token" } as Partial<typeof signup>);
+    expect(handler.client.auth.signUp).toHaveBeenCalledWith(expect.objectContaining({
+      options: expect.objectContaining({ captchaToken: "turnstile-token" }),
+    }));
+  });
+
+  it("sends no captchaToken when the app has CAPTCHA off", async () => {
+    const handler = await registrationHandler(created);
+    await handler.submit();
+    const options = handler.client.auth.signUp.mock.calls[0][0].options;
+    expect(options).not.toHaveProperty("captchaToken");
   });
 });

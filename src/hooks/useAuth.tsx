@@ -21,7 +21,7 @@ interface AuthContextType {
   trialExpired: boolean
   hasActiveSubscription: boolean
   canUnlockLeads: boolean
-  signIn: (email: string, password: string) => Promise<{ error: Error | null }>
+  signIn: (email: string, password: string, captchaToken?: string | null) => Promise<{ error: Error | null }>
   signUp: (data: SignUpData) => Promise<SignUpResult>
   signOut: () => Promise<void>
   refreshProfile: () => Promise<void>
@@ -39,6 +39,8 @@ interface SignUpData {
   org_number?: string
   campaign_code?: string
   referral_code?: string
+  /** Cloudflare Turnstile token, only when CAPTCHA is on. */
+  captcha_token?: string
 }
 
 export interface SignUpCampaign {
@@ -200,8 +202,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [fetchProfile])
 
-  const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+  const signIn = async (email: string, password: string, captchaToken?: string | null) => {
+    const { error } = await supabase.auth.signInWithPassword(
+      captchaToken ? { email, password, options: { captchaToken } } : { email, password },
+    )
     return { error: error as Error | null }
   }
 

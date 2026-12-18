@@ -56,7 +56,7 @@ const ReferralCard = () => {
       </div>
       <p className="text-sm text-muted-foreground mb-4">
         Dela din länk. Byrån som registrerar sig får {REFERRAL_NEW_SUPPLIER_BONUS} extra leads,
-        och du får {REFERRAL_BONUS_CREDITS} leads så fort kontot är skapat.
+        och du får {REFERRAL_BONUS_CREDITS} leads när byrån har bekräftat sin e-post.
       </p>
 
       <div className="flex gap-2">
