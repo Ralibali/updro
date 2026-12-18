@@ -1390,7 +1390,7 @@ export const DEEP_ENRICHMENT: Record<string, DeepBlock> = {
    },
    {
     "heading": "Tidsplan och utvärdering: När kan du förvänta dig resultat?",
-    "content": "SEO är en långsiktig investering och resultat syns sällan över en natt. Under de första 1–3 månaderna genomförs oftast de inledande analyserna, tekniska korrigeringarna och sökordsstrategin. Det är under denna fas grunden läggs, vilket innebär att trafikökningar under början av samarbetet brukar vara begränsade.\n\nEffekten av det utförda arbetet börjar i regel synas tydligare efter **4 till 6 månader** i form av förbättrade positioner och ökad organisk räckvidd. Efter 6–12 månader bör investeringen ge en mätbar tillväxt i relevanta leads eller försäljning. Vid utvärdering av ROI är det viktigt att jämföra kostnaden för organisk trafik mot vad motsvarande besökare hade kostat att köpa via betald sökannonsering (PPC) över tid."
+    "content": "SEO är en långsiktig investering och resultat syns sällan över en natt. Under de första 1–3 månaderna genomförs oftast de inledande analyserna, tekniska korrigeringarna och sökordsstrategin. Det är under denna fas grunden läggs, vilket innebär att trafikökningar under början av samarbetet brukar vara begränsade.\n\nEffekten av det utförda arbetet börjar i regel synas tydligare efter **4 till 6 månader** i form av förbättrade positioner och ökad organisk räckvidd. Efter 6–12 månader bör investeringen ge en mätbar tillväxt i relevanta leads eller försäljning. Följ utvecklingen av extra affärer från organisk sökning. Jämför deras sammanlagda täckningsbidrag med vad arbetet kostade under perioden."
    }
   ],
   "faq": [
