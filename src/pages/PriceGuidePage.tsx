@@ -153,7 +153,7 @@ const PriceGuidePage = () => {
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              to="/#kalkylator"
+              to={guide.slug === 'hemsida' ? '/verktyg/hemsida-pris-kalkylator' : '/#prisindikator'}
               className="inline-flex items-center gap-2 h-12 px-6 border-2 border-background text-background font-semibold hover:bg-background hover:text-foreground transition-colors"
             >
               <Calculator className="w-4 h-4" />
