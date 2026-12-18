@@ -38,18 +38,18 @@ export const AGENCY_FINDER_COPY = {
 
 export const WEB_AGENCY_FINDER: AgencyFinderPage = {
   title: 'Hitta webbyrå – jämför upp till tre offerter | Updro',
-  metaDescription: 'Hitta webbyrå för hemsida, webbapp eller redesign. Beskriv projektet gratis och jämför upp till tre relevanta offerter.',
+  metaDescription: 'Jämför offerter från svenska webbyråer. Se hur text och drift påverkar priset på en ny hemsida och skicka en gratis förfrågan via Updro.',
   canonical: 'https://updro.se/hitta-webbyra',
   h1: 'Hitta rätt webbyrå utan massutskick',
   serviceType: 'Webbutveckling',
   category: 'Webbutveckling',
   wizardDescription: 'Vi behöver hjälp av en webbyrå med ',
-  intro: 'En bra webbyrå ska förstå både teknik, målgrupp och affärsmål. Med Updro beskriver du projektet en gång, briefen granskas och högst tre matchande byråer kan lämna offert.',
+  intro: 'På Updro kan småföretag jämföra offerter från svenska webbyråer. Det är gratis att skicka en förfrågan och du kan börja utan konto. Updro granskar förfrågan innan högst tre byråer kan lämna offert. Du väljer själv om du vill gå vidare.',
   considerations: [
-    'Vad som faktiskt ingår: strategi, design, utveckling, innehåll, SEO, test och lansering.',
-    'Teknikval och vem som ansvarar för drift, säkerhet, uppdateringar och support efter lansering.',
-    'Relevant erfarenhet, portfolio och hur byrån planerar projektledning och löpande avstämningar.',
-    'Äganderätt till kod, design, domän, analyskonton och annat material när projektet avslutas.',
+    'Vilka sidor och funktioner ingår i priset? Vad kostar det extra om ni också skriver texterna?',
+    'När kan ni lansera hemsidan? Hur många ändringsrundor ingår och vad tar ni per timme därefter?',
+    'Vad ingår i månadsavgiften för drift, uppdateringar och support? Hur lång är bindningstiden?',
+    'Vem äger koden och domänen? Vad kostar det att flytta hemsidan om vi byter byrå?',
   ],
   relatedLinks: [
     { label: 'Jämför offerternas kostnad första året', href: '/verktyg/jamfor-byraofferter' },
@@ -57,7 +57,7 @@ export const WEB_AGENCY_FINDER: AgencyFinderPage = {
     { label: 'Vad kostar en hemsida?', href: '/webbutveckling/pris' },
     { label: 'Webbutveckling', href: '/webbutveckling' },
   ],
-  priceText: 'En enklare företagssajt kan kosta från tiotusentals kronor, medan e-handel, integrationer, portaler och specialbyggda funktioner ofta kräver en betydligt större budget. En tydlig brief gör offerterna mer jämförbara.',
+  priceText: 'I det här fiktiva exemplet gäller priserna en hemsida med fem sidor och anges exklusive moms. Byrå A tar 30 000 kr för bygget och 6 000 kr extra för texterna. Byrå B tar 34 000 kr inklusive texter. Båda tar 500 kr i månaden för drift. Med texter och tolv månaders drift kostar A 42 000 kr och B 40 000 kr. Skriver du själv betalar du A 36 000 kr första året. Räkna då också med din egen arbetstid.',
 }
 
 export const DIGITAL_AGENCY_FINDER: AgencyFinderPage = {
