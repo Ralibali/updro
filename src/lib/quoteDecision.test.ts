@@ -16,6 +16,31 @@ describe('Jämförelse av byråofferter', () => {
     }
   })
 
+  it('förklarar hur småföretag får jämförbara webbofferter utan att lova tre svar', () => {
+    const page = WEB_AGENCY_FINDER
+    const content = agencyFinderStaticContent(page)
+    expect(content.intro).toBe(page.intro)
+    expect(page.intro).toMatch(/småföretag.*jämföra offerter från svenska webbyråer/i)
+    expect(page.intro).toMatch(/gratis.*börja utan konto/i)
+    expect(page.intro).toMatch(/granskar.*högst tre byråer kan lämna offert.*väljer själv/i)
+    const enquiry = new URL(content.cta.href, page.canonical)
+    expect(enquiry.searchParams.get('kategori')).toBe('Webbutveckling')
+    expect(enquiry.searchParams.get('beskrivning')).toBe(page.wizardDescription)
+  })
+
+  it('räknar med tolv månaders drift och lägger bara till textkostnaden där den saknas', () => {
+    const { priceText } = WEB_AGENCY_FINDER
+    expect(priceText).toMatch(/fiktiva exemplet.*exklusive moms/i)
+    expect(priceText).toContain('inklusive texter')
+    const amounts = [...priceText.matchAll(/(\d[\d\s]*) kr\b/g)].map(match => Number(match[1].replace(/\s/g, '')))
+    const [siteA, copyA, siteWithCopyB, monthly, totalA, totalB, ownCopyA] = amounts
+    expect(totalA).toBe(siteA + copyA + 12 * monthly)
+    expect(totalB).toBe(siteWithCopyB + 12 * monthly)
+    expect(ownCopyA).toBe(siteA + 12 * monthly)
+    expect(totalB).toBeLessThan(totalA)
+    expect(ownCopyA).toBeLessThan(totalB)
+  })
+
   it('visar jämförelsegrund och villkor när kunden begär Google Ads-offerter', () => {
     const guide = findPriceGuide('google-ads')
     expect(DIGITAL_AGENCY_FINDER.relatedLinks?.some(link => link.href === `/priser/${guide?.slug}`)).toBe(true)
