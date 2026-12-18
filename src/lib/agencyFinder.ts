@@ -52,6 +52,7 @@ export const WEB_AGENCY_FINDER: AgencyFinderPage = {
     'Äganderätt till kod, design, domän, analyskonton och annat material när projektet avslutas.',
   ],
   relatedLinks: [
+    { label: 'Jämför offerternas kostnad första året', href: '/verktyg/jamfor-byraofferter' },
     { label: 'Hjälp med hemsida – vad ska du beställa?', href: '/hjalp-med-hemsida' },
     { label: 'Vad kostar en hemsida?', href: '/webbutveckling/pris' },
     { label: 'Webbutveckling', href: '/webbutveckling' },
@@ -74,7 +75,11 @@ export const DIGITAL_AGENCY_FINDER: AgencyFinderPage = {
     'Hur ansvar, rapportering, annonsbudget, materialproduktion och löpande optimering fördelas.',
     'Vilka delar ni äger efter samarbetet: annonskonton, data, målgrupper, innehåll och kreativa filer.',
   ],
-  priceText: 'Priset beror på om uppdraget är ett avgränsat projekt eller ett löpande samarbete, hur mycket produktion som ingår och om mediebudget tillkommer. Be alltid byrån separera arvode, produktion och externa kostnader.',
+  priceText: 'Be varje byrå ange startavgift, månadsarvode och annonsbudget var för sig. För ett år med fast arvode räknar du ihop startavgiften och tolv månadsarvoden. Lägg sedan till annonsbudgeten för samma period. Kontrollera om produktion av bilder och texter ingår.',
+  relatedLinks: [
+    { label: 'Jämför offerternas kostnad första året', href: '/verktyg/jamfor-byraofferter' },
+    { label: 'Vad kostar en Google Ads-byrå?', href: '/priser/google-ads' },
+  ],
 }
 
 export function agencyFinderPublishUrl(page: Pick<AgencyFinderPage, 'category' | 'wizardDescription'>) {

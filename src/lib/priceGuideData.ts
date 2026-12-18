@@ -266,6 +266,8 @@ export const PRICE_GUIDES: PriceGuide[] = [
       'Arvodet är bara procent av spend utan tak – incitamentet blir att öka budgeten, inte lönsamheten.',
     ],
     faq: [
+      { q: 'Hur jämför jag två Google Ads-offerter?', a: 'Be båda byråerna räkna på samma annonsbudget. Jämför startavgift, månadsarvode och vad som ingår i spårning och rapportering. Be om procentbaserade arvoden i kronor och kontrollera om det finns ett minimiarvode.' },
+      { q: 'Kan jag ta in offerter på Google Ads utan att binda mig?', a: 'Ja. Som beställare kan du beskriva uppdraget gratis på Updro. När vi har granskat förfrågan kan högst tre byråer lämna offert. Du väljer själv om du vill gå vidare.' },
       { q: 'Hur stor annonsbudget behöver jag minst?', a: 'Under 10 000 kr/mån i spend är det sällan meningsfullt att anlita en byrå – arvodet äter för mycket av budgeten. Många byråer sätter minimum på 15 000–20 000 kr/mån i spend.' },
       { q: 'Fast arvode eller procent av spend?', a: 'Fast arvode är mer förutsägbart och ger byrån incitament att jobba effektivt. Procent av spend är enklare för växande konton men bör alltid ha ett tak.' },
       { q: 'Äger jag mitt annonskonto om vi bryter?', a: 'Ja – kräv alltid att kontot står i ditt företags namn med byrån som manager. Utan ägarskap tappar du all historik och alla konverteringsdata om ni går skilda vägar.' },
