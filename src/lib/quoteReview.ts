@@ -1,6 +1,6 @@
 // Look for passages to review, never infer agreement, duration or prices from free text.
 const topics = [
-  { title: 'Tillägg', pattern: /tillkommer|tillägg|ingår (?:inte|ej)|exkludera|debiteras (?:separat|extra)|utöver/,
+  { title: 'Tillägg', pattern: /tillkommer|tillägg|extra (?:avgift|kostnad)|ingår (?:inte|ej)|(?:inte|ej) inkluderad|exkludera|debiteras (?:separat|extra)|utöver/,
     question: 'Vilka tillägg är obligatoriska och vad kostar de första året?' },
   { title: 'Licenser och drift', pattern: /licens|webbhotell|domän|hosting|drift|support/,
     question: 'Vad ingår i månadsavgiften och vad faktureras separat eller vid förnyelse?' },
@@ -18,6 +18,10 @@ export const maxExcerptLength = 12_000
 
 export function reviewExcerpt(excerpt: string) {
   const lines = excerpt.slice(0, maxExcerptLength).toLocaleLowerCase('sv-SE').split(/\r\n?|\n/)
+    // Skip common explicit denials without discarding other clauses on the same line.
+    .map(line => line
+      .replace(/(?:inga|utan) (?:extra )?(?:avgifter|kostnader|tillägg)(?: tillkommer)?/g, '')
+      .replace(/(?:inget|utan) tillägg|tillkommer (?:inte|ej|inga)|ingår (?:inte|ej) bara/g, ''))
   return topics.flatMap(({ title, pattern, question }) => {
     const index = lines.findIndex(line => pattern.test(line))
     return index === -1 ? [] : [{ title, question, line: index + 1 }]

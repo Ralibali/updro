@@ -20,6 +20,12 @@ describe('quote analysis', () => {
       .toMatchObject({ year: null, beyondYear: null })
   })
 
+  it('skips explicit denials of extra charges while retaining other clauses', () => {
+    expect(reviewExcerpt('Inga extra avgifter tillkommer.')).toEqual([])
+    expect(reviewExcerpt('Inga extra avgifter tillkommer. Support debiteras separat.')
+      .map(topic => topic.title)).toEqual(['Tillägg', 'Licenser och drift'])
+  })
+
   it('returns the first matching line per topic without echoing pasted content', () => {
     const findings = reviewExcerpt('Privat referens 12345\r\nTimpris 900 kr/h\r\nTimpris 950 kr/h\r\nPrisjustering och flytt.')
     expect(findings.map(({ title, line }) => [title, line])).toEqual([
