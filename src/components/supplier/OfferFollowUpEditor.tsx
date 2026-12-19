@@ -16,7 +16,7 @@ import {
 type Props = {
   offerId: string
   supplierId: string
-  followUp?: SupplierOfferFollowUp
+  followUp?: SupplierOfferFollowUp | undefined
   onSaved: (followUp: SupplierOfferFollowUp | null) => void
 }
 

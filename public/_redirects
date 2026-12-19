@@ -4,7 +4,10 @@
 # (LEGACY_REDIRECTS + LEGACY_PREFIX_REDIRECTS). Håll denna fil i synk med
 # den modulen; src/lib/seoRedirects.test.ts verifierar synken.
 #
-# OBS: Nuvarande hosting exekverar INTE denna fil (verifierat live
+# OBS (2026-12-19): sidorna renderas nu på servern, som själv svarar 301 för dessa adresser
+# (src/routes/__root.tsx). Filen ligger kvar som reserv; SPA-fallbacken är borttagen eftersom
+# index.html inte längre finns.
+# Tidigare: hostingen exekverade INTE denna fil (verifierat live
 # 2026-08-29: samtliga 301-regler svarar 200 utan Location-header).
 # Tills hosting byts till en plattform som stödjer regelfilen
 # (Netlify/Cloudflare Pages/edge worker) används statisk HTML och React Router som reserv.
@@ -56,5 +59,3 @@
 # 301: gammal stads-prefix (själva /stader är en giltig sida och redirectas inte)
 /stader/:city  /byraer/:city  301
 
-# React SPA fallback for client-side routes
-/*  /index.html  200

@@ -43,7 +43,7 @@ export default function HeroSection() {
             width="1450"
             height="641"
             alt=""
-            {...{ fetchpriority: 'high' }}
+            fetchPriority="high"
           />
           <ProjectBriefForm />
         </div>

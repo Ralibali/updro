@@ -45,7 +45,7 @@ const applyConsent = (state: Pick<CookieConsentState, 'analytics' | 'marketing'>
   else {
     clearAttribution()
     for (const cookie of document.cookie.split(';')) {
-      const name = cookie.split('=')[0].trim()
+      const name = (cookie.split('=')[0] ?? '').trim()
       if (!/^_gcl_|^_gac_/.test(name)) continue
       for (const domain of ['', window.location.hostname, '.updro.se']) document.cookie = `${name}=; Max-Age=0; Path=/${domain ? `; Domain=${domain}` : ''}; SameSite=Lax`
     }

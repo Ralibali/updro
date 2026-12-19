@@ -6,16 +6,16 @@ import { trackClick } from '@/hooks/usePageTracking'
 
 interface InlineBriefFormProps {
   /** Kategori som wizarden accepterar (se CATEGORIES), förväljs vid submit. */
-  category?: string
-  placeholder?: string
+  category?: string | undefined
+  placeholder?: string | undefined
   /** Används i analytics för att se vilka sidor som genererar leads. */
   source: string
-  submitLabel?: string
-  className?: string
+  submitLabel?: string | undefined
+  className?: string | undefined
   /** Förifylld text, t.ex. från annonsens sökord. */
-  initialDescription?: string
-  description?: string
-  onDescriptionChange?: (description: string) => void
+  initialDescription?: string | undefined
+  description?: string | undefined
+  onDescriptionChange?: ((description: string) => void) | undefined
 }
 
 /**
@@ -70,7 +70,7 @@ const InlineBriefForm = ({
         }}
         onKeyDown={onKeyDown}
         placeholder={placeholder}
-        className="block w-full resize-none bg-transparent px-5 pt-4 pb-2 text-base leading-relaxed text-foreground placeholder:text-muted-foreground/80 outline-none"
+        className="block w-full resize-none bg-transparent px-5 pt-4 pb-2 text-base leading-relaxed text-foreground placeholder:text-muted-foreground/80 outline-hidden"
       />
       <div className="flex flex-col gap-2 px-3 pb-3 sm:flex-row sm:items-center sm:justify-between sm:pl-5">
         <p className="text-xs text-muted-foreground">Gratis · Inget konto krävs · Högst tre offerter</p>

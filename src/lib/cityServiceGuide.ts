@@ -32,7 +32,7 @@ export function cityServiceGuide(city: { slug: string; name: string }, service: 
   const guideSlug = guideSlugs[service.slug]
   const guide = guideSlug !== undefined ? findPriceGuide(guideSlug) : undefined
   const budget = PRICE_RANGES[service.slug]
-  const standard = guide && PRICE_MATRIX[guide.matrixKey].standard.range
+  const standard = guide && PRICE_MATRIX[guide.matrixKey]!.standard.range
   const range = standard ? standard + (standard.includes('/') ? '' : ' per projekt') :
     budget && budget.min.toLocaleString('sv') + '–' + budget.max.toLocaleString('sv') + ' kr per ' + budget.unit
   const priceIntro = range ? 'Updros budgetexempel för ' + (guide ? 'ett standarduppdrag' : topic) + ' är ' + range + (service.slug === 'google-ads' ? ' i arvode, utöver annonsbudgeten.' : '.') : 'Be om en specificerad offert för uppdraget.'

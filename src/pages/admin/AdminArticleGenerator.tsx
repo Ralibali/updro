@@ -24,9 +24,9 @@ interface GeneratedArticle {
   metaDesc: string;
   h1: string;
   category: string;
-  publishedDate?: string;
-  updatedDate?: string;
-  readTimeMinutes?: number;
+  publishedDate?: string | undefined;
+  updatedDate?: string | undefined;
+  readTimeMinutes?: number | undefined;
   intro: string;
   sections: Section[];
   faq: FaqItem[];
@@ -174,14 +174,14 @@ const AdminArticleGenerator = () => {
   const updateSection = (i: number, key: keyof Section, value: string) => {
     if (!article) return;
     const next = [...article.sections];
-    next[i] = { ...next[i], [key]: value };
+    next[i] = { ...next[i]!, [key]: value };
     setArticle({ ...article, sections: next });
   };
 
   const updateFaq = (i: number, key: keyof FaqItem, value: string) => {
     if (!article) return;
     const next = [...article.faq];
-    next[i] = { ...next[i], [key]: value };
+    next[i] = { ...next[i]!, [key]: value };
     setArticle({ ...article, faq: next });
   };
 

@@ -89,7 +89,7 @@ type Contact = {
   company_name?: string | null
   email?: string | null
   phone?: string | null
-  city?: string | null
+  city?: string | null | undefined
 }
 
 const ProjectUnlock = () => {
@@ -173,7 +173,7 @@ const ProjectUnlock = () => {
           const draft = readOfferDraft(userId, id)
           if (draft) { setForm(draft); setDraftInfo('Ditt sparade utkast har återställts. Välj eventuell bilaga igen.') }
         }
-        try { trackLeadViewed(id, { category: projectResult.data.category, city: projectResult.data.city || undefined }) } catch { /* Best effort */ }
+        try { trackLeadViewed(id, { category: projectResult.data.category, ...(projectResult.data.city ? { city: projectResult.data.city } : {}) }) } catch { /* Best effort */ }
         markViewedProject()
         await loadSlots(id)
         if (unlockResult.data) await loadContact(id)

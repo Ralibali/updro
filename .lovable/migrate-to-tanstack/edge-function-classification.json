@@ -3,8 +3,8 @@
   {
    "name": "ai-visibility-check",
    "classification": "internal-only",
-   "signal": "called from src/pages/admin/AdminAiVisibility.tsx only",
-   "outcome": "migrated"
+   "signal": "called from AdminAiVisibility; kept because src/test/opportunity-edge.test.ts tests the edge source directly",
+   "outcome": "left"
   },
   {
    "name": "suggest-article-topics",

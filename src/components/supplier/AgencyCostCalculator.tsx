@@ -39,7 +39,7 @@ const AgencyCostCalculator = ({ onSignup }: AgencyCostCalculatorProps) => {
             max={400000}
             step={5000}
             value={[projectValue]}
-            onValueChange={([value]) => setProjectValue(value)}
+            onValueChange={([value]) => setProjectValue(value!)}
           />
         </div>
         <div>
@@ -54,7 +54,7 @@ const AgencyCostCalculator = ({ onSignup }: AgencyCostCalculatorProps) => {
             max={15}
             step={1}
             value={[leadsPerWin]}
-            onValueChange={([value]) => setLeadsPerWin(value)}
+            onValueChange={([value]) => setLeadsPerWin(value!)}
           />
         </div>
       </div>

@@ -143,7 +143,7 @@ export const sanitizePlausibleProps = (props?: PlausibleProps): Record<string, s
 const SENSITIVE_PATH_PREFIXES = ['/admin', '/dashboard', '/kundportal']
 
 export const isTrackablePath = (path: string): boolean => {
-  const pathname = path.split('?')[0].split('#')[0] || '/'
+  const pathname = (path.split('?')[0] ?? '').split('#')[0] || '/'
   return !SENSITIVE_PATH_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(`${prefix}/`))
 }
 
@@ -159,7 +159,7 @@ export const PLAUSIBLE_ATTRIBUTION_QUERY_KEYS = [
 ] as const
 
 export const buildPlausiblePageviewUrl = (origin: string, path: string, search = ''): string => {
-  const pathname = path.split('?')[0].split('#')[0] || '/'
+  const pathname = (path.split('?')[0] ?? '').split('#')[0] || '/'
   const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search)
   const kept = new URLSearchParams()
   for (const key of PLAUSIBLE_ATTRIBUTION_QUERY_KEYS) {

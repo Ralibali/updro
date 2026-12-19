@@ -706,7 +706,7 @@ export function guidePriceTable(guide: PriceGuide): string {
     '| Nivå | Vad ingår | Prisintervall | Leveranstid |',
     '|---|---|---|---|',
     ...guide.levels.map(row => {
-      const cell = PRICE_MATRIX[guide.matrixKey][row.level]
+      const cell = PRICE_MATRIX[guide.matrixKey]![row.level]
       const price = cell.range.includes('/') ? cell.range : cell.range + ' per projekt'
       return '| ' + [row.label, row.includes, price, cell.time].join(' | ') + ' |'
     }),

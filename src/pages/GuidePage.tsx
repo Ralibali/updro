@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, type JSX } from 'react'
 import { useParams, Link, useNavigate } from '@/lib/router-compat'
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
@@ -37,7 +37,7 @@ const renderContent = (content: string) => {
   }
 
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim()
+    const line = lines[i]!.trim()
     if (!line) {
       flushList()
       continue

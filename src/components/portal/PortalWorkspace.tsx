@@ -14,7 +14,7 @@ export default function PortalWorkspace({
   token,
 }: {
   id: string | null;
-  token?: string;
+  token?: string | undefined;
 }) {
   const { user, loading: authLoading } = useAuth();
   const [portal, setPortal] = useState<AgencyPortal | null>(null);

@@ -35,7 +35,7 @@ const MatchedProjectsPage = () => {
     const next = new URLSearchParams(params)
     if (key === 'alla') next.delete('vy')
     else next.set('vy', key)
-    if (next.toString() !== params.toString()) setParams(next, { preventScrollReset: true })
+    if (next.toString() !== params.toString()) setParams(next)
   }
   const [filterCat, setFilterCat] = useState('all')
   const [search, setSearch] = useState('')
@@ -91,7 +91,7 @@ const MatchedProjectsPage = () => {
     : view === 'matchade' ? available.filter(p => categorySet.has(resolveCategory(p.category) || p.category)) : available
   const visible = scope.filter(p => (filterCat === 'all' || resolveCategory(p.category) === filterCat) && (!query || [p.title, p.description, p.city, p.category, categoryLabel(p.category)].join(' ').toLocaleLowerCase('sv-SE').includes(query)))
     .map(project => ({ project, match: scoreProjectMatch(project, supplierProfile, profile) }))
-    .sort((a,b) => (sort === 'match' ? b.match.score - a.match.score : 0) || Date.parse(b.project.created_at) - Date.parse(a.project.created_at))
+    .sort((a,b) => (sort === 'match' ? b.match.score - a.match.score : 0) || Date.parse(b.project.created_at ?? '') - Date.parse(a.project.created_at ?? ''))
   function availabilityLabel(project: Project) {
     const summary = slots?.get(project.id)
     if (project.status !== 'active') return 'Tar inte emot fler offerter'
@@ -150,13 +150,13 @@ const MatchedProjectsPage = () => {
               </div>
               <div className="min-w-0">
                 <p className="workspace-project-meta mb-1">Budget</p>
-                <p className="text-sm font-semibold">{BUDGET_LABELS[p.budget_range] || 'Diskuteras'}</p>
+                <p className="text-sm font-semibold">{BUDGET_LABELS[p.budget_range ?? ''] || 'Diskuteras'}</p>
                 <p className="mt-2 flex items-center gap-1 text-sm text-muted-foreground"><MapPin aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />{p.city || 'Sverige'}</p>
               </div>
               <div className="min-w-0">
                 <span className={'workspace-badge ' + (hasReservedSlot(slots?.get(p.id)) ? 'workspace-badge--warn' : '')}>{availabilityLabel(p)}</span>
               </div>
-              <div className="workspace-project-meta">{timeAgo(p.created_at)}</div>
+              <div className="workspace-project-meta">{timeAgo(p.created_at ?? '')}</div>
               <div className="min-w-0 space-y-2">
                 <Button className="workspace-pill" asChild variant="outline" size="sm"><Link to={'/dashboard/supplier/uppdrag/' + p.id}>{unlocked.has(p.id) ? 'Kontakt och offert' : 'Visa uppdrag'}<ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" /></Link></Button>
                 {unlocked.has(p.id) && <p className="flex items-center gap-1 text-xs text-muted-foreground"><Unlock aria-hidden="true" className="h-3 w-3 shrink-0" />Redan upplåst · ingen ny kredit</p>}

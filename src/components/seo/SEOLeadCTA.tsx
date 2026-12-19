@@ -3,7 +3,7 @@ import { FileCheck, Users, UserRound } from 'lucide-react'
 import { resolveSeoLeadCategory } from '@/lib/seoLeadPath'
 import InlineBriefForm from '@/components/shared/InlineBriefForm'
 
-const SEOLeadCTA = ({ categoryName, category }: { categoryName: string; category?: string }) => {
+const SEOLeadCTA = ({ categoryName, category }: { categoryName: string; category?: string | undefined }) => {
   const { pathname } = useLocation()
   return (
     <section className="bg-surface-alt border-y">

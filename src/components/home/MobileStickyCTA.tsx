@@ -29,7 +29,7 @@ const MobileStickyCTA = () => {
     const form = document.getElementById('homepage-project-form')
     if (!form || typeof IntersectionObserver === 'undefined') return
     const observer = new IntersectionObserver(([entry]) => {
-      setPastHero(!entry.isIntersecting && entry.boundingClientRect.bottom < 0)
+      setPastHero(!entry!.isIntersecting && entry!.boundingClientRect.bottom < 0)
     })
     observer.observe(form)
     return () => observer.disconnect()

@@ -10,19 +10,19 @@ interface Props {
 
 /** A failed route or lazy section must leave visitors with a way forward. */
 class PageErrorBoundary extends Component<Props, { failed: boolean }> {
-  state = { failed: false }
+  override state = { failed: false }
 
   static getDerivedStateFromError() {
     return { failed: true }
   }
 
-  componentDidCatch(error: unknown) {
+  override componentDidCatch(error: unknown) {
     // A missing chunk after a deploy is fixed by one reload; anything else
     // (or a second failure within a minute) shows the fallback below.
     if (isChunkLoadError(error)) reloadOnceForNewDeploy()
   }
 
-  render() {
+  override render() {
     if (!this.state.failed) return this.props.children
 
     return (

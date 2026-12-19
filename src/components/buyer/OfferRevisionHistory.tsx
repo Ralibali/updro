@@ -48,12 +48,12 @@ export default function OfferRevisionHistory({ offerId, revision }: { offerId: s
   const earlier = history?.filter(row => row.revision < revision).sort((a, b) => b.revision - a.revision)
   const previous = earlier?.find(row => row.revision === baseline)
   if (!history) return <p role="status" className="text-sm text-muted-foreground">Hämtar ändringar i offerten…</p>
-  if (!previous || !current) return <div className="space-y-1 text-sm">
+  if (!previous || !current || !earlier) return <div className="space-y-1 text-sm">
     <p role="alert">Versionshistoriken kunde inte läsas.</p>
     <Button variant="outline" size="sm" onClick={() => setAttempt(value => value + 1)}>Hämta historiken igen</Button>
   </div>
 
-  const before = termValues(previous)
+  const before: Record<string, string> = termValues(previous)
   const changes = Object.entries(termValues(current)).filter(([label, value]) => before[label] !== value)
   return <section aria-label={`Ändringar i version ${revision}`} className="rounded-xl border border-border bg-muted/30 p-4 text-sm">
     <p className="font-semibold">Ändringar i version {revision}</p>

@@ -73,7 +73,7 @@ const LandingPage = () => {
     ['När kommer offerterna?', 'Svarstiden varierar beroende på kategori, budget och tillgängliga byråer. Du får ett meddelande när en offert har lämnats.'],
     ['Måste jag skapa konto?', 'Nej, inte för att skicka in uppdraget. Ett kostnadsfritt konto behövs när du vill följa offerter och dialog på ett ställe.'],
     ['Kan fler än tre byråer kontakta mig?', 'Nej. Högst tre byråer kan lämna offert på samma uppdrag och kontaktuppgifterna är låsta före aktiv upplåsning.'],
-  ]
+  ] as const
 
   return (
     <div className="updro-content-page min-h-screen flex flex-col">

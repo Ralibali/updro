@@ -123,7 +123,7 @@ const ChatPage = () => {
           if (cancelled) return
           if (!party) {
             setOpenError('Du kan bara chatta med beställare och byråer som är kopplade till samma uppdrag.')
-            setSearchParams({}, { replace: true, state: null })
+            setSearchParams({}, { replace: true })
             return
           }
           setDraftConversation({
@@ -142,7 +142,7 @@ const ChatPage = () => {
       }
       // Consume the link and its suggested question together. A reload or a
       // return through browser history must not reinsert a dismissed draft.
-      setSearchParams({}, { replace: true, state: null })
+      setSearchParams({}, { replace: true })
     })()
     return () => { cancelled = true }
     // Conversations are read for the lookup only; the URL drives this effect.

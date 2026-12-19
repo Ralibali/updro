@@ -95,6 +95,7 @@ const AgencyProfilePage = () => {
       const schemaElement = setJsonLd('agency-jsonld', schema)
       return () => schemaElement?.remove()
     }
+    return undefined
   }, [agency, profile, slug])
 
   if (isExcludedPublicAgency({ slug })) return <NotFound />
@@ -114,7 +115,7 @@ const AgencyProfilePage = () => {
   const name = profile?.company_name || profile?.full_name || 'Byrå'
   const websiteUrl = publicWebUrl(agency.website_url)
   const portfolioUrls = (Array.isArray(agency.portfolio_urls) ? agency.portfolio_urls : [])
-    .map(publicWebUrl).filter((url): url is string => url !== null)
+    .map(publicWebUrl).filter((url: string | null): url is string => url !== null)
 
   return (
     <div className="updro-content-page agency-presentation min-h-screen flex flex-col">
@@ -191,7 +192,7 @@ const AgencyProfilePage = () => {
               <h2 className="workspace-subheading">Vad kostar det?</h2>
               <p className="text-sm text-muted-foreground mb-4">Se marknadspriser innan du beskriver ditt projekt.</p>
               <ul className="space-y-3">{(agency.categories || []).filter((category: string) => CATEGORY_PRICE_MAP[category]).slice(0, 3).map((category: string) => <li key={category}>
-                <Link to={`/priser/${CATEGORY_PRICE_MAP[category].guideSlug}`} className="inline-flex items-center gap-2 text-sm underline underline-offset-4">{CATEGORY_PRICE_MAP[category].guideLabel}<ArrowRight aria-hidden="true" className="h-3.5 w-3.5" /></Link>
+                <Link to={`/priser/${CATEGORY_PRICE_MAP[category]!.guideSlug}`} className="inline-flex items-center gap-2 text-sm underline underline-offset-4">{CATEGORY_PRICE_MAP[category]!.guideLabel}<ArrowRight aria-hidden="true" className="h-3.5 w-3.5" /></Link>
               </li>)}</ul>
             </section>}
           </aside>

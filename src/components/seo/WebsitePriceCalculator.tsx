@@ -40,22 +40,25 @@ const WebsitePriceCalculator = () => {
   const toggle = (i: number) =>
     setSelected(prev => (prev.includes(i) ? prev.filter(x => x !== i) : [...prev, i]))
 
+  // typeIndex/levelIndex/selected are only ever set from the option lists below.
+  const projectType = PROJECT_TYPES[typeIndex]!
+  const level = LEVELS[levelIndex]!
   const { low, high } = useMemo(() => {
-    const base = PROJECT_TYPES[typeIndex].base
+    const base = PROJECT_TYPES[typeIndex]!.base
     const pageCost = Math.max(0, pages - 5) * 1800
-    const featureCost = selected.reduce((sum, i) => sum + FEATURES[i].cost, 0)
-    const l = (base + pageCost + featureCost) * LEVELS[levelIndex].factor
+    const featureCost = selected.reduce((sum, i) => sum + FEATURES[i]!.cost, 0)
+    const l = (base + pageCost + featureCost) * LEVELS[levelIndex]!.factor
     return { low: l, high: l * 1.45 }
   }, [typeIndex, pages, levelIndex, selected])
 
   const projectDescription = [
-    `Vi behöver hjälp med ${PROJECT_TYPES[typeIndex].label.toLowerCase()}, cirka ${pages} sidor.`,
-    `Ambitionsnivå: ${LEVELS[levelIndex].label}.`,
-    selected.length > 0 ? `Önskade funktioner: ${selected.map(index => FEATURES[index].label).join(', ')}.` : '',
+    `Vi behöver hjälp med ${projectType.label.toLowerCase()}, cirka ${pages} sidor.`,
+    `Ambitionsnivå: ${level.label}.`,
+    selected.length > 0 ? `Önskade funktioner: ${selected.map(index => FEATURES[index]!.label).join(', ')}.` : '',
     `Updros kalkylator gav riktpriset ${format(low)}–${format(high)} kr. Vi vill få en offert utifrån vårt behov.`,
   ].filter(Boolean).join(' ')
   const projectUrl = `/publicera?${new URLSearchParams({
-    kategori: PROJECT_TYPES[typeIndex].label === 'E-handel' ? 'E-handel' : 'Webbutveckling',
+    kategori: projectType.label === 'E-handel' ? 'E-handel' : 'Webbutveckling',
     beskrivning: projectDescription,
   })}`
 

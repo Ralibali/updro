@@ -288,7 +288,7 @@ const AdminContentPlanner = () => {
               <div className="grid md:grid-cols-2 gap-5">
                 <div>
                   <Label>Antal topics: {count}</Label>
-                  <Slider value={[count]} onValueChange={(v) => setCount(v[0])} min={5} max={20} step={1} className="mt-3" />
+                  <Slider value={[count]} onValueChange={(v) => setCount(v[0]!)} min={5} max={20} step={1} className="mt-3" />
                 </div>
                 <div>
                   <Label>Fokus</Label>
@@ -548,7 +548,7 @@ const AutopilotDialog = ({
         <div className="space-y-5 py-2">
           <div>
             <Label>Antal artiklar att planera: {target}</Label>
-            <Slider value={[target]} onValueChange={(v) => setTarget(v[0])} min={10} max={100} step={5} className="mt-3" />
+            <Slider value={[target]} onValueChange={(v) => setTarget(v[0]!)} min={10} max={100} step={5} className="mt-3" />
             <p className="text-xs text-muted-foreground mt-2">Max 100 per körning. Genereringen körs sedan i bakgrunden (5 åt gången, var 6:e timme).</p>
           </div>
           <div>

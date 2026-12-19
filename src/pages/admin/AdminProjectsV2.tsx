@@ -84,10 +84,11 @@ const AdminProjectsV2 = () => {
     }
     toast.success(next === 'active' ? 'Uppdrag godkänt! ✅' : 'Uppdrag avvisat.')
     load()
+    return undefined
   }
 
   const remove = async () => {
-    if (!deleteTarget) return
+    if (!deleteTarget) return undefined
     setDeleting(true)
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) {
@@ -104,6 +105,7 @@ const AdminProjectsV2 = () => {
     setDeleteTarget(null)
     toast.success('Uppdraget har tagits bort.')
     load()
+    return undefined
   }
 
   const needle = search.trim().toLowerCase()

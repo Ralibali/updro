@@ -1,4 +1,3 @@
-import { aiVisibilityCheck } from "@/lib/aiVisibilityCheck.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { createQuestions, normalizeDomain, safeSource, weeklyReport } from "@/features/visibility/planning";
 import { listWorkspaces, saveWorkspace, listMeasurements, type Measurement, type SavedWorkspace } from "@/features/visibility/storage";
@@ -113,10 +112,12 @@ const AdminAiVisibility = () => {
     if (!selected) return;
     setBusy(true); setAnswer("");
     try {
-      const data = await aiVisibilityCheck({ data: { workspaceId: selected.id, prompt: observation.query } }).catch(() => {
-        throw new Error("Mätningen kunde inte genomföras.");
-      });
-      if ("error" in data) throw new Error(data.error);
+      const { data, error } = await supabase.functions.invoke("ai-visibility-check", { body: { workspaceId: selected.id, prompt: observation.query } });
+      if (error) {
+        const details = await error.context?.json?.().catch(() => null);
+        throw new Error(details?.error ?? "Mätningen kunde inte genomföras.");
+      }
+      if (data.error) throw new Error(data.error);
       setMeasurements(await listMeasurements(selected.id));
       setEvidenceAt(data.checkedAt);
       setAnswer(data.answer);

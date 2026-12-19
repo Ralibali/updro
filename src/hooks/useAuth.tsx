@@ -32,13 +32,13 @@ interface SignUpData {
   password: string
   role: UserRole
   full_name: string
-  company_name?: string
-  city?: string
-  phone?: string
-  categories?: string[]
-  org_number?: string
-  campaign_code?: string
-  referral_code?: string
+  company_name?: string | undefined
+  city?: string | undefined
+  phone?: string | undefined
+  categories?: string[] | undefined
+  org_number?: string | undefined
+  campaign_code?: string | undefined
+  referral_code?: string | undefined
 }
 
 export interface SignUpCampaign {

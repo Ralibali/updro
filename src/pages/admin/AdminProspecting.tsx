@@ -193,7 +193,7 @@ const AdminProspecting = () => {
   }
 
   const updateStatus = async (leadId: string, status: LeadStatus) => {
-    const patch: Partial<Lead> & { contacted_at?: string | null } = { status }
+    const patch: { status: LeadStatus; contacted_at?: string | null } = { status }
     if (status === 'contacted') patch.contacted_at = new Date().toISOString()
     const { error } = await supabase.from('prospecting_leads').update(patch).eq('id', leadId)
     if (error) {

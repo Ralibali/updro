@@ -20,7 +20,7 @@ interface DashboardLayoutProps {
   children: React.ReactNode
   title: string
   navItems: NavItem[]
-  ctaButton?: { label: string; href: string }
+  ctaButton?: { label: string; href: string } | undefined
 }
 
 const isActivePath = (pathname: string, href: string) => (

@@ -41,13 +41,14 @@ const ReviewCard = ({ projectId, supplierId, supplierName }: ReviewCardProps) =>
 
   useEffect(() => {
     if (!buyerId) return
+    const currentBuyerId = buyerId
     let active = true
     setLoading(true)
     setLoadError(false)
     async function readReview() {
       try {
         const { data, error } = await supabase.from('reviews')
-          .select('rating, comment').eq('project_id', projectId).eq('buyer_id', buyerId).maybeSingle()
+          .select('rating, comment').eq('project_id', projectId).eq('buyer_id', currentBuyerId).maybeSingle()
         if (error) throw error
         if (active) setExisting(data)
       } catch {
@@ -135,7 +136,7 @@ const ReviewCard = ({ projectId, supplierId, supplierName }: ReviewCardProps) =>
                 aria-label={`${i} av 5 – ${RATING_LABELS[i]}`}
                 onClick={() => setRating(i)}
                 onMouseEnter={() => setHovered(i)}
-                className="p-1 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded"
+                className="p-1 transition-transform hover:scale-110 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary rounded"
               >
                 <Star
                   className={`h-7 w-7 ${i <= (hovered || rating) ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/40'}`}

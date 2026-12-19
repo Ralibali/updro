@@ -59,7 +59,8 @@ const RECEIPT_KEY = 'updro:project-receipt:'
 const ProjectWizardV2 = () => {
   const { user, isAuthenticated, profile, loading: accountLoading } = useAuth()
   const navigate = useNavigate()
-  const { pathname, search, hash, state, key } = useLocation()
+  const { pathname, search, hash, state: locationState, key } = useLocation()
+  const state = locationState as { projectBrief?: unknown; receipt?: { projectId?: unknown } } | null
   const { kategori: pathKategori } = useParams<{ kategori: string }>()
   const [searchParams] = useSearchParams()
   // Sanitera förifyllnadstexten – annonslänkar kan innehålla olösta platshållare ({keyword} m.m.)
@@ -315,7 +316,7 @@ const ProjectWizardV2 = () => {
       })
       if (error || data?.error) {
         const response = error?.context as Response | undefined
-        const details = response?.status >= 400 && response.status < 500
+        const details = response && response.status >= 400 && response.status < 500
           ? await response.clone().json().catch(() => null) : null
         const message = data?.error || details?.error || (response ? null : error?.message)
         throw new Error(typeof message === 'string' ? message : 'Uppdraget kunde inte skickas just nu. Försök igen.')
@@ -381,7 +382,7 @@ const ProjectWizardV2 = () => {
           {step === 1 && (
             <div className="space-y-6">
               <div>
-                <h1 ref={stepHeading} tabIndex={-1} className="scroll-mt-24 font-display text-3xl font-bold leading-tight outline-none">Vad behöver du hjälp med?</h1>
+                <h1 ref={stepHeading} tabIndex={-1} className="scroll-mt-24 font-display text-3xl font-bold leading-tight outline-hidden">Vad behöver du hjälp med?</h1>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{initialCategory === 'Webbutveckling' ? 'Beskriv ditt webbprojekt och jämför upp till tre offerter.' : 'Beskriv behovet med egna ord och jämför upp till tre offerter.'} Gratis för dig som beställare. Ingen registrering krävs.</p>
                 <a href="#forfragan-hjalp" className="mt-2 inline-block text-sm text-primary underline underline-offset-4 lg:hidden">Så fungerar det och kontakt</a>
               </div>
@@ -442,7 +443,7 @@ const ProjectWizardV2 = () => {
           {step === 2 && (
             <div className="space-y-6">
               <div>
-                <h1 ref={stepHeading} tabIndex={-1} className="scroll-mt-24 font-display text-3xl font-bold leading-tight outline-none">{isAuthenticated ? 'Budget och start' : 'Budget och kontakt'}</h1>
+                <h1 ref={stepHeading} tabIndex={-1} className="scroll-mt-24 font-display text-3xl font-bold leading-tight outline-hidden">{isAuthenticated ? 'Budget och start' : 'Budget och kontakt'}</h1>
                 <p className="mt-2 text-sm text-muted-foreground">{isAuthenticated ? 'Välj budget och önskad start. Du granskar uppdraget i nästa steg.' : 'Välj budget, start och hur byråerna når dig. Du granskar allt i nästa steg.'}</p>
               </div>
 
@@ -514,7 +515,7 @@ const ProjectWizardV2 = () => {
           )}
 
           {step === 3 && <div className="space-y-6">
-            <h1 ref={stepHeading} tabIndex={-1} className="scroll-mt-24 font-display text-3xl font-bold leading-tight outline-none">Granska ditt uppdrag</h1>
+            <h1 ref={stepHeading} tabIndex={-1} className="scroll-mt-24 font-display text-3xl font-bold leading-tight outline-hidden">Granska ditt uppdrag</h1>
             <p className="text-sm text-muted-foreground">Kontrollera uppgifterna. Uppdraget skickas först när du bekräftar nedan.</p>
             <section className="rounded-xl border p-4 space-y-3"><div className="flex justify-between gap-3"><h2 className="font-semibold">Beskrivning och kategori</h2><button type="button" className="min-h-11 text-primary underline" onClick={() => setStep(1)} aria-label="Redigera beskrivning och kategori">Redigera</button></div><p className="font-semibold">{form.title || inferTitle(form.description)}</p><p className="whitespace-pre-wrap break-words">{form.description}</p><p className="text-sm text-muted-foreground">{categoryLabel(form.category)}</p></section>
             <section className="rounded-xl border p-4 space-y-3"><div className="flex justify-between gap-3"><h2 className="font-semibold">Budget, start och kontakt</h2><button type="button" className="min-h-11 text-primary underline" onClick={() => setStep(2)} aria-label="Redigera budget, start och kontakt">Redigera</button></div><dl className="space-y-2 text-sm">
@@ -534,7 +535,7 @@ const ProjectWizardV2 = () => {
             <div className="space-y-6 py-8" aria-live="polite">
               <div className="text-center">
                 <div className="mx-auto w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center"><CheckCircle2 className="h-8 w-8 text-emerald-600" /></div>
-                <h1 ref={stepHeading} tabIndex={-1} className="mt-4 font-display text-2xl font-bold scroll-mt-24 outline-none">Ditt uppdrag är mottaget</h1>
+                <h1 ref={stepHeading} tabIndex={-1} className="mt-4 font-display text-2xl font-bold scroll-mt-24 outline-hidden">Ditt uppdrag är mottaget</h1>
                 <p className="mt-2 text-muted-foreground max-w-md mx-auto">
                   {confirmationEmailSent
                     ? <>En bekräftelse har skickats till {form.email.trim() ? <strong className="text-foreground">{form.email.trim().toLowerCase()}</strong> : 'e-postadressen du angav'}.</>
@@ -621,7 +622,7 @@ const TypeButton = ({ active, onClick, icon, label }: { active: boolean; onClick
   </button>
 )
 
-const Field = ({ label, id, type = 'text', value, onChange, autoComplete, error }: { label: string; id: string; type?: string; value: string; onChange: (value: string) => void; autoComplete?: string; error?: string }) => (
+const Field = ({ label, id, type = 'text', value, onChange, autoComplete, error }: { label: string; id: string; type?: string; value: string; onChange: (value: string) => void; autoComplete?: string | undefined; error?: string | undefined }) => (
   <div>
     <Label htmlFor={id}>{label}</Label>
     <Input id={id} type={type} value={value} onChange={event => onChange(event.target.value)} autoComplete={autoComplete} maxLength={type === 'email' ? 254 : 120} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} className={`rounded-xl mt-1 ${error ? 'border-destructive focus-visible:ring-destructive' : ''}`} />

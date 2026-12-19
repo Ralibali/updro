@@ -12,7 +12,7 @@ export interface SEOCategory {
   name: string
   description: string
   /** Maps to CATEGORIES in constants.ts for DB filtering */
-  dbCategory?: string
+  dbCategory?: string | undefined
 }
 
 export interface SEOService {
@@ -62,13 +62,13 @@ export const SEO_CITIES: SEOCity[] = [
 // ─── CATEGORIES for /byraer routes (10 primary + legacy) ───
 // Synced with SERVICE_CATEGORIES in seoCities.ts so /byraer/:stad/:kategori works for the same slugs.
 export const SEO_AGENCY_CATEGORIES: SEOCategory[] = [
-  { slug: 'webbutveckling', name: categoryLabel(CATEGORY_BY_SLUG['webbutveckling']), description: 'Webbbyråer som bygger moderna, snabba och konverterande webbplatser.', dbCategory: CATEGORY_BY_SLUG['webbutveckling'] },
-  { slug: 'seo', name: categoryLabel(CATEGORY_BY_SLUG['seo']), description: 'SEO-byråer som hjälper dig ranka högre i Google.', dbCategory: CATEGORY_BY_SLUG['seo'] },
-  { slug: 'ehandel', name: categoryLabel(CATEGORY_BY_SLUG['ehandel']), description: 'E-handelsbyråer som bygger, optimerar och driver webbutiker.', dbCategory: CATEGORY_BY_SLUG['ehandel'] },
-  { slug: 'digital-marknadsforing', name: categoryLabel(CATEGORY_BY_SLUG['digital-marknadsforing']), description: 'Byråer inom digital marknadsföring, annonsering och tillväxt.', dbCategory: CATEGORY_BY_SLUG['digital-marknadsforing'] },
-  { slug: 'apputveckling', name: categoryLabel(CATEGORY_BY_SLUG['apputveckling']), description: 'Byråer som bygger mobilappar för iOS och Android, nativt eller cross-platform.', dbCategory: CATEGORY_BY_SLUG['apputveckling'] },
-  { slug: 'grafisk-design', name: categoryLabel(CATEGORY_BY_SLUG['grafisk-design']), description: 'Byråer specialiserade på grafisk formgivning, varumärke och visuell identitet.', dbCategory: CATEGORY_BY_SLUG['grafisk-design'] },
-  { slug: 'google-ads', name: categoryLabel(CATEGORY_BY_SLUG['google-ads']), description: 'Byråer som arbetar med annonsering i Google Sök, Display, YouTube och Shopping.', dbCategory: CATEGORY_BY_SLUG['google-ads'] },
+  { slug: 'webbutveckling', name: categoryLabel(CATEGORY_BY_SLUG['webbutveckling'] ?? ''), description: 'Webbbyråer som bygger moderna, snabba och konverterande webbplatser.', dbCategory: CATEGORY_BY_SLUG['webbutveckling'] },
+  { slug: 'seo', name: categoryLabel(CATEGORY_BY_SLUG['seo'] ?? ''), description: 'SEO-byråer som hjälper dig ranka högre i Google.', dbCategory: CATEGORY_BY_SLUG['seo'] },
+  { slug: 'ehandel', name: categoryLabel(CATEGORY_BY_SLUG['ehandel'] ?? ''), description: 'E-handelsbyråer som bygger, optimerar och driver webbutiker.', dbCategory: CATEGORY_BY_SLUG['ehandel'] },
+  { slug: 'digital-marknadsforing', name: categoryLabel(CATEGORY_BY_SLUG['digital-marknadsforing'] ?? ''), description: 'Byråer inom digital marknadsföring, annonsering och tillväxt.', dbCategory: CATEGORY_BY_SLUG['digital-marknadsforing'] },
+  { slug: 'apputveckling', name: categoryLabel(CATEGORY_BY_SLUG['apputveckling'] ?? ''), description: 'Byråer som bygger mobilappar för iOS och Android, nativt eller cross-platform.', dbCategory: CATEGORY_BY_SLUG['apputveckling'] },
+  { slug: 'grafisk-design', name: categoryLabel(CATEGORY_BY_SLUG['grafisk-design'] ?? ''), description: 'Byråer specialiserade på grafisk formgivning, varumärke och visuell identitet.', dbCategory: CATEGORY_BY_SLUG['grafisk-design'] },
+  { slug: 'google-ads', name: categoryLabel(CATEGORY_BY_SLUG['google-ads'] ?? ''), description: 'Byråer som arbetar med annonsering i Google Sök, Display, YouTube och Shopping.', dbCategory: CATEGORY_BY_SLUG['google-ads'] },
   { slug: 'e-postmarknadsforing', name: 'E-postmarknadsföring', description: 'Byråer som arbetar med Klaviyo, Mailchimp och Apsis för automation och kampanjer.', dbCategory: CATEGORY_BY_SLUG['e-postmarknadsforing'] },
   { slug: 'analys-data', name: 'Analys & data', description: 'Byråer som hjälper med GA4, GTM, server-side tracking och dashboards.', dbCategory: CATEGORY_BY_SLUG['analys-data'] },
   { slug: 'ux-ui-design', name: 'UX/UI-design', description: 'UX-byråer som arbetar med användarforskning, prototyper och designsystem.', dbCategory: CATEGORY_BY_SLUG['ux-ui-design'] },

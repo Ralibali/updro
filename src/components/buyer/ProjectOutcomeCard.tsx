@@ -97,9 +97,9 @@ const ProjectOutcomeCard = ({ projectId, buyerId, offers }: Props) => {
     const { data, error } = await supabase.rpc('report_project_outcome', {
       p_project_id: projectId,
       p_outcome: result.value.outcome,
-      p_selected_offer_id: result.value.selectedOfferId ?? undefined,
-      p_actual_value_sek: result.value.actualValueSek ?? undefined,
-      p_comment: result.value.comment ?? undefined,
+      ...(result.value.selectedOfferId != null ? { p_selected_offer_id: result.value.selectedOfferId } : {}),
+      ...(result.value.actualValueSek != null ? { p_actual_value_sek: result.value.actualValueSek } : {}),
+      ...(result.value.comment != null ? { p_comment: result.value.comment } : {}),
     })
     setSubmitting(false)
     if (error || !data) {

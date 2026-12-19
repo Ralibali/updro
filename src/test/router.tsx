@@ -14,6 +14,8 @@ import {
   type AnyRoute,
 } from "@tanstack/react-router";
 
+import { parseSearch, stringifySearch } from "@/lib/searchParams";
+
 export * from "@/lib/router-compat";
 
 type Entry = string | { pathname: string; search?: string; hash?: string; state?: unknown };
@@ -95,11 +97,13 @@ export function MemoryRouter({ children, initialEntries = ["/"], initialIndex }:
     if (current && typeof current !== "string" && current.state !== undefined) {
       history.replace(entryPath(current), current.state as never);
     }
-    const created = createRouter({ routeTree: rootRoute.addChildren(routes), history });
+    const created = createRouter({ routeTree: rootRoute.addChildren(routes), history, parseSearch, stringifySearch });
     // React Router rendered the matched route in the first render. TanStack Router matches in an
     // effect, so settle the first match here; tests then keep their synchronous queries.
     const matches = created.matchRoutes(created.latestLocation).map((match) => ({ ...match, status: "success" as const }));
-    created.__store.setState((state) => ({ ...state, status: "idle", resolvedLocation: state.location, matches }));
+    created.stores.setMatches(matches);
+    created.stores.resolvedLocation.set(created.latestLocation);
+    created.stores.status.set("idle");
     return created;
   });
   return <RouterProvider router={router} />;

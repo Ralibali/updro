@@ -1,4 +1,4 @@
-type AuthError = { code?: string; name?: string; status?: number }
+type AuthError = { code?: string | undefined; name?: string | undefined; status?: number | undefined }
 
 export const loginErrorMessage = (error: AuthError): string => {
   if (error.code === 'email_not_confirmed') return 'Din e-postadress är inte bekräftad. Öppna mejlet från Updro eller skicka bekräftelsen igen nedan.'

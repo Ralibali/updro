@@ -3,5 +3,6 @@ import ProjectWizardV2 from './ProjectWizardV2'
 
 export default function ProjectWizard() {
   const { key, state } = useLocation()
-  return <ProjectWizardV2 key={state?.receipt?.entryKey || key} />
+  const receipt = (state as { receipt?: { entryKey?: string } } | null)?.receipt
+  return <ProjectWizardV2 key={receipt?.entryKey || key} />
 }

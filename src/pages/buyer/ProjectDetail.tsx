@@ -241,7 +241,7 @@ const ProjectDetail = () => {
                   ? { projectId: id, supplierId: offer.supplier_id, agencyName }
                   : null
                 return (
-                  <div key={offer.id} id={`offer-${offer.id}`} tabIndex={-1} className={'workspace-offer-card scroll-mt-24 outline-none focus-visible:ring-2 focus-visible:ring-ring ' + (offer.status === 'accepted' ? 'is-selected' : '')}>
+                  <div key={offer.id} id={`offer-${offer.id}`} tabIndex={-1} className={'workspace-offer-card scroll-mt-24 outline-hidden focus-visible:ring-2 focus-visible:ring-ring ' + (offer.status === 'accepted' ? 'is-selected' : '')}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h3 className="break-words font-bold">{agencyName}</h3>

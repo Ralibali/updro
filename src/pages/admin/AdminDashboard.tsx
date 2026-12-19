@@ -102,7 +102,7 @@ const AdminDashboard = () => {
                 { title: 'Byråer att verifiera', count: data.unverifiedSuppliers, text: 'Granska företagsuppgifter och profilens innehåll.', href: '/admin/byraer?verifiering=vantar' },
               ].map(item => <Link key={item.title} to={item.href} className="workspace-next-step admin-queue-row">
                 <div><h3>{item.title}</h3><p>{item.text}</p></div>
-                <span className="admin-queue-action"><span className={cn('workspace-badge', item.count > 0 && 'workspace-badge--warn')}>{item.count} väntar</span><ArrowRight aria-hidden="true" className="h-4 w-4" /></span>
+                <span className="admin-queue-action"><span className={cn('workspace-badge', (item.count ?? 0) > 0 && 'workspace-badge--warn')}>{item.count} väntar</span><ArrowRight aria-hidden="true" className="h-4 w-4" /></span>
               </Link>)}
             </section>
 
@@ -123,7 +123,7 @@ const AdminDashboard = () => {
               <section className="workspace-card workspace-card--white">
                 <div className="admin-section-heading"><h2 className="workspace-subheading">Senaste uppdrag</h2><Link to="/admin/uppdrag" className="admin-text-link">Visa alla <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link></div>
                 {data.recentProjects.length === 0 ? <p className="text-sm text-muted-foreground">Inga uppdrag ännu. Gästleads utan kopplat uppdrag visas i arbetskön ovan.</p> : <ul className="admin-recent-list">{data.recentProjects.map(project => <li key={project.id}>
-                  <Link to={`/admin/uppdrag?uppdrag=${encodeURIComponent(project.id)}`}><span><strong>{project.title}</strong><small>{projectStatusLabels[project.status] || project.status}</small></span><ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>
+                  <Link to={`/admin/uppdrag?uppdrag=${encodeURIComponent(project.id)}`}><span><strong>{project.title}</strong><small>{projectStatusLabels[project.status ?? ''] || project.status}</small></span><ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>
                 </li>)}</ul>}
               </section>
               <section className="workspace-card workspace-card--white">

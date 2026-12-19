@@ -227,7 +227,7 @@ const AdminAnalytics = () => {
                   </div>
                   {i < funnelData.length - 1 && funnelData[i + 1] && step.value > 0 && (
                     <p className="text-[10px] text-muted-foreground mt-1 text-right">
-                      → {Math.round((funnelData[i + 1].value / step.value) * 100)}% konvertering
+                      → {Math.round((funnelData[i + 1]!.value / step.value) * 100)}% konvertering
                     </p>
                   )}
                 </div>

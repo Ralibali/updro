@@ -115,8 +115,7 @@ describe('public/_redirects alignment', () => {
     }
   })
 
-  it('keeps the SPA fallback last', () => {
-    const last = rules[rules.length - 1]
-    expect(last).toEqual(['/*', '/index.html', '200'])
+  it('has no SPA fallback: pages are rendered on the server and index.html is gone', () => {
+    expect(rules.some(([, to]) => to === '/index.html')).toBe(false)
   })
 })

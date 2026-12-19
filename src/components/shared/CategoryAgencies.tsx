@@ -6,7 +6,7 @@ import InlineBriefForm from './InlineBriefForm'
 import { Input } from '@/components/ui/input'
 import { isUpdroOperatorAgency, UPDRO_OPERATOR_DISCLOSURE } from '@/lib/agencyPublicTrust'
 
-export default function CategoryAgencies({ category, label }: { category?: string; label: string }) {
+export default function CategoryAgencies({ category, label }: { category?: string | undefined; label: string }) {
   const { agencies, loading, error, retry } = useAgencyDirectory({ category })
   const [query, setQuery] = useState('')
   const [city, setCity] = useState('')

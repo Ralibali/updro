@@ -90,7 +90,8 @@ export function inlineMarkdown(text: string): React.ReactNode {
     }
     const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/)
     if (link) {
-      const [, label, href] = link
+      const label = link[1]!
+      const href = link[2]!
       try {
         const url = new URL(href, 'https://updro.se')
         const supported = href.startsWith('https://') || /^\/(?!\/)/.test(href)

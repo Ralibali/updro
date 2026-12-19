@@ -1,3 +1,4 @@
+import type { Database } from '@/integrations/supabase/types'
 import { supabase } from '@/integrations/supabase/client'
 import { z } from 'zod'
 
@@ -43,17 +44,30 @@ export type SubmitOfferInput = {
   attachmentUrl: string | null
 }
 
+interface SubmitOfferArgs {
+  p_project_id: string
+  p_title: string
+  p_description: string
+  p_price: number
+  p_delivery_weeks: number | null
+  p_payment_plan: string
+  p_attachment_url: string | null
+}
+type GeneratedSubmitOfferArgs = Database['public']['Functions']['submit_project_offer']['Args']
+
 export const submitProjectOffer = async (input: SubmitOfferInput): Promise<string> => {
-  const { data, error } = await supabase.rpc('submit_project_offer', {
+  // The request has always carried explicit nulls for an empty delivery time or attachment.
+  // The generated argument type only allows leaving them out, so the contract is typed here.
+  const args: SubmitOfferArgs = {
     p_project_id: input.projectId,
     p_title: input.title,
     p_description: input.description,
     p_price: input.price,
-    // Omitting a null argument lets the SQL DEFAULT NULL apply (same as passing null).
-    ...(input.deliveryWeeks !== null ? { p_delivery_weeks: input.deliveryWeeks } : {}),
+    p_delivery_weeks: input.deliveryWeeks,
     p_payment_plan: input.paymentPlan,
-    ...(input.attachmentUrl !== null ? { p_attachment_url: input.attachmentUrl } : {}),
-  })
+    p_attachment_url: input.attachmentUrl,
+  }
+  const { data, error } = await supabase.rpc('submit_project_offer', args as unknown as GeneratedSubmitOfferArgs)
 
   if (error) throw error
   if (typeof data !== 'string' || !data) throw new Error('Offerten kunde inte bekräftas. Kontrollera Mina offerter innan du försöker igen.')

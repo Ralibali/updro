@@ -98,7 +98,7 @@ export default function OfferComparison({ projectId, budgetRange, offers, disabl
         {columns.map(offer => (
           <li key={offer.id} className="min-w-0 py-3 [overflow-wrap:anywhere]">
             <h3 className="font-semibold">{agencyName(offer)}</h3>
-            {offer.revision > 1 && <p className="text-xs text-muted-foreground">Reviderad · Version {offer.revision}</p>}
+            {(offer.revision ?? 0) > 1 && <p className="text-xs text-muted-foreground">Reviderad · Version {offer.revision}</p>}
             <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
               <div><dt className="text-xs text-muted-foreground">Pris</dt><dd>
                 <span className="block font-medium">{formatOfferPrice(offer)}</span>
@@ -146,7 +146,7 @@ export default function OfferComparison({ projectId, budgetRange, offers, disabl
                     {offer.supplier_profiles?.is_verified && <BadgeCheck className="h-4 w-4 shrink-0 text-primary" aria-label="Verifierad byrå" />}
                   </span>
                   <span className="block text-xs font-normal text-muted-foreground">
-                    {[offer.revision > 1 && `Version ${offer.revision}`, offer.profiles?.city, offer.created_at && `inkom ${timeAgo(offer.created_at)}`].filter(Boolean).join(' · ')}
+                    {[(offer.revision ?? 0) > 1 && `Version ${offer.revision}`, offer.profiles?.city, offer.created_at && `inkom ${timeAgo(offer.created_at)}`].filter(Boolean).join(' · ')}
                   </span>
                   {(highlights.get(offer.id) || []).length > 0 && (
                     <span className="mt-2 flex flex-wrap gap-1">

@@ -55,7 +55,7 @@ const ShareButtons = ({ url, title }: ShareButtonsProps) => {
           <Icon className="h-3.5 w-3.5" />
         </a>
       ))}
-      {typeof navigator !== 'undefined' && navigator.share && (
+      {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
         <Button
           variant="ghost"
           size="icon"

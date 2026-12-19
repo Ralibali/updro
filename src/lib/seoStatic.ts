@@ -43,19 +43,19 @@ export interface StaticSeoRoute {
   h1: string
   priority: number
   changefreq: 'daily' | 'weekly' | 'monthly' | 'yearly'
-  lastmod?: string
-  noindex?: boolean
-  links?: { label: string; href: string }[]
-  faq?: { q: string; a: string }[]
-  directory?: { heading: string; agencies: LocalAgency[] }
-  nearbyLinks?: { label: string; href: string }[]
-  article?: { published?: string; modified?: string }
-  agency?: PublicProfile
-  intro?: string
-  sections?: { heading: string; content: string }[]
-  sources?: { label: string; href: string }[]
+  lastmod?: string | undefined
+  noindex?: boolean | undefined
+  links?: { label: string; href: string }[] | undefined
+  faq?: { q: string; a: string }[] | undefined
+  directory?: { heading: string; agencies: LocalAgency[] } | undefined
+  nearbyLinks?: { label: string; href: string }[] | undefined
+  article?: { published?: string; modified?: string } | undefined
+  agency?: PublicProfile | undefined
+  intro?: string | undefined
+  sections?: { heading: string; content: string }[] | undefined
+  sources?: { label: string; href: string }[] | undefined
   /** Hero convert CTA in the static main (H1 area). Header/footer stay generic. */
-  cta?: { label: string; href: string }
+  cta?: { label: string; href: string } | undefined
 }
 
 const abs = (path: string) => `${SITE_URL}${path === '/' ? '/' : path}`
@@ -277,7 +277,7 @@ export const getAllStaticSeoRoutes = (profiles?: PublicProfile[], cmsArticles: A
     if (!resolveLegacyRedirect(route.path)) map.set(route.path, route)
   }
   const hubs = hubLinks(articles)
-  hubs['/byraer'].push(...agencies.filter(route => !route.noindex).map(route => ({
+  hubs['/byraer']!.push(...agencies.filter(route => !route.noindex).map(route => ({
     label: route.agency && isUpdroOperatorAgency(route.agency) ? route.h1 + ' (driver Updro)' : route.h1,
     href: route.path,
   })))
@@ -390,7 +390,8 @@ const staticText = (text: string) => text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]
   if (part.startsWith('**') && part.endsWith('**')) return `<strong>${esc(part.slice(2, -2))}</strong>`
   const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/)
   if (link) {
-    const [, label, href] = link
+    const label = link[1]!
+    const href = link[2]!
     try {
       const url = new URL(href, SITE_URL)
       const supported = href.startsWith('https://') || /^\/(?!\/)/.test(href)
@@ -407,7 +408,7 @@ const staticMarkdown = (text: string) => text.split('\n\n').map(block => {
   if (lines.every(line => /^\d+\.\s/.test(line))) return `<ol>${lines.map(line => `<li>${staticText(line.replace(/^\d+\.\s/, ''))}</li>`).join('')}</ol>`
   if (lines.length > 1 && lines.every(line => line.trim().startsWith('|') && line.trim().endsWith('|'))) {
     const rows = lines.filter(line => !/^\|[\s|:-]+\|$/.test(line)).map(line => line.trim().slice(1, -1).split('|').map(cell => staticText(cell.trim())))
-    return `<table><thead><tr>${rows[0].map(cell => `<th>${cell}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+    return `<table><thead><tr>${rows[0]!.map(cell => `<th>${cell}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>`
   }
   return `<p>${staticText(block)}</p>`
 }).join('')

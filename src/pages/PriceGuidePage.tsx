@@ -38,7 +38,8 @@ const PriceGuidePage = () => {
 
   if (!guide) return <Navigate to="/priser" replace />
 
-  const matrix = PRICE_MATRIX[guide.matrixKey]
+  // Every guide's matrixKey names an entry in the static PRICE_MATRIX.
+  const matrix = PRICE_MATRIX[guide.matrixKey]!
   const relatedArticles = guide.relatedArticleSlugs
     .map(articleSlug => ARTICLES.find(article => article.slug === articleSlug))
     .filter(Boolean) as typeof ARTICLES

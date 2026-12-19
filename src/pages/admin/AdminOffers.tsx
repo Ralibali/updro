@@ -45,11 +45,11 @@ const AdminOffers = () => {
                 <td className="p-3 text-muted-foreground">{o.profiles?.company_name || o.profiles?.full_name || '–'}</td>
                 <td className="p-3 font-medium">{o.price?.toLocaleString('sv-SE')} kr</td>
                 <td className="p-3">
-                  <span className={cn('text-xs font-semibold rounded-full px-2 py-0.5', statusColors[o.status] || 'bg-muted text-muted-foreground')}>
+                  <span className={cn('text-xs font-semibold rounded-full px-2 py-0.5', statusColors[o.status ?? ''] || 'bg-muted text-muted-foreground')}>
                     {o.status}
                   </span>
                 </td>
-                <td className="p-3 text-muted-foreground">{timeAgo(o.created_at)}</td>
+                <td className="p-3 text-muted-foreground">{timeAgo(o.created_at ?? '')}</td>
               </tr>
             ))}
           </tbody>

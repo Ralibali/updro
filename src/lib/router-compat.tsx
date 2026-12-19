@@ -10,12 +10,13 @@ import {
   useRouter,
   useLinkProps,
   Link as TSLink,
-  Navigate as TSNavigate,
   Outlet as TSOutlet,
 } from "@tanstack/react-router";
 import {
   useMemo,
   useCallback,
+  useLayoutEffect,
+  useRef,
   forwardRef,
   type ComponentProps,
   type CSSProperties,
@@ -66,17 +67,28 @@ export function useNavigate(): NavigateFunction {
 
 // ---------- useLocation ----------
 
+// Local changes to the stock shim, both to match react-router:
+// - searchStr may or may not carry its leading "?"; emit exactly one.
+// - TanStack keeps its own bookkeeping keys in history state; callers get only what the app
+//   stored, or null when it stored nothing.
+function appState(state: unknown): unknown {
+  if (!state || typeof state !== "object") return null;
+  const entries = Object.entries(state).filter(([key]) => key !== "key" && !key.startsWith("__"));
+  return entries.length ? Object.fromEntries(entries) : null;
+}
+
 export function useLocation() {
   const loc = tsLocation();
+  const query = (loc.searchStr ?? "").replace(/^\?+/, "");
   return useMemo(
     () => ({
       pathname: loc.pathname,
-      search: loc.searchStr ? `?${loc.searchStr}` : "",
-      hash: loc.hash ?? "",
-      state: (loc.state ?? null) as unknown,
-      key: loc.pathname + (loc.searchStr ?? ""),
+      search: query ? `?${query}` : "",
+      hash: loc.hash ? `#${loc.hash.replace(/^#/, "")}` : "",
+      state: appState(loc.state),
+      key: loc.pathname + query,
     }),
-    [loc.pathname, loc.searchStr, loc.hash, loc.state],
+    [loc.pathname, query, loc.hash, loc.state],
   );
 }
 
@@ -163,17 +175,22 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
 
 // ---------- Navigate ----------
 
-export function Navigate({ to, replace, state }: { to: string; replace?: boolean; state?: unknown }) {
-  const { pathname, search, hash } = parseTo(to);
-  return (
-    <TSNavigate
-      to={pathname as never}
-      {...(search ? { search: search as never } : {})}
-      {...(hash ? { hash } : {})}
-      {...(state !== undefined ? { state: state as never } : {})}
-      {...(replace !== undefined ? { replace } : {})}
-    />
-  );
+export function Navigate({ to, replace, state }: { to: string; replace?: boolean | undefined; state?: unknown }) {
+  // Local change to the stock shim. TanStack reports the pending location to useLocation before
+  // the old route unmounts, so a guard that builds `to` from the location would see its own
+  // target and navigate again (losing e.g. ?next=). react-router switches both at once, so the
+  // first target is the intended one: navigate once per mount.
+  const navigate = useNavigate();
+  const started = useRef(false);
+  useLayoutEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    navigate(to, {
+      ...(replace !== undefined ? { replace } : {}),
+      ...(state !== undefined ? { state } : {}),
+    });
+  }, [navigate, to, replace, state]);
+  return null;
 }
 
 // ---------- Outlet ----------

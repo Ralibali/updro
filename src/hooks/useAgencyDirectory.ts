@@ -16,7 +16,7 @@ export interface DirectoryAgency {
   profiles: { full_name: string | null; company_name: string | null; city: string | null; avatar_url: string | null } | null
 }
 
-export function useAgencyDirectory({ city, category }: { city?: string; category?: string } = {}) {
+export function useAgencyDirectory({ city, category }: { city?: string | undefined; category?: string | undefined } = {}) {
   const [agencies, setAgencies] = useState<DirectoryAgency[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)

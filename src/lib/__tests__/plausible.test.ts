@@ -196,9 +196,10 @@ describe('trackPlausibleEvent', () => {
 })
 
 describe('GA4 installation', () => {
-  const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8')
+  // index.html is gone; the document head now lives in the root route.
+  const root = readFileSync(resolve(process.cwd(), 'src/routes/__root.tsx'), 'utf8')
   it('removes the old tracker and avoids a second inline Google installation', () => {
-    expect(html).not.toMatch(/plausible\.io|plausible\.init/)
-    expect(html).not.toMatch(/googletagmanager\.com\/gtag/)
+    expect(root).not.toMatch(/plausible\.io|plausible\.init/)
+    expect(root).not.toMatch(/googletagmanager\.com\/gtag/)
   })
 })

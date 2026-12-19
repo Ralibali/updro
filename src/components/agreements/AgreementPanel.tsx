@@ -10,7 +10,7 @@ import { deliveryPlanText, emptyDeliveryPlan, parseDeliveryPlan } from '@/lib/de
 import { DeliveryPlanFields, DeliveryPlanSummary } from './DeliveryPlanFields'
 import { getProjectAgreement, updateProjectAgreement, type AgreementContext, type AgreementRow } from '@/lib/agreementActions'
 
-interface AgreementPanelProps { projectId: string; offerId: string; role: 'buyer' | 'supplier'; refreshKey?: string }
+interface AgreementPanelProps { projectId: string; offerId: string; role: 'buyer' | 'supplier'; refreshKey?: string | undefined }
 const formatDateTime = (iso: string) => new Date(iso).toLocaleString('sv-SE', { dateStyle: 'long', timeStyle: 'short' })
 
 const AgreementPanel = ({ projectId, offerId, role, refreshKey }: AgreementPanelProps) => {

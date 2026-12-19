@@ -16,7 +16,7 @@ interface ProjectStepperProps {
   offers: { status: string | null }[]
   onScrollToOffers: () => void
   onOpenAgreement: () => void
-  onOpenReview?: () => void
+  onOpenReview?: (() => void) | undefined
 }
 
 export default function ProjectStepper({ project, offers, onScrollToOffers, onOpenAgreement, onOpenReview }: ProjectStepperProps) {

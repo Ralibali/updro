@@ -37,11 +37,11 @@ function groupByMonth(offers: any[]) {
 
 type OfferCardProps = {
   o: any
-  supplierId?: string
-  onRevise?: (offer: EditableOffer, trigger: HTMLButtonElement) => void
-  followUp?: SupplierOfferFollowUp
-  agreementRefreshKey?: string
-  onFollowUpSaved?: (followUp: SupplierOfferFollowUp | null) => void
+  supplierId?: string | undefined
+  onRevise?: ((offer: EditableOffer, trigger: HTMLButtonElement) => void) | undefined
+  followUp?: SupplierOfferFollowUp | undefined
+  agreementRefreshKey?: string | undefined
+  onFollowUpSaved?: ((followUp: SupplierOfferFollowUp | null) => void) | undefined
 }
 
 export const OfferCard = ({ o, supplierId, onRevise, followUp, agreementRefreshKey, onFollowUpSaved }: OfferCardProps) => (

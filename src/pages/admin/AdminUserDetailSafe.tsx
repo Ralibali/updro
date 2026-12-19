@@ -55,24 +55,27 @@ const AdminUserDetailSafe = () => {
     if (error) return toast.error('Kunde inte spara: ' + error.message)
     setProfile({ ...profile, ...changes })
     toast.success('Profilen är uppdaterad.')
+    return undefined
   }
 
   const toggleVerification = async (field: 'is_bankid_verified' | 'is_phone_verified') => {
-    if (!id || !profile) return
+    if (!id || !profile) return undefined
     const value = !profile[field]
     const { error } = await supabase.from('profiles').update({ [field]: value } as any).eq('id', id)
     if (error) return toast.error('Kunde inte uppdatera verifieringen.')
     setProfile({ ...profile, [field]: value })
     toast.success('Verifieringen är uppdaterad.')
+    return undefined
   }
 
   const toggleSupplierFlag = async (field: 'is_featured' | 'is_verified') => {
-    if (!id || !supplier) return
+    if (!id || !supplier) return undefined
     const value = !supplier[field]
     const { error } = await supabase.from('supplier_profiles').update({ [field]: value } as any).eq('id', id)
     if (error) return toast.error('Kunde inte uppdatera byrån.')
     setSupplier({ ...supplier, [field]: value })
     toast.success('Byråinställningen är uppdaterad.')
+    return undefined
   }
 
   if (loading) return <AdminLayout><div className="flex justify-center py-20"><div className="h-8 w-8 animate-spin rounded-full border-b-2 border-primary" /></div></AdminLayout>

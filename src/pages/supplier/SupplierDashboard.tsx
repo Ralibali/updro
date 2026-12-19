@@ -41,7 +41,7 @@ function dashboardAction(reservation: Reservation | undefined, needsCategories: 
 const SupplierDashboard = () => {
   const { profile, supplierProfile, user, hasActiveSubscription } = useAuth()
   const [projects, setProjects] = useState<Tables<'projects'>[]>([])
-  const [offers, setOffers] = useState<{ status: string }[]>([])
+  const [offers, setOffers] = useState<{ status: string | null }[]>([])
   const [unlockedIds, setUnlockedIds] = useState<Set<string>>(() => new Set())
   const [reservations, setReservations] = useState<Reservation[]>([])
   const [availabilityUnknown, setAvailabilityUnknown] = useState(false)
@@ -193,12 +193,12 @@ const SupplierDashboard = () => {
                 <Link to={'/dashboard/supplier/uppdrag/' + p.id} className="group block w-full min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="workspace-project-meta">{categoryLabel(p.category)}</span>
-                    <span className="workspace-project-meta">{timeAgo(p.created_at)}</span>
+                    <span className="workspace-project-meta">{timeAgo(p.created_at ?? '')}</span>
                   </div>
                   <h3 className="workspace-project-title mt-2 break-words">{p.title}</h3>
                   <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.description}</p>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-                    <span className="text-muted-foreground">{BUDGET_LABELS[p.budget_range] || 'Budget diskuteras'} · {p.city || 'Sverige'}</span>
+                    <span className="text-muted-foreground">{BUDGET_LABELS[p.budget_range ?? ''] || 'Budget diskuteras'} · {p.city || 'Sverige'}</span>
                     <span className="font-medium">{unlockedIds.has(p.id) ? 'Upplåst · skicka offert →' : 'Visa uppdrag →'}</span>
                   </div>
                 </Link>

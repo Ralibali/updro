@@ -64,7 +64,7 @@ export default function QuoteComparison() {
             <div className="border-t pt-3">
               <p className="text-sm text-muted-foreground">Första året</p>
               <output aria-label={`Första året för ${names[index]}`} className="font-semibold">
-                {totals[index] === null ? 'Inväntar båda beloppen' : `${format.format(totals[index])} kr`}
+                {totals[index] == null ? 'Inväntar båda beloppen' : `${format.format(totals[index])} kr`}
               </output>
             </div>
           </fieldset>
