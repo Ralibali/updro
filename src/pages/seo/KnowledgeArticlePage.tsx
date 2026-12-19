@@ -1,6 +1,6 @@
 import JsonLd from '@/components/seo/JsonLd'
 import { useEffect } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams } from '@/lib/router-compat'
 import { getKnowledgeArticle, SEO_KNOWLEDGE_ARTICLES } from '@/lib/seoAgencyData'
 import { setSEOMeta } from '@/lib/seoHelpers'
 import { renderMarkdown } from '@/lib/renderMarkdown'

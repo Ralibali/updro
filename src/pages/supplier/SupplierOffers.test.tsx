@@ -1,11 +1,11 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { Link, MemoryRouter } from 'react-router-dom'
+import { Link, MemoryRouter } from '@/test/router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import SupplierOffers from './SupplierOffers'
 import { buildDefaultAgreementContent } from '@/lib/agreements'
 
 type Binding = { receive: (payload: { new: { supplier_id: string; id: string; status: string } }) => void }
-type TestChannel = { active: boolean; bindings: Binding[]; subscribed?: (status: string) => void }
+type TestChannel = { active: boolean; bindings: Binding[]; subscribed?: ((status: string) => void) | undefined }
 const mocks = vi.hoisted(() => ({
   revise: vi.fn(), offers: vi.fn(), followUps: vi.fn(), agreement: vi.fn(), removed: vi.fn(), user: { id: 'agency' }, channels: [] as TestChannel[],
 }))
@@ -186,7 +186,7 @@ describe('supplier offer decisions', () => {
     await screen.findByText('Inväntar beslut')
     mocks.offers.mockResolvedValue(response('accepted'))
     vi.useFakeTimers()
-    act(() => { mocks.channels[0].subscribed?.('SUBSCRIBED') })
+    act(() => { mocks.channels[0]!.subscribed?.('SUBSCRIBED') })
     await flushUpdates()
     expect(screen.getByText('Accepterad')).toBeInTheDocument()
   })
@@ -238,7 +238,7 @@ describe('supplier offer revisions', () => {
     fireEvent.click(dialog.getByRole('button', { name: 'Skicka version 2' }))
     expect(await dialog.findByRole('button', { name: 'Utgå från version 2' })).toBeInTheDocument()
     expect(dialog.getByRole('button', { name: 'Skicka version 2' })).toBeDisabled()
-    expect(mocks.revise.mock.calls[0][0].expectedRevision).toBe(1)
+    expect(mocks.revise.mock.calls[0]![0].expectedRevision).toBe(1)
     fireEvent.click(dialog.getByRole('button', { name: 'Utgå från version 2' }))
     expect(dialog.getByLabelText('Titel')).toHaveValue(latest.title)
     expect(dialog.getByLabelText('Totalpris (kr exkl. moms)')).toHaveValue(20000)

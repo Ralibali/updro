@@ -1,3 +1,4 @@
+import { firecrawlProspectSearch } from '@/lib/firecrawlProspectSearch.functions'
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { AdminLayout } from './AdminDashboard'
@@ -165,8 +166,8 @@ const AdminProspecting = () => {
       return
     }
     setRunning(true)
-    const { data, error } = await supabase.functions.invoke('firecrawl-prospect-search', {
-      body: {
+    const data = await firecrawlProspectSearch({
+      data: {
         campaignName: name.trim(),
         query: previewQuery,
         location,
@@ -175,19 +176,19 @@ const AdminProspecting = () => {
         industry: industry.trim() || undefined,
         limit,
       },
-    })
+    }).catch((error: unknown) => ({ ok: false as const, status: 500, error: error instanceof Error ? error.message : 'Okänt fel' }))
     setRunning(false)
-    if (error) {
-      toast({ title: 'Sökning misslyckades', description: error.message, variant: 'destructive' })
+    if (!data.ok) {
+      toast({ title: 'Sökning misslyckades', description: data.error, variant: 'destructive' })
       return
     }
     toast({
       title: 'Klart',
-      description: `${(data as { inserted?: number })?.inserted ?? 0} företag sparade.`,
+      description: `${data.inserted} företag sparade.`,
     })
     await loadCampaigns()
-    if ((data as { campaign_id?: string })?.campaign_id) {
-      setSelectedId((data as { campaign_id: string }).campaign_id)
+    if (data.campaign_id) {
+      setSelectedId(data.campaign_id)
     }
   }
 

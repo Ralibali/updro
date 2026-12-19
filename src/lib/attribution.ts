@@ -94,7 +94,7 @@ export const buildTouch = ({ search, pathname, referrer, origin, now }: BuildTou
     campaign,
     term,
     content,
-    landing_path: pathname.split(/[?#]/)[0].replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, ':id').slice(0, 300),
+    landing_path: (pathname.split(/[?#]/)[0] ?? '').replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, ':id').slice(0, 300),
     referrer: externalReferrer,
     timestamp: (now ?? new Date()).toISOString(),
   }
@@ -120,18 +120,18 @@ export const parseStoredTouch = (raw: string | null): Touch | null => {
     if (!value || typeof value !== 'object') return null
     const t = value as Record<string, unknown>
     const str = (v: unknown): string | null => (typeof v === 'string' ? v : null)
-    const timestamp = str(t.timestamp)
+    const timestamp = str(t["timestamp"])
     if (!timestamp) return null
     const capturedAt = Date.parse(timestamp)
     if (!Number.isFinite(capturedAt) || capturedAt > Date.now() || Date.now() - capturedAt >= TOUCH_MAX_AGE_MS) return null
     return {
-      source: clean(str(t.source)),
-      medium: clean(str(t.medium)),
-      campaign: clean(str(t.campaign)),
-      term: clean(str(t.term)),
-      content: clean(str(t.content)),
-      landing_path: str(t.landing_path)?.split(/[?#]/)[0].replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, ":id").slice(0, 300) ?? null,
-      referrer: (() => { try { return typeof t.referrer === "string" ? new URL(t.referrer).origin : null } catch { return null } })(),
+      source: clean(str(t["source"])),
+      medium: clean(str(t["medium"])),
+      campaign: clean(str(t["campaign"])),
+      term: clean(str(t["term"])),
+      content: clean(str(t["content"])),
+      landing_path: (str(t["landing_path"])?.split(/[?#]/)[0] ?? undefined)?.replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, ":id").slice(0, 300) ?? null,
+      referrer: (() => { try { return typeof t["referrer"] === "string" ? new URL(t["referrer"]).origin : null } catch { return null } })(),
       timestamp,
     }
   } catch {

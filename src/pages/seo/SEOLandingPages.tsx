@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '@/lib/router-compat'
 import { ArrowRight, Check } from 'lucide-react'
 import { AGENCY_FINDER_COPY, agencyFinderPublishUrl, DIGITAL_AGENCY_FINDER, WEB_AGENCY_FINDER, type AgencyFinderPage } from '@/lib/agencyFinder'
 import { Button } from '@/components/ui/button'

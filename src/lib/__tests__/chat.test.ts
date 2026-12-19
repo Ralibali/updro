@@ -27,7 +27,7 @@ describe('chat helpers', () => {
     const second = message('m2', 'agency', 'buyer', '2026-10-31T10:01:00Z')
     const merged = mergeMessages([second], [first, { ...second, is_read: true }])
     expect(merged.map(item => item.id)).toEqual(['m1', 'm2'])
-    expect(merged[1].is_read).toBe(true)
+    expect(merged[1]!.is_read).toBe(true)
   })
 })
 
@@ -68,7 +68,7 @@ describe('chat history', () => {
     const thread = await loadThread('p1', 'buyer', 'agency')
 
     expect(thread).toHaveLength(1000)
-    expect(thread[0].id).toBe('m0001')
+    expect(thread[0]!.id).toBe('m0001')
     expect(thread.at(-1)?.id).toBe('m1000')
     expect(thread.map(item => item.created_at)).toEqual(thread.map(item => item.created_at).sort())
   })

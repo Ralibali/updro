@@ -25,7 +25,7 @@ const setupPlausibleSpy = () => {
   const calls: PlausibleCall[] = []
   window.analyticsEvent = ((event: string, options?: unknown) => {
     calls.push([event, options])
-  }) as unknown as Window['analyticsEvent']
+  }) as unknown as NonNullable<Window['analyticsEvent']>
   return calls
 }
 
@@ -132,7 +132,7 @@ describe('trackPlausiblePageview', () => {
     const calls = setupPlausibleSpy()
     expect(trackPlausiblePageview('/')).toBe(true)
     expect(calls).toHaveLength(1)
-    expect(calls[0][0]).toBe('pageview')
+    expect(calls[0]![0]).toBe('pageview')
   })
 
   it('sends subsequent pageviews without leaking non-attribution query strings', () => {
@@ -140,8 +140,8 @@ describe('trackPlausiblePageview', () => {
     expect(trackPlausiblePageview('/')).toBe(true)
     expect(trackPlausiblePageview('/publicera')).toBe(true)
     expect(calls).toHaveLength(2)
-    expect(calls[1][0]).toBe('pageview')
-    const opts = calls[1][1] as { u?: string }
+    expect(calls[1]![0]).toBe('pageview')
+    const opts = calls[1]![1] as { u?: string }
     expect(opts.u).toMatch(/\/publicera$/)
     expect(opts.u).not.toContain('beskrivning')
   })

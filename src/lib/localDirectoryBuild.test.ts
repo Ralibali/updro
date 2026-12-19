@@ -12,7 +12,7 @@ describe('directory build and HTTP delivery', () => {
     const page = Array.from({ length: 100 }, (_, i) => ({ ...row, slug: 'byra-' + i }))
     fetcher.mockResolvedValueOnce(Response.json(page)).mockResolvedValueOnce(Response.json([{ ...row, slug: 'sista' }]))
     expect(await fetchPublicProfiles('https://example.test', 'anon')).toHaveLength(101)
-    expect(new URL(String(fetcher.mock.calls[1][0])).searchParams.get('offset')).toBe('100')
+    expect(new URL(String(fetcher.mock.calls[1]![0])).searchParams.get('offset')).toBe('100')
     fetcher.mockResolvedValue(new Response(null, { status: 503 }))
     await expect(fetchPublicProfiles('https://example.test', 'anon')).rejects.toThrow('503')
   })

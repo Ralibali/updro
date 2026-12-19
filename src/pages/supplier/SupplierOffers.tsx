@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation } from '@/lib/router-compat'
 import { ArrowRight, CalendarClock, CircleDollarSign, ListChecks, Trophy } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/integrations/supabase/client'
@@ -166,7 +166,7 @@ const SupplierOffers = () => {
     }
     const channel = supabase.channel(`supplier-offer-decisions-${userId}`)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'offers', filter: `supplier_id=eq.${userId}` }, payload => {
-        if (cancelled || payload.new.supplier_id !== userId) return
+        if (cancelled || payload.new["supplier_id"] !== userId) return
         queueRefresh()
       })
       .subscribe(status => { if (status === 'SUBSCRIBED') queueRefresh() })

@@ -64,19 +64,19 @@ export type PlausibleValueSegment = 'under_10k' | '10k_50k' | '50k_150k' | 'over
  * title, internal ids, etc.).
  */
 export interface PlausibleProps {
-  category?: string
-  city?: string
-  landing_page?: string
-  acquisition_channel?: string
-  campaign?: string
-  plan?: PlausiblePlan | string
-  billing_interval?: PlausibleBillingInterval
-  pricing_model?: PlausiblePricingModel
-  project_value_segment?: PlausibleValueSegment
-  source?: string
-  user_type?: PlausibleUserType
+  category?: string | undefined
+  city?: string | undefined
+  landing_page?: string | undefined
+  acquisition_channel?: string | undefined
+  campaign?: string | undefined
+  plan?: PlausiblePlan | string | undefined
+  billing_interval?: PlausibleBillingInterval | undefined
+  pricing_model?: PlausiblePricingModel | undefined
+  project_value_segment?: PlausibleValueSegment | undefined
+  source?: string | undefined
+  user_type?: PlausibleUserType | undefined
   /** Aktiveringsstegets ID (t.ex. 'categories'). Aldrig fritext eller PII. */
-  step?: string
+  step?: string | undefined
 }
 
 const ALLOWED_KEYS: readonly (keyof PlausibleProps)[] = [

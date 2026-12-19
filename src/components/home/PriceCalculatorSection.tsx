@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '@/lib/router-compat'
 import { ArrowRight, Clock3, WalletCards } from 'lucide-react'
 import { PRICE_GUIDES, PRICE_MATRIX, PROJECT_TYPES, type LevelKey } from '@/lib/priceGuideData'
 import { LEVEL_LABELS } from '@/lib/categoryPriceMap'

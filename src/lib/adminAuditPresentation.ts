@@ -59,8 +59,8 @@ export function auditDetails(details: unknown): AuditDetail[] {
     const value = lookup(values, record[field])
     if (value) rows.push({ label, value })
   }
-  if (typeof record.lead_score === 'number' && Number.isFinite(record.lead_score) && record.lead_score >= 0 && record.lead_score <= 100) {
-    rows.push({ label: 'Kvalitetspoäng', value: String(record.lead_score) })
+  if (typeof record["lead_score"] === 'number' && Number.isFinite(record["lead_score"]) && record["lead_score"] >= 0 && record["lead_score"] <= 100) {
+    rows.push({ label: 'Kvalitetspoäng', value: String(record["lead_score"]) })
   }
   for (const [field, label] of Object.entries(booleanLabels)) {
     if (typeof record[field] === 'boolean') rows.push({ label, value: record[field] ? 'Ja' : 'Nej' })

@@ -49,9 +49,10 @@ export const submitProjectOffer = async (input: SubmitOfferInput): Promise<strin
     p_title: input.title,
     p_description: input.description,
     p_price: input.price,
-    p_delivery_weeks: input.deliveryWeeks,
+    // Omitting a null argument lets the SQL DEFAULT NULL apply (same as passing null).
+    ...(input.deliveryWeeks !== null ? { p_delivery_weeks: input.deliveryWeeks } : {}),
     p_payment_plan: input.paymentPlan,
-    p_attachment_url: input.attachmentUrl,
+    ...(input.attachmentUrl !== null ? { p_attachment_url: input.attachmentUrl } : {}),
   })
 
   if (error) throw error

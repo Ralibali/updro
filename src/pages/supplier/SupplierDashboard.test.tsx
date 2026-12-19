@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from '@/test/router'
 import { emptyOfferForm, saveOfferDraft } from '@/lib/offerDrafts'
 import SupplierDashboard from './SupplierDashboard'
 
@@ -36,8 +36,8 @@ beforeEach(() => {
   mocks.rpc.mockResolvedValue({ data: null, error: null })
   mocks.from.mockImplementation((table: string) => {
     const chain: Record<string, any> = {}
-    chain.select = chain.eq = chain.order = chain.range = chain.in = () => chain
-    chain.then = (resolve: (value: unknown) => void) => Promise.resolve(resolve({ data: rows[table] || [], error: null }))
+    chain["select"] = chain["eq"] = chain["order"] = chain["range"] = chain["in"] = () => chain
+    chain["then"] = (resolve: (value: unknown) => void) => Promise.resolve(resolve({ data: rows[table] || [], error: null }))
     return chain
   })
 })
@@ -76,7 +76,7 @@ describe('supplier dashboard', () => {
       { project_id: 'older', max_offers: 3, offer_count: 2, slots_taken: 3, my_reserved_until: until },
       { project_id: 'later', max_offers: 3, offer_count: 0, slots_taken: 1, my_reserved_until: new Date(Date.now() + 172800000).toISOString() },
     ] })
-    const baseFrom = mocks.from.getMockImplementation()
+    const baseFrom = mocks.from.getMockImplementation()!
     mocks.from.mockImplementation((table: string) => {
       if (table !== 'unlocked_leads') return baseFrom(table)
       const chain = baseFrom(table)

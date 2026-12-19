@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from '@/test/router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 const mocks = vi.hoisted(() => ({ signIn: vi.fn(), resend: vi.fn(), verifyOtp: vi.fn(), signUp: vi.fn(), reset: vi.fn(), onAuthStateChange: vi.fn() }))
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ signIn: mocks.signIn, signUp: mocks.signUp, profile: null }) }))

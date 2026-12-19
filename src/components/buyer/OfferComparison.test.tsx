@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from '@/test/router'
 import OfferComparison, { type BuyerOffer } from './OfferComparison'
 import { offerClarificationState } from '@/lib/offerClarification'
 
@@ -50,7 +50,7 @@ describe('OfferComparison', () => {
   })
 
   it('compares estimated hours with a fixed total while preserving the original offer', () => {
-    const handlers = renderComparison([offer('a', 'Timbyrån', { price: 800.02, payment_plan: 'hourly' }), { ...offers[1], price: 62_000.35 }])
+    const handlers = renderComparison([offer('a', 'Timbyrån', { price: 800.02, payment_plan: 'hourly' }), { ...offers[1]!, price: 62_000.35 }])
     const input = screen.getByLabelText('Räkna på antal timmar')
     fireEvent.change(input, { target: { value: '12,5' } })
     const estimate = screen.getByRole('rowheader', { name: 'Vid 12,5 timmar' }).closest('tr')!
@@ -84,7 +84,7 @@ describe('OfferComparison', () => {
     const handlers = renderComparison(offers)
     fireEvent.click(screen.getByRole('button', { name: 'Välj Kodverket' }))
     expect(handlers.onAccept).toHaveBeenCalledWith(expect.objectContaining({ id: 'b' }))
-    fireEvent.click(screen.getAllByRole('button', { name: 'Läs hela offerten' })[0])
+    fireEvent.click(screen.getAllByRole('button', { name: 'Läs hela offerten' })[0]!)
     expect(handlers.onShowOffer).toHaveBeenCalledWith('a')
   })
 
@@ -108,10 +108,10 @@ describe('OfferComparison', () => {
   })
 
   it('stays out of the way with fewer than two open offers or after a decision', () => {
-    renderComparison([offers[0], { ...offers[1], status: 'declined' }])
+    renderComparison([offers[0]!, { ...offers[1]!, status: 'declined' }])
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     cleanup()
-    renderComparison([{ ...offers[0], status: 'accepted' }, offers[1]])
+    renderComparison([{ ...offers[0]!, status: 'accepted' }, offers[1]!])
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
 })

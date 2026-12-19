@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '@/lib/router-compat'
 import type { LocalAgency } from '@/lib/localAgencies'
 import { EDITORIAL_AGENCY_DISCLOSURE, UPDRO_OPERATOR_DISCLOSURE } from '@/lib/agencyPublicTrust'
 

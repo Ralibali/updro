@@ -25,18 +25,18 @@ const asStringArray = (value: unknown): string[] => (
 export function normalizeCompanyIntelligence(value: unknown): CompanyIntelligence | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
   const source = value as Record<string, unknown>
-  const confidence = typeof source.confidence === 'number' && Number.isFinite(source.confidence)
-    ? Math.max(0, Math.min(100, Math.round(source.confidence)))
+  const confidence = typeof source["confidence"] === 'number' && Number.isFinite(source["confidence"])
+    ? Math.max(0, Math.min(100, Math.round(source["confidence"])))
     : 0
-  const summary = typeof source.summary === 'string' ? source.summary.trim() : ''
+  const summary = typeof source["summary"] === 'string' ? source["summary"].trim() : ''
   const normalized: CompanyIntelligence = {
-    version: typeof source.version === 'number' && Number.isFinite(source.version) ? source.version : 1,
+    version: typeof source["version"] === 'number' && Number.isFinite(source["version"]) ? source["version"] : 1,
     summary,
-    technology_signals: asStringArray(source.technology_signals),
-    commercial_signals: asStringArray(source.commercial_signals),
-    growth_signals: asStringArray(source.growth_signals),
-    risk_signals: asStringArray(source.risk_signals),
-    evidence: asStringArray(source.evidence),
+    technology_signals: asStringArray(source["technology_signals"]),
+    commercial_signals: asStringArray(source["commercial_signals"]),
+    growth_signals: asStringArray(source["growth_signals"]),
+    risk_signals: asStringArray(source["risk_signals"]),
+    evidence: asStringArray(source["evidence"]),
     confidence,
   }
   const hasEvidence = normalized.evidence.length > 0

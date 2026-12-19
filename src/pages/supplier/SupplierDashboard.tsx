@@ -1,6 +1,6 @@
 import { categoryLabel } from '@/lib/constants'
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '@/lib/router-compat'
 import { ArrowRight, FileText, MessageCircle, Search } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/integrations/supabase/client'

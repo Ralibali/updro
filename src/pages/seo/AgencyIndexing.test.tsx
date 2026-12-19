@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from '@/test/router'
 import AgencyCityCategoryPage from './AgencyCityCategoryPage'
 import AgencyCityPage from './AgencyCityPage'
 import AgencyCategoryPage from './AgencyCategoryPage'
@@ -39,7 +39,7 @@ describe('React directory indexability', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(route.h1)
     expect(document.title).toBe(route.title)
     expect(document.querySelector('meta[name="description"]')).toHaveAttribute('content', route.description)
-    expect(screen.getByText(route.sections![0].content)).toBeVisible()
+    expect(screen.getByText(route.sections![0]!.content)).toBeVisible()
     expect(screen.getByRole('textbox', { name: 'Beskriv ditt projekt' })).toHaveAttribute('maxlength', '5000')
   })
   it('keeps a thin combination noindex, follow after React renders', () => {

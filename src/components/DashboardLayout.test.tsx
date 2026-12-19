@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from '@/test/router'
 import { Home, Search, FileText } from 'lucide-react'
 import { describe, expect, it, vi } from 'vitest'
 import DashboardLayout from './DashboardLayout'

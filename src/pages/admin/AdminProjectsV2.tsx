@@ -1,5 +1,5 @@
 import { categoryLabel } from '@/lib/constants'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams } from '@/lib/router-compat'
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { Building2, CheckCircle, ChevronDown, ChevronUp, Download, Mail, Phone, Search, Trash2, User, XCircle } from 'lucide-react'
 import { toast } from 'sonner'

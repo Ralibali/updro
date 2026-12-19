@@ -32,8 +32,8 @@ describe('Jämförelse av byråofferter', () => {
     const { priceText } = WEB_AGENCY_FINDER
     expect(priceText).toMatch(/fiktiva exemplet.*exklusive moms/i)
     expect(priceText).toContain('inklusive texter')
-    const amounts = [...priceText.matchAll(/(\d[\d\s]*) kr\b/g)].map(match => Number(match[1].replace(/\s/g, '')))
-    const [siteA, copyA, siteWithCopyB, monthly, totalA, totalB, ownCopyA] = amounts
+    const amounts = [...priceText.matchAll(/(\d[\d\s]*) kr\b/g)].map(match => Number(match[1]!.replace(/\s/g, '')))
+    const [siteA, copyA, siteWithCopyB, monthly, totalA, totalB, ownCopyA] = amounts as [number, number, number, number, number, number, number]
     expect(totalA).toBe(siteA + copyA + 12 * monthly)
     expect(totalB).toBe(siteWithCopyB + 12 * monthly)
     expect(ownCopyA).toBe(siteA + 12 * monthly)

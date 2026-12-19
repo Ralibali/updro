@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '@/lib/router-compat'
 import { ArrowRight, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { buyerProjectStatus, calculateCurrentStep, type BuyerProject } from '@/lib/buyerProjects'

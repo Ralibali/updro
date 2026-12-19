@@ -1,6 +1,6 @@
 import JsonLd from '@/components/seo/JsonLd'
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams } from '@/lib/router-compat'
 import { getCategoryBySlug, SEO_CITIES } from '@/lib/seoAgencyData'
 import { setSEOMeta } from '@/lib/seoHelpers'
 import { useAgencyDirectory } from '@/hooks/useAgencyDirectory'

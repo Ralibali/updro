@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from '@/test/router'
 import ProjectRemoveDialog from './ProjectRemoveDialog'
 import { removeMode, type OfferState } from '@/lib/projectRemoval'
 
@@ -8,8 +8,8 @@ const mocks = vi.hoisted(() => ({ deleteResult: { error: null as null | { messag
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { from: () => {
     const chain: Record<string, unknown> = {}
-    chain.delete = chain.eq = chain.select = () => chain
-    chain.single = () => Promise.resolve(mocks.deleteResult)
+    chain["delete"] = chain["eq"] = chain["select"] = () => chain
+    chain["single"] = () => Promise.resolve(mocks.deleteResult)
     return chain
   } },
 }))

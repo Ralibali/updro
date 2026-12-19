@@ -36,7 +36,7 @@ describe("portal drafts", () => {
     );
     view.rerender(
       <PortalForm
-        fields={[{ ...fields[0], value: "Remote edit" }]}
+        fields={[{ ...fields[0]!, value: "Remote edit" }]}
         submitLabel="Spara"
         revision={2}
         busy={false}

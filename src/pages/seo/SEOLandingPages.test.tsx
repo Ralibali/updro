@@ -1,5 +1,5 @@
 import { render, screen, cleanup } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from '@/test/router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HittaWebbbyraPage, HittaSeoByraPage, HittaDigitalByraPage } from './SEOLandingPages'
 import { getAllStaticSeoRoutes, renderStaticHtml } from '@/lib/seoStatic'

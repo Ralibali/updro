@@ -75,7 +75,7 @@ describe('substantive crawlable content', () => {
     for (const path of ['/digital-marknadsforing', '/byraer/stockholm/ehandel']) {
       const page = route(path)
       expect(page.sections?.length).toBeGreaterThan(0)
-      expect(render(path)).toContain(page.sections![0].heading)
+      expect(render(path)).toContain(page.sections![0]!.heading)
     }
   })
   it('escapes HTML in body content and only assigns known modification dates', () => {
@@ -83,7 +83,7 @@ describe('substantive crawlable content', () => {
     expect(html).toContain('&lt;img')
     expect(html).not.toContain('<img src=x')
     const sitemap = generateSitemapXml()
-    const homeEntry = sitemap.split('<url><loc>https://updro.se/</loc>')[1].split('</url>')[0]
+    const homeEntry = sitemap.split('<url><loc>https://updro.se/</loc>')[1]!.split('</url>')[0]
     expect(homeEntry).not.toContain('<lastmod>')
     expect(sitemap).toContain('<lastmod>2026-09-06</lastmod>')
   })
@@ -159,7 +159,7 @@ describe('renderStaticHtml head-metadata', () => {
     const noindexRoute = getNoindexSeoRoutes().find(route => route.path.startsWith('/byraer/'))!
     expect(noindexRoute).toBeDefined()
     expect(renderStaticHtml(TEMPLATE, noindexRoute)).toContain('<meta name="robots" content="noindex, follow" />')
-    expect(render(getIndexableSeoRoutes()[0].path)).toContain('content="index, follow')
+    expect(render(getIndexableSeoRoutes()[0]!.path)).toContain('content="index, follow')
   })
 })
 
@@ -223,7 +223,7 @@ describe('brödsmulor och BreadcrumbList', () => {
   it('undersidor får brödsmulor med Hem först och aktuell sida sist', () => {
     const crumbs = getBreadcrumbs(route('/byraer/stockholm'))
     expect(crumbs[0]).toEqual({ name: 'Hem', path: '/' })
-    expect(crumbs[crumbs.length - 1].path).toBe('/byraer/stockholm')
+    expect(crumbs[crumbs.length - 1]!.path).toBe('/byraer/stockholm')
     const html = render('/byraer/stockholm')
     expect(html).toContain('aria-label="Brödsmulor"')
     expect(html).toContain('aria-current="page"')
@@ -233,7 +233,7 @@ describe('brödsmulor och BreadcrumbList', () => {
     const html = render('/byraer/stockholm')
     const match = html.match(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)
     expect(match).toBeTruthy()
-    const graph = JSON.parse(match![1])['@graph'] as { '@type': string; itemListElement?: { position: number; name: string; item: string }[] }[]
+    const graph = JSON.parse(match![1]!)['@graph'] as { '@type': string; itemListElement?: { position: number; name: string; item: string }[] }[]
     const breadcrumbList = graph.find(node => node['@type'] === 'BreadcrumbList')
     expect(breadcrumbList).toBeDefined()
     expect(breadcrumbList!.itemListElement![0]).toEqual({ '@type': 'ListItem', position: 1, name: 'Hem', item: `${SITE_URL}/` })

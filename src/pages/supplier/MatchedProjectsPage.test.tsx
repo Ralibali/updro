@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
+import { MemoryRouter, useLocation, useNavigate } from '@/test/router'
 import MatchedProjectsPage from './MatchedProjectsPage'
 
 const mocks = vi.hoisted(() => ({ fail: false, from: vi.fn(), rpc: vi.fn(), categoryFilter: vi.fn(), user: { id: 'supplier' }, projectRows: null as unknown[] | null, unlockedRows: null as unknown[] | null }))
@@ -13,9 +13,9 @@ beforeEach(() => {
   mocks.rpc.mockResolvedValue({ data: null, error: { message: 'slot summary not deployed' } })
   mocks.from.mockImplementation((table: string) => {
     const chain: Record<string, any> = {}
-    chain.select = chain.eq = chain.order = chain.limit = () => chain
-    chain.in = (column: string, values: string[]) => { mocks.categoryFilter(column, values); return chain }
-    chain.then = (resolve: (value: unknown) => void) => Promise.resolve(resolve({
+    chain["select"] = chain["eq"] = chain["order"] = chain["limit"] = () => chain
+    chain["in"] = (column: string, values: string[]) => { mocks.categoryFilter(column, values); return chain }
+    chain["then"] = (resolve: (value: unknown) => void) => Promise.resolve(resolve({
       data: mocks.fail ? null : table === 'projects'
         ? mocks.projectRows ?? [project, { ...project, id: 'full', title: 'Fullt uppdrag', offer_count: 3 }]
         : mocks.unlockedRows ?? [{ project_id: 'closed', projects: { ...project, id: 'closed', title: 'Tidigare upplåst uppdrag', status: 'closed' } }],

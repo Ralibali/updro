@@ -1,4 +1,4 @@
-import { Navigate, useParams } from 'react-router-dom'
+import { Navigate, useParams } from '@/lib/router-compat'
 import { CITIES } from '@/lib/seoCities'
 import AgencyCityPage from './AgencyCityPage'
 

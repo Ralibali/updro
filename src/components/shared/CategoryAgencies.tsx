@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '@/lib/router-compat'
 import { useAgencyDirectory } from '@/hooks/useAgencyDirectory'
 import DirectoryStatus from './DirectoryStatus'
 import InlineBriefForm from './InlineBriefForm'

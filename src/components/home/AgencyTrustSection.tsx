@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { Link } from 'react-router-dom'
+import { Link } from '@/lib/router-compat'
 import { ShieldCheck, UsersRound, FileSearch, ArrowRight, LockKeyhole } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 

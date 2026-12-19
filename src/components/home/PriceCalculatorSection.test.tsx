@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from '@/test/router'
 import { describe, expect, it, vi } from 'vitest'
 import { PROJECT_TYPES } from '@/lib/priceGuideData'
 import { CATEGORIES } from '@/lib/constants'

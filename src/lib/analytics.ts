@@ -26,7 +26,7 @@ declare global {
 
 // Existing "Begär offert" action, verified in the Updro Ads account on 2026-09-08.
 // Keep the explicit override for previews or a future account migration.
-const adsLeadDestination = (import.meta.env.VITE_GOOGLE_ADS_LEAD_SEND_TO as string | undefined)?.trim()
+const adsLeadDestination = (import.meta.env["VITE_GOOGLE_ADS_LEAD_SEND_TO"] as string | undefined)?.trim()
   || 'AW-10941540384/FJsSCP7vrd0cEKDQquEo'
 
 const getGtag = () => {

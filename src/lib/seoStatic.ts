@@ -443,3 +443,16 @@ export const renderStaticHtml = (template: string, route: StaticSeoRoute) => {
   if (!rootPattern.test(html)) throw new Error(`renderStaticHtml: kunde inte ersätta <div id="root"> för ${route.path} – mallen saknar rot-elementet. Bygget avbryts i stället för att skapa en tom sida.`)
   return html.replace(rootPattern, `<div id="root">${body(route)}</div>`)
 }
+
+/** Structured head data for server rendering. Mirrors head() above. */
+export const staticHeadData = (route: StaticSeoRoute) => ({
+  path: route.path,
+  title: route.title,
+  description: route.description,
+  robots: route.noindex ? (isPrivateRoute(route.path) ? 'noindex, nofollow' : 'noindex, follow') : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+  canonical: abs(route.path),
+  ogType: route.article ? 'article' : route.agency ? 'profile' : 'website',
+  ogImage: ogImageFor(route.path),
+  jsonLd: jsonLd(route),
+})
+export type StaticHeadData = ReturnType<typeof staticHeadData>

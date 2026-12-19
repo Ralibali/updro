@@ -1,7 +1,7 @@
-import { editorialPages } from './build/editorialPages'
 import { defineConfig } from "vitest/config";
-import react from "@vitejs/plugin-react-swc";
-import path from "path";
+import react from "@vitejs/plugin-react";
+import path from "node:path";
+import { editorialPages } from "./build/editorialPages";
 
 export default defineConfig({
   plugins: [react(), editorialPages()],

@@ -1,6 +1,6 @@
 import { canonicalInternalHref } from '@/lib/seoRedirects'
 import { useEffect } from 'react'
-import { Link, useParams, Navigate } from 'react-router-dom'
+import { Link, useParams, Navigate } from '@/lib/router-compat'
 import { ArrowRight, Calculator, ChevronRight, AlertTriangle, Check } from 'lucide-react'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'

@@ -1,3 +1,4 @@
+import { suggestArticleTopics } from "@/lib/suggestArticleTopics.functions";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -146,11 +147,9 @@ const AdminContentPlanner = () => {
     setSuggesting(true);
     setSuggested([]);
     try {
-      const { data, error } = await supabase.functions.invoke("suggest-article-topics", {
-        body: { count, focus: focus === "all" ? undefined : focus, excludeSlugs: queuedSlugs },
-      });
-      if (error) throw error;
-      const topics = (data?.topics || []) as SuggestedTopic[];
+      const data = await suggestArticleTopics({ data: { count, focus: focus === "all" ? undefined : focus, excludeSlugs: queuedSlugs } });
+      if ("error" in data) throw new Error(data.error);
+      const topics = data.topics as SuggestedTopic[];
       if (topics.length === 0) {
         toast({ title: "Inga topics returnerades", description: "Försök igen eller byt fokus.", variant: "destructive" });
       } else {
@@ -503,11 +502,9 @@ const AutopilotDialog = ({
           ? (weakCategories.length > 0 ? `lokal-seo + kategorier: ${weakCategories.slice(0, 3).join(", ")}` : undefined)
           : autopilotFocus;
 
-        const { data, error } = await supabase.functions.invoke("suggest-article-topics", {
-          body: { count: batchCount, focus: focusToUse, excludeSlugs: usedSlugs },
-        });
-        if (error) throw error;
-        const topics = (data?.topics || []) as SuggestedTopic[];
+        const data = await suggestArticleTopics({ data: { count: batchCount, focus: focusToUse, excludeSlugs: usedSlugs } });
+        if ("error" in data) throw new Error(data.error);
+        const topics = data.topics as SuggestedTopic[];
         if (topics.length === 0) break;
 
         const rows = topics.map((t) => ({

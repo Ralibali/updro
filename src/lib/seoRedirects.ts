@@ -87,7 +87,7 @@ const normalize = (pathname: string) =>
  * is not a known legacy alias (i.e. it should be routed normally / 404).
  */
 export const resolveLegacyRedirect = (pathname: string): string | null => {
-  const path = normalize(pathname.split(/[?#]/)[0])
+  const path = normalize(pathname.split(/[?#]/)[0] ?? '')
 
   const exact = LEGACY_REDIRECTS.find(redirect => redirect.from === path)
   if (exact) return exact.to
@@ -105,7 +105,7 @@ export const resolveLegacyRedirect = (pathname: string): string | null => {
 }
 
 export function canonicalInternalHref(href: string): string {
-  const path = href.split(/[?#]/, 1)[0]
+  const path = href.split(/[?#]/, 1)[0] ?? ''
   const target = canonicalPagePath(path)
   return target ? target + href.slice(path.length) : href
 }

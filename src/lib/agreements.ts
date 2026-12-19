@@ -159,7 +159,7 @@ export const parseAgreementContent = (raw: unknown): AgreementContent | null => 
     buyer_name: typeof c.buyer_name === 'string' ? c.buyer_name : '',
     supplier_name: typeof c.supplier_name === 'string' ? c.supplier_name : '',
     project_title: typeof c.project_title === 'string' ? c.project_title : '',
-    ...(Number.isInteger(c.offer_revision) && c.offer_revision > 0 ? { offer_revision: c.offer_revision } : {}),
+    ...(typeof c.offer_revision === 'number' && Number.isInteger(c.offer_revision) && c.offer_revision > 0 ? { offer_revision: c.offer_revision } : {}),
     offer_title: typeof c.offer_title === 'string' ? c.offer_title : '',
     created_at: typeof c.created_at === 'string' ? c.created_at : new Date().toISOString(),
     buyer_confirmed_at: c.buyer_confirmed_at ?? null,

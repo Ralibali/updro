@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from '@/lib/router-compat'
 import { motion } from 'framer-motion'
 import { ArrowRight, Check, FileSearch, LockKeyhole, UsersRound, WalletCards } from 'lucide-react'
 import { Button } from '@/components/ui/button'

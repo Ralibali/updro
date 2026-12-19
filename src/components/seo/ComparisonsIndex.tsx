@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '@/lib/router-compat'
 import { COMPARISON_PAGES } from '@/lib/seoComparisons'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'

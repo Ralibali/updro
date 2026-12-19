@@ -1,0 +1,461 @@
+{
+ "customizations": [
+  {
+   "token": "--accent",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--accent-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--background",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--border",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--border-strong",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "custom token"
+  },
+  {
+   "token": "--brand-amber",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "custom token"
+  },
+  {
+   "token": "--brand-amber-glow",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "custom token"
+  },
+  {
+   "token": "--brand-blue",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "custom token"
+  },
+  {
+   "token": "--brand-blue-hover",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "custom token"
+  },
+  {
+   "token": "--brand-coral",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "custom token"
+  },
+  {
+   "token": "--brand-dark",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "custom token"
+  },
+  {
+   "token": "--brand-indigo",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "custom token"
+  },
+  {
+   "token": "--brand-ink",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "custom token"
+  },
+  {
+   "token": "--brand-mint",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "custom token"
+  },
+  {
+   "token": "--brand-mint-hover",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "custom token"
+  },
+  {
+   "token": "--brand-orange",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "custom token"
+  },
+  {
+   "token": "--brand-orange-hover",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "custom token"
+  },
+  {
+   "token": "--card",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--card-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--destructive",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--destructive-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--input",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--lime",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "custom token"
+  },
+  {
+   "token": "--muted",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--muted-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--popover",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--popover-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--primary",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--primary-detail",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "custom token"
+  },
+  {
+   "token": "--primary-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--primary-hover",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "custom token"
+  },
+  {
+   "token": "--radius",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--ring",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--secondary",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--secondary-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--shadow-brand",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "renamed to --updro-shadow-brand"
+  },
+  {
+   "token": "--shadow-lg",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "renamed to --updro-shadow-lg"
+  },
+  {
+   "token": "--shadow-md",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "renamed to --updro-shadow-md"
+  },
+  {
+   "token": "--shadow-sm",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "renamed to --updro-shadow-sm"
+  },
+  {
+   "token": "--sidebar-accent",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--sidebar-accent-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--sidebar-background",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--sidebar-border",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--sidebar-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--sidebar-primary",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--sidebar-primary-foreground",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--sidebar-ring",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "value kept (HSL triplet)"
+  },
+  {
+   "token": "--surface-2",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "custom token"
+  },
+  {
+   "token": "--surface-3",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "custom token"
+  },
+  {
+   "token": "--surface-alt",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "custom token"
+  },
+  {
+   "token": "--text-secondary",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css",
+   "note": "custom token"
+  },
+  {
+   "token": "text-brand-gradient",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "bg-hero-gradient",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "bg-mint-gradient",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "shadow-blue",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "shadow-hard",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "shadow-hard-sm",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "shadow-hard-lg",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "glass",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "gradient-border",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "container",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "skip-link",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "table-scroll",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "updro-select",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "updro-* component classes",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "details/summary chevron rules",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "base element rules (body, headings, focus, selection, reduced motion)",
+   "source": "src/index.css",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "fontFamily.display",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "fontFamily.sans",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "fontFamily.mono",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "colors.brand.*",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "colors.surface.*",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "colors.sidebar.*",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "boxShadow.sm/md/lg/brand",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "borderRadius.sm/md/lg/xl/2xl",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "keyframes fade-in-up",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "keyframes pulse-soft",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animation fade-in-up",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "animation pulse-soft",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  },
+  {
+   "token": "keyframes accordion-down/up",
+   "source": "tailwind.config.ts",
+   "reappliedIn": "src/styles.css"
+  }
+ ]
+}

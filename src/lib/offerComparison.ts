@@ -62,7 +62,7 @@ const uniqueBest = <T extends ComparableOffer>(offers: T[], value: (offer: T) =>
   if (scored.length < 2) return null
   const best = prefer === 'min' ? Math.min(...scored.map(s => s.score)) : Math.max(...scored.map(s => s.score))
   const winners = scored.filter(s => s.score === best)
-  return winners.length === 1 ? winners[0].id : null
+  return winners.length === 1 ? winners[0]!.id : null
 }
 
 export const offerHighlights = <T extends ComparableOffer>(offers: T[]): Map<string, OfferHighlight[]> => {

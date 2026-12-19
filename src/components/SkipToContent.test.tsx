@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
+import { Link, MemoryRouter, Route, Routes } from '@/test/router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import SkipToContent from './SkipToContent'
 

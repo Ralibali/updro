@@ -9,7 +9,7 @@ describe('delivered SEO documents', () => {
   it('serves independent content for a price guide and a different category', async () => {
     expect(Object.keys(loaders).sort()).toEqual(Object.keys(DEEP_ENRICHMENT).sort())
     for (const path of ['/seo/pris', '/webbutveckling/stockholm']) {
-      expect((await loaders[path]()).default).toEqual(DEEP_ENRICHMENT[path])
+      expect((await loaders[path]!()).default).toEqual(DEEP_ENRICHMENT[path])
     }
     expect(loaders['/logga-in']).toBeUndefined()
   })

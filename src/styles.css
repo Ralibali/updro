@@ -1,0 +1,445 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * Keep every @import in this top block, above @theme and the rest of the file.
+ * Colour tokens stay as HSL channel triplets (ported from the Tailwind v3 theme), so
+ * existing hsl(var(--token)) rules keep working; @theme inline wraps them for utilities.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-display: "Manrope Variable", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+
+  --shadow-sm: var(--updro-shadow-sm);
+  --shadow-md: var(--updro-shadow-md);
+  --shadow-lg: var(--updro-shadow-lg);
+  --shadow-brand: var(--updro-shadow-brand);
+
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-ring-offset-background: hsl(var(--background));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-brand-dark: hsl(var(--brand-dark));
+  --color-brand-blue: hsl(var(--brand-blue));
+  --color-brand-blue-hover: hsl(var(--brand-blue-hover));
+  --color-brand-indigo: hsl(var(--brand-indigo));
+  --color-brand-orange: hsl(var(--brand-orange));
+  --color-brand-orange-hover: hsl(var(--brand-orange-hover));
+  --color-brand-mint: hsl(var(--brand-mint));
+  --color-brand-mint-hover: hsl(var(--brand-mint-hover));
+  --color-brand-coral: hsl(var(--brand-coral));
+  --color-brand-amber: hsl(var(--brand-amber));
+  --color-brand-amber-glow: hsl(var(--brand-amber-glow));
+  --color-surface: hsl(var(--card));
+  --color-surface-alt: hsl(var(--surface-alt));
+  --color-surface-2: hsl(var(--surface-2));
+  --color-surface-3: hsl(var(--surface-3));
+  --color-sidebar: hsl(var(--sidebar-background));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-fade-in-up: fade-in-up 0.6s ease-out forwards;
+  --animate-pulse-soft: pulse-soft 2s ease-in-out infinite;
+}
+
+@keyframes accordion-down {
+  from { height: 0; }
+  to { height: var(--radix-accordion-content-height); }
+}
+@keyframes accordion-up {
+  from { height: var(--radix-accordion-content-height); }
+  to { height: 0; }
+}
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --background: 330 11% 97%;
+    --foreground: 335 7% 7%;
+    --card: 0 0% 100%;
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --lime: 69 100% 50%;
+    --brand-ink: 335 7% 7%;
+    --primary: var(--brand-ink);
+    --primary-detail: var(--lime);
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 330 5% 21%;
+    --secondary: 47 17% 91%;
+    --secondary-foreground: var(--foreground);
+    --muted: var(--secondary);
+    --muted-foreground: 15 4% 32%;
+    --accent: var(--primary);
+    --accent-foreground: var(--primary-foreground);
+    --destructive: 0 68% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 48 6% 79%;
+    --input: 40 4% 52%;
+    --ring: 70 78% 24%;
+    --radius: .75rem;
+    --brand-dark: var(--brand-ink);
+    --brand-blue: var(--primary);
+    --brand-blue-hover: var(--primary-hover);
+    --brand-mint: var(--primary);
+    --brand-mint-hover: var(--primary-hover);
+    --brand-indigo: var(--primary);
+    --brand-orange: var(--primary);
+    --brand-orange-hover: var(--primary-hover);
+    --brand-coral: var(--primary);
+    --brand-amber: var(--primary);
+    --brand-amber-glow: var(--secondary);
+    --surface-alt: 48 17% 95%;
+    --surface-2: 45 14% 93%;
+    --surface-3: 45 12% 89%;
+    --text-secondary: var(--muted-foreground);
+    --border-strong: var(--input);
+    --updro-shadow-sm: 0 2px 5px -2px hsl(335 7% 7% / .08);
+    --updro-shadow-md: 0 8px 24px -12px hsl(335 7% 7% / .13);
+    --updro-shadow-lg: 0 20px 60px -24px hsl(335 7% 7% / .18);
+    --updro-shadow-brand: var(--updro-shadow-sm);
+    --sidebar-background: var(--card);
+    --sidebar-foreground: var(--muted-foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: 69 85% 88%;
+    --sidebar-accent-foreground: var(--brand-ink);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
+  }
+
+  .dark {
+    color-scheme: dark;
+    --background: 340 6% 9%;
+    --foreground: 330 10% 96%;
+    --card: 330 4% 13%;
+    --primary: var(--lime);
+    --primary-detail: var(--brand-ink);
+    --primary-foreground: var(--brand-ink);
+    --primary-hover: 69 92% 70%;
+    --secondary: 330 3% 20%;
+    --muted-foreground: 45 4% 76%;
+    --border: 330 3% 32%;
+    --input: 45 4% 48%;
+    --ring: var(--lime);
+    --surface-alt: 330 5% 11%;
+    --surface-2: 330 4% 15%;
+    --surface-3: 330 3% 20%;
+    --sidebar-accent: 69 34% 18%;
+    --sidebar-accent-foreground: 69 94% 79%;
+    --destructive: 0 64% 48%;
+    --updro-shadow-sm: 0 2px 5px -2px hsl(0 0% 0% / .2);
+    --updro-shadow-md: 0 8px 24px -12px hsl(0 0% 0% / .3);
+    --updro-shadow-lg: 0 20px 60px -24px hsl(0 0% 0% / .4);
+  }
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    min-width: 320px;
+    overflow-x: clip;
+    text-rendering: optimizeLegibility;
+    font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-variant-numeric: tabular-nums;
+  }
+
+  img, svg, video, canvas, iframe { max-width: 100%; }
+  img, video { height: auto; }
+  table { max-width: 100%; }
+
+  input, select, textarea, button { font: inherit; }
+  input, select, textarea { font-size: 16px; }
+
+  button, a, input, select, textarea, [role="button"] { touch-action: manipulation; }
+
+  ::selection { background: hsl(var(--lime)); color: hsl(var(--brand-ink)); }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: "Manrope Variable", system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+  }
+
+  h1, h2, h3, h4, p, li, a, button, input, textarea {
+    overflow-wrap: anywhere;
+  }
+
+  code, .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Skip link — visible only when focused */
+  .skip-link {
+    position: absolute;
+    top: -100px;
+    left: 1rem;
+    z-index: 100;
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: top 0.2s;
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+}
+
+@utility container {
+  width: min(100% - 2rem, 1200px);
+  margin-inline: auto;
+  padding-inline: 0;
+
+  @media (min-width: 640px) {
+    width: min(100% - 4rem, 1240px);
+  }
+}
+
+@layer utilities {
+  .text-brand-gradient {
+    color: hsl(var(--accent));
+  }
+
+  .bg-hero-gradient {
+    background: hsl(var(--background));
+  }
+
+  .bg-mint-gradient {
+    background: hsl(var(--secondary));
+  }
+
+  .shadow-blue {
+    box-shadow: var(--updro-shadow-md);
+  }
+
+  .shadow-hard {
+    box-shadow: var(--updro-shadow-md);
+  }
+  .shadow-hard-sm {
+    box-shadow: var(--updro-shadow-sm);
+  }
+  .shadow-hard-lg {
+    box-shadow: var(--updro-shadow-lg);
+  }
+
+  .glass {
+    @apply bg-white/5 backdrop-blur-md border border-white/10;
+  }
+
+  .dark .glass {
+    @apply bg-white/5 backdrop-blur-md border border-white/10;
+  }
+
+  :root:not(.dark) .glass {
+    @apply bg-black/5 backdrop-blur-md border border-black/10;
+  }
+
+  .gradient-border {
+    border-image: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--border))) 1;
+  }
+}
+
+/* One visual system for the public site, account flows and workspaces. */
+@layer components {
+  .updro-eyebrow { @apply text-xs font-semibold uppercase tracking-[0.14em] text-primary; }
+  .updro-section { padding-block: clamp(3.5rem, 6vw, 5.5rem); }
+  .updro-section-heading { @apply mb-9 flex flex-col justify-between gap-5 md:flex-row md:items-end; }
+  .updro-section-heading h2, .updro-section-title { font-size: clamp(1.9rem, 3.1vw, 2.8rem); font-weight: 550; line-height: 1.2; letter-spacing: -.035em; }
+  .updro-section-heading h2, .updro-section-title { @apply mt-3; }
+  .updro-section-heading > p { @apply max-w-sm text-base leading-relaxed text-muted-foreground; }
+  .updro-hero { @apply relative overflow-hidden border-b; background: hsl(var(--background)); }
+  .updro-hero-heading { @apply mx-auto max-w-4xl text-center; padding-block: clamp(3rem,6vw,5rem) 3.5rem; }
+  .updro-hero h1 { font-size: clamp(2.55rem, 5.4vw, 4.7rem); line-height: 1.1; letter-spacing: -.055em; font-weight: 550; margin-top: 1.6rem; }
+  .updro-lead { @apply mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg; }
+  .updro-project-start { @apply mx-auto mt-8 max-w-3xl text-left; }
+  .updro-project-start label { @apply mb-2.5 block text-sm font-medium; }
+  .updro-hero-reassurance { @apply mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground; }
+  .updro-hero-reassurance span { @apply inline-flex items-center gap-1.5; }
+  .updro-hero-reassurance svg { @apply h-3.5 w-3.5 text-primary; }
+  .updro-process-preview { @apply mb-10 grid overflow-hidden rounded-xl border bg-card md:mb-14 md:grid-cols-3; }
+  .updro-process-preview > div { @apply border-b p-6 last:border-0 md:border-b-0 md:border-r md:p-7; }
+  .updro-process-preview h2 { @apply mt-5 text-lg font-semibold; }
+  .updro-process-preview p { @apply mt-2 text-sm leading-relaxed text-muted-foreground; }
+  .updro-category-card { @apply flex h-full flex-col rounded-xl border bg-card p-6 transition-colors hover:border-primary/40 hover:bg-secondary/40; }
+  .updro-category-card h3 { @apply mt-6 text-lg font-semibold; }
+  .updro-category-card p { @apply mt-2 grow text-sm leading-relaxed text-muted-foreground; }
+  .updro-decision-card { @apply rounded-xl border bg-card p-6 md:p-7; }
+  .updro-decision-card h3 { @apply mt-5 text-xl font-semibold leading-snug; }
+  .updro-decision-card > p { @apply mt-3 text-base leading-relaxed text-muted-foreground; }
+  .updro-cta { @apply flex flex-col items-start justify-between gap-8 rounded-xl bg-brand-dark p-7 text-white md:flex-row md:items-center md:p-12; }
+  .updro-cta .updro-eyebrow { color: hsl(var(--lime)); }
+  .updro-cta h2 { @apply mt-4 text-3xl leading-tight md:text-4xl; font-weight: 550; }
+  .updro-cta p:not(.updro-eyebrow) { @apply mt-5 max-w-xl text-base text-white/75; }
+  .updro-site-nav { @apply border-border/80; }
+  .updro-site-nav > .container { @apply min-h-16; }
+  /* The editorial footer keeps its own dark surface in either theme. */
+  .updro-footer {
+    --foreground: 330 11% 97%;
+    --muted-foreground: 45 4% 76%;
+    --primary: var(--lime);
+    --primary-foreground: var(--brand-ink);
+    --border: 330 3% 27%;
+    background: hsl(var(--brand-ink));
+    color: hsl(var(--foreground));
+  }
+  .updro-workspace { @apply bg-surface-alt; }
+  .updro-workspace-body { @apply mx-auto flex w-full max-w-[1600px] flex-1; }
+  .updro-workspace-main > div { @apply mx-auto; }
+  .updro-workspace-main :is(table, [role=table]) { @apply text-sm; }
+  .updro-workspace-main thead { @apply bg-secondary/70 text-muted-foreground; }
+  .updro-workspace-main :is(input, textarea, [role=combobox]) { @apply bg-card; }
+  .updro-page-heading { @apply border-b bg-surface-alt; }
+  .updro-page-heading h1 { font-weight: 550; line-height: 1.16; letter-spacing: -.04em; }
+  .updro-content-page :is(h1,h2) { font-weight: 550; }
+  .updro-auth-main { @apply flex-1 bg-surface-alt px-4 py-12 md:py-20; }
+  .updro-auth-layout { @apply mx-auto grid max-w-5xl items-center gap-12 lg:grid-cols-2 lg:gap-20; }
+  .updro-auth-aside { @apply hidden lg:block; }
+  .updro-auth-aside h2 { @apply mt-5 text-4xl font-medium leading-tight; }
+  .updro-auth-aside > p { @apply mt-5 text-base leading-relaxed text-muted-foreground; }
+  .updro-auth-panel { @apply mx-auto w-full max-w-lg rounded-xl border bg-card p-6 shadow-sm md:p-9; }
+  .updro-auth-panel h1 { @apply text-3xl font-medium; letter-spacing: -.05em; }
+  :is(.updro-auth-panel, .updro-content-page) p a { text-decoration: underline; text-underline-offset: .2em; }
+  .updro-directory-card { @apply h-full border bg-card p-6 transition-colors group-hover:border-primary/50; border-radius: var(--radius); }
+  .updro-directory-filters { @apply flex flex-wrap gap-3 rounded-xl border bg-card p-5; }
+  .updro-dashboard-heading { @apply mb-8 flex flex-wrap items-start justify-between gap-4; }
+  .updro-dashboard-heading p { @apply text-base text-muted-foreground; }
+  .updro-dashboard-heading h1 { @apply mt-2; }
+  .updro-metric { @apply rounded-xl border bg-card p-5; }
+  .updro-metric p:first-child { @apply text-sm text-muted-foreground; }
+  .updro-metric p:last-child { @apply mt-2 text-3xl font-medium tracking-tight; }
+}
+@layer components {
+  .updro-content-page h1 { max-width: 56rem; text-wrap: balance; }
+  /* The capped width must not pull centred headings off-axis. */
+  .updro-content-page :is(.text-center h1, h1.text-center) { margin-inline: auto; }
+  .updro-content-page :is(h1,h2) { letter-spacing: -.035em; }
+  .updro-content-page > section:first-of-type { @apply border-b border-border pb-12; }
+  .updro-content-page .prose { @apply leading-relaxed; }
+  .updro-content-page .prose :is(p,li) { color: hsl(var(--muted-foreground)); }
+  .updro-content-page .prose :is(h2,h3,strong) { color: hsl(var(--foreground)); }
+  .updro-content-page .prose a { color: hsl(var(--primary)); text-underline-offset: 4px; }
+  .updro-content-page .prose table { @apply text-sm; }
+  .updro-content-page :is(.rounded-2xl.border,.rounded-xl.border) { border-radius: var(--radius); }
+  .updro-workspace-main .text-2xl.font-bold { @apply font-semibold; }
+  /* Native selects keep their accessibility but drop the browser chrome. */
+  .updro-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23607386' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+    cursor: pointer;
+  }
+}
+
+/* Fixed banners must never obscure the last controls or footer. */
+body { padding-bottom: calc(var(--cookie-banner-height, 0px) + var(--promo-banner-height, 0px)); }
+html { scroll-padding-top: 7rem; }
+.table-scroll { max-width: 100%; overflow-x: auto; background: linear-gradient(to right, hsl(var(--background)) 30%, transparent), linear-gradient(to left, hsl(var(--background)) 30%, transparent), linear-gradient(to right, rgb(0 0 0 / .15), transparent), linear-gradient(to left, rgb(0 0 0 / .15), transparent); background-position: left center, right center, left center, right center; background-size: 40px 100%, 40px 100%, 12px 100%, 12px 100%; background-repeat: no-repeat; background-attachment: local, local, scroll, scroll; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* Disclosures without their own indicator get one consistent chevron instead of the
+   browser's triangle. Summaries marked list-none and the home FAQ draw their own.
+   `details > summary` outranks Tailwind's preflight (display: list-item) but not utilities. */
+details > summary:where(:not(.list-none):not(.updro-home summary)) {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  list-style: none;
+}
+details > summary:where(:not(.list-none):not(.updro-home summary))::-webkit-details-marker { display: none; }
+details > summary:where(:not(.list-none):not(.updro-home summary))::after {
+  content: "";
+  display: block;
+  flex-shrink: 0;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-left: auto;
+  margin-right: 0.2rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  opacity: 0.55;
+  transform: translateY(-25%) rotate(45deg);
+  transition: transform 0.2s ease;
+}
+details[open] > summary:where(:not(.list-none):not(.updro-home summary))::after {
+  transform: translateY(25%) rotate(-135deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(summary)::after { transition: none; }
+}

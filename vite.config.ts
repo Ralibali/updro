@@ -1,127 +1,49 @@
-import { publicSupabaseConfig } from './src/lib/publicSupabaseConfig'
-import { canonicalRouting } from './build/canonicalRouting'
-import { prerender } from './build/prerender'
-import { fetchPublicProfiles, fetchPublishedArticles } from './build/publicContent'
-import { editorialPages } from './build/editorialPages'
-import { defineConfig, loadEnv } from "vite";
-import react from "@vitejs/plugin-react-swc";
-import path from "path";
-import { componentTagger } from "lovable-tagger";
-import type { Plugin } from "vite";
-import {
-  generateSectionSitemapXml,
-  generateSitemapIndexXml,
-  generateSitemapXml,
-  getAllStaticSeoRoutes,
-  type StaticSeoRoute,
-  type SitemapSection,
-  SITEMAP_SECTIONS,
-} from "./src/lib/seoStatic";
+// @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
+// or the app will break with duplicate plugins:
+//   - TanStack devtools (dev-only, first), tanstackStart, viteReact, tailwindcss, tsConfigPaths,
+//     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
+//     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
+// Never set ssr.external or resolve.external: the Worker has no runtime module resolution, so
+// the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
+// hosting already compresses at the edge.
+import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { loadEnv } from "vite";
+import { publicSupabaseConfig } from "./src/lib/publicSupabaseConfig";
+import { fetchPublicProfiles, fetchPublishedArticles } from "./build/publicContent";
+import { editorialPages } from "./build/editorialPages";
+import { getAllStaticSeoRoutes } from "./src/lib/seoStatic";
 
-function seoBuildPlugin(routes: StaticSeoRoute[]): Plugin {
-  const indexable = routes.filter(route => !route.noindex)
-  return {
-    name: 'vite-plugin-updro-seo-build',
-    configureServer(s) {
-      s.middlewares.use(async (req, res, next) => {
-        const url = req.url || '';
-        const match = url.match(/^\/(sitemap(?:-[a-z]+)?|sitemap-index)\.xml(?:\?.*)?$/);
-        if (!match) return next();
-        try {
-          const name = match[1];
-          let xml: string | null = null;
-          if (name === 'sitemap') xml = generateSitemapXml(indexable);
-          else if (name === 'sitemap-index') xml = generateSitemapIndexXml(indexable);
-          else xml = generateSectionSitemapXml(name.replace(/^sitemap-/, '') as SitemapSection, indexable);
-          if (!xml) {
-            res.statusCode = 404;
-            res.end('Not found');
-            return;
-          }
-          res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-          res.end(xml);
-        } catch (e) {
-          console.error('Sitemap generation error:', e);
-          next(e);
-        }
-      });
-    },
-    async closeBundle() {
-      const fs = await import('node:fs/promises');
-      const distDir = path.resolve(process.cwd(), 'dist');
-
-      const flat = generateSitemapXml(indexable);
-      await fs.writeFile(path.join(distDir, 'sitemap.xml'), flat, 'utf8');
-
-      const indexXml = generateSitemapIndexXml(indexable);
-      await fs.writeFile(path.join(distDir, 'sitemap-index.xml'), indexXml, 'utf8');
-
-      let sectionUrlCount = 0;
-      for (const section of SITEMAP_SECTIONS) {
-        const xml = generateSectionSitemapXml(section, indexable);
-        if (!xml) continue;
-        await fs.writeFile(path.join(distDir, `sitemap-${section}.xml`), xml, 'utf8');
-        sectionUrlCount += (xml.match(/<url>/g) || []).length;
-      }
-
-      const flatCount = (flat.match(/<url>/g) || []).length;
-      await prerender(distDir, routes);
-      const noindexCount = routes.length - indexable.length;
-      const routeCount = routes.length;
-      console.log(`✅ SEO build: sitemap generated for ${flatCount} indexable URLs, ${sectionUrlCount} section URLs, ${noindexCount} noindex programmatic URLs, ${routeCount} registered routes`);
-    },
-  };
-}
-
-// https://vitejs.dev/config/
-export default defineConfig(async ({ mode, command }) => {
-  const env = loadEnv(mode, process.cwd(), '');
-  const { origin: publicUrl, key: publicKey } = publicSupabaseConfig(env);
-  const [profiles, articles] = command === 'build' && mode === 'production'
+// Public agencies and published articles are read once per production build. The server
+// uses them for sitemaps and page metadata; a failed read stops the build instead of
+// publishing a site that looks as if it had no agencies or articles.
+const isBuild = process.argv.includes("build");
+const modeFlag = process.argv.indexOf("--mode");
+const mode = modeFlag >= 0 ? (process.argv[modeFlag + 1] ?? "production") : isBuild ? "production" : "development";
+const env = loadEnv(mode, process.cwd(), "");
+const { origin: publicUrl, key: publicKey } = publicSupabaseConfig(env);
+const [profiles, articles] =
+  isBuild && mode === "production"
     ? await Promise.all([fetchPublicProfiles(publicUrl, publicKey), fetchPublishedArticles(publicUrl, publicKey)])
     : [[], []];
-  const routes = getAllStaticSeoRoutes(profiles, articles);
-  return {
+const routes = getAllStaticSeoRoutes(profiles, articles);
+
+export default defineConfig({
+  tanstackStart: {
+    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
+    // nitro/vite builds from this
+    server: { entry: "server" },
+  },
+  vite: {
     define: {
       __UPDRO_LOCAL_PROFILES__: JSON.stringify(profiles),
-      __BUILD_TIMESTAMP__: JSON.stringify(new Date().toISOString().slice(0, 16).replace('T', ' ')),
-      __BUILD_REV__: JSON.stringify('react-chunk-fix-v2'),
-      'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(publicUrl),
-      'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify(publicKey),
-      'import.meta.env.VITE_SUPABASE_PROJECT_ID': JSON.stringify(env.VITE_SUPABASE_PROJECT_ID || 'opgjoevvlwhsddscqmpe'),
+      __UPDRO_BUILD_ARTICLES__: JSON.stringify(articles),
+      __BUILD_TIMESTAMP__: JSON.stringify(new Date().toISOString().slice(0, 16).replace("T", " ")),
+      __BUILD_REV__: JSON.stringify("react-chunk-fix-v2"),
+      // Hardcoded public fallbacks keep the app from rendering a white screen when env is missing.
+      "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(publicUrl),
+      "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(publicKey),
+      "import.meta.env.VITE_SUPABASE_PROJECT_ID": JSON.stringify(env["VITE_SUPABASE_PROJECT_ID"] || "opgjoevvlwhsddscqmpe"),
     },
-    server: {
-      host: "::",
-      port: 8080,
-      hmr: {
-        overlay: false,
-      },
-    },
-    build: {
-      cssCodeSplit: true,
-      sourcemap: false,
-      chunkSizeWarningLimit: 1500,
-      rollupOptions: {
-        input: { index: path.resolve(__dirname, 'index.html'), app: path.resolve(__dirname, 'app.html') },
-        output: {
-          manualChunks: {
-            // Only split libs that don't depend on React's runtime init order.
-            'vendor-supabase': ['@supabase/supabase-js'],
-          },
-        },
-      },
-    },
-    plugins: [
-      react(),
-      canonicalRouting({ origin: publicUrl, key: publicKey }),
-      mode === "development" && componentTagger(),
-      editorialPages(routes.filter(route => !route.noindex).map(route => route.path)),
-      seoBuildPlugin(routes),
-    ].filter(Boolean),
-    resolve: {
-      alias: {
-        "@": path.resolve(__dirname, "./src"),
-      },
-    },
-  };
+    plugins: [editorialPages(routes.filter((route) => !route.noindex).map((route) => route.path))],
+  },
 });

@@ -1,6 +1,7 @@
 export function exportCsv(rows: Record<string, any>[], filename: string) {
-  if (rows.length === 0) return
-  const headers = Object.keys(rows[0])
+  const firstRow = rows[0]
+  if (rows.length === 0 || !firstRow) return
+  const headers = Object.keys(firstRow)
   const csvContent = [
     headers.join(';'),
     ...rows.map(row => headers.map(h => {

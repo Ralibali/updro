@@ -9,7 +9,7 @@
 import { MARKETS, DEFAULT_MARKET, type MarketCode, type MarketConfig } from '@/config/markets'
 
 /** Löser upp aktiv marknadskod från miljövariabeln. */
-export function getMarketCode(env: string | undefined = import.meta.env.VITE_MARKET): MarketCode {
+export function getMarketCode(env: string | undefined = import.meta.env["VITE_MARKET"]): MarketCode {
   if (env && env in MARKETS) return env as MarketCode
   return DEFAULT_MARKET
 }

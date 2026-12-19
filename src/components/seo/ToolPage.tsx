@@ -1,6 +1,6 @@
 import { setSEOMeta } from '@/lib/seoHelpers'
 import { useEffect } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams } from '@/lib/router-compat'
 import { findTool } from '@/lib/seoTools'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'

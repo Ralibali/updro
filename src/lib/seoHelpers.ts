@@ -263,7 +263,7 @@ export const setJsonLd = (id: string, data: object) => {
   const script = document.createElement('script')
   script.id = id
   script.type = 'application/ld+json'
-  script.dataset.updroSeoRoute = window.location.pathname.replace(/\/+$/, '') || '/'
+  script.dataset["updroSeoRoute"] = window.location.pathname.replace(/\/+$/, '') || '/'
   script.textContent = JSON.stringify(data).replace(/</g, '\\u003c')
   document.head.appendChild(script)
   return script

@@ -42,6 +42,6 @@ describe('resolveStats', () => {
     const result = resolveStats({ projects: 120, offers: 340, agencies: 45 })
     expect(result.isLive).toBe(true)
     expect(result.stats).toEqual(buildLiveStats({ projects: 120, offers: 340, agencies: 45 }))
-    expect(result.stats[0].target).toBe(120)
+    expect(result.stats[0]!.target).toBe(120)
   })
 })

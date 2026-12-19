@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation } from '@/lib/router-compat'
 import { useAuth } from '@/hooks/useAuth'
 import { Sparkles, AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'

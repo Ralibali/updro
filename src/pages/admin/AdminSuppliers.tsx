@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams } from '@/lib/router-compat'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Tables, TablesUpdate } from '@/integrations/supabase/types'
 import { supabase } from '@/integrations/supabase/client'

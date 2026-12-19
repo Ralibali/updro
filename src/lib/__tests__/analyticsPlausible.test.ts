@@ -26,7 +26,7 @@ const setupPlausibleSpy = () => {
   const calls: PlausibleCall[] = []
   window.analyticsEvent = ((event: string, options?: unknown) => {
     calls.push([event, options])
-  }) as unknown as Window['analyticsEvent']
+  }) as unknown as NonNullable<Window['analyticsEvent']>
   return calls
 }
 
@@ -66,9 +66,9 @@ describe('funnel event helpers', () => {
       'Lead Unlocked',
       'Lead Purchase Completed',
     ])
-    const details = calls[1][1] as { props?: Record<string, string> }
+    const details = calls[1]![1] as { props?: Record<string, string> }
     expect(details.props).toMatchObject({ category: 'SEO', project_value_segment: '10k_50k' })
-    const purchase = calls[9][1] as { props?: Record<string, string> }
+    const purchase = calls[9]![1] as { props?: Record<string, string> }
     expect(purchase.props).toMatchObject({ plan: 'lead', pricing_model: 'lead', billing_interval: 'one_time' })
   })
 
@@ -91,7 +91,7 @@ describe('funnel event helpers', () => {
       'Subscription Purchased',
       'Subscription Purchased',
     ])
-    const monthly = calls[1][1] as { props?: Record<string, string> }
+    const monthly = calls[1]![1] as { props?: Record<string, string> }
     expect(monthly.props).toMatchObject({ plan: 'monthly', pricing_model: 'monthly' })
   })
 

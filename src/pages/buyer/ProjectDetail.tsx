@@ -1,6 +1,6 @@
 import { categoryLabel } from '@/lib/constants'
 import { useCallback, useEffect, useState, useRef } from 'react'
-import { useParams, Link, useLocation, useNavigate } from 'react-router-dom'
+import { useParams, Link, useLocation, useNavigate } from '@/lib/router-compat'
 import { supabase } from '@/integrations/supabase/client'
 import { Check, X, Phone, Mail, Trash2, MessageCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -82,7 +82,7 @@ const ProjectDetail = () => {
       timer = setTimeout(() => { timer = undefined; void load() }, 250)
     }
     const refreshOffer = (payload: { new: Record<string, unknown> }) => {
-      if (payload.new.project_id === id) queueRefresh()
+      if (payload.new["project_id"] === id) queueRefresh()
     }
     const filter = { schema: 'public', table: 'offers', filter: `project_id=eq.${id}` }
     const channel = supabase.channel(`buyer-project-offers-${id}`)

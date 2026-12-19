@@ -8,6 +8,6 @@ const SWEDISH_WORDS = [
  * Numbers >= 12 are returned as-is (string).
  */
 export function numWord(n: number): string {
-  if (n >= 0 && n < 12 && Number.isInteger(n)) return SWEDISH_WORDS[n]
+  if (n >= 0 && n < 12 && Number.isInteger(n)) return SWEDISH_WORDS[n]!
   return String(n)
 }

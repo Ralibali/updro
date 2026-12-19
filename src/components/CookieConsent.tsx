@@ -1,14 +1,14 @@
 import { useBottomInset } from '@/hooks/useBottomInset'
 import { cleanAnalyticsUrl, setAnalyticsConsent } from '@/lib/ga4Runtime';
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation } from '@/lib/router-compat'
 import { Button } from '@/components/ui/button'
 import { COOKIE_CONSENT_KEY, createConsentState, parseCookieConsent, serializeCookieConsent, type CookieConsentState } from '@/lib/cookieConsent'
 import { readBrowserStorage, writeBrowserStorage, removeBrowserStorage } from '@/lib/browserStorage'
 import { clearAttribution, initAttribution } from '@/lib/attribution'
 
 // Ads-kontot kan bytas via VITE_GOOGLE_ADS_ID utan kodändring (fallback = nuvarande konto)
-const ADS_ID = (import.meta.env.VITE_GOOGLE_ADS_ID as string | undefined)?.trim() || 'AW-10941540384'
+const ADS_ID = (import.meta.env["VITE_GOOGLE_ADS_ID"] as string | undefined)?.trim() || 'AW-10941540384'
 type Gtag = (...args: unknown[]) => void
 
 declare global { interface Window { dataLayer?: unknown[]; gtag?: Gtag } }

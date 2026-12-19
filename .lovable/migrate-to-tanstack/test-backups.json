@@ -1,0 +1,16 @@
+{
+  "files": [
+    "create-account.test.ts",
+    "example.test.ts",
+    "httpRouting.test.ts",
+    "jonkopingDirectory.test.ts",
+    "offerRevisionsDb.test.ts",
+    "opportunity-edge.test.ts",
+    "schemaContract.test.ts",
+    "send-guest-offer-emails.test.ts",
+    "send-notification-emails.test.ts",
+    "setup.ts",
+    "submit-guest-lead.test.ts",
+    "updroRuntimeMigrations.test.ts"
+  ]
+}

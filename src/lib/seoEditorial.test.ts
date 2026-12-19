@@ -20,7 +20,7 @@ it.each(articles)('renders $slug before JavaScript runs', (article) => {
 });
 
 it('escapes unsupported destinations and markup in static article links', () => {
-  const route = getAllStaticSeoRoutes().find(r => r.path === `/artiklar/${articles[0].slug}`)!;
+  const route = getAllStaticSeoRoutes().find(r => r.path === `/artiklar/${articles[0]!.slug}`)!;
   const html = renderStaticHtml('<html><head></head><body><div id="root"></div></body></html>', {
     ...route,
     sections: [{ heading: 'Länkar', content: '[Intern](/publicera) [Extern](https://example.com/?a=1&b=2) [Osäker](javascript:alert) [Protokollrelativ](//example.com) [<img src=x onerror=alert>](https://example.com)' }],

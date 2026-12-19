@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useLocation, useOutletContext, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from '@/lib/router-compat'
 import { ArrowLeft, Loader2, Send } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/hooks/useAuth'
@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 import { timeAgo } from '@/lib/dateUtils'
 import { numWord } from '@/lib/numberWords'
 import { readOfferQuestion } from '@/lib/offerClarification'
-import type { ChatDrafts } from '@/components/ChatDraftsOutlet'
+import { useChatDrafts } from '@/components/ChatDraftsOutlet'
 import {
   MAX_MESSAGE_LENGTH, belongsToConversation, conversationKey, loadChatParty, loadConversations, loadThread,
   markConversationRead, mergeMessages, sendChatMessage, type ChatMessage, type ChatRole, type Conversation,
@@ -35,7 +35,7 @@ const ChatPage = () => {
   const [draftConversation, setDraftConversation] = useState<Conversation | null>(null)
   const [openError, setOpenError] = useState('')
   const [thread, setThread] = useState<Thread | null>(null)
-  const { drafts, setDrafts, pendingSends, setPendingSends } = useOutletContext<ChatDrafts>()
+  const { drafts, setDrafts, pendingSends, setPendingSends } = useChatDrafts()
   const bottomRef = useRef<HTMLDivElement>(null)
   const userId = user?.id
   const activeUser = useRef<string | null>(null)

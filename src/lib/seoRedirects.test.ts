@@ -108,8 +108,8 @@ describe('public/_redirects alignment', () => {
       const match = rules.some(
         ([ruleFrom, ruleTo, status]) =>
           status === '301' &&
-          (ruleFrom === `${from}/*` || ruleFrom === `${from}/:splat` || ruleFrom.startsWith(`${from}/:`)) &&
-          ruleTo.startsWith(`${to}/`),
+          (ruleFrom === `${from}/*` || ruleFrom === `${from}/:splat` || ruleFrom!.startsWith(`${from}/:`)) &&
+          ruleTo!.startsWith(`${to}/`),
       )
       expect(match, `missing prefix 301 in _redirects: ${from}/* -> ${to}/...`).toBe(true)
     }

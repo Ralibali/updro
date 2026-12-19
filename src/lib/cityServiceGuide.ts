@@ -29,7 +29,8 @@ export function cityServiceGuide(city: { slug: string; name: string }, service: 
   const inSentence = /^(SEO|Google|UX)/.test(term) ? term : term.charAt(0).toLowerCase() + term.slice(1)
   const h1 = deep?.h1 || term + ' i ' + city.name
   const topic = topics[service.slug] || service.name.toLocaleLowerCase('sv')
-  const guide = findPriceGuide(guideSlugs[service.slug])
+  const guideSlug = guideSlugs[service.slug]
+  const guide = guideSlug !== undefined ? findPriceGuide(guideSlug) : undefined
   const budget = PRICE_RANGES[service.slug]
   const standard = guide && PRICE_MATRIX[guide.matrixKey].standard.range
   const range = standard ? standard + (standard.includes('/') ? '' : ' per projekt') :

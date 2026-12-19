@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from '@/test/router';
 import CookieConsent from './CookieConsent';
 import { initGa4 } from '@/lib/ga4Runtime';
 
@@ -20,7 +20,7 @@ describe('consent with shared Google tag', () => {
     const calls = vi.mocked(window.gtag!).mock.calls;
     const adsConfigs = calls.filter(call => call[0] === 'config' && String(call[1]).startsWith('AW-'));
     expect(adsConfigs).toHaveLength(1);
-    expect(adsConfigs[0][2]).toMatchObject({ send_page_view: false, page_location: location.origin + '/' });
+    expect(adsConfigs[0]![2]).toMatchObject({ send_page_view: false, page_location: location.origin + '/' });
     expect(calls.filter(call => call[0] === 'event' && call[1] === 'page_view')).toHaveLength(1);
     expect(JSON.stringify(calls)).not.toContain('private@example.test');
   });

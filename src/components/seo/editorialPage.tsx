@@ -1,11 +1,27 @@
-import { useMemo, type ComponentType } from 'react'
-import { Await, useLocation } from 'react-router-dom'
+import { Component, use, useMemo, type ComponentType, type ReactNode } from 'react'
+import { useLocation } from '@/lib/router-compat'
 import loaders from 'virtual:updro-editorial-loaders'
 import { appendEditorialContent, type DeepBlock } from '@/lib/editorialContent'
 
 export type EditorialProps = { enrichment?: DeepBlock }
 
 const requests = new Map<string, Promise<DeepBlock>>()
+
+/** Shows the page without its extra content when that content fails to load. */
+class WithoutEnrichment extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  override render() {
+    return this.state.failed ? this.props.fallback : this.props.children
+  }
+}
+
+/** Suspends until the content has loaded (replaces React Router's Await). */
+function Enriched({ request, Page }: { request: Promise<DeepBlock>; Page: ComponentType<EditorialProps> }) {
+  return <Page enrichment={use(request)} />
+}
 
 export function editorialPage(Page: ComponentType<EditorialProps>) {
   return function EditorialRoute() {
@@ -21,9 +37,9 @@ export function editorialPage(Page: ComponentType<EditorialProps>) {
       })
       requests.set(path, request)
     }
-    return <Await key={path} resolve={request} errorElement={<Page />}>
-      {(block) => <Page enrichment={block} />}
-    </Await>
+    return <WithoutEnrichment key={path} fallback={<Page />}>
+      <Enriched request={request} Page={Page} />
+    </WithoutEnrichment>
   }
 }
 

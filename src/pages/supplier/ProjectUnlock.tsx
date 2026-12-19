@@ -1,6 +1,6 @@
 import { categoryLabel } from '@/lib/constants'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from '@/lib/router-compat'
 import { Building2, CalendarClock, CreditCard, Gauge, Loader2, Lock, Mail, MessageCircle, Paperclip, Phone, Unlock, User, X } from 'lucide-react'
 import { toast } from 'sonner'
 import OfferScopeTemplate from '@/components/supplier/OfferScopeTemplate'

@@ -1,7 +1,7 @@
 import LeadGuaranteeAdminPanel from '@/components/admin/LeadGuaranteeAdminPanel'
 import MarketplaceHealthPanel from '@/components/admin/MarketplaceHealthPanel'
 import MarketplaceLiquidityPanel from '@/components/admin/MarketplaceLiquidityPanel'
-import { Link } from 'react-router-dom'
+import { Link } from '@/lib/router-compat'
 import ProjectOutcomesPanel from '@/components/admin/ProjectOutcomesPanel'
 import { AdminLayout } from './AdminDashboard'
 

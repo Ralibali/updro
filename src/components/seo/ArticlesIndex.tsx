@@ -1,6 +1,6 @@
 import { canonicalInternalHref, resolveLegacyRedirect } from '@/lib/seoRedirects'
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '@/lib/router-compat'
 import { ARTICLES, ARTICLE_TYPE_LABEL, type ArticlePage, type ArticleType } from '@/lib/seoArticles'
 import { supabase } from '@/integrations/supabase/client'
 import Navbar from '@/components/Navbar'

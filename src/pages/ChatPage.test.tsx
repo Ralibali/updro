@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { Link, MemoryRouter, Route, Routes, useLocation, type MemoryRouterProps } from 'react-router-dom'
+import { Link, MemoryRouter, Route, Routes, useLocation, type MemoryRouterProps } from '@/test/router'
 import ChatDraftsOutlet from '@/components/ChatDraftsOutlet'
 import OfferQuestionLink from '@/components/buyer/OfferQuestionLink'
 import ChatPage from './ChatPage'

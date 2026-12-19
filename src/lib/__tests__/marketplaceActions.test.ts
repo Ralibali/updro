@@ -43,7 +43,7 @@ describe('unlockProject', () => {
     rpcMock.mockImplementation(async (_, { p_project_ids }) => ({
       data: p_project_ids.map((project_id: string) => ({ project_id, max_offers: 3, offer_count: 0, slots_taken: 3 })), error: null,
     }))
-    const result = await getProjectSlotSummaries([...ids, ids[0]])
+    const result = await getProjectSlotSummaries([...ids, ids[0]!])
     expect(rpcMock.mock.calls.map(([,args]) => args.p_project_ids.length)).toEqual([200, 5])
     expect(result?.get('204')?.slotsTaken).toBe(3)
   })

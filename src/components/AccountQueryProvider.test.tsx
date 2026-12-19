@@ -26,7 +26,7 @@ it('isolates cached results across identities and role changes without remountin
   fireEvent.change(screen.getByLabelText('Utkast'), { target: { value: 'Ett påbörjat projekt' } })
   view.rerender(renderPage())
   expect(screen.getByText('Första kontots översikt')).toBeInTheDocument()
-  for (const [id, role] of [['second', 'admin'], ['second', 'buyer'], ['', '']]) {
+  for (const [id, role] of [['second', 'admin'], ['second', 'buyer'], ['', '']] as const) {
     identity.id = id
     identity.role = role
     view.rerender(renderPage())

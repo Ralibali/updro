@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation } from '@/lib/router-compat'
 import { isPrivateRoute } from '@/lib/privateSeo'
 
 const RouteSeoGuard = () => {
@@ -7,7 +7,7 @@ const RouteSeoGuard = () => {
   useLayoutEffect(() => {
     const path = location.pathname.replace(/\/+$/, '') || '/';
     for (const element of document.head.querySelectorAll<HTMLElement>('[data-updro-seo-route]')) {
-      if (element.dataset.updroSeoRoute !== path) element.remove()
+      if (element.dataset["updroSeoRoute"] !== path) element.remove()
     }
     // Lazy and CMS routes may still be loading. Do not retain another page's
     // canonical/social URL during that interval (including the host SPA fallback).

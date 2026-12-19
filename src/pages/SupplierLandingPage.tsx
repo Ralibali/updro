@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from '@/lib/router-compat'
 import { motion } from 'framer-motion'
 import {
   ArrowRight,

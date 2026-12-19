@@ -1,6 +1,6 @@
 import JsonLd from '@/components/seo/JsonLd'
 import { useEffect } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams } from '@/lib/router-compat'
 import { getServiceBySlug, SEO_SERVICES } from '@/lib/seoAgencyData'
 import { setSEOMeta } from '@/lib/seoHelpers'
 import Navbar from '@/components/Navbar'

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '@/lib/router-compat'
 import { ArrowRight, Check, Minus } from 'lucide-react'
 import { PARTNA_FACTS } from '@/lib/partnaComparison'
 

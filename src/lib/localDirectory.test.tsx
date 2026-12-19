@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from '@/test/router'
 import AgencyCityCategoryPage from '@/pages/seo/AgencyCityCategoryPage'
 import { localAgencies, type PublicProfile } from './localAgencies'
 import { shouldIndexCityService } from './seoCityIndexing'
@@ -48,7 +48,7 @@ describe('local directory in static HTML and the app', () => {
       expect(screen.getByRole('link', { name: entry.name + ', byråns webbplats' })).toHaveAttribute('href', entry.href)
     }
     const [city, service] = key.split('/')
-    expect(route.nearbyLinks?.map(link => link.href)).toEqual(getNearbyCities(city, 3).map(other => '/byraer/' + other.slug + '/' + service))
+    expect(route.nearbyLinks?.map(link => link.href)).toEqual(getNearbyCities(city!, 3).map(other => '/byraer/' + other.slug + '/' + service))
     expect(route.faq).toHaveLength(4)
     expect(document.querySelectorAll('summary')).toHaveLength(4)
     if (city === 'vasteras') expect(doc.querySelector('main')!.textContent!.split(/\s+/).length).toBeGreaterThan(600)

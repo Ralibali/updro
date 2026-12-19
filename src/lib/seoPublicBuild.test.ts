@@ -89,7 +89,7 @@ describe('published content build', () => {
     const routes = getAllStaticSeoRoutes(profiles)
     const profile = routes.find(route => route.path === '/byra/offentlig-byra')!
     const empty = routes.find(route => route.path === '/byra/tom-profil')!
-    expect(shouldIndexPublicAgency(profiles[0])).toBe(true)
+    expect(shouldIndexPublicAgency(profiles[0]!)).toBe(true)
     expect(profile.noindex).toBe(false)
     expect(empty.noindex).toBe(true)
     const html = renderStaticHtml('<html><head></head><body><div id="root"></div></body></html>', profile)
@@ -102,7 +102,7 @@ describe('published content build', () => {
     expect(sitemap).toContain('/byra/offentlig-byra</loc>')
     expect(sitemap).not.toContain('/byra/tom-profil')
     expect(sitemap).not.toContain('/byra/test-test')
-    expect(shouldIndexPublicAgency(profiles[2])).toBe(false)
+    expect(shouldIndexPublicAgency(profiles[2]!)).toBe(false)
     expect(routes.find(route => route.path === '/byraer')?.links).toContainEqual({ label: 'Offentlig Byrå', href: '/byra/offentlig-byra' })
   })
 })

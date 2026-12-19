@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from '@/lib/router-compat'
 import { ArrowRight, MapPin, Search, Unlock } from 'lucide-react'
 import TrialBanner from '@/components/TrialBanner'
 import { Button } from '@/components/ui/button'

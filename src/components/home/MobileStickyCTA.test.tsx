@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from '@/test/router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ isAuthenticated: false, isSupplier: false, isAdmin: false }) }))
@@ -12,7 +12,7 @@ import MobileStickyCTA from './MobileStickyCTA'
 
 const LocationProbe = () => {
   const location = useLocation()
-  return <><p data-testid="location">{location.pathname + location.search}</p><p>{location.state?.projectBrief}</p></>
+  return <><p data-testid="location">{location.pathname + location.search}</p><p>{(location.state as { projectBrief?: string } | null)?.projectBrief}</p></>
 }
 
 afterEach(() => vi.unstubAllGlobals())

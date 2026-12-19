@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from '@/test/router'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/components/Navbar', () => ({ default: () => <nav>Nav</nav> }))
@@ -13,7 +13,7 @@ vi.mock('@/lib/seoHelpers', () => ({
   getOgImage: () => '',
 }))
 
-import { useLocation } from 'react-router-dom'
+import { useLocation } from '@/test/router'
 import PillarPage from './PillarPage'
 
 vi.mock('@/lib/analytics', () => ({ trackLeadStarted: () => {} }))
@@ -21,7 +21,7 @@ vi.mock('@/hooks/usePageTracking', () => ({ trackClick: () => {} }))
 
 const LocationProbe = () => {
   const location = useLocation()
-  return <p data-testid="location" data-brief={location.state?.projectBrief}>{location.pathname + location.search}</p>
+  return <p data-testid="location" data-brief={(location.state as { projectBrief?: string } | null)?.projectBrief}>{location.pathname + location.search}</p>
 }
 
 const renderPillar = (path: string) =>

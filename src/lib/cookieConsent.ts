@@ -19,14 +19,14 @@ export const parseCookieConsent = (raw: string | null, now = Date.now()): Cookie
   try {
     const parsed: unknown = JSON.parse(raw)
     if (!isRecord(parsed)) return null
-    const timestamp = typeof parsed.date === 'string' ? Date.parse(parsed.date) : NaN
+    const timestamp = typeof parsed["date"] === 'string' ? Date.parse(parsed["date"]) : NaN
     if (!Number.isFinite(timestamp) || timestamp > now || now - timestamp >= CONSENT_MAX_AGE_MS) return null
-    if (typeof parsed.analytics === 'boolean' && typeof parsed.marketing === 'boolean') {
-      if (parsed.version !== COOKIE_CONSENT_VERSION) return null
-      return { necessary: true, analytics: parsed.analytics, marketing: parsed.marketing, date: parsed.date as string, version: COOKIE_CONSENT_VERSION }
+    if (typeof parsed["analytics"] === 'boolean' && typeof parsed["marketing"] === 'boolean') {
+      if (parsed["version"] !== COOKIE_CONSENT_VERSION) return null
+      return { necessary: true, analytics: parsed["analytics"], marketing: parsed["marketing"], date: parsed["date"] as string, version: COOKIE_CONSENT_VERSION }
     }
     // Old bundled choices do not establish separate, current category choices.
-    if (parsed.level === 'necessary') return createConsentState(false, false, parsed.date as string)
+    if (parsed["level"] === 'necessary') return createConsentState(false, false, parsed["date"] as string)
   } catch { return null }
   return null
 }

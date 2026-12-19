@@ -24,7 +24,7 @@ export function renderMarkdown(text: string): React.ReactNode[] {
 
       if (dataRows.length === 0) return null
 
-      const headerRow = dataRows[0]
+      const headerRow = dataRows[0]!
       const bodyRows = dataRows.slice(1)
 
       return (

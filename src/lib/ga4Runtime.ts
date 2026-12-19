@@ -4,7 +4,7 @@ import { parseCookieConsent } from './cookieConsent';
  */
 export type EventOptions = { props?: Record<string, unknown>; u?: string; url?: string; callback?: () => void };
 type Config = { measurementId: string; loaderId?: string; hosts: string[]; excluded: string[]; consentKey: string; consentFormat?: 'updro' | 'simple' };
-type AnalyticsWindow = Window & {
+type AnalyticsWindow = Omit<Window, 'analyticsEvent'> & {
   dataLayer?: unknown[];
   gtag?: (...args: unknown[]) => void;
   analyticsEvent?: (name: string, options?: EventOptions) => void;
@@ -109,7 +109,7 @@ export function setAnalyticsConsent(granted: boolean): void {
   if (!granted) {
     if (configured) command('consent', 'update', { analytics_storage: 'denied' });
     for (const cookie of document.cookie.split(';')) {
-      const name = cookie.split('=')[0].trim();
+      const name = (cookie.split('=')[0] ?? '').trim();
       if (!/^_ga(?:_|$)|^_gid$|^_gat(?:_|$)/.test(name)) continue;
       const parts = window.location.hostname.split('.');
       const domains = ['', ...parts.map((_, index) => parts.slice(index).join('.')).filter(domain => domain.includes('.'))];

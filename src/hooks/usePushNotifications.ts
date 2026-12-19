@@ -59,8 +59,8 @@ export const usePushNotifications = () => {
         {
           user_id: user.id,
           endpoint: subscription.endpoint,
-          p256dh: keys.keys?.p256dh || '',
-          auth: keys.keys?.auth || '',
+          p256dh: keys.keys?.["p256dh"] || '',
+          auth: keys.keys?.["auth"] || '',
           user_agent: navigator.userAgent,
           updated_at: new Date().toISOString(),
         },

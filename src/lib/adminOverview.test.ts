@@ -20,7 +20,7 @@ describe('admin overview', () => {
   it('preserves genuine zero counts and exposes separate work queues', async () => {
     const client = clientWithCounts([9, 7, 0, 0, 0, 0, 2, 4, 1])
     const data = await loadAdminOverview(client)
-    const verificationCount = vi.mocked(client.from).mock.results[7].value
+    const verificationCount = vi.mocked(client.from).mock.results[7]!.value
     expect(verificationCount.not).toHaveBeenCalledWith('is_verified', 'is', true)
     expect(data).toMatchObject({ projects: 0, offers: 0, totalLeads: 0, pendingProjects: 2, unverifiedSuppliers: 4, orphanLeads: 1 })
   })

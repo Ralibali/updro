@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from '@/test/router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PROJECT_DESCRIPTION_EXAMPLE } from '@/lib/wizardPrefill'
 import { readProjectDraft } from '@/lib/projectDrafts'
@@ -15,9 +15,7 @@ const { trackLeadSubmitted, trackUppdragDetailsCompleted, invokeMock, maybeSingl
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({
     session: null,
-    profile: null,
     supplierProfile: null,
-    loading: false,
     isBuyer: false,
     isSupplier: false,
     isAdmin: false,

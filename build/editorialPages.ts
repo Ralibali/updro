@@ -12,6 +12,7 @@ export function editorialPages(paths = getIndexableSeoRoutes().map(route => rout
     name: 'updro-editorial-pages',
     resolveId(id) {
       if (id === loadersId || id === sitemapId || id.startsWith(blockPrefix)) return '\0' + id
+      return undefined
     },
     load(id) {
       if (id === '\0' + sitemapId) {
@@ -29,8 +30,11 @@ export function editorialPages(paths = getIndexableSeoRoutes().map(route => rout
         if (!block) this.error('Missing editorial content for ' + path)
         return 'export default ' + JSON.stringify(block)
       }
+      return undefined
     },
     generateBundle(_options, bundle) {
+      // The server may hold the full catalogue (sitemaps, page metadata). Browsers must not.
+      if (this.environment && this.environment.name !== 'client') return
       for (const chunk of Object.values(bundle)) {
         if (chunk.type !== 'chunk') continue
         const catalogue = chunk.moduleIds.find(id => /\/src\/lib\/(seoDeepEnrichment|seoStatic)\.ts$/.test(id))

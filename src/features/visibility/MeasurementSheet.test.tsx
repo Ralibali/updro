@@ -1,11 +1,11 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from '@/test/router';
 import { expect, it } from 'vitest';
 import MeasurementSheet from './MeasurementSheet';
 
 function Brief() {
   const { state } = useLocation();
-  return <p>{state?.projectBrief}</p>;
+  return <p>{(state as { projectBrief?: string } | null)?.projectBrief}</p>;
 }
 
 it('jämför två egna mätvärden och tar med dem till en SEO-brief', () => {

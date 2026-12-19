@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from 'react'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from '@/test/router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AdminDashboard from './AdminDashboard'
 import AdminSuppliers from './AdminSuppliers'
@@ -86,7 +86,7 @@ describe('agency verification', () => {
     expect(screen.getByText('Första')).toBeInTheDocument()
     expect(screen.queryByText('Klar')).not.toBeInTheDocument()
     expect(screen.getByRole('combobox', { name: 'Verifiering' })).toHaveValue('vantar')
-    const queueUrl = new URL(String(request.mock.calls[0][0]))
+    const queueUrl = new URL(String(request.mock.calls[0]![0]))
     expect(queueUrl.searchParams.get('order')).toBe('created_at.asc,id.asc')
     fireEvent.change(screen.getByRole('combobox', { name: 'Verifiering' }), { target: { value: 'alla' } })
     expect(await screen.findByText('Klar')).toBeInTheDocument()
@@ -101,7 +101,7 @@ describe('agency verification', () => {
     expect(writes.map(write => write.body)).toEqual([
       { is_verified: true }, expect.objectContaining({ user_id: 'Äldre', type: 'supplier_verified' }),
     ])
-    expect(writes[0].url.searchParams.get('is_verified')).toBe('is.null')
+    expect(writes[0]!.url.searchParams.get('is_verified')).toBe('is.null')
   })
 
   it('preserves existing checks and sends no verification notice for contact edits', async () => {
@@ -116,11 +116,11 @@ describe('agency verification', () => {
   it('does not notify again when another administrator already verified the agency', async () => {
     mount()
     const dialog = await openReview('Första')
-    agencies[0].is_verified = true
+    agencies[0]!.is_verified = true
     fireEvent.click(within(dialog).getByRole('switch', { name: 'Verifierad byrå' }))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Spara ändringar' }))
     await waitFor(() => expect(screen.queryByText('Första')).not.toBeInTheDocument())
     expect(writes).toHaveLength(1)
-    expect(writes[0].url.searchParams.get('is_verified')).toBe('is.false')
+    expect(writes[0]!.url.searchParams.get('is_verified')).toBe('is.false')
   })
 })

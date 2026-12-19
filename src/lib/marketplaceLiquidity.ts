@@ -309,7 +309,7 @@ export const median = (values: number[]): number | null => {
   const clean = values.filter(v => Number.isFinite(v)).slice().sort((a, b) => a - b)
   if (clean.length === 0) return null
   const mid = Math.floor(clean.length / 2)
-  return clean.length % 2 === 0 ? (clean[mid - 1] + clean[mid]) / 2 : clean[mid]
+  return clean.length % 2 === 0 ? (clean[mid - 1]! + clean[mid]!) / 2 : clean[mid]!
 }
 
 /** Median hours between project.created_at and its earliest offer.created_at. */

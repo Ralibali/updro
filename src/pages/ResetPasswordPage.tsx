@@ -1,6 +1,6 @@
 import PasswordInput from '@/components/PasswordInput'
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '@/lib/router-compat'
 import type { Session } from '@supabase/supabase-js'
 import { Loader2, Mail } from 'lucide-react'
 import Navbar from '@/components/Navbar'

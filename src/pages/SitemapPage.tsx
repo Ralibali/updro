@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
-import { Link } from 'react-router-dom'
+import { Link } from '@/lib/router-compat'
 import { setSEOMeta } from '@/lib/seoHelpers'
 import indexablePaths from 'virtual:updro-sitemap-paths'
 import { ChevronRight } from 'lucide-react'

@@ -1,0 +1,166 @@
+{
+ "functions": [
+  {
+   "name": "ai-visibility-check",
+   "classification": "internal-only",
+   "signal": "called from src/pages/admin/AdminAiVisibility.tsx only",
+   "outcome": "migrated"
+  },
+  {
+   "name": "suggest-article-topics",
+   "classification": "internal-only",
+   "signal": "called from src/pages/admin/AdminContentPlanner.tsx only",
+   "outcome": "migrated"
+  },
+  {
+   "name": "firecrawl-prospect-search",
+   "classification": "internal-only",
+   "signal": "called from src/pages/admin/AdminProspecting.tsx only",
+   "outcome": "migrated"
+  },
+  {
+   "name": "generate-article",
+   "classification": "unknown",
+   "signal": "called by URL from process-article-queue (edge function) as well as src",
+   "outcome": "left"
+  },
+  {
+   "name": "process-article-queue",
+   "classification": "cron target",
+   "signal": "requires x-cron-secret (CRON_SECRET)",
+   "outcome": "left"
+  },
+  {
+   "name": "offer-reminder-cron",
+   "classification": "cron target",
+   "signal": "pg_cron job 1, x-cron-secret",
+   "outcome": "left"
+  },
+  {
+   "name": "review-reminder-cron",
+   "classification": "cron target",
+   "signal": "x-cron-secret",
+   "outcome": "left"
+  },
+  {
+   "name": "send-followup-reminders",
+   "classification": "cron target",
+   "signal": "x-cron-secret",
+   "outcome": "left"
+  },
+  {
+   "name": "send-guest-offer-emails",
+   "classification": "cron target",
+   "signal": "x-cron-secret",
+   "outcome": "left"
+  },
+  {
+   "name": "send-notification-emails",
+   "classification": "cron target",
+   "signal": "x-cron-secret",
+   "outcome": "left"
+  },
+  {
+   "name": "send-supplier-lead-alerts",
+   "classification": "cron target",
+   "signal": "x-cron-secret",
+   "outcome": "left"
+  },
+  {
+   "name": "stripe-webhook",
+   "classification": "webhook receiver",
+   "signal": "verifies stripe-signature",
+   "outcome": "left"
+  },
+  {
+   "name": "auth-email-hook",
+   "classification": "webhook receiver",
+   "signal": "auth email hook, npm: Deno specifiers",
+   "outcome": "left"
+  },
+  {
+   "name": "send-push",
+   "classification": "webhook receiver",
+   "signal": "PUSH_WEBHOOK_SECRET, npm:web-push",
+   "outcome": "left"
+  },
+  {
+   "name": "send-transactional-email",
+   "classification": "unknown",
+   "signal": "no call sites under src/",
+   "outcome": "left"
+  },
+  {
+   "name": "sitemap",
+   "classification": "unknown",
+   "signal": "public URL, no call sites under src/",
+   "outcome": "left"
+  },
+  {
+   "name": "check-subscription",
+   "classification": "internal-only",
+   "signal": "called from BillingPage; Stripe billing, deliberately not moved with the framework change",
+   "outcome": "left"
+  },
+  {
+   "name": "create-checkout",
+   "classification": "internal-only",
+   "signal": "called from BillingPage; Stripe billing, deliberately not moved with the framework change",
+   "outcome": "left"
+  },
+  {
+   "name": "confirm-checkout",
+   "classification": "internal-only",
+   "signal": "called from BillingPage; Stripe billing, deliberately not moved with the framework change",
+   "outcome": "left"
+  },
+  {
+   "name": "customer-portal",
+   "classification": "internal-only",
+   "signal": "called from BillingPage; Stripe billing, deliberately not moved with the framework change",
+   "outcome": "left"
+  },
+  {
+   "name": "manage-subscription",
+   "classification": "internal-only",
+   "signal": "called from BillingPage; Stripe billing, deliberately not moved with the framework change",
+   "outcome": "left"
+  },
+  {
+   "name": "create-account",
+   "classification": "internal-only",
+   "signal": "called from useAuth; has its own release tests against the edge source",
+   "outcome": "left"
+  },
+  {
+   "name": "submit-guest-lead",
+   "classification": "internal-only",
+   "signal": "called from ProjectWizardV2; has its own release tests against the edge source",
+   "outcome": "left"
+  },
+  {
+   "name": "analyze-brief",
+   "classification": "internal-only",
+   "signal": "called from AiBriefAssistant",
+   "outcome": "left"
+  },
+  {
+   "name": "improve-description",
+   "classification": "internal-only",
+   "signal": "called from ProjectWizardV2",
+   "outcome": "left"
+  },
+  {
+   "name": "category-stats",
+   "classification": "internal-only",
+   "signal": "called from AgencyCategoryPage; public cached response",
+   "outcome": "left"
+  },
+  {
+   "name": "marketplace-stats",
+   "classification": "internal-only",
+   "signal": "called from StatsSection; public cached response",
+   "outcome": "left"
+  }
+ ]
+}

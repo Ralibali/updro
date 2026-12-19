@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams } from '@/lib/router-compat'
 import { Check, CreditCard, ExternalLink, Loader2, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import TrialBanner from '@/components/TrialBanner'

@@ -46,7 +46,7 @@ function worker() {
   const dispatch = async (path: string, mode = 'navigate', method = 'GET') => {
     let response: Promise<Response> | undefined
     const pending: Promise<unknown>[] = []
-    handlers.fetch({ request: { url: new URL(path, origin).href, mode, method }, respondWith: promise => { response = promise }, waitUntil: promise => { pending.push(promise) } })
+    handlers["fetch"]!({ request: { url: new URL(path, origin).href, mode, method }, respondWith: promise => { response = promise }, waitUntil: promise => { pending.push(promise) } })
     const result = await response
     // Cache writes can enqueue another lifetime promise during a refresh.
     while (pending.length) await Promise.all(pending.splice(0))
@@ -54,7 +54,7 @@ function worker() {
   }
   const activate = async () => {
     let work: Promise<unknown> | undefined
-    handlers.activate({ waitUntil: promise => { work = promise } })
+    handlers["activate"]!({ waitUntil: promise => { work = promise } })
     await work
   }
   return { fetch, caches, stores, put, seed, dispatch, activate }

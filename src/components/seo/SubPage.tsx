@@ -1,7 +1,7 @@
 import { canonicalInternalHref } from '@/lib/seoRedirects'
 import { useEffect } from 'react'
 import { renderMarkdown } from '@/lib/renderMarkdown'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams } from '@/lib/router-compat'
 import { findPillarPage, findSubPage } from '@/lib/seoData'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'

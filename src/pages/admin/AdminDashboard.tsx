@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '@/lib/router-compat'
 import { supabase } from '@/integrations/supabase/client'
 import DashboardLayout from '@/components/DashboardLayout'
 import { Home, Users, ClipboardList, CreditCard, Settings, Bell, Building2, TrendingUp, BookOpen, Receipt, Shield, Eye, Megaphone, Sparkles, Activity, Search, Mail, BrainCircuit } from 'lucide-react'

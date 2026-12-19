@@ -63,7 +63,7 @@ export function composeNotificationEmail(input: {
   const greeting = firstName ? `Hej ${firstName}!` : 'Hej!'
   const single = items.length === 1
   const count = input.items.length
-  const subject = single ? items[0].title : `Du har ${swedishCount(count)} nya händelser på Updro`
+  const subject = single ? items[0]!.title : `Du har ${swedishCount(count)} nya händelser på Updro`
   const intro = single ? '' : `Här är det senaste som hänt i dina uppdrag på Updro.`
   const footer = 'Du får det här mejlet eftersom du har ett pågående uppdrag eller en offert på Updro. Du hittar alla händelser under klockan när du är inloggad.'
   const more = count > items.length ? `…och ${swedishCount(count - items.length)} till. Logga in för att se allt.` : ''

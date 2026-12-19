@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate, useLocation } from '@/lib/router-compat'
 import { useAuth } from '@/hooks/useAuth'
 import type { UserRole } from '@/types'
 import { loginPathFor, ROLE_HOME } from '@/lib/authRedirect'

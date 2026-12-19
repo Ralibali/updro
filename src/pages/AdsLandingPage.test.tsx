@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, MemoryRouter, Route, Routes, useLocation } from '@/test/router'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/lib/seoHelpers', () => ({ setSEOMeta: () => {} }))
@@ -13,7 +13,7 @@ import AdsLandingPage from './AdsLandingPage'
 
 const LocationProbe = () => {
   const location = useLocation()
-  return <p data-testid="location" data-brief={location.state?.projectBrief}>{location.pathname + location.search}</p>
+  return <p data-testid="location" data-brief={(location.state as { projectBrief?: string } | null)?.projectBrief}>{location.pathname + location.search}</p>
 }
 
 const renderAt = (path: string) =>

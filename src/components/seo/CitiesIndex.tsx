@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '@/lib/router-compat'
 import { CITIES } from '@/lib/seoCities'
 import { CITY_CATEGORY_DEEP } from '@/lib/seoCityCategoryContent'
 import Navbar from '@/components/Navbar'

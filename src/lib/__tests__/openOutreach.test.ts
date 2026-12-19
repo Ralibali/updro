@@ -7,13 +7,13 @@ describe('OpenOutreach interchange', () => {
     const leads = parseOpenOutreach(input)
     expect(leads).toHaveLength(1)
     expect(leads[0]).toMatchObject({ company: 'Acme, AB', email: 'alex@example.com', reason: 'Passar, tydligt' })
-    expect(domainFromWebsite(leads[0].website)).toBe('acme.se')
+    expect(domainFromWebsite(leads[0]!.website)).toBe('acme.se')
   })
 
   it('accepts JSONL but rejects rows without a company website', () => {
     const leads = parseOpenOutreach('{"company":"Acme","website":"https://acme.test","reason":"Fit"}\n{"company":"No site"}')
     expect(leads).toHaveLength(1)
-    expect(leads[0].email).toBeNull()
+    expect(leads[0]!.email).toBeNull()
   })
 
   it('exports only addressable approved rows with safe CSV quoting', () => {

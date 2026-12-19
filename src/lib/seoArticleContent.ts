@@ -10,28 +10,28 @@ const articleTypes = new Set<ArticleType>(['guide', 'news', 'comparison', 'case-
 
 /** Use the same public CMS fields and URL rules before and after JavaScript. */
 export function publicArticle(row: Record<string, unknown>): ArticlePage | null {
-  const slug = text(row.slug)
-  const h1 = text(row.h1)
-  const publishedDate = date(row.publishedDate ?? row.published_date)
+  const slug = text(row["slug"])
+  const h1 = text(row["h1"])
+  const publishedDate = date(row["publishedDate"] ?? row["published_date"])
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !h1.trim() || !publishedDate) return null
-  const type = row.type ?? row.article_type
+  const type = row["type"] ?? row["article_type"]
   return withTimelineAnswer({
     slug,
     h1,
-    metaTitle: text(row.metaTitle ?? row.meta_title) || `${h1} | Updro`,
-    metaDesc: text(row.metaDesc ?? row.meta_desc) || text(row.intro),
-    category: text(row.category),
+    metaTitle: text(row["metaTitle"] ?? row["meta_title"]) || `${h1} | Updro`,
+    metaDesc: text(row["metaDesc"] ?? row["meta_desc"]) || text(row["intro"]),
+    category: text(row["category"]),
     publishedDate,
-    updatedDate: date(row.updatedDate ?? row.updated_date),
+    updatedDate: date(row["updatedDate"] ?? row["updated_date"]),
     type: articleTypes.has(type as ArticleType) ? type as ArticleType : 'guide',
-    intro: text(row.intro),
-    sections: rows(row.sections).filter(item => typeof item.heading === 'string' && typeof item.content === 'string')
-      .map(item => ({ heading: text(item.heading), content: text(item.content) })),
-    faq: rows(row.faq).filter(item => typeof item.q === 'string' && typeof item.a === 'string')
-      .map(item => ({ q: text(item.q), a: text(item.a) })),
-    relatedLinks: rows(row.relatedLinks ?? row.related_links).flatMap(item => {
-      const href = publicContentHref(item.href)
-      return href && typeof item.label === 'string' ? [{ label: item.label, href }] : []
+    intro: text(row["intro"]),
+    sections: rows(row["sections"]).filter(item => typeof item["heading"] === 'string' && typeof item["content"] === 'string')
+      .map(item => ({ heading: text(item["heading"]), content: text(item["content"]) })),
+    faq: rows(row["faq"]).filter(item => typeof item["q"] === 'string' && typeof item["a"] === 'string')
+      .map(item => ({ q: text(item["q"]), a: text(item["a"]) })),
+    relatedLinks: rows(row["relatedLinks"] ?? row["related_links"]).flatMap(item => {
+      const href = publicContentHref(item["href"])
+      return href && typeof item["label"] === 'string' ? [{ label: item["label"], href }] : []
     }),
   })
 }

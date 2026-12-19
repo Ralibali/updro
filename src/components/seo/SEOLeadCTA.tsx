@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router-dom'
+import { useLocation } from '@/lib/router-compat'
 import { FileCheck, Users, UserRound } from 'lucide-react'
 import { resolveSeoLeadCategory } from '@/lib/seoLeadPath'
 import InlineBriefForm from '@/components/shared/InlineBriefForm'

@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link } from '@/lib/router-compat'
 import { trackClick } from '@/hooks/usePageTracking'
 import { trackLeadStarted, trackOnceInSession } from '@/lib/analytics'
 import { HOME_H1 } from '@/lib/homeSeo'

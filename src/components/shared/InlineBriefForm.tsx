@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@/lib/router-compat'
 import { ArrowRight } from 'lucide-react'
 import { trackLeadStarted } from '@/lib/analytics'
 import { trackClick } from '@/hooks/usePageTracking'

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from '@/test/router'
 import { expect, it, vi } from 'vitest'
 import ProjectBriefForm from './ProjectBriefForm'
 
@@ -8,7 +8,7 @@ vi.mock('@/lib/analytics', () => ({ trackLeadStarted: vi.fn(), trackOnceInSessio
 
 function Destination() {
   const { pathname, search, state } = useLocation()
-  return <p data-url={pathname + search}>{state?.projectBrief}</p>
+  return <p data-url={pathname + search}>{(state as { projectBrief?: string } | null)?.projectBrief}</p>
 }
 
 it('keeps the visitor’s text when their category changes and hands it to the wizard privately', () => {

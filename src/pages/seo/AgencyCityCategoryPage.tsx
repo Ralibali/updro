@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams } from '@/lib/router-compat'
 import { getCategoryBySlug, getCityBySlug } from '@/lib/seoAgencyData'
 import { setSEOMeta, setJsonLd, setBreadcrumb } from '@/lib/seoHelpers'
 import { useLocalAgencies } from '@/hooks/useLocalAgencies'

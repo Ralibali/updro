@@ -13,7 +13,7 @@ export interface ArticlePage {
   category: string
   publishedDate: string
   /** ISO date – defaults to publishedDate when missing */
-  updatedDate?: string
+  updatedDate?: string | undefined
   /** Editorial type – default 'guide' for evergreen content */
   type?: ArticleType
   /** Estimated reading time in minutes (auto-derived if missing) */

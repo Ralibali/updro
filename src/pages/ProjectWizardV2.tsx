@@ -1,6 +1,6 @@
 import { categoryLabel } from '@/lib/constants'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from '@/lib/router-compat'
 import { ArrowLeft, ArrowRight, Building2, Check, CheckCircle2, History, Loader2, Sparkles, User, Wand2, Code2, Search, ShoppingCart, Megaphone, Palette, Smartphone, Monitor, Camera, ChartNoAxesCombined, Bot, Wrench, Globe, PenTool, Newspaper, Rocket, Target, type LucideIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import Navbar from '@/components/Navbar'

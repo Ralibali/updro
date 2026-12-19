@@ -21,7 +21,7 @@ export interface LocalAgency {
   description: string
   profile: boolean
   operatorOwned?: boolean
-  rating?: number | null
+  rating?: number | null | undefined
 }
 
 interface EditorialAgency {

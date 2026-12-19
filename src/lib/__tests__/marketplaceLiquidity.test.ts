@@ -91,7 +91,7 @@ describe('project risk + queue sorting', () => {
     const unlocks: UnlockAgg[] = [{ supplier_id: 's1', project_id: 'ok', created_at: null }]
     const queue = buildProjectQueue(projects, unlocks, offers, suppliers, NOW)
     expect(queue.map(q => q.id)).toEqual(['bad', 'ok'])
-    expect(queue[0].flags).toEqual(
+    expect(queue[0]!.flags).toEqual(
       expect.arrayContaining(['pending_review', 'no_matching_suppliers', 'no_unlock', 'no_offer', 'older_than_72h']),
     )
   })
@@ -148,8 +148,8 @@ describe('supplier queue', () => {
     const unlocks: UnlockAgg[] = [{ supplier_id: 'ready', project_id: 'p1', created_at: new Date(NOW - 3600000).toISOString() }]
     const offers: OfferAgg[] = [{ supplier_id: 'ready', project_id: 'p1', created_at: new Date(NOW - 3600000).toISOString() }]
     const q = buildSupplierQueue(suppliers, unlocks, offers, NOW)
-    expect(q[0].id).toBe('incomplete')
-    expect(q[0].nextStep).toBe('complete_profile')
+    expect(q[0]!.id).toBe('incomplete')
+    expect(q[0]!.nextStep).toBe('complete_profile')
   })
 })
 

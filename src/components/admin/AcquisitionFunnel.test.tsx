@@ -68,7 +68,7 @@ describe('AcquisitionFunnel', () => {
   })
 
   it('does not present unrelated session, project and outcome totals as conversion rates', async () => {
-    responses.project_outcomes = { data: [{ outcome: 'hired' }], error: null }
+    responses["project_outcomes"] = { data: [{ outcome: 'hired' }], error: null }
     renderFunnel()
     await screen.findByText('3 projekt registrerades i databasen under perioden.')
     expect(within(screen.getByRole('group', { name: 'Uppmätta sessioner' })).getByText('2')).toBeVisible()
@@ -93,14 +93,14 @@ describe('AcquisitionFunnel', () => {
   })
 
   it('does not turn a missing exact project count into a measured zero', async () => {
-    responses.projects = { data: null, count: null, error: null }
+    responses["projects"] = { data: null, count: null, error: null }
     renderFunnel()
     expect(await screen.findByText('Projektantalet kunde inte hämtas och är okänt.')).toBeVisible()
     expect(screen.queryByText('0 projekt registrerades i databasen under perioden.')).not.toBeInTheDocument()
   })
 
   it('does not classify a failed attribution query as unknown or organic traffic', async () => {
-    responses.project_attribution = { data: null, error: new Error('Unavailable') }
+    responses["project_attribution"] = { data: null, error: new Error('Unavailable') }
     renderFunnel()
     expect(await screen.findByText('Projektens källor kunde inte hämtas. Fördelningen är okänd.')).toBeVisible()
     expect(screen.getByText('3 projekt registrerades i databasen under perioden.')).toBeVisible()
@@ -109,7 +109,7 @@ describe('AcquisitionFunnel', () => {
   })
 
   it('waits for the outcome query instead of briefly reporting zero hires', async () => {
-    responses.project_outcomes = new Promise(() => {})
+    responses["project_outcomes"] = new Promise(() => {})
     const client = renderFunnel()
     await waitFor(() => expect(client.isFetching()).toBe(1))
     expect(screen.getByText('Hämtar förvärvsdata…')).toBeVisible()
@@ -117,7 +117,7 @@ describe('AcquisitionFunnel', () => {
   })
 
   it('counts unique observed sessions and excludes rows without a session identifier', async () => {
-    responses.page_views = { data: [
+    responses["page_views"] = { data: [
       { path: '/', session_id: 'session-one' },
       { path: '/publicera', session_id: 'session-one' },
       { path: '/publicera', session_id: null },

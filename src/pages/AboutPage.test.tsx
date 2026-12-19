@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from '@/test/router'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/components/Navbar', () => ({ default: () => <nav>Navigation</nav> }))

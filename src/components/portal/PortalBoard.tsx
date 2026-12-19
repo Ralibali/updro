@@ -271,7 +271,7 @@ export default function PortalBoard({
                   ]}
                   submitLabel="Lägg upp för granskning"
                   onSubmit={(data, revision) => {
-                    if (!safeDeliveryUrl(data.url))
+                    if (!safeDeliveryUrl(data["url"]))
                       throw new Error(
                         "Ange en https-länk utan inloggningsuppgifter i adressen.",
                       );
@@ -491,9 +491,9 @@ export default function PortalBoard({
                         change(
                           "extra",
                           {
-                            title: data.title,
-                            description: data.description,
-                            priceOre: priceToOre(data.price),
+                            title: data["title"],
+                            description: data["description"],
+                            priceOre: priceToOre(data["price"]),
                           },
                           revision,
                         )

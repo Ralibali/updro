@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import PortalWorkspace from "@/components/portal/PortalWorkspace";
 export default function ClientPortal() {
   const location = useLocation();

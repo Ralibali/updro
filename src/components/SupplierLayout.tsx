@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation } from '@/lib/router-compat'
 import ChatDraftsOutlet from '@/components/ChatDraftsOutlet'
 import DashboardLayout from '@/components/DashboardLayout'
 import LeadGuaranteeCard from '@/components/supplier/LeadGuaranteeCard'

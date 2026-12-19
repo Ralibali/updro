@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
+import { Link, MemoryRouter, Route, Routes } from '@/test/router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ArticlePage from './ArticlePage'
 import RouteSeoGuard from '../RouteSeoGuard'
@@ -76,7 +76,7 @@ describe('article route metadata', () => {
   it('continues to show a bundled article when the CMS is unavailable', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     readArticle.mockResolvedValue({ data: null, error: { message: 'Temporary API outage' } })
-    const fallback = ARTICLES[0]
+    const fallback = ARTICLES[0]!
     renderRoute('/artiklar/' + fallback.slug)
     await screen.findByRole('heading', { level: 1, name: fallback.h1 })
     expect(screen.queryByRole('button', { name: 'Försök igen' })).not.toBeInTheDocument()

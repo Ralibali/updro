@@ -31,6 +31,6 @@ describe('notification recipients', () => {
   it('looks up only the selected account for a single recipient', async () => {
     const request = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify([{ id: 'buyer-1' }]), { headers: { 'Content-Type': 'application/json' } }))
     expect(await notificationRecipientIds(fixture(request), 'single', ' Buyer@Example.test ')).toEqual(['buyer-1'])
-    expect(new URL(String(request.mock.calls[0][0])).searchParams.get('email')).toBe('eq.buyer@example.test')
+    expect(new URL(String(request.mock.calls[0]![0])).searchParams.get('email')).toBe('eq.buyer@example.test')
   })
 })

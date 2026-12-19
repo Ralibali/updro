@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter } from '@/test/router'
 import AgencyShowcaseSection from './AgencyShowcaseSection'
 
 const mocks = vi.hoisted(() => ({ rows: [] as unknown[], error: null as null | { message: string } }))
@@ -8,8 +8,8 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     rpc: () => {
       const chain: Record<string, any> = {}
-      chain.eq = chain.order = chain.limit = () => chain
-      chain.then = (resolve: (value: unknown) => void) => Promise.resolve(resolve({ data: mocks.error ? null : mocks.rows, error: mocks.error }))
+      chain["eq"] = chain["order"] = chain["limit"] = () => chain
+      chain["then"] = (resolve: (value: unknown) => void) => Promise.resolve(resolve({ data: mocks.error ? null : mocks.rows, error: mocks.error }))
       return chain
     },
   },

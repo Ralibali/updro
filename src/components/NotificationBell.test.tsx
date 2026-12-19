@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { MemoryRouter, useLocation } from '@/test/router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import NotificationBell from './NotificationBell'
 
@@ -54,7 +54,7 @@ describe('notification recovery and navigation', () => {
   it('clears the unread badge when a conversation marks its notice read elsewhere', async () => {
     visit()
     expect(await screen.findByRole('button', { name: 'Notiser (1 olästa)' })).toBeVisible()
-    act(() => mocks.realtime.UPDATE({ new: { ...notice, is_read: true } }))
+    act(() => mocks.realtime["UPDATE"]!({ new: { ...notice, is_read: true } }))
     expect(screen.getByRole('button', { name: 'Notiser' })).toBeVisible()
     expect(screen.getByRole('button', { name: /En ny offert/ })).toBeVisible()
     expect(mocks.save).not.toHaveBeenCalled()
@@ -64,7 +64,7 @@ describe('notification recovery and navigation', () => {
   it('does not replace recent notices with an older notice updated in another view', async () => {
     visit()
     await screen.findByRole('button', { name: /En ny offert/ })
-    act(() => mocks.realtime.UPDATE({ new: { ...notice, id: 'older-notice', title: 'Äldre meddelande', is_read: true } }))
+    act(() => mocks.realtime["UPDATE"]!({ new: { ...notice, id: 'older-notice', title: 'Äldre meddelande', is_read: true } }))
     expect(screen.getByRole('button', { name: 'Notiser (1 olästa)' })).toBeVisible()
     expect(screen.queryByText('Äldre meddelande')).not.toBeInTheDocument()
   })

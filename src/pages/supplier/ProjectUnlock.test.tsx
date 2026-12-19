@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from '@/test/router'
 import ProjectUnlock from './ProjectUnlock'
 import { readOfferDraft } from '@/lib/offerDrafts'
 
@@ -38,8 +38,8 @@ beforeEach(() => {
     const result = () => Promise.resolve({ data: table === 'projects' ? {
       id: 'project', title: 'Testuppdrag', description: 'Beskrivning av ett syntetiskt testuppdrag.', category: 'Webbutveckling', status: 'active', offer_count: 0, max_offers: 3, created_at: '2026-09-07T12:00:00Z',
     } : table === 'unlocked_leads' ? mocks.unlocked ? { id: 'unlock' } : null : mocks.existing ? { id: 'offer' } : null, error: null })
-    chain.select = chain.eq = () => chain
-    chain.single = chain.maybeSingle = result
+    chain["select"] = chain["eq"] = () => chain
+    chain["single"] = chain["maybeSingle"] = result
     return chain
   })
 })
@@ -164,8 +164,8 @@ describe('supplier offer flow', () => {
       const result = () => Promise.resolve({ data: table === 'projects' ? {
         id: 'project', buyer_id: 'buyer', title: 'Testuppdrag', description: 'Beskrivning av ett syntetiskt testuppdrag.', category: 'Webbutveckling', status: 'active', offer_count: 2, max_offers: 3, created_at: '2026-09-07T12:00:00Z',
       } : table === 'unlocked_leads' ? { id: 'unlock' } : null, error: null })
-      chain.select = chain.eq = () => chain
-      chain.single = chain.maybeSingle = result
+      chain["select"] = chain["eq"] = () => chain
+      chain["single"] = chain["maybeSingle"] = result
       return chain
     })
     renderPage()

@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from '@/test/router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import ProjectDetail from './ProjectDetail'
 
@@ -127,10 +127,10 @@ it('ignores another project and cancels a queued offer refresh after leaving the
   await screen.findByRole('region', { name: 'Inkomna offerter' })
   const reads = mocks.rpc.mock.calls.length
   vi.useFakeTimers()
-  act(() => { mocks.bindings[0].receive({ new: { project_id: 'other-project' } }) })
+  act(() => { mocks.bindings[0]!.receive({ new: { project_id: 'other-project' } }) })
   await act(async () => { await vi.advanceTimersByTimeAsync(250) })
   expect(mocks.rpc).toHaveBeenCalledTimes(reads)
-  act(() => { mocks.bindings[0].receive({ new: { project_id: 'test' } }) })
+  act(() => { mocks.bindings[0]!.receive({ new: { project_id: 'test' } }) })
   view.unmount()
   await act(async () => { await vi.advanceTimersByTimeAsync(250) })
   expect(mocks.rpc).toHaveBeenCalledTimes(reads)
@@ -142,7 +142,7 @@ it('fetches an offer missed while realtime was disconnected', async () => {
   await screen.findByRole('region', { name: 'Inkomna offerter' })
   mocks.rpc.mockResolvedValue({ data: [offer], error: null })
   vi.useFakeTimers()
-  act(() => { mocks.bindings[0].subscribed?.('SUBSCRIBED') })
+  act(() => { mocks.bindings[0]!.subscribed?.('SUBSCRIBED') })
   await act(async () => { await vi.advanceTimersByTimeAsync(250) })
   expect(screen.getByText('Byggförslag')).toBeInTheDocument()
 })

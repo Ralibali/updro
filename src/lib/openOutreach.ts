@@ -57,21 +57,21 @@ function csvRows(input: string) {
 }
 
 function normalize(raw: Record<string, unknown>): OpenOutreachLead | null {
-  const website = websiteUrl(raw.website ?? raw.website_url)
-  const company = clean(raw.company ?? raw.company_name, 200)
+  const website = websiteUrl(raw["website"] ?? raw["website_url"])
+  const company = clean(raw["company"] ?? raw["company_name"], 200)
   if (!website || !company) return null
-  const emailValue = clean(raw.email ?? raw.contact_email, 320).toLowerCase()
+  const emailValue = clean(raw["email"] ?? raw["contact_email"], 320).toLowerCase()
   return {
     email: emailValue && EMAIL.test(emailValue) ? emailValue : null,
-    first_name: clean(raw.first_name ?? raw.contact_first_name, 100) || null,
-    last_name: clean(raw.last_name ?? raw.contact_last_name, 100) || null,
+    first_name: clean(raw["first_name"] ?? raw["contact_first_name"], 100) || null,
+    last_name: clean(raw["last_name"] ?? raw["contact_last_name"], 100) || null,
     company,
-    title: clean(raw.title ?? raw.contact_title, 160) || null,
+    title: clean(raw["title"] ?? raw["contact_title"], 160) || null,
     website,
-    linkedin_url: websiteUrl(raw.linkedin_url) || null,
-    reason: clean(raw.reason ?? raw.fit_reason, 2000) || null,
-    lead_id: clean(raw.lead_id ?? raw.provider_lead_id, 200) || null,
-    qualified_at: clean(raw.qualified_at, 40) || null,
+    linkedin_url: websiteUrl(raw["linkedin_url"]) || null,
+    reason: clean(raw["reason"] ?? raw["fit_reason"], 2000) || null,
+    lead_id: clean(raw["lead_id"] ?? raw["provider_lead_id"], 200) || null,
+    qualified_at: clean(raw["qualified_at"], 40) || null,
   }
 }
 
