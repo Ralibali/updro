@@ -1,8 +1,7 @@
 import { createRequire } from 'node:module'
 import { appendFile, mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { spawn } from 'node:child_process'
-import { setTimeout as delay } from 'node:timers/promises'
+import { preview } from 'vite'
 
 // Test tooling is installed separately from the app so it never enters its bundle.
 if (!process.env.UPDRO_A11Y_TOOLS) throw new Error('Set UPDRO_A11Y_TOOLS to the directory containing the pinned audit tools.')
@@ -42,41 +41,18 @@ const agencies = [{
 }]
 
 await mkdir(outputDirectory, { recursive: true })
-// TanStack Start emits a Nitro server, not a static SPA in dist.
-const legacy = process.env.UPDRO_A11Y_DIST
-const server = legacy ? await (await import('vite')).preview({
-  configFile: false,
-  build: { outDir: legacy },
+const server = await preview({
+  // Explicit static test fixtures keep the old preview. For the built app,
+  // let the project's Vite plugins serve Nitro's Cloudflare module and assets.
+  ...(process.env.UPDRO_A11Y_DIST
+    ? { configFile: false, build: { outDir: process.env.UPDRO_A11Y_DIST } }
+    : { mode: 'accessibility' }),
   preview: { host: '127.0.0.1', port, strictPort: true },
-}) : spawn(process.execPath, ['.output/server/index.mjs'], {
-  stdio: 'inherit',
-  env: {
-    PATH: process.env.PATH,
-    NODE_ENV: 'production',
-    NITRO_HOST: '127.0.0.1',
-    NITRO_PORT: String(port),
-    VITE_SUPABASE_URL: 'https://fixture.invalid',
-    VITE_SUPABASE_PUBLISHABLE_KEY: 'offline-a11y-anon',
-  },
 })
-async function ready() {
-  for (let attempt = 0; attempt < 60; attempt++) {
-    if (server.exitCode !== null || server.signalCode) throw new Error('Nitro exited before the audit')
-    const response = await fetch(baseUrl, { redirect: 'manual', signal: AbortSignal.timeout(2000) }).catch(() => null)
-    if (response) {
-      await response.body?.cancel()
-      if (!response.ok) throw new Error('Nitro returned HTTP ' + response.status)
-      return
-    }
-    await delay(250)
-  }
-  throw new Error('Timed out waiting for the local Nitro server')
-}
 let browser
 const summary = []
 
 try {
-  await ready()
   browser = await chromium.launch({
     executablePath: process.env.UPDRO_A11Y_CHROME || undefined,
     args: ['--disable-dev-shm-usage'],
@@ -144,9 +120,8 @@ try {
     }
   }
 } finally {
-  if (legacy) await server.close()
-  else server.kill()
   await browser?.close()
+  await server.close()
 }
 
 await writeFile(path.join(outputDirectory, 'summary.json'), JSON.stringify(summary, null, 2))
