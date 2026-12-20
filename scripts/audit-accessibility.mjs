@@ -41,12 +41,15 @@ const agencies = [{
 }]
 
 await mkdir(outputDirectory, { recursive: true })
+// The Cloudflare build exports a fetch handler. Vite's default TanStack
+// preview expects a different server path. Serve assets and SSR separately.
+const staticDir = process.env.UPDRO_A11Y_DIST
+const worker = staticDir ? null : (await import('../.output/server/index.mjs')).default
+if (!staticDir && typeof worker?.fetch !== 'function') throw new Error('Missing built worker')
 const server = await preview({
-  // Explicit static test fixtures keep the old preview. For the built app,
-  // let the project's Vite plugins serve Nitro's Cloudflare module and assets.
-  ...(process.env.UPDRO_A11Y_DIST
-    ? { configFile: false, build: { outDir: process.env.UPDRO_A11Y_DIST } }
-    : { mode: 'accessibility' }),
+  configFile: false,
+  build: { outDir: staticDir || '.output/public' },
+  appType: staticDir ? 'spa' : 'custom',
   preview: { host: '127.0.0.1', port, strictPort: true },
 })
 let browser
@@ -69,9 +72,26 @@ try {
       await context.addInitScript(currentTheme => localStorage.setItem('theme', currentTheme), theme)
       // Local assets are the only network requests allowed to leave this browser.
       // An unexpected API or tracking call fails the gate instead of reaching a backend.
-      await context.route('**/*', requestRoute => {
+      await context.route('**/*', async requestRoute => {
         const request = requestRoute.request()
         const url = new URL(request.url())
+        if (worker && url.origin === baseUrl && request.isNavigationRequest() && request.method() === 'GET') {
+          try {
+            const response = await worker.fetch(new Request(url, { headers: request.headers() }), {}, {
+              waitUntil(task) { Promise.resolve(task).catch(error => pageErrors.push(String(error))) },
+              passThroughOnException() {},
+            })
+            return requestRoute.fulfill({
+              status: response.status,
+              headers: Object.fromEntries(response.headers),
+              body: Buffer.from(await response.arrayBuffer()),
+            })
+          } catch (error) {
+            pageErrors.push(String(error))
+            console.error(error)
+            return requestRoute.abort('failed')
+          }
+        }
         if (url.origin === baseUrl || url.protocol === 'data:') return requestRoute.continue()
         if (url.hostname === 'fixture.invalid' && url.pathname === '/rest/v1/rpc/get_public_agencies' && ['POST', 'OPTIONS'].includes(request.method())) {
           return requestRoute.fulfill({
