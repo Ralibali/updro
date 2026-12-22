@@ -19,7 +19,7 @@
 
 ## Publicering
 
-- Vercel bygger `main` direkt. Slå bara ihop det som tål att synas på en gång.
+- updro.se visar det som Christoffer har publicerat i Lovable. Vercel bygger `main` till updro.vercel.app, men domänen pekar inte dit (kontrollerat 22 december 2026).
 - Kontrollera på updro.se att ändringen syns. Ett grönt bygge räcker inte.
 - Databasändringar och funktioner under `supabase/` följer inte med. Avsluta PR:en med det som ska köras för hand, eller skriv "inget".
 
