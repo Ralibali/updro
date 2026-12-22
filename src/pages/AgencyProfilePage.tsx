@@ -14,21 +14,30 @@ import { seoLeadPath } from '@/lib/seoLeadPath'
 import NotFound from '@/pages/NotFound'
 import { publicWebUrl } from '@/lib/publicUrl'
 import { shouldIndexPublicAgency } from '@/lib/seoAgencyProfile'
-import { isExcludedPublicAgency, isUpdroOperatorAgency, UPDRO_OPERATOR_DISCLOSURE } from '@/lib/agencyPublicTrust'
+import { isExcludedPublicAgency, isUpdroOperatorAgency, UPDRO_OPERATOR_DISCLOSURE, type PublicAgency } from '@/lib/agencyPublicTrust'
 import './agencyPresentation.css'
 
-const AgencyProfilePage = () => {
+/** `initial` comes from the route loader, so the first HTML response has the profile. */
+const AgencyProfilePage = ({ initial }: { initial?: PublicAgency | undefined }) => {
   const { slug } = useParams()
-  const [agency, setAgency] = useState<any>(null)
-  const [profile, setProfile] = useState<any>(null)
+  const fromServer = initial?.slug === slug ? initial : undefined
+  const [agency, setAgency] = useState<any>(fromServer ?? null)
+  const [profile, setProfile] = useState<any>(fromServer ?? null)
   const [error, setError] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!fromServer)
 
   useEffect(() => {
     if (!slug || isExcludedPublicAgency({ slug })) {
       setAgency(null)
       setProfile(null)
+      setError(false)
+      setLoading(false)
+      return
+    }
+    if (fromServer) {
+      setAgency(fromServer)
+      setProfile(fromServer)
       setError(false)
       setLoading(false)
       return
@@ -54,7 +63,7 @@ const AgencyProfilePage = () => {
     }
     fetchAgency()
     return () => { cancelled = true }
-  }, [slug, attempt])
+  }, [slug, attempt, fromServer])
 
   useEffect(() => {
     if (agency && profile && !isExcludedPublicAgency({ slug }) && !isExcludedPublicAgency(agency)) {

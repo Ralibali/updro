@@ -13,12 +13,46 @@ import { ArrowRight, Search, MapPin } from 'lucide-react'
 import RatingDisplay from '@/components/shared/RatingDisplay'
 import { setSEOMeta } from '@/lib/seoHelpers'
 import { isUpdroOperatorAgency, UPDRO_OPERATOR_DISCLOSURE } from '@/lib/agencyPublicTrust'
+import { categoryAgencyLabel } from '@/lib/agencyCategoryCopy'
+import { CITIES, SERVICE_CATEGORIES } from '@/lib/seoCities'
+import { shouldIndexCityService } from '@/lib/seoCityIndexing'
 import './agencyPresentation.css'
 
 const quickCategories = ['Webbutveckling', 'E-handel', 'SEO']
 
+const linkList = 'mt-3 flex flex-wrap gap-x-5 gap-y-1'
+const linkStyle = 'inline-flex min-h-11 items-center text-sm underline underline-offset-4 hover:text-primary md:min-h-0'
+
+/** Ways into the directory for a buyer who starts from a service or a city. */
+const DirectoryLinks = () => {
+  const local = CITIES.flatMap(city => SERVICE_CATEGORIES.filter(service => shouldIndexCityService(city.slug, service.slug))
+    .map(service => ({ href: `/byraer/${city.slug}/${service.slug}`, label: `${categoryAgencyLabel(service.slug, service.name)} i ${city.name}` })))
+  return (
+    <div className="mt-12 space-y-8 border-t pt-8">
+      <nav aria-labelledby="directory-services">
+        <h2 id="directory-services" className="workspace-subheading">Byråer per tjänst</h2>
+        <ul className={linkList}>{SERVICE_CATEGORIES.map(service => <li key={service.slug}>
+          <Link className={linkStyle} to={`/byraer/kategori/${service.slug}`}>{categoryAgencyLabel(service.slug, service.name)}</Link>
+        </li>)}</ul>
+      </nav>
+      <nav aria-labelledby="directory-cities">
+        <h2 id="directory-cities" className="workspace-subheading">Byråer per stad</h2>
+        <ul className={linkList}>{CITIES.map(city => <li key={city.slug}>
+          <Link className={linkStyle} to={`/byraer/${city.slug}`}>{city.name}</Link>
+        </li>)}</ul>
+      </nav>
+      {local.length > 0 && <nav aria-labelledby="directory-local">
+        <h2 id="directory-local" className="workspace-subheading">Tjänst och stad</h2>
+        <ul className={linkList}>{local.map(link => <li key={link.href}>
+          <Link className={linkStyle} to={link.href}>{link.label}</Link>
+        </li>)}</ul>
+      </nav>}
+    </div>
+  )
+}
+
 const BrowseAgenciesPage = () => {
-  const { agencies, loading, error, retry } = useAgencyDirectory()
+  const { shown, loading, error, retry } = useAgencyDirectory()
   const [filterCat, setFilterCat] = useState('all')
   const [search, setSearch] = useState('')
 
@@ -31,7 +65,7 @@ const BrowseAgenciesPage = () => {
   }, [])
 
   const query = search.trim().toLocaleLowerCase('sv-SE')
-  const filtered = agencies.filter(agency => {
+  const filtered = shown.filter(agency => {
     if (filterCat !== 'all' && !(agency.categories || []).includes(filterCat)) return false
     const nameAndCity = [agency.profiles?.company_name, agency.profiles?.full_name, agency.profiles?.city].filter(Boolean).join(' ').toLocaleLowerCase('sv-SE')
     return !query || nameAndCity.includes(query)
@@ -69,7 +103,8 @@ const BrowseAgenciesPage = () => {
           </div>
         </section>
 
-        {loading || error ? <DirectoryStatus loading={loading} error={error} retry={retry} /> : <>
+        {error && <DirectoryStatus loading={false} error retry={retry} />}
+        {!shown.length && (loading || error) ? loading && <DirectoryStatus loading error={false} retry={retry} /> : <>
           <p role="status" className="agency-result-count">{filtered.length} {filtered.length === 1 ? 'byråprofil' : 'byråprofiler'}{filterCat !== 'all' ? ' inom ' + categoryLabel(filterCat).toLocaleLowerCase('sv-SE') : ''}</p>
           {filtered.length === 0 ? (
             <div className="workspace-empty-state">
@@ -106,6 +141,8 @@ const BrowseAgenciesPage = () => {
             </ul>
           )}
         </>}
+
+        <DirectoryLinks />
       </main>
       <Footer />
     </div>

@@ -83,10 +83,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   // Title, description, canonical and schema come from the server-side page catalogue, so the
   // first HTML response carries them. After that the pages keep their own tags up to date
   // (setSEOMeta), which is why this loader does not run again on in-app navigation.
-  loader: ({ location }): Promise<StaticHeadData | null> => getSeoHead({ data: location.pathname }),
+  loader: ({ location }): Promise<StaticHeadData | null | undefined> => getSeoHead({ data: location.pathname }),
   staleTime: Infinity,
   head: ({ loaderData }) => {
     const seo: StaticHeadData | null = loaderData ?? null;
+    // Only pages in the catalogue belong in search results. A failed lookup (undefined) adds no
+    // directive, so a short outage never tells Google to drop a real page.
+    const unlisted = loaderData === null;
     return {
       meta: [
         { charSet: "utf-8" },
@@ -108,6 +111,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               { name: "twitter:description", content: seo.description },
             ]
           : []),
+        ...(unlisted ? [{ name: "robots", content: "noindex, follow" }] : []),
         { name: "author", content: "Updro – Aurora Media AB" },
         { property: "og:site_name", content: "Updro" },
         { property: "og:locale", content: "sv_SE" },

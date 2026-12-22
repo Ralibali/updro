@@ -24,6 +24,9 @@ export interface ArticlePage {
   relatedLinks: { label: string; href: string }[]
 }
 
+/** What lists need: everything but the text. */
+export type ArticleSummary = Pick<ArticlePage, 'slug' | 'h1' | 'metaTitle' | 'metaDesc' | 'category' | 'publishedDate' | 'updatedDate' | 'type' | 'readTimeMinutes'>
+
 /** Friendly Swedish label for an article type */
 export const ARTICLE_TYPE_LABEL: Record<ArticleType, string> = {
   guide: 'Guide',

@@ -9,7 +9,7 @@ import { setSEOMeta } from '@/lib/seoHelpers'
 
 vi.mock('@/components/Navbar', () => ({ default: () => null }))
 vi.mock('@/components/Footer', () => ({ default: () => null }))
-vi.mock('@/hooks/useAgencyDirectory', () => ({ useAgencyDirectory: () => ({ agencies: [], loading: false, error: null, retry: vi.fn() }) }))
+vi.mock('@/hooks/useAgencyDirectory', () => ({ useAgencyDirectory: () => ({ agencies: [], shown: [], loading: false, error: null, retry: vi.fn() }) }))
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { functions: { invoke: vi.fn().mockResolvedValue({ data: null }) } } }))
 vi.stubGlobal('scrollTo', vi.fn())
 afterEach(cleanup)

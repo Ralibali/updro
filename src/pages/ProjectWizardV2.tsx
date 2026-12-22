@@ -121,6 +121,9 @@ const ProjectWizardV2 = () => {
       title: 'Publicera uppdrag – få offerter från digitala byråer | Updro',
       description: 'Beskriv ditt digitala projekt. Updro granskar briefen före matchning med högst tre relevanta byråer. Du väljer själv om du vill gå vidare.',
       canonical: `https://updro.se${pathname}`,
+      // The same form with another category chosen. Search visitors should reach the service page instead.
+      noindex: pathname !== '/publicera' && pathname !== '/publicera/webbutveckling',
+      follow: true,
     })
   }, [pathname])
 

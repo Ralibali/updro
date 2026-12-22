@@ -1,6 +1,7 @@
 import { builtProfiles } from './localAgencies'
 import type { ArticlePage } from './seoArticles'
 import { privateEntries } from './privateSeo'
+import { readPublicAgency, readPublicArticle } from './publicPages.server'
 import {
   generateSectionSitemapXml,
   generateSitemapIndexXml,
@@ -32,6 +33,25 @@ export const lookupSeoHead = (pathname: string): StaticHeadData | null => {
   byPath ??= new Map(allRoutes().map(route => [route.path, route]))
   const path = pathname.replace(/\/+$/, '') || '/'
   const route = byPath.get(path)
+  return route ? staticHeadData(route) : null
+}
+
+/** Head for an article or agency profile published after the latest build. */
+export async function lookupPublishedSeoHead(pathname: string): Promise<StaticHeadData | null | undefined> {
+  const path = pathname.replace(/\/+$/, '')
+  const [, section, slug] = /^\/(artiklar|byra)\/([^/]+)$/.exec(path) ?? []
+  if (!section || !slug) return null
+  let published: StaticSeoRoute[]
+  if (section === 'artiklar') {
+    const article = await readPublicArticle(slug)
+    if (article.kind !== 'found') return article.kind === 'missing' ? null : undefined
+    published = getAllStaticSeoRoutes([], [article.page])
+  } else {
+    const agency = await readPublicAgency(slug)
+    if (agency.kind !== 'found') return agency.kind === 'missing' ? null : undefined
+    published = getAllStaticSeoRoutes([{ ...agency.page, city: agency.page.city ?? '' }])
+  }
+  const route = published.find(candidate => candidate.path === path)
   return route ? staticHeadData(route) : null
 }
 

@@ -1,3 +1,4 @@
+import { categoryLabel } from './constants'
 import type { ArticlePage, ArticleType } from './seoArticles'
 import { publicContentHref } from './publicUrl'
 import { withTimelineAnswer } from './seoTimeline'
@@ -20,7 +21,8 @@ export function publicArticle(row: Record<string, unknown>): ArticlePage | null 
     h1,
     metaTitle: text(row["metaTitle"] ?? row["meta_title"]) || `${h1} | Updro`,
     metaDesc: text(row["metaDesc"] ?? row["meta_desc"]) || text(row["intro"]),
-    category: text(row["category"]),
+    // The CMS stores a slug ("ehandel"); source articles use the visible name.
+    category: categoryLabel(text(row["category"])),
     publishedDate,
     updatedDate: date(row["updatedDate"] ?? row["updated_date"]),
     type: articleTypes.has(type as ArticleType) ? type as ArticleType : 'guide',

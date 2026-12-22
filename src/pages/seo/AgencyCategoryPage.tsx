@@ -25,7 +25,7 @@ import {
 const AgencyCategoryPage = () => {
   const { kategori } = useParams<{ kategori: string }>()
   const category = getCategoryBySlug(kategori || '')
-  const { agencies, loading, error, retry } = useAgencyDirectory({ category: category?.dbCategory })
+  const { shown: agencies, loading, error, retry } = useAgencyDirectory({ category: category?.dbCategory })
   const [marketStats, setMarketStats] = useState<CategoryStats | null>(null)
 
   useEffect(() => {
@@ -115,7 +115,8 @@ const AgencyCategoryPage = () => {
 
       <section className="container pb-16">
         <h2 className="font-display text-xl font-semibold mb-6">Byråprofiler inom {category.name.toLowerCase()} i Sverige</h2>
-        {loading || error ? <DirectoryStatus loading={loading} error={error} retry={retry} /> : agencies.length === 0 ? (
+        {error && <DirectoryStatus loading={false} error retry={retry} />}
+        {!agencies.length && (loading || error) ? loading && <DirectoryStatus loading error={false} retry={retry} /> : agencies.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-muted-foreground">Just nu visas inga publicerade byråprofiler i denna kategori. Beskriv ditt behov för att ge relevanta byråer möjlighet att svara.</p>
           </div>

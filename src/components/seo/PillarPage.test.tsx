@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/components/Navbar', () => ({ default: () => <nav>Nav</nav> }))
 vi.mock('@/components/Footer', () => ({ default: () => <footer>Footer</footer> }))
-vi.mock('@/hooks/useAgencyDirectory', () => ({ useAgencyDirectory: () => ({ agencies: [], loading: false, error: null, retry: () => {} }) }))
+vi.mock('@/hooks/useAgencyDirectory', () => ({ useAgencyDirectory: () => ({ agencies: [], shown: [], loading: false, error: null, retry: () => {} }) }))
 vi.mock('./SchemaMarkup', () => ({ default: () => null }))
 vi.mock('./SEOLeadCTA', () => ({ default: () => null }))
 vi.mock('@/lib/seoHelpers', () => ({
