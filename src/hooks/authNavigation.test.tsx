@@ -93,7 +93,7 @@ describe('route access across session transitions', () => {
     mount('/dashboard?next=/admin')
     await notify('INITIAL_SESSION', role)
     expect(screen.queryByText(label)).not.toBeInTheDocument()
-    expect(screen.getByLabelText('Path')).toHaveTextContent('/dashboard?next=/admin')
+    expect(decodeURIComponent(screen.getByLabelText('Path').textContent ?? '')).toBe('/dashboard?next=/admin')
     await finishProfile(role, role)
     expect(await screen.findByRole('heading', { name: label })).toBeInTheDocument()
     expect(screen.getByLabelText('Path').textContent).toBe(path)

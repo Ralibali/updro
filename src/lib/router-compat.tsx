@@ -20,6 +20,7 @@ import {
   forwardRef,
   type ComponentProps,
   type CSSProperties,
+  type MouseEvent,
   type ReactNode,
 } from "react";
 
@@ -86,7 +87,8 @@ export function useLocation() {
       search: query ? `?${query}` : "",
       hash: loc.hash ? `#${loc.hash.replace(/^#/, "")}` : "",
       state: appState(loc.state),
-      key: loc.pathname + query,
+      // New for every navigation, as in react-router, so a page can reload on a repeated visit.
+      key: (loc.state as { __TSR_key?: string } | undefined)?.__TSR_key ?? loc.pathname + query,
     }),
     [loc.pathname, query, loc.hash, loc.state],
   );
@@ -149,6 +151,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
   ref,
 ) {
   const { pathname, search, hash } = parseTo(to);
+  const router = useRouter();
   // TanStack marks the active link with a class, aria-current and data-status; react-router's Link adds none.
   const {
     "aria-current": _ariaCurrent,
@@ -166,8 +169,22 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
     } as never,
     ref as never,
   ) as ComponentProps<"a"> & { "data-status"?: string };
+  // react-router counts a click on a link to the open page as a visit, and pages reload their data
+  // on it. TanStack skips an unchanged address and state, so replace the entry with a marked state.
+  const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (anchorProps.href !== router.latestLocation.href) return anchorProps.onClick?.(event);
+    rest.onClick?.(event as never);
+    if (event.defaultPrevented || event.button !== 0 || rest.target === "_blank") return;
+    if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    router.history.replace(router.latestLocation.href, { ...(state as object | undefined), __visit: event.timeStamp });
+  };
   return (
-    <a {...anchorProps} {...(ariaCurrent !== undefined ? { "aria-current": ariaCurrent } : {})}>
+    <a
+      {...anchorProps}
+      onClick={onClick}
+      {...(ariaCurrent !== undefined ? { "aria-current": ariaCurrent } : {})}
+    >
       {children as ReactNode}
     </a>
   );

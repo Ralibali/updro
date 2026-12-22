@@ -8,6 +8,12 @@ vi.mock('@/components/Navbar', () => ({ default: () => null }))
 vi.mock('@/components/Footer', () => ({ default: () => null }))
 afterEach(cleanup)
 
+// The router writes spaces as + and the static page as %20. Both open the same form.
+const target = (href?: string | null) => {
+  const url = new URL(href ?? '', 'https://updro.se')
+  return [url.pathname, ...url.searchParams]
+}
+
 describe('service landing page handoff', () => {
   it.each([
     [HittaWebbbyraPage, 'Webbutveckling'],
@@ -38,7 +44,7 @@ describe('service landing page handoff', () => {
     }
     const clientCta = screen.getByRole('link', { name: 'Beskriv ditt projekt gratis' })
     const staticCta = [...doc.querySelectorAll('main a')].find(link => link.textContent === 'Beskriv ditt projekt gratis')
-    expect(staticCta?.getAttribute('href')).toBe(clientCta.getAttribute('href'))
+    expect(target(staticCta?.getAttribute('href'))).toEqual(target(clientCta.getAttribute('href')))
     expect(doc.querySelector('main [aria-hidden=true]')).toBeNull()
   })
 })
