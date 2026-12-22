@@ -22,16 +22,20 @@ function firstYear(quote: Quote) {
   return setup === null || monthly === null ? null : setup + 12 * monthly
 }
 
+function reviewQuote(quote: Quote) {
+  return reviewOffer({
+    baseYear: firstYear(quote), monthly: kronor(quote.monthly), extras: kronor(quote.extras),
+    contract: months(quote.contract), notice: months(quote.notice),
+  })
+}
+
 export default function QuoteComparison() {
   const [quotes, setQuotes] = useState<Quote[]>(() => [blankQuote(), blankQuote()])
   const [reviewing, setReviewing] = useState(false)
   const totals = quotes.map(firstYear)
   const contracts = quotes.map(quote => months(quote.contract))
   const notices = quotes.map(quote => months(quote.notice))
-  const reviews = quotes.map((quote, i) => reviewOffer({
-    baseYear: totals[i], monthly: kronor(quote.monthly), extras: kronor(quote.extras),
-    contract: contracts[i], notice: notices[i],
-  }))
+  const reviews = quotes.map(reviewQuote)
   const complete = totals.filter((total): total is number => total !== null)
   const difference = complete.length === quotes.length ? Math.max(...complete) - Math.min(...complete) : null
 
@@ -79,7 +83,7 @@ export default function QuoteComparison() {
                 {totals[index] == null ? 'Inväntar båda beloppen' : `${format.format(totals[index])} kr`}
               </output>
             </div>
-            {reviewing && <QuoteReviewFields index={index} terms={quote} review={reviews[index]}
+            {reviewing && <QuoteReviewFields index={index} terms={quote} review={reviewQuote(quote)}
               setField={(key, value) => update(index, key, value)}
               invalidExtras={!!quote.extras.trim() && kronor(quote.extras) === null} />}
           </fieldset>

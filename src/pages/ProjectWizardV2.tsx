@@ -619,13 +619,13 @@ const ProjectWizardV2 = () => {
 }
 
 
-const DescriptionHelp = ({ length, message: override }: { length: number; message?: string }) => {
+const DescriptionHelp = ({ length, message: override }: { length: number; message?: string | undefined }) => {
   const message = override || descriptionHelpMessage(length)
   const tone = length >= 40 && !override ? 'text-primary' : 'text-muted-foreground'
   return <p id="project-description-help" className={`text-xs mt-1 ${tone}`}>{message} · {length}/5000</p>
 }
 
-const ChoiceGrid = ({ label, hint, options, value, onSelect, twoColumns = false }: { label: string; hint?: string; options: readonly { value: string; label: string }[]; value: string; onSelect: (value: string) => void; twoColumns?: boolean }) => (
+const ChoiceGrid = ({ label, hint, options, value, onSelect, twoColumns = false }: { label: string; hint?: string | undefined; options: readonly { value: string; label: string }[]; value: string; onSelect: (value: string) => void; twoColumns?: boolean }) => (
   <div>
     <Label>{label}</Label>
     {hint && <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{hint}</p>}
