@@ -1,11 +1,11 @@
 export const toolsIndexSeo = {
   title: 'Kalkylatorer för webbprojekt och byråofferter | Updro',
-  description: 'Uppskatta budgeten innan du begär offert, eller räkna på första året med de priser du redan fått.',
+  description: 'Uppskatta budgeten, skriv en kravspecifikation och räkna på första året med de offerter du fått.',
   h1: 'Räkna på webbprojekt och jämför offerter',
 }
 
 export interface ToolPage {
-  slug: 'hemsida-pris-kalkylator' | 'jamfor-byraofferter'
+  slug: 'hemsida-pris-kalkylator' | 'jamfor-byraofferter' | 'kravspecifikation-mall'
   metaTitle: string
   metaDesc: string
   h1: string
@@ -34,6 +34,7 @@ export const TOOLS: ToolPage[] = [
       { label: 'Hitta webbyrå', href: '/hitta-webbyra' },
       { label: 'Jämför offerter', href: '/publicera/webbutveckling' },
       { label: 'Räkna på offerter du redan fått', href: '/verktyg/jamfor-byraofferter' },
+      { label: 'Skriv en kravspecifikation', href: '/verktyg/kravspecifikation-mall' },
     ],
   },
   {
@@ -66,6 +67,35 @@ Byrå B tar 13 000 kr mer för bygget. Med tolv månaders drift blir B ändå 3 
     ],
     relatedLinks: [
       { label: 'Beräkna priset på en hemsida', href: '/verktyg/hemsida-pris-kalkylator' },
+      { label: 'Skriv en kravspecifikation', href: '/verktyg/kravspecifikation-mall' },
+      { label: 'Hitta webbyrå', href: '/hitta-webbyra' },
+      { label: 'Beskriv ditt webbprojekt', href: '/publicera/webbutveckling' },
+    ],
+  },
+  {
+    slug: 'kravspecifikation-mall',
+    metaTitle: 'Kravspecifikation för hemsida – gratis mall | Updro',
+    metaDesc: 'Fyll i några fält och få en färdig kravspecifikation för din nya hemsida. Kopiera den och skicka till byråer. Inget sparas och ingen inloggning krävs.',
+    h1: 'Kravspecifikation för hemsida',
+    intro: 'Svara på frågorna så skriver verktyget en kravspecifikation du kan skicka till webbyråer. Allt händer i din webbläsare och inget sparas.',
+    description: 'Fyll i mål, målgrupp, omfattning och budget och få en kravspecifikation att kopiera.',
+    sections: [
+      {
+        heading: 'Varför en kravspecifikation ger bättre offerter',
+        content: `När byråer får samma underlag kan du jämföra deras offerter rad för rad. Utan underlag gissar varje byrå på omfattningen, och priserna går inte att jämföra.
+
+Specifikationen behöver inte vara lång. Det viktiga är att den säger vad webbplatsen ska leda till, vem den är till för och vad som ska ingå. Skriv "vet inte" hellre än att lämna ett fält tomt. Då vet byrån att den ska fråga.`,
+      },
+      {
+        heading: 'Det här tar mallen inte upp',
+        content: `- Detaljerad design. Låt byrån föreslå den utifrån målen.
+- Teknisk plattform. Skriv bara ett krav om ni redan har ett system som webbplatsen måste fungera med.
+- Juridik som avtal och personuppgifter. Ta det i offertrundan med de byråer du går vidare med.`,
+      },
+    ],
+    relatedLinks: [
+      { label: 'Räkna på priset först', href: '/verktyg/hemsida-pris-kalkylator' },
+      { label: 'Jämför offerterna du får', href: '/verktyg/jamfor-byraofferter' },
       { label: 'Hitta webbyrå', href: '/hitta-webbyra' },
       { label: 'Beskriv ditt webbprojekt', href: '/publicera/webbutveckling' },
     ],
