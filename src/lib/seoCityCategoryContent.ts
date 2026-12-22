@@ -57,10 +57,10 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
     ],
   },
   'vasteras/google-ads': {
-    title: 'Google Ads-byrå i Västerås – jämför byråer och priser',
+    title: 'Google Ads-byrå Västerås – jämför arvode, budget och konto',
     h1: 'Google Ads-byrå i Västerås',
-    metaDesc: 'Jämför lokala Google Ads-byråer i Västerås. Se vilka som arbetar med annonsering, vad byråarvodet täcker och hur du räknar ut din totala månadsbudget.',
-    intro: 'Arvodet är en del av kostnaden. Lägg även in det belopp du vill betala till Google och eventuell hjälp med att mäta samtal, bokningar eller köp.',
+    metaDesc: 'Jämför Google Ads-byråer för Västerås. Räkna på annonsbudget och arvode, kontrollera kontoägande, mätning och villkor vid ett framtida byråbyte.',
+    intro: 'Jämför samma tre delar i varje offert: pengar som går till Google, byråns arvode och arbetet med mätning. Kontrollera också att företaget behåller åtkomsten till annonskonto, konverteringar och historik om ni byter byrå.',
     sections: [
       { heading: 'Ska annonserna nå Västerås eller hela Mälardalen?', paragraphs: [
         'Utgå från var ni faktiskt kan leverera. Ett företag som gör hembesök kan börja med Västerås och de postorter som ryms i arbetsdagen. En leverantör som redan skickar varor eller gör installationer i hela Mälardalen kan behöva separata kampanjer för exempelvis Västerås och Eskilstuna. Be byrån beskriva hur ni kan följa kostnaden och antalet kunder för varje område.',
@@ -69,6 +69,10 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
       { heading: 'Räkna från affär till annonsbudget', paragraphs: [
         'Sätt ett tak för vad en affär får kosta att vinna. Om ni kan lägga 2 000 kronor på att vinna en kund och var fjärde relevant förfrågan leder till affär är utrymmet 500 kronor per förfrågan. Ska arvodet rymmas inom samma tak behöver ni dra av det innan ni bestämmer annonsbudgeten. Räkna med er egen marginal och andel vunna affärer.',
         'Be varje byrå räkna på samma exempel. Om 10 000 kronor går till annonser och arvodet är 6 000 kronor blir månadens kostnad 16 000 kronor före eventuella engångsposter. Med åtta relevanta förfrågningar blir kostnaden 2 000 kronor per förfrågan när arvodet räknas med. Det gör det lättare att jämföra en fast månadsavgift med en offert där en andel av annonsbudgeten går till byrån.',
+      ] },
+      { heading: 'Konto, mätning och överlämning ska gå att flytta', paragraphs: [
+        'Låt företaget stå som administratör för Google Ads-kontot och ge byrån den åtkomst som uppdraget kräver. Skriv in vem som äger landningssidor, taggning, samtalsspårning och rapporter. Be också om en lista över eventuella licenser som slutar fungera när avtalet upphör. Ett konto som finns kvar utan fungerande mätning är inte en fullständig överlämning.',
+        'Begär en kort överlämningspunkt redan i offerten: vilka kampanjer, negativa sökord, målgrupper och konverteringar ska dokumenteras, i vilket format och senast när? [Jämför sedan den totala Google Ads-kostnaden](/priser/google-ads) med samma tidsperiod och samma annonsbudget. När underlaget är klart kan ni [beskriva uppdraget för byråerna](/publicera/digital-marknadsforing) utan att blanda ihop pengar till Google med byråns ersättning.',
       ] },
       { heading: 'Vilka sökningar leder till en förfrågan?', paragraphs: [
         'Be om exempel på vilka söktermer byrån skulle köpa och vilka den skulle utesluta. För en installatör kan en sökning efter en offert på installation i Västerås vara värdefull. En sökning efter utbildning till installatör har ett annat syfte. Den som tar emot förfrågningarna i ert företag vet ofta vilka ord kunderna använder när de är redo att boka.',

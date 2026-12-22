@@ -8,6 +8,7 @@ import Footer from '@/components/Footer'
 import { Button } from '@/components/ui/button'
 import { ArrowRight, ChevronRight } from 'lucide-react'
 import SchemaMarkup from './SchemaMarkup'
+import SeoBreakEven from './SeoBreakEven'
 import SEOLeadCTA from './SEOLeadCTA'
 import InlineBriefForm from '@/components/shared/InlineBriefForm'
 import { resolveWizardCategory } from '@/lib/wizardPrefill'
@@ -149,6 +150,7 @@ const SubPage = ({ enrichment }: EditorialProps) => {
               <div className="prose prose-lg text-muted-foreground max-w-none">
                 {renderMarkdown(section.content)}
               </div>
+              {i === 0 && pillar.categorySlug === 'seo' && page.slug === 'pris' && <SeoBreakEven />}
             </section>
           ))}
         </div>

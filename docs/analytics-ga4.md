@@ -16,3 +16,9 @@ Current provider: Google Analytics 4. This replaces the previous Plausible integ
 Reference: [Google SPA measurement](https://developers.google.com/analytics/devguides/collection/ga4/single-page-applications), [Google cookie reference](https://support.google.com/analytics/answer/11397207).
 
 Validation: production build plus existing event-helper tests and common runtime tests where a browser test environment is available. The common runtime tests cover consent, single SPA pageviews, URL/parameter redaction, withdrawal and callback fallback. Live delivery is verified separately after publication.
+
+### Förfrågningar som började på SEO-prissidan
+
+Kör [rapporten för SEO-prissidan](../scripts/reports/seo-price-briefs.sql) med administratörens läsbehörighet. Den visar hur många inskickade förfrågningar som först kom in via `/seo/pris` och hur många av dem som fått minst en byråoffert vid körningen. Samma uppdrag räknas bara en gång även när flera byråer svarar. En nyligen inskickad förfrågan kan få svar senare.
+
+Spara kördatum, båda antalen och täckningen (känd landningssida av alla inskickade förfrågningar). Marknadsföringssamtycke och en fångad extern hänvisning eller kampanj krävs för denna koppling. En användare som går via prissidan senare i sitt besök kan ha en annan första landningssida.
