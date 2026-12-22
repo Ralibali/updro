@@ -2,8 +2,10 @@ import { kronor } from '@/lib/kronor'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { months, reviewOffer } from '@/lib/quoteReview'
+import { blankTerms, QuoteReviewFields, QuoteReviewSummary } from './QuoteReview'
 
-type Quote = { setup: string; monthly: string }
+type Quote = { setup: string; monthly: string } & ReturnType<typeof blankTerms>
 
 const fields = [
   { key: 'setup', label: 'Engångspris' },
@@ -11,7 +13,7 @@ const fields = [
 ] as const
 
 const names = ['Offert A', 'Offert B', 'Offert C']
-const blankQuote = (): Quote => ({ setup: '', monthly: '' })
+const blankQuote = (): Quote => ({ setup: '', monthly: '', ...blankTerms() })
 const format = new Intl.NumberFormat('sv-SE')
 
 function firstYear(quote: Quote) {
@@ -22,7 +24,14 @@ function firstYear(quote: Quote) {
 
 export default function QuoteComparison() {
   const [quotes, setQuotes] = useState<Quote[]>(() => [blankQuote(), blankQuote()])
+  const [reviewing, setReviewing] = useState(false)
   const totals = quotes.map(firstYear)
+  const contracts = quotes.map(quote => months(quote.contract))
+  const notices = quotes.map(quote => months(quote.notice))
+  const reviews = quotes.map((quote, i) => reviewOffer({
+    baseYear: totals[i], monthly: kronor(quote.monthly), extras: kronor(quote.extras),
+    contract: contracts[i], notice: notices[i],
+  }))
   const complete = totals.filter((total): total is number => total !== null)
   const difference = complete.length === quotes.length ? Math.max(...complete) - Math.min(...complete) : null
 
@@ -37,7 +46,17 @@ export default function QuoteComparison() {
         Ange hela kronor exklusive moms. Räkna med tolv lika stora månadsavgifter.
         Skriv 0 om en avgift saknas och lämna rutan tom om priset är okänt.
       </p>
-      <div className={`mt-6 grid gap-4 ${quotes.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}>
+      <Button type="button" className="mt-4 whitespace-normal h-auto" variant="outline"
+        aria-expanded={reviewing} aria-controls="quote-cards" onClick={() => setReviewing(value => !value)}>
+        {reviewing ? 'Visa bara grundpriser' : 'Granska tillägg och villkor'}
+      </Button>
+      {reviewing && (
+        <div className="mt-3 space-y-2 text-sm text-muted-foreground">
+          <p>Summera avgifter som saknas i grundpriset för tolv månader. Skriv 0 bara om du vet att inget tillkommer. Lämna okända belopp och tider tomma.</p>
+          <p id="quote-privacy">Klistra gärna in ett kort utdrag utan namn eller känsliga uppgifter. Verktyget söker efter ord i din webbläsare och visar frågor att följa upp. Kontrollera villkoren själv och fyll i beloppen manuellt.</p>
+        </div>
+      )}
+      <div id="quote-cards" className={`mt-6 grid gap-4 ${quotes.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}>
         {quotes.map((quote, index) => (
           <fieldset key={index} className="min-w-0 rounded-xl border p-4" aria-describedby="quote-instructions">
             <legend className="px-1 font-semibold">{names[index]}</legend>
@@ -55,11 +74,14 @@ export default function QuoteComparison() {
               )
             })}
             <div className="border-t pt-3">
-              <p className="text-sm text-muted-foreground">Första året</p>
+              <p className="text-sm text-muted-foreground">{reviewing ? 'Grundpris första året' : 'Första året'}</p>
               <output aria-label={`Första året för ${names[index]}`} className="font-semibold">
                 {totals[index] == null ? 'Inväntar båda beloppen' : `${format.format(totals[index])} kr`}
               </output>
             </div>
+            {reviewing && <QuoteReviewFields index={index} terms={quote} review={reviews[index]}
+              setField={(key, value) => update(index, key, value)}
+              invalidExtras={!!quote.extras.trim() && kronor(quote.extras) === null} />}
           </fieldset>
         ))}
       </div>
@@ -67,10 +89,17 @@ export default function QuoteComparison() {
         current.length === 2 ? [...current, blankQuote()] : current.slice(0, 2))}>
         {quotes.length === 2 ? 'Lägg till offert C' : 'Ta bort offert C'}
       </Button>
-      <p role="status" className="mt-5 font-medium">
-        {difference === null ? '' : difference === 0 ? 'Offerterna kostar lika mycket första året.'
-          : `Skillnaden mellan högsta och lägsta årskostnaden är ${format.format(difference)} kr.`}
-      </p>
+      {reviewing ? (
+        <QuoteReviewSummary names={names.slice(0, quotes.length)} reviews={reviews} contracts={contracts} notices={notices} />
+      ) : (
+        <p role="status" className="mt-5 font-medium">
+          {difference === null ? '' : difference === 0 ? 'Offerterna kostar lika mycket första året.'
+            : `Skillnaden mellan högsta och lägsta årskostnaden är ${format.format(difference)} kr.`}
+        </p>
+      )}
+      {!reviewing && quotes.some(quote => quote.extras.trim()) && (
+        <p className="text-sm text-muted-foreground">Den här vyn visar grundpriser utan dina angivna tillägg.</p>
+      )}
     </div>
   )
 }
