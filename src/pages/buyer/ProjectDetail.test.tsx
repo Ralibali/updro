@@ -59,7 +59,7 @@ afterEach(() => { cleanup(); vi.useRealTimers() })
 it('opens the offer section from a decision link and shows unanswered offers before withdrawn offers', async () => {
   openProject('closed', [{ ...offer, id: 'old', status: 'withdrawn', title: 'Tidigare offert' }, offer], '#offerter')
   const offers = await screen.findByRole('region', { name: 'Inkomna offerter' })
-  expect(offers).toHaveFocus()
+  await waitFor(() => expect(offers).toHaveFocus())
   const names = within(offers).getAllByRole('heading', { level: 4 }).map(heading => heading.textContent)
   expect(names).toEqual(['Byggförslag', 'Tidigare offert'])
   expect(within(offers).getByText('Återkallad')).toBeInTheDocument()
@@ -214,5 +214,5 @@ it('opens the revised offer itself from its notification', async () => {
   const updated = { ...offer, id: 'revised', revision: 2, title: 'Ändrad offert' }
   openProject('active', [offer, updated], '#offer-revised')
   await screen.findByRole('heading', { name: 'Ändrad offert' })
-  expect(document.getElementById('offer-revised')).toHaveFocus()
+  await waitFor(() => expect(document.getElementById('offer-revised')).toHaveFocus())
 })
