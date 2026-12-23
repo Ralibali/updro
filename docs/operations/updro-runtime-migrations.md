@@ -6,6 +6,16 @@ Runnern finns i `scripts/updro-runtime-migrate.mjs`. Den kör lokalt eller i det
 
 **Ingen produktionskörning eller databasändring har genomförts som del av implementationen.** Den aktuella miljön saknar en behörig anslutning till Updros databas. Kod, arbetsflöde och lokala regressioner är inte bevis på att funktionerna är driftsatta. Tills en lyckad körning och efterkontroll finns kvarstår offertversioner och AI-arbetsytor som väntande databasfunktioner.
 
+### Körd 23 december 2026: 0004
+
+Claude körde SQL:en i `drizzle/migrations/0004_profile_registration_boundary.sql` i produktionsdatabasen omkring kl. 14.31 UTC, efter Christoffers ja. Körningen gick direkt mot databasen i en transaktion, inte genom runnern eller Lovables migreringsverktyg.
+
+- Kontrollsummorna för `profiles` och `supplier_profiles` är lika före och efter.
+- `anon` och `authenticated` saknar INSERT på båda tabellerna. `service_role` har den kvar. Triggern `guard_profile_identity_update` är aktiv.
+- Drizzles historik är orörd: fem rader, senaste `created_at` är `1795264101263`. Nästa ordnade körning kör därför 0004 igen. Filen tål det: tre körningar i rad gick bra i PGlite.
+- Runnern går inte att använda som den är. Den kräver fyra historikrader, och den godtar inte att 0004 redan finns utan dess egen audit.
+- `0005_account_benefits`, `0006_offer_revisions` och AI-tabellerna är inte körda.
+
 Målprojektet är fast: `opgjoevvlwhsddscqmpe`, databasen `postgres`. Tre befintliga SQL-filer körs i följande ordning, tillsammans i **en transaktion**:
 
 | Ordning | Version och fil | SHA-256 |
