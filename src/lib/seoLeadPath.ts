@@ -11,8 +11,15 @@ export function resolveSeoLeadCategory(category?: string): string | undefined {
   return mapped && CATEGORIES.some(value => value === mapped) ? mapped : undefined
 }
 
-/** Keep a service's display name separate from the wizard's accepted categories. */
-export function seoLeadPath(category?: string): string {
+/**
+ * Keep a service's display name separate from the wizard's accepted categories.
+ * The form has no field for the city, so a local page starts the description with it.
+ */
+export function seoLeadPath(category?: string, city?: string): string {
   const mapped = resolveSeoLeadCategory(category)
-  return mapped ? `/publicera?kategori=${encodeURIComponent(mapped)}` : '/publicera'
+  const query = [
+    mapped && `kategori=${encodeURIComponent(mapped)}`,
+    city && `beskrivning=${encodeURIComponent(`Vi söker en byrå i ${city}.`)}`,
+  ].filter(Boolean).join('&')
+  return query ? `/publicera?${query}` : '/publicera'
 }

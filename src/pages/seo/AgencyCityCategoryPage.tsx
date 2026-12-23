@@ -62,7 +62,7 @@ export default function AgencyCityCategoryPage() {
       <header className="container py-8 md:py-12">
         <h1 className="font-display max-w-3xl text-3xl font-bold tracking-tight md:text-5xl">{page.h1}</h1>
         <p className="mt-4 max-w-3xl text-lg text-muted-foreground">{page.intro}</p>
-        <Button asChild className="mt-5"><Link to={seoLeadPath(kategori)}>Jämför offerter gratis</Link></Button>
+        <Button asChild className="mt-5"><Link to={seoLeadPath(kategori, city.name)}>Jämför offerter gratis</Link></Button>
       </header>
       <LocalAgencyList agencies={listings} heading={page.directoryHeading} updated={page.updated} />
       {error && <div className="container pb-6"><DirectoryStatus loading={false} error retry={retry} /></div>}

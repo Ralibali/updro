@@ -11,6 +11,7 @@ import { getCityBySlug } from '@/lib/seoAgencyData'
 import { CITIES, SERVICE_CATEGORIES, getNearbyCities } from '@/lib/seoCities'
 import { getCityDeep } from '@/lib/seoCityContent'
 import { setSEOMeta, setJsonLd, setBreadcrumb } from '@/lib/seoHelpers'
+import { seoLeadPath } from '@/lib/seoLeadPath'
 import DirectoryStatus from '@/components/shared/DirectoryStatus'
 import { shouldIndexCityService } from '@/lib/seoCityIndexing'
 import Navbar from '@/components/Navbar'
@@ -106,7 +107,7 @@ const AgencyCityPage = () => {
           <p className="mt-4 text-lg text-muted-foreground leading-relaxed">{text.summary}</p>
 
           <div className="mt-7 flex flex-wrap gap-3">
-            <Button size="lg" className="rounded-xl shadow-blue" asChild><Link to="/publicera">
+            <Button size="lg" className="rounded-xl shadow-blue" asChild><Link to={seoLeadPath(undefined, city.name)}>
                 {deep?.leadLabel ?? `Publicera uppdrag i ${city.name}`} <ArrowRight className="ml-2 h-4 w-4" />
               </Link></Button>
           </div>

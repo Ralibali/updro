@@ -107,6 +107,6 @@ describe('local directory in static HTML and the app', () => {
     expect(staticDirectory).not.toHaveProperty('provider')
     expect(staticDirectory).not.toHaveProperty('offers')
     expect(document.getElementById('city-cat-service-jsonld')).toBeNull()
-    expect(screen.getByRole('link', { name: 'Jämför offerter gratis' })).toHaveAttribute('href', '/publicera?kategori=Google+Ads')
+    expect(screen.getByRole('link', { name: 'Jämför offerter gratis' })).toHaveAttribute('href', '/publicera?kategori=Google+Ads&beskrivning=' + new URLSearchParams({ x: 'Vi söker en byrå i Västerås.' }).toString().slice(2))
   })
 })
