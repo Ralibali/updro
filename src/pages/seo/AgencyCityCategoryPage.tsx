@@ -5,7 +5,7 @@ import { setSEOMeta, setJsonLd, setBreadcrumb } from '@/lib/seoHelpers'
 import { useLocalAgencies } from '@/hooks/useLocalAgencies'
 import { localAgencies } from '@/lib/localAgencies'
 import { localDirectorySchema } from '@/lib/localDirectorySchema'
-import { cityServiceGuide } from '@/lib/cityServiceGuide'
+import { agencyTerm, cityServiceGuide } from '@/lib/cityServiceGuide'
 import { shouldIndexCityService } from '@/lib/seoCityIndexing'
 import { SERVICE_CATEGORIES } from '@/lib/seoCities'
 import { seoLeadPath } from '@/lib/seoLeadPath'
@@ -64,7 +64,7 @@ export default function AgencyCityCategoryPage() {
         <p className="mt-4 max-w-3xl text-lg text-muted-foreground">{page.intro}</p>
         <Button asChild className="mt-5"><Link to={seoLeadPath(kategori)}>Jämför offerter gratis</Link></Button>
       </header>
-      <LocalAgencyList agencies={listings} heading={page.directoryHeading} />
+      <LocalAgencyList agencies={listings} heading={page.directoryHeading} updated={page.updated} />
       {error && <div className="container pb-6"><DirectoryStatus loading={false} error retry={retry} /></div>}
       <div className="container">
         {page.sections.map(section => <section key={section.heading} className="max-w-3xl pb-8">
@@ -83,7 +83,7 @@ export default function AgencyCityCategoryPage() {
         </nav>
         <nav aria-label={'Fler byråer i ' + city.name} className="pb-8 flex flex-wrap gap-4">
           <Link className="underline" to={'/byraer/' + stad}>Alla byråer i {city.name}</Link>
-          {otherServices.map(item => <Link key={item.slug} className="underline" to={'/byraer/' + stad + '/' + item.slug}>{item.name} i {city.name}</Link>)}
+          {otherServices.map(item => <Link key={item.slug} className="underline" to={'/byraer/' + stad + '/' + item.slug}>{agencyTerm(item)} i {city.name}</Link>)}
         </nav>
       </div>
       <SEOLeadCTA category={kategori} categoryName={service.name + ' i ' + city.name} />

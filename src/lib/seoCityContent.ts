@@ -267,15 +267,16 @@ export const CITY_DEEP: Record<string, CityDeepContent> = {
     ],
   },
   'jonkoping': {
-    reviewedAt: '2026-12-17',
+    reviewedAt: '2026-12-23',
     leadLabel: 'Beskriv ditt projekt gratis',
-    searchTitle: 'Digitalbyrå i Jönköping – jämför webb, e-handel och SEO | Updro',
-    searchDescription: 'Jämför digitalbyråer i Jönköping. Se vad Affärsdesign, Kreofix och Toxic erbjuder och vad du kan be om i en offert för webb, e-handel eller SEO.',
+    searchTitle: 'Digitalbyrå i Jönköping – jämför webb, e-handel och SEO',
+    searchDescription: 'Digitala byråer i Jönköping: Affärsdesign, Kreofix, Mild, Modhs och Toxic. Se vad de gör, vad det kostar och vad du bör fråga.',
     intro: 'Letar du efter en digitalbyrå i Jönköping? Här kan du jämföra byråernas inriktning och besöka deras egna webbplatser. Du kan också beskriva ditt projekt gratis på Updro. Vilka byråer som kan svara beror på uppdraget.',
     sections: [
       { heading: 'Vilken byrå passar ditt projekt?', paragraphs: [
         'Om du behöver både en ny webbplats och innehåll till den kan du börja med Affärsdesign på Gjuterigatan. De arbetar med webbproduktion, text och sökmotoroptimering. Be om ett exempel där de ansvarat för både teknik och innehåll.',
         'För en webbutik som behöver löpande förvaltning kan du jämföra hur Kreofix arbetar med e-handel och support. Om kunderna ska se egna priser eller lagersaldon från ett affärssystem kan du också titta på Toxics kundportaler och integrationer.',
+        'Mild och Modhs har också kontor i Jönköping. Mild arbetar med webb, e-handel, SEO och Google Ads. Modhs bygger webbplatser i WordPress.',
       ] },
       { heading: 'Så gör du offerterna jämförbara', paragraphs: [
         'Ett exempel är en grossist i Jönköping som vill låta återförsäljare beställa på nätet. Be varje byrå visa hur en inloggad kund hittar sitt avtalspris, lägger en order och får en bekräftelse. Fråga vad som händer om kopplingen till affärssystemet ligger nere.',

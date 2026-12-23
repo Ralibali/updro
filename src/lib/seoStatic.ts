@@ -17,6 +17,7 @@ import { COMPARISON_PAGES } from './seoComparisons'
 import { ARTICLES, type ArticlePage } from './seoArticles'
 import { TOOLS, toolsIndexSeo } from './seoTools'
 import { PRICE_GUIDES, guidePriceTable } from './priceGuideData'
+import { cityPageText } from './cityPageText'
 import { cityServiceGuide } from './cityServiceGuide'
 import { localAgencies, type PublicProfile, type LocalAgency } from './localAgencies'
 import { EDITORIAL_AGENCY_DISCLOSURE, isExcludedPublicAgency, isPublicAgencySlug, isUpdroOperatorAgency, UPDRO_OPERATOR_DISCLOSURE } from './agencyPublicTrust'
@@ -184,6 +185,8 @@ const serviceRoutes = (): StaticSeoRoute[] => SEO_PAGES.flatMap((page: any) => [
 
 const cityRoutes = (profiles?: PublicProfile[]): StaticSeoRoute[] => CITIES.flatMap(city => {
   const cityDeep = CITY_DEEP[city.slug]
+  const agencies = localAgencies(city.slug, undefined, profiles)
+  const text = cityPageText(city, agencies, profiles)
   const cityPath = '/byraer/' + city.slug
   const services = SERVICE_CATEGORIES.map(service => {
     const agencies = localAgencies(city.slug, service.slug, profiles)
@@ -194,7 +197,7 @@ const cityRoutes = (profiles?: PublicProfile[]): StaticSeoRoute[] => CITIES.flat
       intro: page.intro, sections: page.sections, faq: page.faq, nearbyLinks: page.nearbyLinks,
       directory: { heading: page.directoryHeading, agencies },
       cta: { label: 'Jämför offerter gratis', href: seoLeadPath(service.slug) },
-      priority: noindex ? 0.2 : 0.7, changefreq: 'monthly' as const, noindex,
+      priority: noindex ? 0.2 : 0.7, changefreq: 'monthly' as const, noindex, lastmod: page.updated,
       links: [
         { label: 'Digitala byråer i ' + city.name, href: cityPath },
         { label: categoryAgencyLabel(service.slug, service.name) + ' i Sverige', href: '/byraer/kategori/' + service.slug },
@@ -202,12 +205,10 @@ const cityRoutes = (profiles?: PublicProfile[]): StaticSeoRoute[] => CITIES.flat
     }
   })
   return [{
-    path: cityPath, title: cityDeep?.searchTitle ?? 'Digitala byråer i ' + city.name + ' – jämför offerter | Updro',
-    h1: 'Digitala byråer i ' + city.name,
-    description: cityDeep?.searchDescription ?? trunc(cityDeep?.intro || 'Jämför digitala byråer i ' + city.name + ' och se deras tjänster.'),
-    intro: cityDeep?.intro, directory: { heading: 'Byråer i ' + city.name, agencies: localAgencies(city.slug, undefined, profiles) },
+    path: cityPath, title: text.title, h1: 'Digitala byråer i ' + city.name, description: text.description,
+    intro: [text.summary, cityDeep?.intro].filter(Boolean).join('\n\n'), directory: { heading: 'Byråer i ' + city.name, agencies },
     sections: cityDeep?.sections.map(section => ({ heading: section.heading, content: section.paragraphs.join('\n\n') })),
-    priority: 0.8, changefreq: 'weekly' as const, faq: cityDeep?.faq, lastmod: cityDeep?.reviewedAt,
+    priority: 0.8, changefreq: 'weekly' as const, faq: cityDeep?.faq, lastmod: text.updated,
     cta: cityDeep?.leadLabel ? { label: cityDeep.leadLabel, href: '/publicera' } : undefined,
     links: services.filter(page => !page.noindex).map(page => ({ label: page.h1, href: page.path })),
   }, ...services]
