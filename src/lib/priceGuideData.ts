@@ -120,20 +120,23 @@ export interface PriceGuide {
   relatedArticleSlugs: [string, string]
 }
 
-const desc = (service: string) =>
-  `Se vad ${service} faktiskt kostar 2026 – prisintervall för enkel, standard och avancerad nivå baserat på offerter från granskade svenska byråer. Jämför gratis.`
+/** The price itself comes first, so the searcher sees it in the search result. */
+const desc = (service: string, key: string) => {
+  const price = (level: LevelKey) => PRICE_MATRIX[key]![level].range.replace(' – ', '–')
+  return `${service} kostar ${price('enkel')} på enkel nivå och ${price('standard')} på standardnivå. Se vad som ingår och vad du bör fråga byrån.`
+}
 
 export const PRICE_GUIDES: PriceGuide[] = [
   {
     slug: 'hemsida',
     matrixKey: 'hemsida',
-    title: 'Vad kostar en hemsida 2026? Priser från svenska byråer',
-    metaDescription: desc('en hemsida'),
+    title: 'Vad kostar en hemsida 2026? Pris hos webbyrå i tre nivåer',
+    metaDescription: desc('En hemsida', 'hemsida'),
     h1: 'Vad kostar en hemsida 2026?',
     serviceLabel: 'hemsida',
     quickAnswer: 'En standardhemsida med unik design och CMS kostar normalt 45 000–90 000 kr hos en svensk byrå.',
     intro:
-      'Priset på en hemsida varierar från 25 000 kr till över 180 000 kr beroende på omfattning. Här är vad svenska byråer faktiskt tar – och vad du får för pengarna.',
+      'Priset på en hemsida varierar från 25 000 kr till över 180 000 kr beroende på omfattning. Beloppen är Updros riktvärden för arbete hos en svensk webbyrå. Se vad du får för pengarna på varje nivå.',
     levels: [
       { level: 'enkel', label: 'Enkel', includes: 'Mallbaserad design, 5–8 sidor, kontaktformulär, grundläggande SEO' },
       { level: 'standard', label: 'Standard', includes: 'Unik design, 10–20 sidor, CMS, blogg, konverteringsoptimering' },
@@ -152,13 +155,15 @@ export const PRICE_GUIDES: PriceGuide[] = [
       'Inget driftavtal ingår. Vem uppdaterar plattformen, säkerhetsfixar och backup?',
     ],
     faq: [
+      { q: 'Vad tar en webbyrå betalt?', a: 'Updros riktvärden är 25 000–45 000 kr för en enkel hemsida, 45 000–90 000 kr för en standardsida och 90 000–180 000 kr för en avancerad. Be om fast pris när du vet vad som ska byggas. Välj timpris med ett tak om omfattningen kan ändras.' },
+      { q: 'Vad blir månadskostnaden hos en webbyrå?', a: 'Drift och underhåll kostar normalt 3 000–15 000 kr per år, alltså 250–1 250 kr i månaden. Vissa byråer delar även upp bygget på månader. Räkna då ihop hela avtalstiden innan du jämför med ett fast pris.' },
       { q: 'Varför är prisskillnaden så stor mellan byråer?', a: 'Skillnaden beror mest på seniornivå på designer och utvecklare, hur mycket unikt arbete som ingår vs mall, och om strategi och copy räknas in i priset.' },
       { q: 'Är en billig hemsida från Fiverr ett alternativ?', a: 'För en ren visitkortssida kan det räcka. För något som ska driva affär – konverteringsoptimering, integrationer, SEO – blir slutresultatet nästan alltid dyrare eftersom du får bygga om.' },
       { q: 'Vad kostar drift och underhåll per år?', a: 'Räkna normalt med 3 000–15 000 kr per år för hosting, SSL, säkerhetsuppdateringar och mindre justeringar. Aktiva webbplatser med löpande innehållsarbete ligger högre.' },
       { q: 'Hur lång tid tar det att bygga en hemsida?', a: 'En enkel sajt tar 2–3 veckor, en standard 4–6 veckor och avancerade projekt 8–12 veckor från kickoff till lansering.' },
     ],
     categorySlug: 'webbutveckling',
-    categoryLabel: 'Webbutvecklingsbyråer',
+    categoryLabel: 'Webbyråer',
     wizardCategoryQuery: 'Webbutveckling',
     relatedArticleSlugs: ['vad-kostar-en-hemsida-2026', 'hur-valjer-man-webbyra'],
   },
@@ -166,7 +171,7 @@ export const PRICE_GUIDES: PriceGuide[] = [
     slug: 'e-handel',
     matrixKey: 'ehandel',
     title: 'Vad kostar en e-handel 2026? Shopify, Woo & custom',
-    metaDescription: desc('en e-handelsbutik'),
+    metaDescription: desc('En e-handelsbutik', 'ehandel'),
     h1: 'Vad kostar en e-handelsbutik 2026?',
     serviceLabel: 'e-handelsbutik',
     quickAnswer: 'En standard e-handelsbutik med anpassad design och integrationer kostar normalt 90 000–180 000 kr hos en svensk byrå.',
@@ -203,8 +208,8 @@ export const PRICE_GUIDES: PriceGuide[] = [
   {
     slug: 'seo',
     matrixKey: 'seo',
-    title: 'Vad kostar SEO 2026? Månadspriser från svenska byråer',
-    metaDescription: desc('SEO'),
+    title: 'Vad kostar SEO 2026? Månadspris i tre nivåer',
+    metaDescription: desc('SEO', 'seo'),
     h1: 'Vad kostar SEO 2026?',
     serviceLabel: 'SEO-uppdrag',
     quickAnswer: 'Ett standard SEO-uppdrag med innehållsproduktion, länkarbete och löpande teknisk SEO kostar normalt 15 000–30 000 kr/mån.',
@@ -236,13 +241,13 @@ export const PRICE_GUIDES: PriceGuide[] = [
     categorySlug: 'seo',
     categoryLabel: 'SEO-byråer',
     wizardCategoryQuery: 'SEO',
-    relatedArticleSlugs: ['seo-guide-foretag', 'seo-pris-guide'],
+    relatedArticleSlugs: ['seo-guide-foretag', 'google-ads-vs-seo'],
   },
   {
     slug: 'google-ads',
     matrixKey: 'ads',
-    title: 'Vad kostar Google Ads-byrå 2026? Arvoden & budget',
-    metaDescription: desc('en Google Ads-byrå'),
+    title: 'Vad kostar Google Ads 2026? Byråarvode och annonsbudget',
+    metaDescription: desc('En Google Ads-byrå', 'ads'),
     h1: 'Vad kostar en Google Ads-byrå 2026?',
     serviceLabel: 'Google Ads-uppdrag',
     quickAnswer: 'Ett standard Google Ads-uppdrag med löpande optimering och shoppingkampanjer kostar normalt 12 000–25 000 kr/mån i arvode – utöver annonsbudgeten.',
@@ -266,6 +271,7 @@ export const PRICE_GUIDES: PriceGuide[] = [
       'Arvodet är bara procent av spend utan tak – incitamentet blir att öka budgeten, inte lönsamheten.',
     ],
     faq: [
+      { q: 'Vad kostar Google Ads, tidigare AdWords?', a: 'Kostnaden har två delar: annonserna och arbetet. Du bestämmer annonsbudgeten och betalar Google när någon klickar. Byråns arvode är enligt Updros riktvärden 6 000–12 000 kr i månaden på enkel nivå och 12 000–25 000 kr på standardnivå.' },
       { q: 'Hur jämför jag två Google Ads-offerter?', a: 'Be båda byråerna räkna på samma annonsbudget. Jämför startavgift, månadsarvode och vad som ingår i spårning och rapportering. Be om procentbaserade arvoden i kronor och kontrollera om det finns ett minimiarvode.' },
       { q: 'Kan jag ta in offerter på Google Ads utan att binda mig?', a: 'Ja. Som beställare kan du beskriva uppdraget gratis på Updro. När vi har granskat förfrågan kan högst tre byråer lämna offert. Du väljer själv om du vill gå vidare.' },
       { q: 'Hur stor annonsbudget behöver jag minst?', a: 'Under 10 000 kr/mån i spend är det sällan meningsfullt att anlita en byrå – arvodet äter för mycket av budgeten. Många byråer sätter minimum på 15 000–20 000 kr/mån i spend.' },
@@ -276,13 +282,13 @@ export const PRICE_GUIDES: PriceGuide[] = [
     categorySlug: 'google-ads',
     categoryLabel: 'Google Ads-byråer',
     wizardCategoryQuery: 'Digital marknadsföring',
-    relatedArticleSlugs: ['vad-kostar-google-ads', 'google-ads-vs-seo'],
+    relatedArticleSlugs: ['google-ads-vs-seo', 'seo-guide-foretag'],
   },
   {
     slug: 'apputveckling',
     matrixKey: 'app',
-    title: 'Vad kostar det att bygga en app 2026? Verkliga priser',
-    metaDescription: desc('apputveckling'),
+    title: 'Vad kostar det att bygga en app 2026? Pris i tre nivåer',
+    metaDescription: desc('Apputveckling', 'app'),
     h1: 'Vad kostar det att utveckla en app 2026?',
     serviceLabel: 'app',
     quickAnswer: 'En standard-app för iOS och Android med backend, inloggning och notiser kostar normalt 200 000–450 000 kr att bygga.',
@@ -319,11 +325,11 @@ export const PRICE_GUIDES: PriceGuide[] = [
   {
     slug: 'design',
     matrixKey: 'design',
-    title: 'Vad kostar grafisk design & varumärke 2026?',
-    metaDescription: desc('grafisk design och varumärkesarbete'),
-    h1: 'Vad kostar design och varumärkesarbete 2026?',
+    title: 'Vad kostar en grafisk profil 2026? Pris i tre nivåer',
+    metaDescription: desc('En grafisk profil', 'design'),
+    h1: 'Vad kostar en grafisk profil 2026?',
     serviceLabel: 'design- och varumärkesuppdrag',
-    quickAnswer: 'En standard visuell identitet med logotyp, färgsystem, typografi och applikationer kostar normalt 40 000–80 000 kr.',
+    quickAnswer: 'En grafisk profil med logotyp, färger, typsnitt och mallar kostar normalt 40 000–80 000 kr. En logotyp med en enkel manual kostar 20 000–40 000 kr.',
     intro:
       'Grafisk design och varumärkesarbete kostar från 20 000 kr för en logotyp med grundprofil till 160 000 kr+ för en komplett varumärkesplattform.',
     levels: [
@@ -357,13 +363,13 @@ export const PRICE_GUIDES: PriceGuide[] = [
   {
     slug: 'ai-utveckling',
     matrixKey: 'ai',
-    title: 'Vad kostar AI-utveckling 2026? Priser från svenska byråer',
-    metaDescription: desc('AI-utveckling'),
+    title: 'Vad kostar AI-utveckling 2026? Pris i tre nivåer',
+    metaDescription: desc('AI-utveckling', 'ai'),
     h1: 'Vad kostar AI-utveckling 2026?',
     serviceLabel: 'AI-lösning',
     quickAnswer: 'En AI-lösning på standardnivå – till exempel en RAG-assistent integrerad i era system – kostar normalt 150 000–400 000 kr hos en svensk byrå.',
     intro:
-      'Priset på AI-utveckling varierar från cirka 75 000 kr för en fokuserad proof of concept till över en miljon för skräddarsydda plattformar. Här är vad svenska byråer faktiskt tar – och vad som driver priset.',
+      'Priset på AI-utveckling varierar från cirka 75 000 kr för en fokuserad proof of concept till över en miljon för skräddarsydda plattformar. Beloppen är Updros riktvärden. Här ser du vad som driver priset.',
     levels: [
       { level: 'enkel', label: 'Enkel', includes: 'Proof of concept, AI-chattbot på befintligt material eller enkel automation via AI-API:er' },
       { level: 'standard', label: 'Standard', includes: 'RAG-assistent med egen data, integration mot era system, guardrails och utvärdering' },
@@ -397,7 +403,7 @@ export const PRICE_GUIDES: PriceGuide[] = [
     slug: 'it-konsult',
     matrixKey: 'it-konsult',
     title: 'Vad kostar en IT-konsult 2026? Timpriser i Sverige',
-    metaDescription: desc('en IT-konsult'),
+    metaDescription: desc('En IT-konsult', 'it-konsult'),
     h1: 'Vad kostar en IT-konsult 2026?',
     serviceLabel: 'IT-konsult',
     quickAnswer: 'En erfaren IT-konsult kostar normalt 1 250–1 550 kr i timmen hos en svensk byrå. Enklare roller ligger under, specialister och arkitekter över.',
@@ -427,7 +433,7 @@ export const PRICE_GUIDES: PriceGuide[] = [
       { q: 'Kan man förhandla timpriset?', a: 'Ja, särskilt vid längre uppdrag, deltidsupplägg eller retainer – 5–15 % är vanligt. Förhandla hellre på volym än att pressa priset dit byrån tappar incitament.' },
     ],
     categorySlug: 'webbutveckling',
-    categoryLabel: 'Webbutvecklingsbyråer',
+    categoryLabel: 'Webbyråer',
     wizardCategoryQuery: 'IT-konsult',
     relatedArticleSlugs: ['hur-valjer-man-webbyra', 'sveriges-digitala-byraer-konjunktur-2026'],
   },
@@ -435,7 +441,7 @@ export const PRICE_GUIDES: PriceGuide[] = [
     slug: 'sociala-medier',
     matrixKey: 'sociala-medier',
     title: 'Vad kostar en byrå för sociala medier 2026? Priser i Sverige',
-    metaDescription: desc('hjälp med sociala medier'),
+    metaDescription: desc('Hjälp med sociala medier', 'sociala-medier'),
     h1: 'Vad kostar en byrå för sociala medier 2026?',
     serviceLabel: 'satsning i sociala medier',
     quickAnswer: 'Löpande skötsel av sociala medier kostar normalt 15 000–35 000 kr i månaden för en standardnivå med strategi, innehåll och uppföljning.',
@@ -473,12 +479,12 @@ export const PRICE_GUIDES: PriceGuide[] = [
     slug: 'mjukvaruutveckling',
     matrixKey: 'mjukvara',
     title: 'Vad kostar mjukvaruutveckling 2026? Priser i Sverige',
-    metaDescription: desc('mjukvaruutveckling'),
+    metaDescription: desc('Mjukvaruutveckling', 'mjukvara'),
     h1: 'Vad kostar mjukvaruutveckling 2026?',
     serviceLabel: 'mjukvaruprojekt',
     quickAnswer: 'Ett mjukvaruprojekt på standardnivå – ett skräddarsytt system med integrationer – kostar normalt 300 000–700 000 kr hos en svensk byrå.',
     intro:
-      'Skräddarsydd mjukvara spänner från cirka 150 000 kr för en fokuserad MVP till flera miljoner för affärskritiska plattformar. Här är vad svenska byråer faktiskt tar – och hur du håller budgeten.',
+      'Skräddarsydd mjukvara spänner från cirka 150 000 kr för en fokuserad MVP till flera miljoner för affärskritiska plattformar. Beloppen är Updros riktvärden. Här ser du hur du håller budgeten.',
     levels: [
       { level: 'enkel', label: 'Enkel', includes: 'MVP eller internt verktyg – en kärnfunktion, begränsad användargrupp, 6–10 veckor' },
       { level: 'standard', label: 'Standard', includes: 'Skräddarsytt system med integrationer, roller och behörigheter samt driftsättning' },
@@ -511,12 +517,12 @@ export const PRICE_GUIDES: PriceGuide[] = [
     slug: 'video-foto',
     matrixKey: 'video-foto',
     title: 'Vad kostar video och foto 2026? Priser i Sverige',
-    metaDescription: desc('video och foto'),
+    metaDescription: desc('Video och foto', 'video-foto'),
     h1: 'Vad kostar video och foto 2026?',
     serviceLabel: 'videoproduktion',
     quickAnswer: 'En videoproduktion på standardnivå – heldagsinspelning, klipp och färgkorrigering – kostar normalt 20 000–60 000 kr hos en svensk byrå.',
     intro:
-      'Priset på video och foto varierar från några tusenlappar för en halvdagsfotografering till över 200 000 kr för kampanjproduktioner. Här är vad svenska produktionsbolag faktiskt tar – och vad som ingår.',
+      'Priset på video och foto varierar från några tusenlappar för en halvdagsfotografering till över 200 000 kr för kampanjproduktioner. Beloppen är Updros riktvärden. Här ser du vad som ingår.',
     levels: [
       { level: 'enkel', label: 'Enkel', includes: 'Halvdagsfotografering eller enkel produktvideo med befintligt manér' },
       { level: 'standard', label: 'Standard', includes: 'Heldag produktion, manus, regi, klipp och color grade' },
@@ -540,8 +546,8 @@ export const PRICE_GUIDES: PriceGuide[] = [
       { q: 'Hur många revisioner brukar ingå?', a: 'Standard är 2–3 revisionsrundor på klippet. Kontrollera att det står i offerten – extra rundor kostar normalt 2 000–5 000 kr styck.' },
       { q: 'Vem äger materialet efter leverans?', a: 'Kräv full nyttjanderätt i alla kanaler utan tidsbegränsning, och att råmaterialet levereras eller arkiveras hos er. Det bör stå skriftligt i avtalet.' },
     ],
-    categorySlug: 'media',
-    categoryLabel: 'Mediabyråer',
+    categorySlug: 'digital-marknadsforing',
+    categoryLabel: 'Digitala marknadsföringsbyråer',
     wizardCategoryQuery: 'Video & foto',
     relatedArticleSlugs: ['vad-kostar-digital-marknadsforing', 'digital-marknadsforing-for-foretag'],
   },
@@ -549,7 +555,7 @@ export const PRICE_GUIDES: PriceGuide[] = [
     slug: 'varumarke-pr',
     matrixKey: 'varumarke',
     title: 'Vad kostar varumärkesutveckling 2026? Priser i Sverige',
-    metaDescription: desc('varumärkesutveckling'),
+    metaDescription: desc('Varumärkesutveckling', 'varumarke'),
     h1: 'Vad kostar varumärkesutveckling 2026?',
     serviceLabel: 'varumärkesutveckling',
     quickAnswer: 'En varumärkesutveckling på standardnivå – plattform, grafisk profil och mallar – kostar normalt 50 000–120 000 kr hos en svensk byrå.',
@@ -587,7 +593,7 @@ export const PRICE_GUIDES: PriceGuide[] = [
     slug: 'ux-webbdesign',
     matrixKey: 'ux',
     title: 'Vad kostar UX-design 2026? Priser i Sverige',
-    metaDescription: desc('UX-design'),
+    metaDescription: desc('UX-design', 'ux'),
     h1: 'Vad kostar UX-design 2026?',
     serviceLabel: 'UX-designsatsning',
     quickAnswer: 'En UX-designsatsning på standardnivå – research, wireframes, klickbar prototyp och UI-design – kostar normalt 60 000–140 000 kr hos en svensk byrå.',
@@ -625,7 +631,7 @@ export const PRICE_GUIDES: PriceGuide[] = [
     slug: 'it-support',
     matrixKey: 'it-support',
     title: 'Vad kostar IT-support 2026? Priser i Sverige',
-    metaDescription: desc('IT-support'),
+    metaDescription: desc('IT-support', 'it-support'),
     h1: 'Vad kostar IT-support 2026?',
     serviceLabel: 'IT-supportavtal',
     quickAnswer: 'Ett IT-supportavtal på standardnivå – proaktiv drift, backup och SLA – kostar normalt 700–1 200 kr per användare och månad.',
@@ -655,7 +661,7 @@ export const PRICE_GUIDES: PriceGuide[] = [
       { q: 'Hur byter vi IT-leverantör smidigt?', a: 'Säkra först alla admin-konton, lösenord och dokumentation. En seriös ny leverantör gör en överlämningsplan med den gamla. Uppsägningstiden är normalt 3 månader.' },
     ],
     categorySlug: 'webbutveckling',
-    categoryLabel: 'Webbutvecklingsbyråer',
+    categoryLabel: 'Webbyråer',
     wizardCategoryQuery: 'Underhåll/IT Support',
     relatedArticleSlugs: ['hur-valjer-man-webbyra', 'sveriges-digitala-byraer-konjunktur-2026'],
   },
@@ -663,7 +669,7 @@ export const PRICE_GUIDES: PriceGuide[] = [
     slug: 'affarsutveckling',
     matrixKey: 'affarsutveckling',
     title: 'Vad kostar affärsutveckling 2026? Priser i Sverige',
-    metaDescription: desc('affärsutveckling'),
+    metaDescription: desc('Affärsutveckling', 'affarsutveckling'),
     h1: 'Vad kostar affärsutveckling 2026?',
     serviceLabel: 'affärsutvecklingsuppdrag',
     quickAnswer: 'Ett affärsutvecklingsuppdrag på standardnivå – strategiarbete med workshops och genomförandeplan – kostar normalt 60 000–150 000 kr.',
@@ -699,16 +705,50 @@ export const PRICE_GUIDES: PriceGuide[] = [
   },
 ]
 
+/** The SEO price question is answered on /seo/pris, where the quote calculator is. */
+export const priceGuideHref = (slug: string) => slug === 'seo' ? '/seo/pris' : `/priser/${slug}`
+
 export const findPriceGuide = (slug: string) => PRICE_GUIDES.find((g) => g.slug === slug)
+
+/** The SEO levels plus the one-off analysis, shown next to the calculator on /seo/pris. */
+export const seoPriceTable = [
+  '| Uppdrag | Exempelpris | Debitering | Vad ingår |',
+  '|---|---|---|---|',
+  '| Avgränsad SEO-analys | 5 000–15 000 kr | En gång | Teknisk genomgång, sökord och en lista med åtgärder |',
+  ...findPriceGuide('seo')!.levels.map(row => '| ' + [row.label, PRICE_MATRIX['seo']![row.level].range.replace('/mån', ''), 'Per månad', row.includes].join(' | ') + ' |'),
+].join('\n')
+
+const CHANNELS = [
+  { label: 'SEO', key: 'seo' },
+  { label: 'Google Ads, arvode', key: 'ads' },
+  { label: 'Sociala medier', key: 'sociala-medier' },
+] as const
+const amounts = (range: string) => [...range.matchAll(/\d[\d ]*/g)].map(match => Number(match[0].replace(/ /g, '')))
+
+/** Monthly agency fees per marketing channel, from the same matrix as the price guides. */
+export const channelPriceTable = [
+  '| Kanal | Enkel | Standard | Avancerad |',
+  '|---|---|---|---|',
+  ...CHANNELS.map(({ label, key }) => '| ' + [label, ...(['enkel', 'standard', 'avancerad'] as const).map(level => PRICE_MATRIX[key]![level].range.replace(' kr/mån', '').replace(' – ', '–'))].join(' | ') + ' |'),
+].join('\n') + '\n\nKronor per månad. Beloppen är Updros riktvärden för byråns arvode. Annonsbudgeten kommer utöver det. Se vad som ingår på varje nivå för [SEO](/seo/pris), [Google Ads](/priser/google-ads) och [sociala medier](/priser/sociala-medier).'
+
+/** Lowest simple fee to highest standard fee for one channel. */
+export const channelRange = (() => {
+  const low = Math.min(...CHANNELS.flatMap(({ key }) => amounts(PRICE_MATRIX[key]!.enkel.range)))
+  const high = Math.max(...CHANNELS.flatMap(({ key }) => amounts(PRICE_MATRIX[key]!.standard.range)))
+  const kronor = (amount: number) => String(amount).replace(/(\d)(?=(\d{3})+$)/g, '$1 ')
+  return kronor(low) + '–' + kronor(high) + ' kr'
+})()
 
 export function guidePriceTable(guide: PriceGuide): string {
   return [
-    '| Nivå | Vad ingår | Prisintervall | Leveranstid |',
+    // The price comes second so that it shows without scrolling on a phone.
+    '| Nivå | Prisintervall | Vad ingår | Leveranstid |',
     '|---|---|---|---|',
     ...guide.levels.map(row => {
       const cell = PRICE_MATRIX[guide.matrixKey]![row.level]
       const price = cell.range.includes('/') ? cell.range : cell.range + ' per projekt'
-      return '| ' + [row.label, row.includes, price, cell.time].join(' | ') + ' |'
+      return '| ' + [row.label, price, row.includes, cell.time].join(' | ') + ' |'
     }),
   ].join('\n')
 }

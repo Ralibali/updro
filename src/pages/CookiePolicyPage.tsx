@@ -3,12 +3,13 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { Button } from '@/components/ui/button'
 import { setSEOMeta } from '@/lib/seoHelpers'
+import { PAGE_META } from '@/lib/pageMeta'
 
 const CookiePolicyPage = () => {
   useEffect(() => {
     setSEOMeta({
-      title: 'Cookiepolicy | Updro',
-      description: 'Läs om Updros nödvändiga lagring, Google Analytics, Google Ads och hur du ändrar samtycke.',
+      title: PAGE_META.cookies.title,
+      description: PAGE_META.cookies.description,
       canonical: 'https://updro.se/cookies',
     })
   }, [])

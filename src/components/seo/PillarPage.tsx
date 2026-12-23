@@ -10,6 +10,9 @@ import { Button } from '@/components/ui/button'
 import { ArrowRight, ChevronRight } from 'lucide-react'
 import SchemaMarkup from './SchemaMarkup'
 import SEOLeadCTA from './SEOLeadCTA'
+import ServiceByCity from './ServiceByCity'
+import { agencyTerm } from '@/lib/cityServiceGuide'
+import { SERVICE_CATEGORIES } from '@/lib/seoCities'
 import { resolveWizardCategory } from '@/lib/wizardPrefill'
 import NotFound from '@/pages/NotFound'
 import { setSEOMeta, getOgImage } from '@/lib/seoHelpers'
@@ -34,6 +37,7 @@ const PillarPage = ({ enrichment }: EditorialProps) => {
   }, [page])
 
   if (!page) return <NotFound />
+  const service = SERVICE_CATEGORIES.find(item => item.slug === (page.categorySlug === 'app-utveckling' ? 'apputveckling' : page.categorySlug))
 
   return (
     <div className="updro-content-page min-h-screen flex flex-col">
@@ -42,7 +46,7 @@ const PillarPage = ({ enrichment }: EditorialProps) => {
 
       {/* Breadcrumb */}
       <div className="container pt-6">
-        <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
           <Link to="/" className="hover:text-foreground">Hem</Link>
           <ChevronRight className="h-3 w-3" />
           <span className="text-foreground font-medium">{page.categoryName}</span>
@@ -58,6 +62,7 @@ const PillarPage = ({ enrichment }: EditorialProps) => {
       </section>
 
       <CategoryAgencies category={resolveWizardCategory(page.categorySlug) || undefined} label={page.categoryName} />
+      {service && <div className="container pb-12"><div className="max-w-3xl"><ServiceByCity service={service.slug} heading={agencyTerm(service) + 'er per stad'} /></div></div>}
 
       {/* Content sections */}
       <div className="container pb-12">

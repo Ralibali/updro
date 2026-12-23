@@ -1,3 +1,4 @@
+import { priceGuideHref } from '@/lib/priceGuideData'
 import { categoryLabel } from '@/lib/constants'
 import { useEffect, useState } from 'react'
 import { useParams, Link } from '@/lib/router-compat'
@@ -201,7 +202,7 @@ const AgencyProfilePage = ({ initial }: { initial?: PublicAgency | undefined }) 
               <h2 className="workspace-subheading">Vad kostar det?</h2>
               <p className="text-sm text-muted-foreground mb-4">Se marknadspriser innan du beskriver ditt projekt.</p>
               <ul className="space-y-3">{(agency.categories || []).filter((category: string) => CATEGORY_PRICE_MAP[category]).slice(0, 3).map((category: string) => <li key={category}>
-                <Link to={`/priser/${CATEGORY_PRICE_MAP[category]!.guideSlug}`} className="inline-flex items-center gap-2 text-sm underline underline-offset-4">{CATEGORY_PRICE_MAP[category]!.guideLabel}<ArrowRight aria-hidden="true" className="h-3.5 w-3.5" /></Link>
+                <Link to={priceGuideHref(CATEGORY_PRICE_MAP[category]!.guideSlug)} className="inline-flex items-center gap-2 text-sm underline underline-offset-4">{CATEGORY_PRICE_MAP[category]!.guideLabel}<ArrowRight aria-hidden="true" className="h-3.5 w-3.5" /></Link>
               </li>)}</ul>
             </section>}
           </aside>

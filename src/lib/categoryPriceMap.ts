@@ -12,7 +12,7 @@ export const CATEGORY_PRICE_MAP: Record<string, { matrixKey: keyof typeof PRICE_
   'Google Ads': { matrixKey: 'ads', guideSlug: 'google-ads', guideLabel: 'Google Ads' },
   'Digital marknadsföring': { matrixKey: 'ads', guideSlug: 'google-ads', guideLabel: 'Google Ads' },
   'App-utveckling': { matrixKey: 'app', guideSlug: 'apputveckling', guideLabel: 'apputveckling' },
-  'Grafisk design/UX': { matrixKey: 'design', guideSlug: 'grafisk-design', guideLabel: 'design' },
+  'Grafisk design/UX': { matrixKey: 'design', guideSlug: 'design', guideLabel: 'design' },
   'UX/Webbdesign': { matrixKey: 'ux', guideSlug: 'ux-webbdesign', guideLabel: 'UX/webbdesign' },
   'Varumärke & PR': { matrixKey: 'varumarke', guideSlug: 'varumarke-pr', guideLabel: 'varumärke & PR' },
   'AI-utveckling': { matrixKey: 'ai', guideSlug: 'ai-utveckling', guideLabel: 'AI-utveckling' },

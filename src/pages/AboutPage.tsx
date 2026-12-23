@@ -4,12 +4,12 @@ import { ArrowRight, Building2, Mail, MapPin } from 'lucide-react'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { setSEOMeta, setJsonLd } from '@/lib/seoHelpers'
+import { PAGE_META } from '@/lib/pageMeta'
 export default function AboutPage() {
   useEffect(() => {
     setSEOMeta({
-      title: 'Om Updro – digitala uppdrag och byråsamarbeten',
-      description:
-        'Updro drivs av Aurora Media AB och hjälper företag att jämföra upp till tre offerter från digitala byråer.',
+      title: PAGE_META.about.title,
+      description: PAGE_META.about.description,
       canonical: 'https://updro.se/om-oss'
     })
     setJsonLd('aboutpage-jsonld', {

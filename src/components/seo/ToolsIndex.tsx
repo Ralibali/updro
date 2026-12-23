@@ -22,7 +22,7 @@ const ToolsIndex = () => {
       <Navbar />
 
       <div className="container pt-6">
-        <nav className="flex items-center gap-1.5 text-sm text-muted-foreground" aria-label="Brödsmulor">
+        <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground" aria-label="Brödsmulor">
           <Link to="/" className="hover:text-foreground">Hem</Link>
           <ChevronRight className="h-3 w-3" />
           <span className="text-foreground font-medium">Verktyg</span>

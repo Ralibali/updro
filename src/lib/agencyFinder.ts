@@ -54,7 +54,7 @@ export const WEB_AGENCY_FINDER: AgencyFinderPage = {
   relatedLinks: [
     { label: 'Jämför offerternas kostnad första året', href: '/verktyg/jamfor-byraofferter' },
     { label: 'Hjälp med hemsida – vad ska du beställa?', href: '/hjalp-med-hemsida' },
-    { label: 'Vad kostar en hemsida?', href: '/webbutveckling/pris' },
+    { label: 'Vad kostar en hemsida?', href: '/priser/hemsida' },
     { label: 'Webbutveckling', href: '/webbutveckling' },
   ],
   priceText: 'I det här fiktiva exemplet gäller priserna en hemsida med fem sidor och anges exklusive moms. Byrå A tar 30 000 kr för bygget och 6 000 kr extra för texterna. Byrå B tar 34 000 kr inklusive texter. Båda tar 500 kr i månaden för drift. Med texter och tolv månaders drift kostar A 42 000 kr och B 40 000 kr. Skriver du själv betalar du A 36 000 kr första året. Räkna då också med din egen arbetstid.',

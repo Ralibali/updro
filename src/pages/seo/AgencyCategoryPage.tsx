@@ -1,14 +1,14 @@
 import JsonLd from '@/components/seo/JsonLd'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from '@/lib/router-compat'
-import { getCategoryBySlug, SEO_CITIES } from '@/lib/seoAgencyData'
+import { getCategoryBySlug } from '@/lib/seoAgencyData'
 import { setSEOMeta } from '@/lib/seoHelpers'
 import { useAgencyDirectory } from '@/hooks/useAgencyDirectory'
 import DirectoryStatus from '@/components/shared/DirectoryStatus'
+import ServiceByCity from '@/components/seo/ServiceByCity'
 import InlineBriefForm from '@/components/shared/InlineBriefForm'
 import { uxBuyerQuestion, categoryAdvice, categoryAgencyLabel, categoryMeta } from '@/lib/agencyCategoryCopy'
 import { supabase } from '@/integrations/supabase/client'
-import { shouldIndexCityService } from '@/lib/seoCityIndexing'
 import { isUpdroOperatorAgency, UPDRO_OPERATOR_DISCLOSURE } from '@/lib/agencyPublicTrust'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
@@ -71,7 +71,7 @@ const AgencyCategoryPage = () => {
       {schemas.map((s, i) => <JsonLd key={i} id={`agencycategorypage-schema-${i}`} data={s} />)}
 
       <div className="container pt-6">
-        <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
           <Link to="/" className="hover:text-foreground">Hem</Link>
           <ChevronRight className="h-3 w-3" />
           <Link to="/byraer" className="hover:text-foreground">Byråer</Link>
@@ -136,18 +136,7 @@ const AgencyCategoryPage = () => {
         )}
       </section>
 
-      {/* Top 5 cities for this category */}
-      <section className="container pb-8">
-        <h2 className="font-display text-lg font-semibold mb-4">{category.name} per stad</h2>
-        <div className="flex flex-wrap gap-2">
-          {SEO_CITIES.filter(c => shouldIndexCityService(c.slug, category.slug)).slice(0, 10).map(c => (
-            <Link key={c.slug} to={`/byraer/${c.slug}/${category.slug}`}
-              className="text-sm px-3 py-1.5 rounded-lg bg-muted hover:bg-primary/10 hover:text-primary transition-colors">
-              {category.name} i {c.name}
-            </Link>
-          ))}
-        </div>
-      </section>
+      <div className="container max-w-3xl pb-12"><ServiceByCity service={category.slug} heading={categoryAgencyLabel(category.slug, category.name) + ' per stad'} /></div>
 
       {category.slug === 'ux-ui-design' && <section className="container max-w-3xl pb-12">
         <h2 className="font-display text-2xl font-bold">{uxBuyerQuestion.heading}</h2>

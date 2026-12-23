@@ -200,7 +200,7 @@ const ArticlePage = ({ enrichment, article, more }: EditorialProps & ArticleRout
       ))}
 
       <div className="container pt-6">
-        <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
           <Link to="/" className="hover:text-foreground">Hem</Link>
           <ChevronRight className="h-3 w-3" />
           <Link to="/artiklar" className="hover:text-foreground">Artiklar</Link>

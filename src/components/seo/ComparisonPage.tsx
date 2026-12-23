@@ -10,6 +10,7 @@ import Footer from '@/components/Footer'
 import { Button } from '@/components/ui/button'
 import { ArrowRight, ChevronRight, Trophy } from 'lucide-react'
 import SEOLeadCTA from './SEOLeadCTA'
+import ServiceByCity from './ServiceByCity'
 import { seoLeadPath } from '@/lib/seoLeadPath'
 import NotFound from '@/pages/NotFound'
 import { editorialPage, useEditorialContent, type EditorialProps } from './editorialPage'
@@ -70,7 +71,7 @@ const ComparisonPage = ({ enrichment }: EditorialProps) => {
       ))}
 
       <div className="container pt-6">
-        <nav className="flex items-center gap-1.5 text-sm text-muted-foreground" aria-label="Brödsmulor">
+        <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground" aria-label="Brödsmulor">
           <Link to="/" className="hover:text-foreground">Hem</Link>
           <ChevronRight className="h-3 w-3" />
           <Link to="/jamfor" className="hover:text-foreground">Jämförelser</Link>
@@ -98,6 +99,7 @@ const ComparisonPage = ({ enrichment }: EditorialProps) => {
 
       <div className="container pb-12">
         <div className="max-w-3xl space-y-10">
+          {page.directory && <ServiceByCity {...page.directory} />}
           {page.sections.map((section, i) => (
             <section key={i}>
               <h2 className="font-display text-2xl font-bold mb-4">{section.heading}</h2>

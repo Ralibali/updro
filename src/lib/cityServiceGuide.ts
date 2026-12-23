@@ -1,7 +1,7 @@
 import { categoryAdvice } from './agencyCategoryCopy'
 import { getCityCategoryDeep } from './seoCityCategoryContent'
 import { getNearbyCities, PRICE_RANGES } from './seoCities'
-import { findPriceGuide, guidePriceTable, PRICE_MATRIX } from './priceGuideData'
+import { findPriceGuide, guidePriceTable, PRICE_MATRIX, priceGuideHref } from './priceGuideData'
 import { localListingsChecked, type LocalAgency } from './localAgencies'
 import { namedDescription, serviceField, serviceSummary } from './localDirectoryText'
 
@@ -38,7 +38,7 @@ export function cityServiceGuide(city: { slug: string; name: string }, service: 
   const priceIntro = range ? 'Updros budgetexempel för ' + (guide ? 'ett standarduppdrag' : topic) + ' är ' + range + (service.slug === 'google-ads' ? ' i arvode, utöver annonsbudgeten.' : '.') : 'Be om en specificerad offert för uppdraget.'
   const intro = serviceSummary(city.name, field, agencies) + ' ' + priceIntro
   const priceHeading = 'Vad kostar ' + topic + ' i ' + city.name + '?'
-  let pricing = guide ? guidePriceTable(guide) + '\n\nRiktvärden för svenska uppdrag från [Updros prisguide](/priser/' + guide.slug + ').'
+  let pricing = guide ? guidePriceTable(guide) + '\n\nRiktvärden för svenska uppdrag från [Updros prisguide](' + priceGuideHref(guide.slug) + ').'
     : '| Del av offerten | Budgetunderlag |\n|---|---|\n| Genomförande | ' + (range || 'Pris enligt offert') + ' |\n| Start och uppföljning | Be om separat pris och omfattning |'
   if (city.slug === 'vasteras' && service.slug === 'google-ads') {
     pricing += ' Som jämförelse anger Rocket Digital 4 995 kr för sitt instegspaket och 9 995 kr för helhetspaketet på sin Västeråssida. Annonsbudgeten tillkommer. [Se leverantörens prisexempel](https://www.rocketdigital.se/google-ads-byra-vasteras/).'

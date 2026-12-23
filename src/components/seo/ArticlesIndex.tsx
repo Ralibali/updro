@@ -9,6 +9,7 @@ import Footer from '@/components/Footer'
 import { ArrowRight, ChevronRight, Calendar, Search, Clock } from 'lucide-react'
 import SEOLeadCTA from './SEOLeadCTA'
 import { setSEOMeta, setJsonLd, getOgImage } from '@/lib/seoHelpers'
+import { PAGE_META } from '@/lib/pageMeta'
 import { Input } from '@/components/ui/input'
 
 const PER_PAGE = 12
@@ -35,9 +36,8 @@ const ArticlesIndex = ({ initial }: { initial?: ArticleSummary[] | undefined }) 
 
   useEffect(() => {
     setSEOMeta({
-      title: 'Artiklar & guider om digitala tjänster | Updro',
-      description:
-        'Guider, prisöversikter, jämförelser och nyheter om webbutveckling, SEO, e-handel, apputveckling och digital marknadsföring.',
+      title: PAGE_META.articles.title,
+      description: PAGE_META.articles.description,
       canonical: 'https://updro.se/artiklar',
       ogImage: getOgImage('artiklar'),
     })
@@ -132,7 +132,7 @@ const ArticlesIndex = ({ initial }: { initial?: ArticleSummary[] | undefined }) 
       <Navbar />
 
       <div className="container pt-6">
-        <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
           <Link to="/" className="hover:text-foreground">
             Hem
           </Link>
@@ -143,7 +143,7 @@ const ArticlesIndex = ({ initial }: { initial?: ArticleSummary[] | undefined }) 
 
       <section className="container py-12 md:py-16">
         <div className="max-w-3xl">
-          <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight">Artiklar & guider</h1>
+          <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight">{PAGE_META.articles.h1}</h1>
           <p className="mt-4 text-lg text-muted-foreground leading-relaxed">
             Vi publicerar löpande prisguider, jämförelser och nyheter om den svenska byråmarknaden. Artiklar kan vara AI-assisterade.
             Underlag och källor framgår i respektive guide.

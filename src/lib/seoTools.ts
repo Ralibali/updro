@@ -29,7 +29,7 @@ export const TOOLS: ToolPage[] = [
     intro: 'Få ett första riktvärde på vad en ny hemsida kan kosta utifrån dina behov. Kalkylatorn ger ett scenario att utgå från innan du jämför riktiga offerter.',
     description: 'Kalkylatorn väger in omfattning och funktionalitet för att ge ett första prisintervall. Resultatet är ett planeringsunderlag, inte en bindande offert.',
     relatedLinks: [
-      { label: 'Webbutveckling pris', href: '/webbutveckling/pris' },
+      { label: 'Webbutveckling pris', href: '/priser/hemsida' },
       { label: 'Vad kostar en hemsida?', href: '/artiklar/vad-kostar-en-hemsida-2026' },
       { label: 'Hitta webbyrå', href: '/hitta-webbyra' },
       { label: 'Jämför offerter', href: '/publicera/webbutveckling' },

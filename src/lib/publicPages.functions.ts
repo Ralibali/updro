@@ -15,7 +15,8 @@ export const getPublicArticle = createServerFn({ method: 'GET' })
     const same = others.filter(article => article.category.toLowerCase() === result.page.category.toLowerCase())
     const more = [...same, ...others.filter(article => !same.includes(article))].slice(0, 6)
       .map(({ slug: path, h1, category }) => ({ slug: path, h1, category }))
-    return { ...result, more }
+    const { withKnownLinks } = await import('./seoCatalogue.server')
+    return { ...result, page: withKnownLinks(result.page), more }
   })
 
 export const getArticleSummaries = createServerFn({ method: 'GET' })

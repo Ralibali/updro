@@ -5,7 +5,6 @@
 export const COMPARISON_SLUGS = [
   'basta-seo-byran',
   'basta-webbyran',
-  'basta-webbyran-stockholm',
   'basta-ehandel-byran',
   'basta-apputvecklare',
   'basta-marknadsforingsbyra',
@@ -15,8 +14,6 @@ export const COMPARISON_SLUGS = [
   'basta-ai-byran',
   'basta-google-ads-byran',
   'basta-ux-byran',
-  'basta-webbyran-goteborg',
-  'basta-webbyran-malmo',
   'updro-vs-offerta',
   'updro-vs-hittabyra',
 ] as const

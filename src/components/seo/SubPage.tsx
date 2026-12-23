@@ -51,7 +51,7 @@ const SubPage = ({ enrichment }: EditorialProps) => {
       <div className="updro-content-page min-h-screen flex flex-col">
         <Navbar />
         <div className="container pt-6">
-          <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
             <Link to="/" className="hover:text-foreground">Hem</Link>
             <ChevronRight className="h-3 w-3" />
             <Link to={`/${pillar.categorySlug}`} className="hover:text-foreground">{pillar.categoryName}</Link>
@@ -113,6 +113,7 @@ const SubPage = ({ enrichment }: EditorialProps) => {
 
 
   if (!pillar || !page) return <NotFound />
+  const topic = /^[A-ZÅÄÖ]{2}/.test(pillar.categoryName) ? pillar.categoryName : pillar.categoryName.charAt(0).toLowerCase() + pillar.categoryName.slice(1)
 
   return (
     <div className="updro-content-page min-h-screen flex flex-col">
@@ -120,7 +121,7 @@ const SubPage = ({ enrichment }: EditorialProps) => {
       <SchemaMarkup page={page} type="sub" parentCategory={pillar.categoryName} parentSlug={pillar.categorySlug} />
 
       <div className="container pt-6">
-        <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
           <Link to="/" className="hover:text-foreground">Hem</Link>
           <ChevronRight className="h-3 w-3" />
           <Link to={`/${pillar.categorySlug}`} className="hover:text-foreground">{pillar.categoryName}</Link>
@@ -137,7 +138,7 @@ const SubPage = ({ enrichment }: EditorialProps) => {
             className="mt-8"
             category={resolveWizardCategory(pillar.categorySlug) || undefined}
             source={`sub_hero:${pillar.categorySlug}/${page.slug}`}
-            placeholder={`Beskriv ditt projekt inom ${page.h1.toLowerCase()} – mål, bransch och ungefärlig budget…`}
+            placeholder={`Beskriv ditt projekt inom ${topic} – mål, bransch och ungefärlig budget…`}
           />
         </div>
       </section>

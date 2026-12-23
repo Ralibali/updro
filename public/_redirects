@@ -40,15 +40,15 @@
 /kunskapsbank/skapa-hemsida-med-egen-doman  /artiklar/skapa-hemsida-foretag-guide  301
 /kunskapsbank/hitta-grafisk-designer  /basta-designbyran  301
 /kunskapsbank/konsult-marknadsforing  /basta-marknadsforingsbyra  301
-/webbdesign/helsingborg  /basta-webbyran  301
-/webbdesign/jonkoping  /basta-webbyran  301
-/webbdesign/linkoping  /basta-webbyran  301
-/webbdesign/lund  /basta-webbyran  301
-/webbdesign/norrkoping  /basta-webbyran  301
-/webbdesign/orebro  /basta-webbyran  301
-/webbdesign/umea  /basta-webbyran  301
-/webbdesign/uppsala  /basta-webbyran  301
-/webbdesign/vasteras  /basta-webbyran  301
+/webbdesign/helsingborg  /byraer/helsingborg/webbutveckling  301
+/webbdesign/jonkoping  /byraer/jonkoping/webbutveckling  301
+/webbdesign/linkoping  /byraer/linkoping/webbutveckling  301
+/webbdesign/lund  /byraer/lund/webbutveckling  301
+/webbdesign/norrkoping  /byraer/norrkoping/webbutveckling  301
+/webbdesign/orebro  /byraer/orebro/webbutveckling  301
+/webbdesign/umea  /byraer/umea/webbutveckling  301
+/webbdesign/uppsala  /byraer/uppsala/webbutveckling  301
+/webbdesign/vasteras  /byraer/vasteras/webbutveckling  301
 /app-utveckling/helsingborg  /basta-apputvecklare  301
 /app-utveckling/jonkoping  /basta-apputvecklare  301
 /app-utveckling/linkoping  /basta-apputvecklare  301
@@ -95,6 +95,55 @@
 
 # 301: gamla innehålls-namnrymder
 /guider  /artiklar  301
+# En sida per sökning (december 2026)
+/webbutveckling/malmo  /byraer/malmo/webbutveckling  301
+/webbdesign/malmo  /byraer/malmo/webbutveckling  301
+/ehandel/malmo  /byraer/malmo/ehandel  301
+/digital-marknadsforing/malmo  /byraer/malmo/digital-marknadsforing  301
+/seo/malmo  /byraer/malmo/seo  301
+/basta-webbyran-malmo  /byraer/malmo/webbutveckling  301
+/webbutveckling/uppsala  /byraer/uppsala/webbutveckling  301
+/digital-marknadsforing/stockholm  /byraer/stockholm/digital-marknadsforing  301
+/google-ads/stockholm  /byraer/stockholm/google-ads  301
+/seo/stockholm  /byraer/stockholm/seo  301
+/basta-webbyran-stockholm  /byraer/stockholm/webbutveckling  301
+/digital-marknadsforing/goteborg  /byraer/goteborg/digital-marknadsforing  301
+/google-ads/goteborg  /byraer/goteborg/google-ads  301
+/seo/goteborg  /byraer/goteborg/seo  301
+/basta-webbyran-goteborg  /byraer/goteborg/webbutveckling  301
+/artiklar/webbyra-uppsala-wordpress  /byraer/uppsala/webbutveckling  301
+/artiklar/basta-webbyra-linkoping  /byraer/linkoping/webbutveckling  301
+/artiklar/seo-byra-jonkoping  /byraer/jonkoping/seo  301
+/artiklar/case-study-ehandel-seo-malmo-200-procent  /basta-ehandel-byran  301
+/artiklar/seo-for-ehandel  /basta-webbyran  301
+/webbutveckling/pris  /priser/hemsida  301
+/webbdesign/pris  /priser/hemsida  301
+/ehandel/pris  /priser/e-handel  301
+/google-ads/pris  /priser/google-ads  301
+/artiklar/vad-kostar-google-ads  /priser/google-ads  301
+/grafisk-design/pris  /priser/design  301
+/app-utveckling/pris  /priser/apputveckling  301
+/mjukvaruutveckling/pris  /priser/mjukvaruutveckling  301
+/ai-utveckling/pris  /priser/ai-utveckling  301
+/it-konsult/pris  /priser/it-konsult  301
+/it-support/pris  /priser/it-support  301
+/sociala-medier/pris  /priser/sociala-medier  301
+/video-foto/pris  /priser/video-foto  301
+/varumarke-pr/pris  /priser/varumarke-pr  301
+/affarsutveckling/pris  /priser/affarsutveckling  301
+/priser/seo  /seo/pris  301
+
+# En sida per sökning (december 2026)
+/webbutveckling/byra  /basta-webbyran  301
+/ehandel/byra  /basta-ehandel-byran  301
+/seo/byra  /basta-seo-byran  301
+/digital-marknadsforing/byra  /basta-marknadsforingsbyra  301
+/digital-marknadsforing/google-ads  /basta-google-ads-byran  301
+/sociala-medier/byra  /basta-sociala-medier-byran  301
+/grafisk-design/ux  /basta-ux-byran  301
+/artiklar/webbyra-pris-2026  /priser/hemsida  301
+/artiklar/seo-pris-guide  /seo/pris  301
+
 /guider/*  /artiklar/:splat  301
 /kunskapsbank  /artiklar  301
 /kunskapsbank/*  /artiklar/:splat  301
@@ -112,10 +161,10 @@
 # 301: gamla lokal-SEO-URL:er → befintliga stads- och tjänstesidor
 /webbyra-stockholm  /byraer/stockholm/webbutveckling  301
 /webbyra-goteborg  /byraer/goteborg/webbutveckling  301
-/webbyra-malmo  /byraer/malmo  301
-/seo-byra-stockholm  /seo/stockholm  301
-/seo-byra-goteborg  /seo/goteborg  301
-/seo-byra-malmo  /seo/malmo  301
+/webbyra-malmo  /byraer/malmo/webbutveckling  301
+/seo-byra-stockholm  /byraer/stockholm/seo  301
+/seo-byra-goteborg  /byraer/goteborg/seo  301
+/seo-byra-malmo  /byraer/malmo/seo  301
 
 # 301: gammal stads-prefix (själva /stader är en giltig sida och redirectas inte)
 /stader/:city  /byraer/:city  301

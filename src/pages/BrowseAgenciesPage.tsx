@@ -16,6 +16,7 @@ import { isUpdroOperatorAgency, UPDRO_OPERATOR_DISCLOSURE } from '@/lib/agencyPu
 import { categoryAgencyLabel } from '@/lib/agencyCategoryCopy'
 import { CITIES, SERVICE_CATEGORIES } from '@/lib/seoCities'
 import { shouldIndexCityService } from '@/lib/seoCityIndexing'
+import { PAGE_META } from '@/lib/pageMeta'
 import './agencyPresentation.css'
 
 const quickCategories = ['Webbutveckling', 'E-handel', 'SEO']
@@ -58,8 +59,8 @@ const BrowseAgenciesPage = () => {
 
   useEffect(() => {
     setSEOMeta({
-      title: 'Hitta byråer i Sverige – Jämför och välj rätt byrå | Updro',
-      description: 'Hitta digitala byråer efter tjänst och stad. Granska profiler och verifieringsuppgifter, eller beskriv projektet gratis för att jämföra högst tre offerter.',
+      title: PAGE_META.agencies.title,
+      description: PAGE_META.agencies.description,
       canonical: 'https://updro.se/byraer',
     })
   }, [])
@@ -77,7 +78,7 @@ const BrowseAgenciesPage = () => {
       <main className="container agency-page flex-1">
         <header className="workspace-header">
           <div>
-            <h1 className="workspace-title">Byråkatalogen</h1>
+            <h1 className="workspace-title">{PAGE_META.agencies.h1}</h1>
             <p className="agency-intro">Här hittar du byråer med profil på Updro. Jämför deras tjänster och presentationer och be om arbetsprover och referenser inför ditt val.</p>
           </div>
           <Button asChild className="workspace-pill workspace-pill--lime"><Link to={seoLeadPath(filterCat === 'all' ? undefined : filterCat)}>Jämför offerter gratis <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link></Button>

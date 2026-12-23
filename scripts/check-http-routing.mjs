@@ -9,6 +9,8 @@ const pages = [
   ['/', 200],
   ['/seo/pris', 200],
   ['/byraer/stockholm/seo', 200],
+  ['/byraer/malmo', 200],
+  ['/basta-webbyran', 200],
   ['/artiklar/vad-kostar-en-hemsida-2026', 200],
   ['/publicera', 200],
   ['/logga-in', 200],
@@ -26,15 +28,21 @@ const pages = [
   [`/byra/${missing}`, 404],
   [`/byraer/${missing}`, 404],
   ['/byra/test-test-bd4758', 404],
-  [`/publicera/${missing}`, 404],
+  // An unknown service still leads to the form.
+  [`/publicera/${missing}`, 301, { location: '/publicera' }],
   [`/admin/${missing}`, 404],
   [`/dashboard/buyer/${missing}`, 404],
-  ['/dashboard/supplier/uppdrag/not-a-uuid', 404],
+  // The account pages check the id after sign-in, so the server only keeps them out of search.
+  ['/dashboard/supplier/uppdrag/not-a-uuid', 200, { private: true }],
   [`/assets/${missing}.js`, 404],
   ['/stader/stockholm/?utm_source=routing-check', 301, { location: '/byraer/stockholm?utm_source=routing-check' }],
   ['/guider/vad-kostar-en-hemsida-2026?source=routing-check', 301, { location: '/artiklar/vad-kostar-en-hemsida-2026?source=routing-check' }],
   ['/seo/pris/?source=routing-check', 301, { location: '/seo/pris?source=routing-check' }],
   ['/byraer/aurora-media-ab?source=routing-check', 301, { location: '/byra/aurora-media-ab?source=routing-check' }],
+  ['/webbutveckling/goteborg?source=routing-check', 301, { location: '/byraer/goteborg/webbutveckling?source=routing-check' }],
+  ['/seo-byra-malmo', 301, { location: '/byraer/malmo/seo' }],
+  ['/priser/seo', 301, { location: '/seo/pris' }],
+  ['/byraer/kategori/webb', 301, { location: '/byraer/kategori/webbutveckling' }],
 ]
 const assets = new Set()
 
@@ -69,7 +77,7 @@ for (const [path, expected, options = {}] of pages) {
             || response.headers.get('link')?.match(/<([^>]+)>;\s*rel="?canonical"?/i)?.[1]
           if (!href || new URL(href, origin).pathname !== new URL(path, origin).pathname) throw new Error('sidans canonical pekar på fel adress')
         }
-        if (expected === 200 && options.app && !document.querySelector('#root')) throw new Error('appens ingång saknas')
+        if (expected === 200 && options.app && !document.querySelector('textarea')) throw new Error('formuläret saknas i serverns HTML')
         if (path === '/') {
           for (const script of document.querySelectorAll('script[src]')) {
             const src = script.getAttribute('src')

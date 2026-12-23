@@ -12,7 +12,9 @@ const fields: Record<string, string> = {
 }
 export const serviceField = (slug: string, name: string) => fields[slug] ?? name.toLocaleLowerCase('sv')
 
-export const uniqueNames = (agencies: LocalAgency[]) => [...new Set(agencies.map(agency => agency.name))]
+/** Aurora Media runs Updro, so its name never stands in a list without saying so. */
+const publicName = (agency: LocalAgency) => agency.operatorOwned ? agency.name + ' (driver Updro)' : agency.name
+export const uniqueNames = (agencies: LocalAgency[]) => [...new Set(agencies.map(publicName))]
 
 /** "A, B och C". Names beyond the limit become "och 4 till". */
 export function agencyNames(agencies: LocalAgency[], max = 6): string {
@@ -25,7 +27,8 @@ export function agencyNames(agencies: LocalAgency[], max = 6): string {
 export const membersNote = (agencies: LocalAgency[]) => {
   const members = agencies.filter(agency => agency.profile).length
   if (!members) return ''
-  return members === agencies.length ? ' Alla har profil på Updro.' : ' ' + members + ' av dem har profil på Updro.'
+  const lead = countWord(members)
+  return members === agencies.length ? ' Alla har profil på Updro.' : ' ' + lead.charAt(0).toUpperCase() + lead.slice(1) + ' av dem har profil på Updro.'
 }
 
 /** The short answer under the heading: which agencies the page lists. */

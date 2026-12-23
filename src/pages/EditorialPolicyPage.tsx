@@ -2,13 +2,13 @@ import { useEffect } from 'react'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { setSEOMeta } from '@/lib/seoHelpers'
+import { PAGE_META } from '@/lib/pageMeta'
 
 const EditorialPolicyPage = () => {
   useEffect(() => {
     setSEOMeta({
-      title: 'Redaktionell policy – så jobbar Updro med innehåll',
-      description:
-        'Hur vi väljer ämnen, vilka källor vi använder och hur vi rättar fel. Updros redaktionella policy för guider och artiklar.',
+      title: PAGE_META.editorialPolicy.title,
+      description: PAGE_META.editorialPolicy.description,
       canonical: 'https://updro.se/redaktionell-policy',
     })
   }, [])

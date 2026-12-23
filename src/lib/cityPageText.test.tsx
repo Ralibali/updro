@@ -25,6 +25,7 @@ describe('local search text', () => {
     expect(agencyNames(list, 2)).toBe('A, B och 2 till')
     expect(agencyNames([agency('A')])).toBe('A')
     expect(namedDescription('x'.repeat(160), '', list)).toBeUndefined()
+    expect(agencyNames([{ ...agency('Aurora Media AB', true), operatorOwned: true }, agency('B')])).toBe('Aurora Media AB (driver Updro) och B')
   })
 
   it('gives every indexable local page a unique title that fits a search result', () => {
