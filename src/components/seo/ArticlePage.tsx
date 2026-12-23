@@ -41,12 +41,19 @@ const ArticleCTA = () => (
   </div>
 )
 
-const ArticlePage = ({ enrichment }: EditorialProps) => {
+export interface ArticleRouteData {
+  /** Read by the route loader. Without it (client-only render) the page fetches the article itself. */
+  article?: ArticleType | undefined
+  more?: { slug: string; h1: string; category: string }[] | undefined
+}
+
+const ArticlePage = ({ enrichment, article, more }: EditorialProps & ArticleRouteData) => {
   const { slug } = useParams<{ slug: string }>()
   const [loaded, setLoaded] = useState<{ slug: string; page: ArticleType | null } | null>(null)
   const [failedSlug, setFailedSlug] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
-  const source = loaded?.slug === slug ? loaded.page : undefined
+  const fromServer = article?.slug === slug ? article : undefined
+  const source = loaded?.slug === slug ? loaded.page : fromServer
   const page = useEditorialContent(source, enrichment)
   const [allArticles, setAllArticles] = useState<ArticleType[]>(ARTICLES)
 
@@ -73,7 +80,8 @@ const ArticlePage = ({ enrichment }: EditorialProps) => {
           throw new Error('Invalid public article response')
         }
       } catch (e) {
-        if (cancelled) return
+        // The server already delivered this article. Keep it when the refresh fails.
+        if (cancelled || fromServer) return
         console.warn('articles DB fetch failed, falling back to static', e)
         const fromStatic = findArticle(slug || '')
         if (fromStatic) setLoaded({ slug: slug || '', page: fromStatic })
@@ -88,10 +96,11 @@ const ArticlePage = ({ enrichment }: EditorialProps) => {
     }
     load()
     return () => { cancelled = true }
-  }, [slug, attempt])
+  }, [slug, attempt, fromServer])
 
   // Load related articles list (DB + static merged)
   useEffect(() => {
+    if (more?.length) return
     let cancelled = false
     supabase
       .from('articles')
@@ -109,14 +118,18 @@ const ArticlePage = ({ enrichment }: EditorialProps) => {
         setAllArticles(merged)
       })
     return () => { cancelled = true }
-  }, [])
+  }, [more])
 
   useEffect(() => {
     if (page) {
       setSEOMeta({ title: page.metaTitle, description: page.metaDesc, canonical: `https://updro.se/artiklar/${page.slug}`, ogType: 'article', ogImage: getOgImage('artiklar') })
     }
-    window.scrollTo(0, 0)
   }, [page])
+
+  // Per article, not per refresh: the text may update while the visitor is reading.
+  useEffect(() => {
+    if (!window.location.hash) window.scrollTo(0, 0)
+  }, [slug])
 
   if (failedSlug === slug) {
     return <><Navbar /><main className="container min-h-[60vh] py-16">
@@ -187,7 +200,7 @@ const ArticlePage = ({ enrichment }: EditorialProps) => {
       ))}
 
       <div className="container pt-6">
-        <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
           <Link to="/" className="hover:text-foreground">Hem</Link>
           <ChevronRight className="h-3 w-3" />
           <Link to="/artiklar" className="hover:text-foreground">Artiklar</Link>
@@ -203,7 +216,7 @@ const ArticlePage = ({ enrichment }: EditorialProps) => {
             <span className="bg-secondary text-secondary-foreground text-xs font-medium px-3 py-1 rounded-full">{page.category}</span>
             <span className="flex items-center gap-1 text-sm text-muted-foreground">
               <Calendar className="h-3.5 w-3.5" />
-              {new Date(page.publishedDate).toLocaleDateString('sv-SE', { year: 'numeric', month: 'long', day: 'numeric' })}
+              {new Date(page.publishedDate).toLocaleDateString('sv-SE', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}
             </span>
           </div>
           <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight">{page.h1}</h1>
@@ -233,7 +246,7 @@ const ArticlePage = ({ enrichment }: EditorialProps) => {
           <div className="bg-muted/40 border rounded-2xl p-5 text-sm text-muted-foreground space-y-1.5">
             <p>
               <span className="text-foreground font-medium">Senast uppdaterad:</span>{' '}
-              {new Date(updatedDate).toLocaleDateString('sv-SE', { year: 'numeric', month: 'long', day: 'numeric' })}
+              {new Date(updatedDate).toLocaleDateString('sv-SE', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}
             </p>
             <p className="text-xs pt-2 border-t border-border/60 mt-2">
               {page.editorialNote || 'Läs artikelns underlag och källor när du jämför uppgifter och väljer nästa steg.'} Hittar du ett fel?{' '}
@@ -287,7 +300,7 @@ const ArticlePage = ({ enrichment }: EditorialProps) => {
       <section className="container py-12 border-t">
         <h2 className="font-display text-xl font-bold mb-4">Fler artiklar</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {allArticles.filter(a => a.slug !== page.slug).slice(0, 6).map(a => (
+          {(more?.length ? more : allArticles.filter(a => a.slug !== page.slug).slice(0, 6)).map(a => (
             <Link key={a.slug} to={canonicalInternalHref(`/artiklar/${a.slug}`)}
               className="bg-card border rounded-xl p-5 hover:border-primary/30 hover:shadow-md transition-shadow group">
               <span className="text-xs text-primary font-semibold">{a.category}</span>

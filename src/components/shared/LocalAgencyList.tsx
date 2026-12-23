@@ -1,11 +1,12 @@
 import { Link } from '@/lib/router-compat'
 import type { LocalAgency } from '@/lib/localAgencies'
+import { swedishDate } from '@/lib/localDirectoryText'
 import { EDITORIAL_AGENCY_DISCLOSURE, UPDRO_OPERATOR_DISCLOSURE } from '@/lib/agencyPublicTrust'
 
-export default function LocalAgencyList({ agencies, heading }: { agencies: LocalAgency[]; heading: string }) {
+export default function LocalAgencyList({ agencies, heading, updated }: { agencies: LocalAgency[]; heading: string; updated?: string | undefined }) {
   return <section className="container pb-10">
     <h2 className="font-display text-2xl font-bold mb-4">{heading}</h2>
-    {agencies.some(agency => !agency.profile) && <p className="mb-4 text-sm leading-relaxed text-muted-foreground">{EDITORIAL_AGENCY_DISCLOSURE}</p>}
+    {agencies.some(agency => !agency.profile) && <p className="mb-4 text-sm leading-relaxed text-muted-foreground">{EDITORIAL_AGENCY_DISCLOSURE}{updated && ' Listan uppdaterades ' + swedishDate(updated) + '.'}</p>}
     {agencies.length ? <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {agencies.map(agency => <li key={agency.href} className="rounded-xl border bg-card p-5">
         <h3 className="font-display text-lg font-semibold">{agency.name}</h3>

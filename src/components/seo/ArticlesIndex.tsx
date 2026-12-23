@@ -1,13 +1,15 @@
 import { canonicalInternalHref, resolveLegacyRedirect } from '@/lib/seoRedirects'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from '@/lib/router-compat'
-import { ARTICLES, ARTICLE_TYPE_LABEL, type ArticlePage, type ArticleType } from '@/lib/seoArticles'
+import { ARTICLES, ARTICLE_TYPE_LABEL, type ArticleSummary, type ArticleType } from '@/lib/seoArticles'
+import { categoryLabel } from '@/lib/constants'
 import { supabase } from '@/integrations/supabase/client'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { ArrowRight, ChevronRight, Calendar, Search, Clock } from 'lucide-react'
 import SEOLeadCTA from './SEOLeadCTA'
 import { setSEOMeta, setJsonLd, getOgImage } from '@/lib/seoHelpers'
+import { PAGE_META } from '@/lib/pageMeta'
 import { Input } from '@/components/ui/input'
 
 const PER_PAGE = 12
@@ -20,10 +22,12 @@ const typeBadgeStyle: Record<ArticleType, string> = {
 }
 
 const formatDate = (d?: string) =>
-  d ? new Date(d).toLocaleDateString('sv-SE', { year: 'numeric', month: 'short', day: 'numeric' }) : ''
+  d ? new Date(d).toLocaleDateString('sv-SE', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }) : ''
 
-const ArticlesIndex = () => {
-  const [articles, setArticles] = useState<ArticlePage[]>(ARTICLES)
+const newestFirst = (a: ArticleSummary, b: ArticleSummary) => (b.publishedDate || '').localeCompare(a.publishedDate || '')
+
+const ArticlesIndex = ({ initial }: { initial?: ArticleSummary[] | undefined }) => {
+  const [articles, setArticles] = useState<ArticleSummary[]>(() => initial ?? [...ARTICLES].sort(newestFirst))
   const [activeCategory, setActiveCategory] = useState<string>('all')
   const [activeType, setActiveType] = useState<'all' | ArticleType>('all')
   const [sort, setSort] = useState<'newest' | 'oldest'>('newest')
@@ -32,9 +36,8 @@ const ArticlesIndex = () => {
 
   useEffect(() => {
     setSEOMeta({
-      title: 'Artiklar & guider om digitala tjänster | Updro',
-      description:
-        'Guider, prisöversikter, jämförelser och nyheter om webbutveckling, SEO, e-handel, apputveckling och digital marknadsföring.',
+      title: PAGE_META.articles.title,
+      description: PAGE_META.articles.description,
       canonical: 'https://updro.se/artiklar',
       ogImage: getOgImage('artiklar'),
     })
@@ -50,25 +53,19 @@ const ArticlesIndex = () => {
       .order('published_date', { ascending: false })
       .then(({ data }) => {
         if (cancelled || !data) return
-        const dbArticles: ArticlePage[] = data.filter(a => !resolveLegacyRedirect('/artiklar/' + a.slug)).map((a: any) => ({
+        const dbArticles: ArticleSummary[] = data.filter(a => !resolveLegacyRedirect('/artiklar/' + a.slug)).map((a: any) => ({
           slug: a.slug,
           metaTitle: a.meta_title,
           metaDesc: a.meta_desc,
           h1: a.h1,
-          category: a.category,
+          category: categoryLabel(a.category || ''),
           publishedDate: a.published_date,
           updatedDate: a.updated_date || a.published_date,
           type: (a.article_type as ArticleType) || 'guide',
           readTimeMinutes: a.read_time_minutes || 5,
-          intro: a.intro || '',
-          sections: [],
-          faq: [],
-          relatedLinks: [],
         }))
         const seen = new Set(dbArticles.map(a => a.slug))
-        const merged = [...dbArticles, ...ARTICLES.filter(a => !seen.has(a.slug))]
-        merged.sort((a, b) => (b.publishedDate || '').localeCompare(a.publishedDate || ''))
-        setArticles(merged)
+        setArticles([...dbArticles, ...ARTICLES.filter(a => !seen.has(a.slug))].sort(newestFirst))
       })
     return () => {
       cancelled = true
@@ -76,6 +73,8 @@ const ArticlesIndex = () => {
   }, [])
 
   const categories = useMemo(() => Array.from(new Set(articles.map(a => a.category))), [articles])
+  const byCategory = useMemo(() => [...categories].sort((a, b) => a.localeCompare(b, 'sv'))
+    .map(category => ({ category, items: articles.filter(a => a.category === category) })), [articles, categories])
 
   const filtered = useMemo(() => {
     let list = articles.slice()
@@ -133,7 +132,7 @@ const ArticlesIndex = () => {
       <Navbar />
 
       <div className="container pt-6">
-        <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
           <Link to="/" className="hover:text-foreground">
             Hem
           </Link>
@@ -144,7 +143,7 @@ const ArticlesIndex = () => {
 
       <section className="container py-12 md:py-16">
         <div className="max-w-3xl">
-          <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight">Artiklar & guider</h1>
+          <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight">{PAGE_META.articles.h1}</h1>
           <p className="mt-4 text-lg text-muted-foreground leading-relaxed">
             Vi publicerar löpande prisguider, jämförelser och nyheter om den svenska byråmarknaden. Artiklar kan vara AI-assisterade.
             Underlag och källor framgår i respektive guide.
@@ -322,6 +321,25 @@ const ArticlesIndex = () => {
           </div>
         )}
       </section>
+
+      {/* The cards show twelve at a time. This list links to every guide. */}
+      <nav aria-labelledby="all-articles" className="container border-t py-12">
+        <h2 id="all-articles" className="font-display text-2xl font-bold">Alla guider efter ämne</h2>
+        <div className="mt-6 grid gap-x-10 gap-y-8 md:grid-cols-2">
+          {byCategory.map(({ category, items }) => (
+            <section key={category}>
+              <h3 className="font-semibold">{category}</h3>
+              <ul className="mt-2 space-y-1">
+                {items.map(a => (
+                  <li key={a.slug}>
+                    <Link to={canonicalInternalHref(`/artiklar/${a.slug}`)} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4 hover:text-primary md:min-h-0">{a.h1}</Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </nav>
 
       <SEOLeadCTA categoryName="digitala tjänster" />
       <Footer />

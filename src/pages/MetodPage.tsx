@@ -3,6 +3,7 @@ import { Link } from '@/lib/router-compat'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { setSEOMeta } from '@/lib/seoHelpers'
+import { PAGE_META } from '@/lib/pageMeta'
 import {
   FileSearch,
   Building2,
@@ -34,9 +35,8 @@ const checks = [
 export default function MetodPage() {
   useEffect(() => {
     setSEOMeta({
-      title: 'Vår metod – granskning och ett tydligare byråval | Updro',
-      description:
-        'Läs hur projektbriefar och byråuppgifter hanteras på Updro och vad du själv bör kontrollera innan du väljer en byrå.',
+      title: PAGE_META.method.title,
+      description: PAGE_META.method.description,
       canonical: 'https://updro.se/metod'
     })
   }, [])

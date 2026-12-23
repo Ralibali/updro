@@ -3,12 +3,13 @@ import { Link } from '@/lib/router-compat'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { setSEOMeta } from '@/lib/seoHelpers'
+import { PAGE_META } from '@/lib/pageMeta'
 
 const PrivacyPolicyPage = () => {
   useEffect(() => {
     setSEOMeta({
-      title: 'Integritetspolicy | Updro',
-      description: 'Läs hur Aurora Media AB behandlar personuppgifter i Updro enligt GDPR.',
+      title: PAGE_META.privacy.title,
+      description: PAGE_META.privacy.description,
       canonical: 'https://updro.se/integritetspolicy',
     })
   }, [])

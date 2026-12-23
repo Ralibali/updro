@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:http-routing": "node scripts/check-http-routing.mjs",
+    "test:delivered-pages": "node scripts/check-delivered-pages.mjs",
     "test:watch": "vitest",
     "verify:schema": "node scripts/verify-schema-contract.mjs",
     "verify:schema:offer-revisions": "node scripts/verify-schema-contract.mjs --require-offer-revisions",

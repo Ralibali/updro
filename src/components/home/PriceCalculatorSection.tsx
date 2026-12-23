@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from '@/lib/router-compat'
 import { ArrowRight, Clock3, WalletCards } from 'lucide-react'
-import { PRICE_GUIDES, PRICE_MATRIX, PROJECT_TYPES, type LevelKey } from '@/lib/priceGuideData'
+import { PRICE_GUIDES, PRICE_MATRIX, PROJECT_TYPES, type LevelKey, priceGuideHref } from '@/lib/priceGuideData'
 import { LEVEL_LABELS } from '@/lib/categoryPriceMap'
 import { trackClick } from '@/hooks/usePageTracking'
 
@@ -80,7 +80,7 @@ const PriceCalculatorSection = ({ defaultTypeId }: PriceCalculatorSectionProps) 
               <Link to={publishUrl} onClick={() => trackClick('price_calculator_cta', 'Jämför riktiga offerter', { project_type: typeId, level })} className="inline-flex h-12 items-center justify-center gap-2 px-6 bg-accent text-accent-foreground font-semibold text-sm rounded-xl border border-border shadow-brand motion-safe:active:scale-[0.98] transition-all">
                 Jämför riktiga offerter <ArrowRight className="h-4 w-4" />
               </Link>
-              {guide && <Link to={`/priser/${guide.slug}`} className="text-sm font-semibold text-foreground underline underline-offset-4 hover:text-accent">Se antaganden i prisguiden för {guide.serviceLabel}</Link>}
+              {guide && <Link to={priceGuideHref(guide.slug)} className="text-sm font-semibold text-foreground underline underline-offset-4 hover:text-accent">Se antaganden i prisguiden för {guide.serviceLabel}</Link>}
             </div>
             <p className="mt-4 text-xs text-muted-foreground">Offerter kan ligga både under och över riktvärdet beroende på scope, teknik, integrationsbehov och leveransupplägg.</p>
           </div>

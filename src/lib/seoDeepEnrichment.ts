@@ -1408,7 +1408,7 @@ export const DEEP_ENRICHMENT: Record<string, DeepBlock> = {
    },
    {
     "q": "Hur vet jag om priset i en SEO-offert är rimligt?",
-    "a": "Jämför offerterna genom att granska antalet faktiska arbetstimmar och vad som konkret ingår i leveransen varje månad. Använd en jämförelsetjänst som Updro för att ta in flera oberoende offerter från kvalitetssäkrade byråer och ställ deras kompetens och prisförslag mot varandra."
+    "a": "Jämför offerterna genom att granska antalet faktiska arbetstimmar och vad som konkret ingår i leveransen varje månad. Använd en jämförelsetjänst som Updro för att ta in flera offerter och ställ deras kompetens och prisförslag mot varandra."
    }
   ]
  },
@@ -1618,7 +1618,7 @@ export const DEEP_ENRICHMENT: Record<string, DeepBlock> = {
    },
    {
     "heading": "Prisintervall och utvärdering av SEO-byråer",
-    "content": "Kostnaden för att anlita en extern partner för att gå igenom och exekvera på en SEO-checklista beror på webbplatsens storlek, tekniska skick och konkurrensen i branschen. En inledande och omfattande teknisk SEO-audit kostar normalt ett engångsbelopp mellan 15 000 och 45 000 kronor. För löpande optimeringsarbete rör sig marknadspriserna i Sverige oftast i spannet 8 000 till 35 000 kronor per månad.\n\nNär du utvärderar offerter från olika SEO-byråer bör du granska vad som faktiskt ingår i deras arbete. Tydliga kravställningar inkluderar:\n* Fördelning av arbetstid mellan tekniska åtgärder, innehåll och länkstrategi\n* Rapportering och uppföljning mot relevanta KPI:er som organisk konvertering\n* Att alla metoder följer rådande riktlinjer från sökmotorerna\nVia Updro kan du jämföra offerter från verifierade byråer för att hitta rätt balans mellan pris, kompetens och erfarenhet."
+    "content": "Kostnaden för att anlita en extern partner för att gå igenom och exekvera på en SEO-checklista beror på webbplatsens storlek, tekniska skick och konkurrensen i branschen. En inledande och omfattande teknisk SEO-audit kostar normalt ett engångsbelopp mellan 15 000 och 45 000 kronor. För löpande optimeringsarbete rör sig marknadspriserna i Sverige oftast i spannet 8 000 till 35 000 kronor per månad.\n\nNär du utvärderar offerter från olika SEO-byråer bör du granska vad som faktiskt ingår i deras arbete. Tydliga kravställningar inkluderar:\n* Fördelning av arbetstid mellan tekniska åtgärder, innehåll och länkstrategi\n* Rapportering och uppföljning mot relevanta KPI:er som organisk konvertering\n* Att alla metoder följer rådande riktlinjer från sökmotorerna\nVia Updro kan du jämföra offerter för att hitta rätt balans mellan pris, kompetens och erfarenhet."
    }
   ],
   "faq": [
@@ -1732,7 +1732,7 @@ export const DEEP_ENRICHMENT: Record<string, DeepBlock> = {
    },
    {
     "heading": "Uppskattad tidsplan och kostnad för UX-insatser",
-    "content": "Kostnaden för UX-design varierar beroende på projektets omfattning, komplexitet och hur mycket research som krävs. Mindre insatser, såsom en avgränsad UX-revision (audit) eller optimering av ett enskilt flöde, ligger ofta i prisintervallet **30 000 – 70 000 SEK**. Större projekt som omfattar djupgående användarintervjuer, prototyping och omfattande tester för en hel plattform hamnar ofta mellan **100 000 och 300 000 SEK** eller mer.\n\nTidsplanen sträcker sig vanligtvis från **4 till 12 veckor**. En typisk fas inkluderar research (1–3 veckor), wireframing och prototyping (2–4 veckor) samt användartester och justeringar (1–3 veckor). Genom Updro kan du enkelt beskriva dina behov och få jämförbara offerter från kvalitetssäkrade UX-experter."
+    "content": "Kostnaden för UX-design varierar beroende på projektets omfattning, komplexitet och hur mycket research som krävs. Mindre insatser, såsom en avgränsad UX-revision (audit) eller optimering av ett enskilt flöde, ligger ofta i prisintervallet **30 000 – 70 000 SEK**. Större projekt som omfattar djupgående användarintervjuer, prototyping och omfattande tester för en hel plattform hamnar ofta mellan **100 000 och 300 000 SEK** eller mer.\n\nTidsplanen sträcker sig vanligtvis från **4 till 12 veckor**. En typisk fas inkluderar research (1–3 veckor), wireframing och prototyping (2–4 veckor) samt användartester och justeringar (1–3 veckor). Genom Updro kan du enkelt beskriva dina behov och få jämförbara offerter."
    }
   ],
   "faq": [
@@ -2302,7 +2302,7 @@ export const DEEP_ENRICHMENT: Record<string, DeepBlock> = {
    },
    {
     "heading": "Så utvärderar och väljer du rätt webbbyrå i Göteborg",
-    "content": "För att hitta rätt samarbetspartner i Göteborgs breda utbud av webbbyråer bör du jämföra kandidater utifrån tre huvudsakliga kriterier: relevanta referensprojekt, teknisk metodik och avtalsformer. Be byråerna visa fallstudier från din bransch eller projekt med motsvarande teknisk komplexitet, och be om att få kontakta tidigare referenskunder.\n\nUtvärdera om byrån arbetar mot fast eller rörligt pris, samt hur äganderätten till källkod och designfiler ser ut efter avslutad lansering. Med Updro kan du enkelt specifiera dina behov och ta emot jämförbara offerter från kvalitetssäkrade byråer i Göteborg, vilket ger dig ett tryggt beslutsunderlag."
+    "content": "För att hitta rätt samarbetspartner i Göteborgs breda utbud av webbbyråer bör du jämföra kandidater utifrån tre huvudsakliga kriterier: relevanta referensprojekt, teknisk metodik och avtalsformer. Be byråerna visa fallstudier från din bransch eller projekt med motsvarande teknisk komplexitet, och be om att få kontakta tidigare referenskunder.\n\nUtvärdera om byrån arbetar mot fast eller rörligt pris, samt hur äganderätten till källkod och designfiler ser ut efter avslutad lansering. Med Updro kan du enkelt specifiera dina behov och ta emot jämförbara offerter, vilket ger dig ett tryggt beslutsunderlag."
    }
   ],
   "faq": [
@@ -3062,7 +3062,7 @@ export const DEEP_ENRICHMENT: Record<string, DeepBlock> = {
    },
    {
     "heading": "Hur du utvärderar offerter och undviker vanliga fallgropar",
-    "content": "När du jämför offerter från olika digitala byråer och utvecklingshus är det avgörande att se bortom det nominella timpriset. En leverantör med ett högre timpris kan i praktiken leverera en mer kostnadseffektiv lösning om deras seniora utvecklare bygger en skalbar och välstrukturerad arkitektur på halva tiden.\n\nFör att säkerställa ett tryggt samarbete bör du granska följande punkter i offerterna:\n\n* **Immateriella rättigheter (IP):** Försäkra dig om att ditt företag äger all källkod och alla immateriella rättigheter utan inskränkningar efter slutbetalning.\n* **Kodkvalitet och dokumentation:** Kräv att koden ska vara väl dokumenterad enligt etablerad branschstandard för att undvika leverantörsinlåsning.\n* **Testning och kvalitetssäkring:** Kontrollera om automatiska tester, manuell QA och säkerhetsgranskning ingår i det uppskattade priset.\n\nGenom att ta in och jämföra offerter från flera kvalitetssäkrade byråer via Updro får du en realistisk bild av marknadspriset och kan välja en partner som matchar din tekniska kravprofil och budget."
+    "content": "När du jämför offerter från olika digitala byråer och utvecklingshus är det avgörande att se bortom det nominella timpriset. En leverantör med ett högre timpris kan i praktiken leverera en mer kostnadseffektiv lösning om deras seniora utvecklare bygger en skalbar och välstrukturerad arkitektur på halva tiden.\n\nFör att säkerställa ett tryggt samarbete bör du granska följande punkter i offerterna:\n\n* **Immateriella rättigheter (IP):** Försäkra dig om att ditt företag äger all källkod och alla immateriella rättigheter utan inskränkningar efter slutbetalning.\n* **Kodkvalitet och dokumentation:** Kräv att koden ska vara väl dokumenterad enligt etablerad branschstandard för att undvika leverantörsinlåsning.\n* **Testning och kvalitetssäkring:** Kontrollera om automatiska tester, manuell QA och säkerhetsgranskning ingår i det uppskattade priset.\n\nGenom att ta in och jämföra flera offerter via Updro får du en realistisk bild av marknadspriset och kan välja en partner som matchar din tekniska kravprofil och budget."
    }
   ],
   "faq": [
@@ -3822,7 +3822,7 @@ export const DEEP_ENRICHMENT: Record<string, DeepBlock> = {
    },
    {
     "heading": "Så utvärderar och jämför du offerter från IT-byråer",
-    "content": "När du ska jämföra offerter från olika IT-konsulter eller byråer räcker det inte med att enbart titta på timpriset. Ett lägre timpris från en mindre erfaren konsult kan i praktiken bli dyrare om arbetet tar dubbelt så lång tid eller kräver omfattande korrigeringar i efterhand. Du bör därför fokusera på **förväntad effektivitet och totalkostnad** för hela leveransen.\n\nGranska hur leverantören har strukturerat sitt team och sina tidsuppskattningar. Fråga efter referensprojekt som liknar ert gällande skala, teknik och bransch. Bedöm även byråns arbetssätt och metodik (exempelvis Scrum eller Kanban) samt hur de hanterar ändringshantering och kvalitetssäkring. Ett tydligt ramverk för kommunikation minskar risken för att projektet drar iväg i tid och pengar.\n\nVia Updro kan du enkelt ställa krav och ta in jämförbara offerter från kvalitetssäkrade IT-byråer. Genom att ställa samma kravspecifikation till flera aktörer får du en realistisk bild av marknadspriset och kan ställa förslag mot varandra vad gäller erfarenhet, leveranssäkerhet och avtalsvillkor innan du fattar beslut."
+    "content": "När du ska jämföra offerter från olika IT-konsulter eller byråer räcker det inte med att enbart titta på timpriset. Ett lägre timpris från en mindre erfaren konsult kan i praktiken bli dyrare om arbetet tar dubbelt så lång tid eller kräver omfattande korrigeringar i efterhand. Du bör därför fokusera på **förväntad effektivitet och totalkostnad** för hela leveransen.\n\nGranska hur leverantören har strukturerat sitt team och sina tidsuppskattningar. Fråga efter referensprojekt som liknar ert gällande skala, teknik och bransch. Bedöm även byråns arbetssätt och metodik (exempelvis Scrum eller Kanban) samt hur de hanterar ändringshantering och kvalitetssäkring. Ett tydligt ramverk för kommunikation minskar risken för att projektet drar iväg i tid och pengar.\n\nVia Updro kan du enkelt ställa krav och ta in jämförbara offerter. Genom att ställa samma kravspecifikation till flera aktörer får du en realistisk bild av marknadspriset och kan ställa förslag mot varandra vad gäller erfarenhet, leveranssäkerhet och avtalsvillkor innan du fattar beslut."
    }
   ],
   "faq": [
@@ -5152,7 +5152,7 @@ export const DEEP_ENRICHMENT: Record<string, DeepBlock> = {
    },
    {
     "heading": "Att utvärdera drönarbyråer: Från portfolio till leverans",
-    "content": "Jämförelse av drönarfotografer bör inte enbart baseras på pris, utan på teknisk skicklighet, erfarenhet och leveranssäkerhet. Granska byråns portfolio för att bedöma kvaliteten på deras tidigare arbeten. Se särskilt efter mjukheten i kamerarörelserna, exponering i utmanande ljus och hur väl drönarklippen vävs samman med markbaserat material. Fråga också om vilken utrustning som används; professionella uppdrag kräver drönare med större sensorer och möjlighet till manuella kamerainställningar.\n\nTidsplanen för ett drönaruppdrag spänner ofta över **1 till 3 veckor** från godkänd brief till färdig leverans. Själva flygningen tar sällan mer än några timmar till en dag, men handläggningstider för spridningstillstånd hos Lantmäteriet samt efterbearbetning utgör den största delen av tidsåtgången. Genom Updro kan du enkelt jämföra offerter från verifierade byråer för att hitta rätt partner för ditt projekt."
+    "content": "Jämförelse av drönarfotografer bör inte enbart baseras på pris, utan på teknisk skicklighet, erfarenhet och leveranssäkerhet. Granska byråns portfolio för att bedöma kvaliteten på deras tidigare arbeten. Se särskilt efter mjukheten i kamerarörelserna, exponering i utmanande ljus och hur väl drönarklippen vävs samman med markbaserat material. Fråga också om vilken utrustning som används; professionella uppdrag kräver drönare med större sensorer och möjlighet till manuella kamerainställningar.\n\nTidsplanen för ett drönaruppdrag spänner ofta över **1 till 3 veckor** från godkänd brief till färdig leverans. Själva flygningen tar sällan mer än några timmar till en dag, men handläggningstider för spridningstillstånd hos Lantmäteriet samt efterbearbetning utgör den största delen av tidsåtgången. Genom Updro kan du enkelt jämföra offerter för att hitta rätt partner för ditt projekt."
    }
   ],
   "faq": [
@@ -6014,7 +6014,7 @@ export const DEEP_ENRICHMENT: Record<string, DeepBlock> = {
   "sections": [
    {
     "heading": "Kravställning och RFP vid upphandling av SEO-byrå",
-    "content": "När du ska välja bland Sveriges ledande SEO-byråer är en tydlig kravspecifikation (RFP) avgörande för att kunna jämföra anbuden på ett rättvist sätt. Istället för att be om generella prisförslag bör du kräva att byråerna redogör för sin metodik kring teknisk SEO, innehållsstrategi och länkbyggande. Be alltid om anonymiserade kundcase som visar konkret trafik- och intäktstillväxt i din bransch eller i branscher med liknande konkurrenssituation.\n\nEn professionell kravställning bör också inkludera frågor om byråns resurser och verktygsstack. Ta reda på om du får en dedikerad senior SEO-specialist eller om arbetet delegeras till juniora konsulter. Säkerställ också att byrån kan arbeta direkt i ert CMS eller om de enbart levererar rekommendationer i dokumentform, vilket ofta skapar flaskhalsar hos er egen IT-avdelning."
+    "content": "När du ska välja bland SEO-byråer är en tydlig kravspecifikation (RFP) avgörande för att kunna jämföra anbuden på ett rättvist sätt. Istället för att be om generella prisförslag bör du kräva att byråerna redogör för sin metodik kring teknisk SEO, innehållsstrategi och länkbyggande. Be alltid om anonymiserade kundcase som visar konkret trafik- och intäktstillväxt i din bransch eller i branscher med liknande konkurrenssituation.\n\nEn professionell kravställning bör också inkludera frågor om byråns resurser och verktygsstack. Ta reda på om du får en dedikerad senior SEO-specialist eller om arbetet delegeras till juniora konsulter. Säkerställ också att byrån kan arbeta direkt i ert CMS eller om de enbart levererar rekommendationer i dokumentform, vilket ofta skapar flaskhalsar hos er egen IT-avdelning."
    },
    {
     "heading": "Tre grundpelare i byråns leverans: Teknik, innehåll och auktoritet",
@@ -6056,7 +6056,7 @@ export const DEEP_ENRICHMENT: Record<string, DeepBlock> = {
    },
    {
     "heading": "Metod för att granska byråers referenser och casestudier",
-    "content": "När du utvärderar Sveriges ledande webbyråer räcker det inte med att titta på en snygg portfolio. Gör en teknisk och funktionell granskning av de webbplatser byrån nyligen har byggt. Testa laddningstider, mobilanpassning och användarvänlighet direkt i webbläsaren. Du kan använda kostnadsfria verktyg som Google PageSpeed Insights för att kontrollera hur väl referenssajterna är tekniskt optimerade.\n\nBe alltid om referenser till tidigare kunder med liknande projektomfattning och kontakta dem direkt. Ställ specifika frågor om hur byrån hanterade tidsplaner, budgetavvikelser, kommunikation och problemlösning när oväntade hinder dök upp under projektets gång."
+    "content": "När du utvärderar webbyråer räcker det inte med att titta på en snygg portfolio. Gör en teknisk och funktionell granskning av de webbplatser byrån nyligen har byggt. Testa laddningstider, mobilanpassning och användarvänlighet direkt i webbläsaren. Du kan använda kostnadsfria verktyg som Google PageSpeed Insights för att kontrollera hur väl referenssajterna är tekniskt optimerade.\n\nBe alltid om referenser till tidigare kunder med liknande projektomfattning och kontakta dem direkt. Ställ specifika frågor om hur byrån hanterade tidsplaner, budgetavvikelser, kommunikation och problemlösning när oväntade hinder dök upp under projektets gång."
    },
    {
     "heading": "Fällor i avtalet: Äganderätt, licenser och förvaltning",

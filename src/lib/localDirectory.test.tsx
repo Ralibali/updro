@@ -23,7 +23,12 @@ describe('local directory in static HTML and the app', () => {
   it.each([
     ['vasteras/google-ads', 'Google Ads-byrå i Västerås'],
     ['goteborg/webbutveckling', 'Webbyrå i Göteborg'],
-    ['orebro/digital-marknadsforing', 'Digital byrå i Örebro'],
+    ['orebro/digital-marknadsforing', 'Digital marknadsföringsbyrå i Örebro'],
+    ['orebro/seo', 'SEO-byrå i Örebro'],
+    ['malmo/webbutveckling', 'Webbyrå i Malmö'],
+    ['uppsala/webbutveckling', 'Webbyrå i Uppsala'],
+    ['linkoping/google-ads', 'Google Ads-byrå i Linköping'],
+    ['stockholm/google-ads', 'Google Ads-byrå i Stockholm'],
     ['goteborg/ehandel', 'E-handelsbyrå i Göteborg'],
     ['stockholm/ehandel', 'E-handelsbyrå i Stockholm'],
     ['norrkoping/seo', 'SEO-byrå i Norrköping'],
@@ -102,6 +107,6 @@ describe('local directory in static HTML and the app', () => {
     expect(staticDirectory).not.toHaveProperty('provider')
     expect(staticDirectory).not.toHaveProperty('offers')
     expect(document.getElementById('city-cat-service-jsonld')).toBeNull()
-    expect(screen.getByRole('link', { name: 'Jämför offerter gratis' })).toHaveAttribute('href', '/publicera?kategori=Google+Ads')
+    expect(screen.getByRole('link', { name: 'Jämför offerter gratis' })).toHaveAttribute('href', '/publicera?kategori=Google+Ads&beskrivning=' + new URLSearchParams({ x: 'Vi söker en byrå i Västerås.' }).toString().slice(2))
   })
 })

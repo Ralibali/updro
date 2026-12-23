@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { canonicalPagePath } from "./lib/seoRedirects";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -44,12 +45,23 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+/** Old and slash-ended page addresses move permanently in one step, before the app starts. */
+function movedPage(request: Request): Response | null {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  const url = new URL(request.url);
+  const target = canonicalPagePath(url.pathname);
+  if (!target) return null;
+  return new Response(null, { status: 301, headers: { Location: target + url.search, "Cache-Control": "public, max-age=3600" } });
+}
+
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const moved = movedPage(request);
+      if (moved) return moved;
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

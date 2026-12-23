@@ -5,7 +5,7 @@ import Footer from '@/components/Footer'
 import { Button } from '@/components/ui/button'
 import { STRIPE_PRODUCTS, TRIAL_LEADS, TRIAL_DAYS } from '@/lib/constants'
 import { monthlyComparison, pricingHeading, pricingIntro, pricingQuestions, pricingTitle } from '@/lib/publicPricing'
-import { PRICE_GUIDES } from '@/lib/priceGuideData'
+import { PRICE_GUIDES, priceGuideHref } from '@/lib/priceGuideData'
 import { Check, Gift, ArrowRight, RotateCcw, Eye, UsersRound, HandCoins } from 'lucide-react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { setSEOMeta } from '@/lib/seoHelpers'
@@ -155,7 +155,7 @@ const PricingPage = () => {
                 {(allGuides ? PRICE_GUIDES : PRICE_GUIDES.slice(0, 6)).map(guide => (
                   <Link
                     key={guide.slug}
-                    to={`/priser/${guide.slug}`}
+                    to={priceGuideHref(guide.slug)}
                     className="group flex items-center justify-between gap-2 bg-card rounded-xl border px-5 py-6 text-base font-medium hover:border-accent transition-colors"
                   >
                     <span>{guide.h1}</span>

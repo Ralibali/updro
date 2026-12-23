@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { getAllStaticSeoRoutes } from './seoStatic'
 import {
   LEGACY_REDIRECTS,
   LEGACY_PREFIX_REDIRECTS,
@@ -47,7 +48,37 @@ describe('resolveLegacyRedirect', () => {
     expect(resolveLegacyRedirect('/hemsida-pris-kalkylator')).toBe('/verktyg/hemsida-pris-kalkylator')
     expect(resolveLegacyRedirect('/vad-kostar-en-hemsida-kalkylator')).toBe('/verktyg/hemsida-pris-kalkylator')
     expect(resolveLegacyRedirect('/webbyra-stockholm')).toBe('/byraer/stockholm/webbutveckling')
-    expect(resolveLegacyRedirect('/seo-byra-malmo')).toBe('/seo/malmo')
+    expect(resolveLegacyRedirect('/seo-byra-malmo')).toBe('/byraer/malmo/seo')
+  })
+
+  it('sends every redirect to a page Google may index', () => {
+    const pages = new Map(getAllStaticSeoRoutes([]).map(route => [route.path, route]))
+    for (const { from, to } of LEGACY_REDIRECTS) {
+      expect(pages.has(to), `${from} -> ${to} finns inte`).toBe(true)
+      expect(pages.get(to)!.noindex ?? false, `${from} -> ${to} är noindex`).toBe(false)
+    }
+  })
+
+  it('moves removed service/city pages to the page that lists the agencies', () => {
+    expect(resolveLegacyRedirect('/webbdesign/linkoping')).toBe('/byraer/linkoping/webbutveckling')
+    expect(resolveLegacyRedirect('/app-utveckling/umea')).toBe('/basta-apputvecklare')
+    expect(resolveLegacyRedirect('/it-konsult/orebro')).toBe('/basta-it-konsulten')
+    expect(resolveLegacyRedirect('/byraer/malmo/webb')).toBe('/byraer/malmo')
+    expect(resolveLegacyRedirect('/kunskapsbank/kostnad-ny-hemsida')).toBe('/artiklar/vad-kostar-en-hemsida-2026')
+    // Still live pages and services without a close match stay untouched.
+    expect(resolveLegacyRedirect('/app-utveckling/goteborg')).toBeNull()
+    expect(resolveLegacyRedirect('/video-foto/lund')).toBeNull()
+    expect(resolveLegacyRedirect('/varumarke-pr/lund')).toBeNull()
+    expect(resolveLegacyRedirect('/mjukvaruutveckling/umea')).toBeNull()
+  })
+
+  it('sends category slugs from before the ten current ones to a page that exists', () => {
+    expect(resolveLegacyRedirect('/byraer/kategori/webb')).toBe('/byraer/kategori/webbutveckling')
+    expect(resolveLegacyRedirect('/byraer/kategori/e-handel')).toBe('/byraer/kategori/ehandel')
+    expect(resolveLegacyRedirect('/byraer/kategori/pr')).toBe('/byraer')
+    expect(resolveLegacyRedirect('/byraer/lund/design')).toBe('/byraer/lund')
+    expect(resolveLegacyRedirect('/byraer/kategori/webbutveckling')).toBeNull()
+    expect(resolveLegacyRedirect('/byraer/lund/constructor')).toBeNull()
   })
 
   it('carries a single slug segment through prefix aliases', () => {

@@ -1,5 +1,23 @@
 type PublicAgencyIdentity = { slug?: unknown }
 
+/** The business fields a published profile shows. */
+export interface PublicAgency {
+  slug: string
+  company_name: string
+  city: string | null
+  categories: string[]
+  services: string[]
+  bio: string | null
+  avg_rating: number
+  review_count: number
+  completed_projects: number
+  website_url: string | null
+  portfolio_urls: string[]
+  logo_url: string | null
+  cover_url: string | null
+  created_at: string | null
+}
+
 /** Matches existing account slugs, including Swedish letters and truncation hyphens. */
 export const isPublicAgencySlug = (value: unknown): value is string => typeof value === 'string'
   && value.length <= 180 && /^[a-z0-9åäö](?:[a-z0-9åäö-]*[a-z0-9åäö])?$/u.test(value)

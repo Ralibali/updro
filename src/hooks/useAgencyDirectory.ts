@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { isExcludedPublicAgency } from '@/lib/agencyPublicTrust'
+import { builtProfiles } from '@/lib/localAgencies'
 
 export interface DirectoryAgency {
   id: string
@@ -15,6 +16,18 @@ export interface DirectoryAgency {
   credit_check_passed: boolean | null
   profiles: { full_name: string | null; company_name: string | null; city: string | null; avatar_url: string | null } | null
 }
+
+const inCity = (agency: DirectoryAgency, city?: string) => {
+  const name = city?.trim().toLocaleLowerCase('sv-SE')
+  return !name || agency.profiles?.city?.trim().toLocaleLowerCase('sv-SE') === name
+}
+
+/** Profiles read at build time, in the shape of the live directory. */
+const builtDirectory: DirectoryAgency[] = builtProfiles.map(profile => ({
+  id: profile.slug, slug: profile.slug, bio: profile.bio, categories: profile.categories, avg_rating: profile.avg_rating ?? null,
+  review_count: null, completed_projects: null, is_verified: null, has_fskatt: null, credit_check_passed: null,
+  profiles: { full_name: null, company_name: profile.company_name, city: profile.city || null, avatar_url: null },
+}))
 
 export function useAgencyDirectory({ city, category }: { city?: string | undefined; category?: string | undefined } = {}) {
   const [agencies, setAgencies] = useState<DirectoryAgency[]>([])
@@ -46,8 +59,7 @@ export function useAgencyDirectory({ city, category }: { city?: string | undefin
           })))
           if (!data || data.length < pageSize) break
         }
-        const cityName = city?.trim().toLocaleLowerCase('sv-SE')
-        setAgencies(result.filter(agency => agency.slug && !isExcludedPublicAgency(agency) && (!cityName || agency.profiles?.city?.trim().toLocaleLowerCase('sv-SE') === cityName)))
+        setAgencies(result.filter(agency => agency.slug && !isExcludedPublicAgency(agency) && inCity(agency, city)))
       } catch {
         if (active) setError(true)
       } finally {
@@ -58,5 +70,9 @@ export function useAgencyDirectory({ city, category }: { city?: string | undefin
     return () => { active = false }
   }, [city, category, attempt])
 
-  return { agencies, loading, error, retry: () => setAttempt(value => value + 1) }
+  // Shown in the server's HTML and until the live directory has answered.
+  const built = useMemo(() => builtDirectory.filter(agency => inCity(agency, city) && (!category || agency.categories?.includes(category))), [city, category])
+  const shown = loading || error ? built : agencies
+
+  return { agencies, shown, loading, error, retry: () => setAttempt(value => value + 1) }
 }

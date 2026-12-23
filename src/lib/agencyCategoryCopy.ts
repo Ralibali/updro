@@ -1,5 +1,5 @@
 const CATEGORY_AGENCY_LABEL: Record<string, string> = {
-  'webbutveckling': 'Webbutvecklingsbyråer',
+  'webbutveckling': 'Webbyråer',
   'seo': 'SEO-byråer',
   'ehandel': 'E-handelsbyråer',
   'digital-marknadsforing': 'Digitala marknadsföringsbyråer',

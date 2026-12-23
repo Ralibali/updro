@@ -3,13 +3,14 @@ import { Link } from '@/lib/router-compat'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { setSEOMeta } from '@/lib/seoHelpers'
+import { PAGE_META } from '@/lib/pageMeta'
 import { MAX_OFFERS_PER_PROJECT, STRIPE_PRODUCTS, TRIAL_DAYS, TRIAL_LEADS } from '@/lib/constants'
 
 const sek = (value: number) => new Intl.NumberFormat('sv-SE').format(value)
 
 const TermsPage = () => {
   useEffect(() => {
-    setSEOMeta({ title: 'Allmänna villkor | Updro', description: 'Allmänna villkor för beställare och byråer som använder Updro.', canonical: 'https://updro.se/villkor' })
+    setSEOMeta({ title: PAGE_META.terms.title, description: PAGE_META.terms.description, canonical: 'https://updro.se/villkor' })
   }, [])
 
   return (

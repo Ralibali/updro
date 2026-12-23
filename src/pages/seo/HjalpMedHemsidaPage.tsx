@@ -107,7 +107,7 @@ const HjalpMedHemsidaPage = () => {
             <Button size="lg" className="rounded-xl px-8 py-6 text-base" asChild><Link to={publishUrl}>
                 Beskriv ditt projekt gratis <ArrowRight className="ml-2 h-4 w-4" />
               </Link></Button>
-            <Button size="lg" variant="outline" className="rounded-xl px-8 py-6 text-base" asChild><Link to="/webbutveckling/pris">
+            <Button size="lg" variant="outline" className="rounded-xl px-8 py-6 text-base" asChild><Link to="/priser/hemsida">
                 Se vad en hemsida kostar
               </Link></Button>
           </div>
@@ -161,7 +161,7 @@ const HjalpMedHemsidaPage = () => {
             </div>
             <p className="mt-4 text-sm text-muted-foreground">
               En mer detaljerad genomgång med vad som påverkar priset finns i{' '}
-              <Link to="/webbutveckling/pris" className="font-medium text-primary underline underline-offset-4">
+              <Link to="/priser/hemsida" className="font-medium text-primary underline underline-offset-4">
                 prisguiden för webbutveckling
               </Link>
               .
@@ -234,7 +234,7 @@ const HjalpMedHemsidaPage = () => {
           <nav className="mt-12 flex flex-wrap gap-3 text-sm">
             {[
               { label: 'Webbutveckling', href: '/webbutveckling' },
-              { label: 'Vad kostar en hemsida?', href: '/webbutveckling/pris' },
+              { label: 'Vad kostar en hemsida?', href: '/priser/hemsida' },
               { label: 'Hitta webbyrå', href: '/hitta-webbyra' },
             ].map(link => (
               <Link key={link.href} to={link.href} className="rounded-full border px-4 py-2 hover:bg-muted">

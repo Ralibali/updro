@@ -67,7 +67,7 @@ const starterDraft: CampaignDraft = {
   callouts: 'Gratis för beställare\nHögst tre offerter\nIngen registrering\nUtan förpliktelser\nSvenska byråer\nBriefen granskas',
   sitelinks: [
     { title: 'Beskriv Ditt Webbprojekt', url: 'https://updro.se/publicera/webbutveckling', description1: 'Jämför upp till tre offerter', description2: 'Ingen registrering krävs' },
-    { title: 'Vad Kostar En Hemsida?', url: 'https://updro.se/webbutveckling/pris', description1: 'Se vanliga prisnivåer', description2: 'Förbered din budget' },
+    { title: 'Vad Kostar En Hemsida?', url: 'https://updro.se/priser/hemsida', description1: 'Se vanliga prisnivåer', description2: 'Förbered din budget' },
   ],
 }
 

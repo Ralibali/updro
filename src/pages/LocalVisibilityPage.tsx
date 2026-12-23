@@ -87,7 +87,7 @@ const scoreLabel = (score: number) => {
 export default function LocalVisibilityPage() {
   useEffect(() => {
     setSEOMeta({
-      title: "Gratis lokal synlighetsaudit – Google Maps & recensioner | Updro",
+      title: "Lokal synlighet: gratis test för Google Maps | Updro",
       description: "Gör en snabb självskattning av Google-företagsprofil, recensioner, lokala sidor och företagsuppgifter. Få en prioriterad åtgärdslista direkt.",
       canonical: "https://updro.se/lokal-synlighet",
     });

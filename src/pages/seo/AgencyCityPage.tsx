@@ -2,12 +2,16 @@ import LocalAgencyList from '@/components/shared/LocalAgencyList'
 import { useLocalAgencies } from '@/hooks/useLocalAgencies'
 import { localAgencies } from '@/lib/localAgencies'
 import { localDirectorySchema } from '@/lib/localDirectorySchema'
+import { cityPageText } from '@/lib/cityPageText'
+import { agencyTerm } from '@/lib/cityServiceGuide'
+import { agencyNames } from '@/lib/localDirectoryText'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from '@/lib/router-compat'
 import { getCityBySlug } from '@/lib/seoAgencyData'
 import { CITIES, SERVICE_CATEGORIES, getNearbyCities } from '@/lib/seoCities'
 import { getCityDeep } from '@/lib/seoCityContent'
 import { setSEOMeta, setJsonLd, setBreadcrumb } from '@/lib/seoHelpers'
+import { seoLeadPath } from '@/lib/seoLeadPath'
 import DirectoryStatus from '@/components/shared/DirectoryStatus'
 import { shouldIndexCityService } from '@/lib/seoCityIndexing'
 import Navbar from '@/components/Navbar'
@@ -31,9 +35,10 @@ const AgencyCityPage = () => {
   useEffect(() => {
     if (!city) return
     const url = `https://updro.se/byraer/${city.slug}`
+    const text = cityPageText(city)
     setSEOMeta({
-      title: deep?.searchTitle ?? `Digitala byråer i ${city.name} – jämför offerter | Updro`,
-      description: deep?.searchDescription ?? `Hitta digitala byråer i ${city.name}. Webbutveckling, SEO, e-handel, Google Ads, design – jämför offerter kostnadsfritt. Högst tre byråer kan lämna offert.`,
+      title: text.title,
+      description: text.description,
       canonical: url,
     })
     setBreadcrumb([
@@ -60,13 +65,14 @@ const AgencyCityPage = () => {
     setJsonLd('city-page-jsonld', localDirectorySchema({
       url: `https://updro.se/byraer/${city.slug}`,
       name: `Digitala byråer i ${city.name}`,
-      description: deep?.searchDescription ?? `Jämför digitala byråer i ${city.name}.`,
+      description: cityPageText(city, listings).description,
       agencies: listings,
     }))
-  }, [city, deep, listings])
+  }, [city, listings])
 
 
   if (!city) return <NotFound />
+  const text = cityPageText(city, listings)
 
   const filtered = listings.filter(agency => agency.name.toLocaleLowerCase('sv').includes(search.trim().toLocaleLowerCase('sv')))
 
@@ -78,7 +84,7 @@ const AgencyCityPage = () => {
       <Navbar />
 
       <div className="container pt-6">
-        <nav className="flex items-center gap-1.5 text-sm text-muted-foreground" aria-label="Brödsmulor">
+        <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground" aria-label="Brödsmulor">
           <Link to="/" className="hover:text-foreground">Hem</Link>
           <ChevronRight className="h-3 w-3" />
           <Link to="/byraer" className="hover:text-foreground">Byråer</Link>
@@ -98,16 +104,16 @@ const AgencyCityPage = () => {
           <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight">
             Digitala byråer i {city.name}
           </h1>
-          {deep?.leadLabel && <p className="mt-4 text-lg text-muted-foreground leading-relaxed">{deep.intro}</p>}
+          <p className="mt-4 text-lg text-muted-foreground leading-relaxed">{text.summary}</p>
 
           <div className="mt-7 flex flex-wrap gap-3">
-            <Button size="lg" className="rounded-xl shadow-blue" asChild><Link to="/publicera">
+            <Button size="lg" className="rounded-xl shadow-blue" asChild><Link to={seoLeadPath(undefined, city.name)}>
                 {deep?.leadLabel ?? `Publicera uppdrag i ${city.name}`} <ArrowRight className="ml-2 h-4 w-4" />
               </Link></Button>
           </div>
 
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1.5"><Calendar className="h-3 w-3" /> Senast uppdaterad: {deep?.reviewedAt ?? LAST_UPDATED}</span>
+            <span className="flex items-center gap-1.5"><Calendar className="h-3 w-3" /> Senast uppdaterad: {text.updated ?? LAST_UPDATED}</span>
             <span className="flex items-center gap-1.5"><Check className="h-3 w-3 text-accent" /> Gratis offertjämförelse</span>
             <span className="flex items-center gap-1.5"><Check className="h-3 w-3 text-accent" /> Upp till 3 offerter</span>
           </div>
@@ -125,11 +131,11 @@ const AgencyCityPage = () => {
         ? <p className="container pb-8" role="status">Ingen byrå matchar din sökning.</p>
         : <LocalAgencyList agencies={filtered} heading={'Byråer i ' + city.name} />}
       {error && <div className="container pb-6"><DirectoryStatus loading={false} error retry={retry} /></div>}
-      {!deep?.leadLabel && <section className="container pb-10 max-w-3xl">
+      <section className="container pb-10 max-w-3xl">
           <p className="mt-5 text-lg text-muted-foreground leading-relaxed">
             {deep?.intro || `${cityData?.techDescription || city.description} Via Updro kan du beskriva ditt projekt och jämföra offerter från relevanta byråer – kostnadsfritt och utan förpliktelser.`}
           </p>
-      </section>}
+      </section>
       {/* Service category links – primary 10 with rich names */}
       <section className="container pb-12">
         <h2 className="font-display text-2xl font-bold mb-6">Tjänster i {city.name}</h2>
@@ -138,11 +144,9 @@ const AgencyCityPage = () => {
             <Link key={cat.slug} to={`/byraer/${city.slug}/${cat.slug}`}
               className="group bg-card border rounded-xl p-4 hover:border-primary/30 hover:shadow-md transition-all">
               <h3 className="font-display font-semibold group-hover:text-primary transition-colors">
-                {city.slug === 'orebro' && cat.slug === 'digital-marknadsforing' ? 'Digital byrå i Örebro' : cat.name + ' i ' + city.name}
+                {agencyTerm(cat)} i {city.name}
               </h3>
-              <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                {cat.shortName.charAt(0).toUpperCase() + cat.shortName.slice(1)} i {city.name} – jämför offerter
-              </p>
+              <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{agencyNames(localAgencies(city.slug, cat.slug), 3)}</p>
               <span className="text-xs text-primary mt-2 inline-flex items-center gap-1">
                 Se byråer <ArrowRight className="h-3 w-3" />
               </span>

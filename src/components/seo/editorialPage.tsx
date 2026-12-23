@@ -19,15 +19,15 @@ class WithoutEnrichment extends Component<{ fallback: ReactNode; children: React
 }
 
 /** Suspends until the content has loaded (replaces React Router's Await). */
-function Enriched({ request, Page }: { request: Promise<DeepBlock>; Page: ComponentType<EditorialProps> }) {
-  return <Page enrichment={use(request)} />
+function Enriched<P extends object>({ request, Page, page }: { request: Promise<DeepBlock>; Page: ComponentType<EditorialProps & P>; page: P }) {
+  return <Page {...page} enrichment={use(request)} />
 }
 
-export function editorialPage(Page: ComponentType<EditorialProps>) {
-  return function EditorialRoute() {
+export function editorialPage<P extends object = object>(Page: ComponentType<EditorialProps & P>) {
+  return function EditorialRoute(page: P) {
     const path = useLocation().pathname.replace(/\/+$/, '')
     const load = loaders[path]
-    if (!load) return <Page />
+    if (!load) return <Page {...page} />
 
     let request = requests.get(path)
     if (!request) {
@@ -37,8 +37,8 @@ export function editorialPage(Page: ComponentType<EditorialProps>) {
       })
       requests.set(path, request)
     }
-    return <WithoutEnrichment key={path} fallback={<Page />}>
-      <Enriched request={request} Page={Page} />
+    return <WithoutEnrichment key={path} fallback={<Page {...page} />}>
+      <Enriched request={request} Page={Page} page={page} />
     </WithoutEnrichment>
   }
 }

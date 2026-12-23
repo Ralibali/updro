@@ -7,12 +7,13 @@ import Footer from '@/components/Footer'
 import { ArrowRight, ChevronRight, MapPin } from 'lucide-react'
 import SEOLeadCTA from './SEOLeadCTA'
 import { setSEOMeta } from '@/lib/seoHelpers'
+import { PAGE_META } from '@/lib/pageMeta'
 
 const CitiesIndex = () => {
   useEffect(() => {
     setSEOMeta({
-      title: 'Digitala byråer per stad – Jämför offerter | Updro',
-      description: 'Hitta digitala byråer i din stad. Stockholm, Göteborg, Malmö och fler – jämför offerter kostnadsfritt.',
+      title: PAGE_META.cities.title,
+      description: PAGE_META.cities.description,
       canonical: 'https://updro.se/stader',
     })
     window.scrollTo(0, 0)
@@ -23,7 +24,7 @@ const CitiesIndex = () => {
       <Navbar />
 
       <div className="container pt-6">
-        <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
           <Link to="/" className="hover:text-foreground">Hem</Link>
           <ChevronRight className="h-3 w-3" />
           <span className="text-foreground font-medium">Städer</span>
@@ -32,9 +33,9 @@ const CitiesIndex = () => {
 
       <section className="container py-12 md:py-16">
         <div className="max-w-3xl">
-          <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight">Digitala byråer per stad</h1>
+          <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight">{PAGE_META.cities.h1}</h1>
           <p className="mt-4 text-lg text-muted-foreground leading-relaxed">
-            Hitta byråer nära dig. Jämför offerter från kvalitetssäkrade digitala byråer i Sveriges största städer – kostnadsfritt och utan förpliktelser.
+            Välj din stad. Du ser vilka byråer som har kontor där, vad de gör och vad ett uppdrag kan kosta.
           </p>
         </div>
       </section>
@@ -58,9 +59,8 @@ const CitiesIndex = () => {
         </div>
       </section>
 
-      {/* Internlänkning till prioriterade djupsidor (målsökord från konkurrentanalys) */}
       <section className="container pb-12">
-        <h2 className="font-display text-xl font-semibold mb-4">Mest sökta byråtjänster just nu</h2>
+        <h2 className="font-display text-xl font-semibold mb-4">Byråer per tjänst och stad</h2>
         <div className="flex flex-wrap gap-2 max-w-4xl">
           {Object.entries(CITY_CATEGORY_DEEP).map(([key, content]) => (
             <Link key={key} to={`/byraer/${key}`}

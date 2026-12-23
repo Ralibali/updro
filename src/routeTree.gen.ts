@@ -23,9 +23,6 @@ import { Route as BastaSeoByranRouteImport } from './routes/basta-seo-byran'
 import { Route as BastaSocialaMedierByranRouteImport } from './routes/basta-sociala-medier-byran'
 import { Route as BastaUxByranRouteImport } from './routes/basta-ux-byran'
 import { Route as BastaWebbyranRouteImport } from './routes/basta-webbyran'
-import { Route as BastaWebbyranGoteborgRouteImport } from './routes/basta-webbyran-goteborg'
-import { Route as BastaWebbyranMalmoRouteImport } from './routes/basta-webbyran-malmo'
-import { Route as BastaWebbyranStockholmRouteImport } from './routes/basta-webbyran-stockholm'
 import { Route as BekraftaEpostRouteImport } from './routes/bekrafta-epost'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as HittaDigitalByraRouteImport } from './routes/hitta-digital-byra'
@@ -186,21 +183,6 @@ const BastaUxByranRoute = BastaUxByranRouteImport.update({
 const BastaWebbyranRoute = BastaWebbyranRouteImport.update({
   id: '/basta-webbyran',
   path: '/basta-webbyran',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BastaWebbyranGoteborgRoute = BastaWebbyranGoteborgRouteImport.update({
-  id: '/basta-webbyran-goteborg',
-  path: '/basta-webbyran-goteborg',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BastaWebbyranMalmoRoute = BastaWebbyranMalmoRouteImport.update({
-  id: '/basta-webbyran-malmo',
-  path: '/basta-webbyran-malmo',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BastaWebbyranStockholmRoute = BastaWebbyranStockholmRouteImport.update({
-  id: '/basta-webbyran-stockholm',
-  path: '/basta-webbyran-stockholm',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BekraftaEpostRoute = BekraftaEpostRouteImport.update({
@@ -676,9 +658,6 @@ export interface FileRoutesByFullPath {
   '/basta-sociala-medier-byran': typeof BastaSocialaMedierByranRoute
   '/basta-ux-byran': typeof BastaUxByranRoute
   '/basta-webbyran': typeof BastaWebbyranRoute
-  '/basta-webbyran-goteborg': typeof BastaWebbyranGoteborgRoute
-  '/basta-webbyran-malmo': typeof BastaWebbyranMalmoRoute
-  '/basta-webbyran-stockholm': typeof BastaWebbyranStockholmRoute
   '/bekrafta-epost': typeof BekraftaEpostRoute
   '/cookies': typeof CookiesRoute
   '/hitta-digital-byra': typeof HittaDigitalByraRoute
@@ -785,9 +764,6 @@ export interface FileRoutesByTo {
   '/basta-sociala-medier-byran': typeof BastaSocialaMedierByranRoute
   '/basta-ux-byran': typeof BastaUxByranRoute
   '/basta-webbyran': typeof BastaWebbyranRoute
-  '/basta-webbyran-goteborg': typeof BastaWebbyranGoteborgRoute
-  '/basta-webbyran-malmo': typeof BastaWebbyranMalmoRoute
-  '/basta-webbyran-stockholm': typeof BastaWebbyranStockholmRoute
   '/bekrafta-epost': typeof BekraftaEpostRoute
   '/cookies': typeof CookiesRoute
   '/hitta-digital-byra': typeof HittaDigitalByraRoute
@@ -893,9 +869,6 @@ export interface FileRoutesById {
   '/basta-sociala-medier-byran': typeof BastaSocialaMedierByranRoute
   '/basta-ux-byran': typeof BastaUxByranRoute
   '/basta-webbyran': typeof BastaWebbyranRoute
-  '/basta-webbyran-goteborg': typeof BastaWebbyranGoteborgRoute
-  '/basta-webbyran-malmo': typeof BastaWebbyranMalmoRoute
-  '/basta-webbyran-stockholm': typeof BastaWebbyranStockholmRoute
   '/bekrafta-epost': typeof BekraftaEpostRoute
   '/cookies': typeof CookiesRoute
   '/hitta-digital-byra': typeof HittaDigitalByraRoute
@@ -1004,9 +977,6 @@ export interface FileRouteTypes {
     | '/basta-sociala-medier-byran'
     | '/basta-ux-byran'
     | '/basta-webbyran'
-    | '/basta-webbyran-goteborg'
-    | '/basta-webbyran-malmo'
-    | '/basta-webbyran-stockholm'
     | '/bekrafta-epost'
     | '/cookies'
     | '/hitta-digital-byra'
@@ -1113,9 +1083,6 @@ export interface FileRouteTypes {
     | '/basta-sociala-medier-byran'
     | '/basta-ux-byran'
     | '/basta-webbyran'
-    | '/basta-webbyran-goteborg'
-    | '/basta-webbyran-malmo'
-    | '/basta-webbyran-stockholm'
     | '/bekrafta-epost'
     | '/cookies'
     | '/hitta-digital-byra'
@@ -1220,9 +1187,6 @@ export interface FileRouteTypes {
     | '/basta-sociala-medier-byran'
     | '/basta-ux-byran'
     | '/basta-webbyran'
-    | '/basta-webbyran-goteborg'
-    | '/basta-webbyran-malmo'
-    | '/basta-webbyran-stockholm'
     | '/bekrafta-epost'
     | '/cookies'
     | '/hitta-digital-byra'
@@ -1330,9 +1294,6 @@ export interface RootRouteChildren {
   BastaSocialaMedierByranRoute: typeof BastaSocialaMedierByranRoute
   BastaUxByranRoute: typeof BastaUxByranRoute
   BastaWebbyranRoute: typeof BastaWebbyranRoute
-  BastaWebbyranGoteborgRoute: typeof BastaWebbyranGoteborgRoute
-  BastaWebbyranMalmoRoute: typeof BastaWebbyranMalmoRoute
-  BastaWebbyranStockholmRoute: typeof BastaWebbyranStockholmRoute
   BekraftaEpostRoute: typeof BekraftaEpostRoute
   CookiesRoute: typeof CookiesRoute
   HittaDigitalByraRoute: typeof HittaDigitalByraRoute
@@ -1509,27 +1470,6 @@ declare module '@tanstack/react-router' {
       path: '/basta-webbyran'
       fullPath: '/basta-webbyran'
       preLoaderRoute: typeof BastaWebbyranRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/basta-webbyran-goteborg': {
-      id: '/basta-webbyran-goteborg'
-      path: '/basta-webbyran-goteborg'
-      fullPath: '/basta-webbyran-goteborg'
-      preLoaderRoute: typeof BastaWebbyranGoteborgRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/basta-webbyran-malmo': {
-      id: '/basta-webbyran-malmo'
-      path: '/basta-webbyran-malmo'
-      fullPath: '/basta-webbyran-malmo'
-      preLoaderRoute: typeof BastaWebbyranMalmoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/basta-webbyran-stockholm': {
-      id: '/basta-webbyran-stockholm'
-      path: '/basta-webbyran-stockholm'
-      fullPath: '/basta-webbyran-stockholm'
-      preLoaderRoute: typeof BastaWebbyranStockholmRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/bekrafta-epost': {
@@ -2229,9 +2169,6 @@ const rootRouteChildren: RootRouteChildren = {
   BastaSocialaMedierByranRoute: BastaSocialaMedierByranRoute,
   BastaUxByranRoute: BastaUxByranRoute,
   BastaWebbyranRoute: BastaWebbyranRoute,
-  BastaWebbyranGoteborgRoute: BastaWebbyranGoteborgRoute,
-  BastaWebbyranMalmoRoute: BastaWebbyranMalmoRoute,
-  BastaWebbyranStockholmRoute: BastaWebbyranStockholmRoute,
   BekraftaEpostRoute: BekraftaEpostRoute,
   CookiesRoute: CookiesRoute,
   HittaDigitalByraRoute: HittaDigitalByraRoute,

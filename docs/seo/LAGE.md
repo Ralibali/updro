@@ -1,6 +1,57 @@
 # SEO-läge Updro
 
-Ögonblicksbild 2026-12-02, uppföljd 2026-12-05. Märkning: **V** = kontrollerad 2026-12-02, **T** = tidigare uppgift som inte är kontrollerad i dag, **?** = okänd.
+## Läge 2026-12-23
+
+Avsnittet ersätter äldre uppgifter längre ned där de skiljer sig åt. Repot är publikt: spara siffror från Search Console någon annanstans.
+
+### En sida per sökning
+
+| Sökning | Sida som ska svara |
+|---|---|
+| digital byrå + stad | `/byraer/<stad>` |
+| webbyrå, SEO-byrå, Google Ads-byrå, digital marknadsföringsbyrå + stad | `/byraer/<stad>/<tjänst>` |
+| bästa webbyrån, SEO-byrån, e-handelsbyrån | `/basta-…` |
+| vad kostar en hemsida, Google Ads, en app | `/priser/<tjänst>` |
+| vad kostar SEO | `/seo/pris` (kalkylen finns där) |
+| vad kostar digital marknadsföring eller content marketing | `/digital-marknadsforing/pris` |
+| digitala byråer i Sverige | `/byraer` |
+
+Skapa inte en ny sida för en sökning som redan har en. Bygg ut sidan i tabellen. Slår du ihop två sidor lägger du omdirigeringen i `src/lib/seoRedirects.ts` och samma rad i `public/_redirects`.
+
+### Byråer på lokala sidor
+
+- En sida för tjänst och stad får synas i Google när den listar minst tre byråer (`shouldIndexCityService`).
+- Byråerna står i `src/lib/localAgencies.ts`. Läs byråns egen webbplats innan du lägger till den: kontor i staden och tjänsten ska stå där. Skriv datumet i `checked`.
+- Sidorna rangordnar inte byråerna. Aurora Media får alltid texten "driver Updro".
+- Gå igenom listan igen senast i juni 2027. Byråer flyttar, byter namn och lägger ned.
+
+### Titlar
+
+Servern och webbläsaren ska visa samma titel och beskrivning. Enskilda sidor har sin text i `src/lib/pageMeta.ts`.
+
+### Kontroll
+
+1. `bun run build && bun run test:delivered-pages` läser alla sidor i sitemap utan JavaScript. Den stoppar tomma sidor, fel adress i canonical, länkar till sidor som saknas och sidor som ingen länkar till. CI kör samma kontroll.
+2. `npm run test:http-routing` läser updro.se efter publicering: 404, 301 och canonical.
+
+### Kvar att göra
+
+1. Publicera i Lovable och kör kontroll 2.
+2. Granska artiklarna i databasen. En modell skrev dem 2026 och flera påstår erfarenhet eller priser som ingen har kontrollerat. Rätta eller avpublicera.
+3. Be byråerna på de lokala sidorna att ta över sin profil och länka till den.
+
+### Öppna PR:er som berörs
+
+| PR | Läge |
+|---|---|
+| #94 | Ingår i ändringen 2026-12-23. |
+| #70 | Delen om `/publicera/<tjänst>` ingår. Resten är ersatt av TanStack Start. |
+| #75 | Ersatt: servern skickar databasartiklarnas text och de ligger i sitemap. |
+| #90 | Ersatt av den nya sidan för Jönköping. |
+
+## Ögonblicksbild 2026-12-02
+
+Uppföljd 2026-12-05. Märkning: **V** = kontrollerad 2026-12-02, **T** = tidigare uppgift som inte är kontrollerad i dag, **?** = okänd.
 
 ## Projektregister
 
@@ -34,7 +85,7 @@ Startsidans text, menyn (Hitta byrå, För byråer, Om Updro, Beskriv ditt proje
 
 ## Prioriterade åtgärder
 
-1. **Ge åtkomst till Search Console** för updro.se. Utan den går det inte att se om omläggningen 2026-11-30 tappade eller vann sidor.
+1. **Åtkomst till Search Console** finns sedan 2026-12-22.
 2. **Granska riktiga URL-exempel i Search Console** och komplettera stickprovet med `npm run test:http-routing`. Prioritera felaktiga mål, gamla adresser i sitemap eller aktiva sidor som omdirigeras av misstag.
 3. **Beslut om PR #77.** Den ändrar vägen till `/publicera` på mobilen, och det är affärens viktigaste steg.
 4. Lokala byråsidor (`/byraer/<stad>/<tjänst>`) indexeras bara med minst tre verifierade profiler (`.lovable/plan.md`). Fler anslutna byråer i en stad ger fler indexerbara sidor; det är ett säljarbete och inte en SEO-ändring.

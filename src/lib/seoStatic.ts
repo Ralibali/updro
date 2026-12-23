@@ -1,3 +1,4 @@
+import { PAGE_META } from './pageMeta'
 import { uxBuyerQuestion, categoryAdvice, categoryAgencyLabel, categoryMeta } from './agencyCategoryCopy'
 import { pricingHeading, pricingIntro, pricingQuestions, pricingTitle } from './publicPricing'
 import { isPrivateRoute } from './privateSeo'
@@ -16,7 +17,8 @@ import { CITIES, SERVICE_CATEGORIES } from './seoCities'
 import { COMPARISON_PAGES } from './seoComparisons'
 import { ARTICLES, type ArticlePage } from './seoArticles'
 import { TOOLS, toolsIndexSeo } from './seoTools'
-import { PRICE_GUIDES, guidePriceTable } from './priceGuideData'
+import { PRICE_GUIDES, guidePriceTable, priceGuideHref } from './priceGuideData'
+import { cityPageText } from './cityPageText'
 import { cityServiceGuide } from './cityServiceGuide'
 import { localAgencies, type PublicProfile, type LocalAgency } from './localAgencies'
 import { EDITORIAL_AGENCY_DISCLOSURE, isExcludedPublicAgency, isPublicAgencySlug, isUpdroOperatorAgency, UPDRO_OPERATOR_DISCLOSURE } from './agencyPublicTrust'
@@ -66,7 +68,7 @@ const esc = (value = '') => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').r
 
 const baseRoutes = (): StaticSeoRoute[] => [
   { path: '/ai-synlighet', title: 'AI-synlighet – gratis svensk testplan | Updro', description: 'Skapa 30 testfrågor och jämför sidans Google AI-klick, exponeringar och Bing-citeringar över två lika långa perioder. Spara dina mätvärden som CSV.', h1: 'Syns ditt företag i AI-svaren?', priority: 0.7, changefreq: 'monthly', intro: 'Skapa en gratis testplan utifrån tjänst och marknad. Detta är en testplan, inte en automatisk mätning av synlighet.', sections: [{ heading: 'Mät med verifierade stickprov', content: 'Spara fråga, datum, AI-tjänst, exakt svar och källor. Upprepa samma frågor för att följa förändringar. Ingen generell synlighetspoäng räknas ut utan observationer.' }, { heading: 'Jämför sidans synlighet i AI-svar', content: 'Fyll i värden från Google Search Console och Bing Webmaster Tools för samma sida. Jämför klick, exponeringar, klickfrekvens och citeringar med föregående lika långa period. Du kan spara mätningen som CSV.' }], links: [{ href: '/lokal-synlighet', label: 'Testa lokal synlighet' }] },
-  { path: '/lokal-synlighet', title: 'Gratis lokal synlighetsaudit – Google Maps & recensioner | Updro', description: 'Gör en snabb självskattning av Google-företagsprofil, recensioner, lokala sidor och företagsuppgifter. Få en prioriterad åtgärdslista direkt.', h1: 'Hur stark är din lokala synlighet?', priority: 0.7, changefreq: 'monthly', intro: 'Självskatta åtta viktiga delar av er lokala synlighet och få en prioriterad åtgärdslista. Testet hämtar ingen extern Google-data och ska inte förväxlas med en rankingmätning.', sections: [{ heading: 'Vad testet kontrollerar', content: 'Google-företagsprofil, kategori, öppettider, färska recensioner, recensionssvar, lokal landningssida, strukturerad data och konsekventa företagsuppgifter.' }, { heading: 'Så använder du resultatet', content: 'Börja med de tyngsta luckorna i grunden. När profil och företagsuppgifter är korrekta kan ni gå vidare med verklig konkurrens- och rankingmätning.' }], links: [{ href: '/ai-synlighet', label: 'Testa även AI-synlighet' }, { href: '/publicera/seo', label: 'Beskriv ett SEO-projekt' }] },
+  { path: '/lokal-synlighet', title: 'Lokal synlighet: gratis test för Google Maps | Updro', description: 'Gör en snabb självskattning av Google-företagsprofil, recensioner, lokala sidor och företagsuppgifter. Få en prioriterad åtgärdslista direkt.', h1: 'Hur stark är din lokala synlighet?', priority: 0.7, changefreq: 'monthly', intro: 'Självskatta åtta viktiga delar av er lokala synlighet och få en prioriterad åtgärdslista. Testet hämtar ingen extern Google-data och ska inte förväxlas med en rankingmätning.', sections: [{ heading: 'Vad testet kontrollerar', content: 'Google-företagsprofil, kategori, öppettider, färska recensioner, recensionssvar, lokal landningssida, strukturerad data och konsekventa företagsuppgifter.' }, { heading: 'Så använder du resultatet', content: 'Börja med de tyngsta luckorna i grunden. När profil och företagsuppgifter är korrekta kan ni gå vidare med verklig konkurrens- och rankingmätning.' }], links: [{ href: '/ai-synlighet', label: 'Testa även AI-synlighet' }, { href: '/publicera/seo', label: 'Beskriv ett SEO-projekt' }] },
   {
     path: '/',
     title: HOME_TITLE,
@@ -86,9 +88,9 @@ const baseRoutes = (): StaticSeoRoute[] => [
     ],
     faq: HOME_FAQ,
   },
-  { path: '/publicera', title: 'Publicera uppdrag – få offerter från digitala byråer | Updro', description: 'Beskriv ditt digitala projekt gratis. Briefen granskas och högst tre relevanta byråer kan lämna offert.', h1: 'Beskriv ditt uppdrag och jämför offerter', priority: 0.9, changefreq: 'weekly' },
-  { path: '/publicera/webbutveckling', title: 'Publicera webbutvecklingsuppdrag – jämför webbyråer | Updro', description: 'Beskriv webbutvecklingsuppdraget gratis. Briefen granskas och högst tre relevanta webbyråer kan lämna offert.', h1: 'Publicera ett webbuppdrag och jämför byråer', priority: 0.9, changefreq: 'weekly' },
-  { path: '/byraer', title: 'Hitta digitala byråer i Sverige | Updro', description: 'Jämför webbyråer, SEO-byråer, e-handelsbyråer och digitala specialister i Sverige.', h1: 'Hitta rätt digital byrå', priority: 0.9, changefreq: 'weekly' },
+  { path: '/publicera', ...PAGE_META.publish, priority: 0.9, changefreq: 'weekly' },
+  { path: '/publicera/webbutveckling', ...PAGE_META.publishWebsite, priority: 0.9, changefreq: 'weekly' },
+  { path: '/byraer', ...PAGE_META.agencies, priority: 0.9, changefreq: 'weekly' },
   {
     path: '/priser',
     title: pricingTitle,
@@ -102,9 +104,7 @@ const baseRoutes = (): StaticSeoRoute[] => [
   },
   {
     path: '/for-byraer',
-    title: 'Få fler kunder som webbyrå – digitala leads utan provision | Updro',
-    description: 'Få digitala leads till din webbyrå eller digitalbyrå. 5 gratis leads, max tre byråer per uppdrag, brief före köp och 0 % projektprovision.',
-    h1: 'Få fler relevanta uppdrag. Behåll hela projektvärdet.',
+    ...PAGE_META.suppliers,
     priority: 0.9,
     changefreq: 'weekly',
     links: [
@@ -121,10 +121,10 @@ const baseRoutes = (): StaticSeoRoute[] => [
       { q: 'Kan vi testa Updro innan vi betalar?', a: 'Ja. Nya byråkonton får 5 gratis leads under den inledande provperioden utan krav på kortuppgifter vid registrering.' },
     ],
   },
-  { path: '/om-oss', title: 'Om Updro – marknadsplatsen för digitala uppdrag', description: 'Updro hjälper företag att hitta rätt digital byrå genom granskade briefar, högst tre offerter och tydligare beslutsunderlag.', h1: 'Om Updro', priority: 0.6, changefreq: 'monthly' },
-  { path: '/artiklar', title: 'Artiklar och guider om digitala projekt | Updro', description: 'Guider om webb, SEO, e-handel, annonsering och digitala byråval för dig som ska köpa digitala tjänster.', h1: 'Artiklar och guider', priority: 0.8, changefreq: 'weekly', links: ARTICLES.map(article => ({ label: article.h1, href: `/artiklar/${article.slug}` })) },
+  { path: '/om-oss', ...PAGE_META.about, priority: 0.6, changefreq: 'monthly' },
+  { path: '/artiklar', ...PAGE_META.articles, priority: 0.8, changefreq: 'weekly', links: ARTICLES.map(article => ({ label: article.h1, href: `/artiklar/${article.slug}` })) },
   { path: '/verktyg', ...toolsIndexSeo, intro: toolsIndexSeo.description, priority: 0.8, changefreq: 'weekly' },
-  { path: '/stader', title: 'Hitta digitala byråer per stad | Updro', description: 'Utforska digitala byråer per stad och jämför offerter från lokala och nationella specialister.', h1: 'Digitala byråer per stad', priority: 0.8, changefreq: 'weekly' },
+  { path: '/stader', ...PAGE_META.cities, priority: 0.8, changefreq: 'weekly' },
   { path: '/jamfor', title: 'Jämför byråer och alternativ | Updro', description: 'Välj byrå för webb, e-handel, SEO eller design. Använd köpguiderna för att jämföra arbetsprover, offerter och ansvar.', h1: 'Så jämför du byråer och offerter', intro: 'Välj den tjänst du behöver. I köpguiderna hittar du frågor att ställa till byrån och underlag att be om innan du skriver avtal.', priority: 0.8, changefreq: 'weekly' },
   ...[WEB_AGENCY_FINDER, DIGITAL_AGENCY_FINDER].map(page => ({ ...agencyFinderStaticContent(page), priority: 0.9, changefreq: 'weekly' as const })),
   {
@@ -135,7 +135,7 @@ const baseRoutes = (): StaticSeoRoute[] => [
     priority: 0.8,
     changefreq: 'monthly',
     links: [
-      { label: 'Vad kostar en hemsida?', href: '/webbutveckling/pris' },
+      { label: 'Vad kostar en hemsida?', href: '/priser/hemsida' },
       { label: 'Webbutveckling', href: '/webbutveckling' },
       { label: 'Hitta webbyrå', href: '/hitta-webbyra' },
       { label: 'Beskriv ditt projekt', href: '/publicera' },
@@ -148,16 +148,16 @@ const baseRoutes = (): StaticSeoRoute[] => [
       { q: 'Äger jag hemsidan när den är klar?', a: 'Det ska stå i avtalet. Be om att domän, hostingkonto, källkod, designfiler och analyskonton står i ditt företags namn.' },
     ],
   },
-  { path: '/redaktionell-policy', title: 'Redaktionell policy | Updro', description: 'Så arbetar Updro med granskning, kvalitet och transparens i guider och jämförelser.', h1: 'Redaktionell policy', priority: 0.4, changefreq: 'monthly' },
-  { path: '/metod', title: 'Metod för jämförelser och guider | Updro', description: 'Läs hur Updro tar fram guider, jämförelser och rekommendationer för digitala projekt.', h1: 'Metod', priority: 0.4, changefreq: 'monthly' },
-  { path: '/integritetspolicy', title: 'Integritetspolicy | Updro', description: 'Så hanterar Updro personuppgifter, cookies och dataskydd.', h1: 'Integritetspolicy', priority: 0.3, changefreq: 'yearly' },
-  { path: '/villkor', title: 'Villkor | Updro', description: 'Villkor för att använda Updros marknadsplats och offerttjänst.', h1: 'Villkor', priority: 0.3, changefreq: 'yearly' },
-  { path: '/cookies', title: 'Cookiepolicy | Updro', description: 'Information om hur Updro använder cookies och liknande tekniker.', h1: 'Cookiepolicy', priority: 0.3, changefreq: 'yearly' },
+  { path: '/redaktionell-policy', ...PAGE_META.editorialPolicy, priority: 0.4, changefreq: 'monthly' },
+  { path: '/metod', ...PAGE_META.method, priority: 0.4, changefreq: 'monthly' },
+  { path: '/integritetspolicy', ...PAGE_META.privacy, priority: 0.3, changefreq: 'yearly' },
+  { path: '/villkor', ...PAGE_META.terms, priority: 0.3, changefreq: 'yearly' },
+  { path: '/cookies', ...PAGE_META.cookies, priority: 0.3, changefreq: 'yearly' },
   { path: '/partna-alternativ', title: 'Partna pris 2026 & alternativ – Updro vs Partna', description: 'Jämför Updro och Partna för digitala uppdrag: leadpris, abonnemang, konkurrens per uppdrag, slagavgift och hur total kostnad kan skilja sig.', h1: 'Partna pris 2026 – och hur Updro skiljer sig', priority: 0.9, changefreq: 'weekly', links: [{ label: 'Alla jämförelser', href: '/jamfor' }, { label: 'För byråer', href: '/for-byraer' }, { label: 'Byt från Partna', href: '/for-byraer/byt-fran-partna' }] },
   { path: '/swivrr-alternativ', title: 'Alternativ till Swivrr – jämför Updro och Swivrr', description: 'Jämför Updro och Swivrr för digitala uppdrag: antal offerter, byråpriser, AI-brief, prisuppskattning, prisguider och byråprofiler.', h1: 'Updro eller Swivrr – vad passar bäst?', priority: 0.8, changefreq: 'monthly', links: [{ label: 'Alla jämförelser', href: '/jamfor' }] },
   { path: '/for-byraer/byt-fran-partna', title: 'Testa Updro som alternativ till Partna – för digitala byråer', description: 'Jämför pris, konkurrens per uppdrag och produktflöde. Börja med 5 gratis leads och mät faktisk kostnad per vunnen affär.', h1: 'Testa Updro parallellt – byt först när siffrorna säger det', priority: 0.8, changefreq: 'monthly', links: [{ label: 'För byråer', href: '/for-byraer' }, { label: 'Saklig jämförelse Updro och Partna', href: '/partna-alternativ' }] },
   { path: '/bekrafta-epost', title: 'Bekräfta e-post | Updro', description: 'Bekräfta din e-postadress för ditt Updro-konto.', h1: 'Bekräfta e-post', priority: 0.1, changefreq: 'yearly', noindex: true },
-  { path: '/support', title: 'Support | Updro', description: 'Kontakta Updros support för hjälp med uppdrag, offerter, konto eller fakturering.', h1: 'Support', priority: 0.4, changefreq: 'monthly', intro: 'Mejla info@auroramedia.se för hjälp med ditt konto, uppdrag eller betalning. Ange kontots e-postadress och eventuell uppdragsreferens. Skicka aldrig lösenord eller bekräftelselänkar.', sections: [{ heading: 'Saknar du bekräftelsemejlet?', content: 'Du kan skicka bekräftelsen igen på inloggningssidan. Kontrollera även skräpposten.' }, { heading: 'Vad händer efter att jag skickat ett uppdrag?', content: 'Updro granskar förfrågan innan relevanta byråer kan lämna offert. Du kan få högst tre offerter och väljer själv om du vill gå vidare.' }], links: [{ label: 'Logga in och skicka bekräftelse igen', href: '/logga-in' }, { label: 'Återställ lösenord', href: '/aterstall-losenord' }, { label: 'Priser och betalning', href: '/priser' }] },
+  { path: '/support', ...PAGE_META.support, priority: 0.4, changefreq: 'monthly', intro: 'Mejla info@auroramedia.se för hjälp med ditt konto, uppdrag eller betalning. Ange kontots e-postadress och eventuell uppdragsreferens. Skicka aldrig lösenord eller bekräftelselänkar.', sections: [{ heading: 'Saknar du bekräftelsemejlet?', content: 'Du kan skicka bekräftelsen igen på inloggningssidan. Kontrollera även skräpposten.' }, { heading: 'Vad händer efter att jag skickat ett uppdrag?', content: 'Updro granskar förfrågan innan relevanta byråer kan lämna offert. Du kan få högst tre offerter och väljer själv om du vill gå vidare.' }], links: [{ label: 'Logga in och skicka bekräftelse igen', href: '/logga-in' }, { label: 'Återställ lösenord', href: '/aterstall-losenord' }, { label: 'Priser och betalning', href: '/priser' }] },
   { path: '/rapportera-innehall', title: 'Rapportera innehåll | Updro', description: 'Anmäl misstänkt olagligt innehåll eller överklaga ett modereringsbeslut.', h1: 'Rapportera innehåll eller överklaga beslut', priority: 0.3, changefreq: 'yearly' },
   { path: '/integritet/prospektering', title: 'Integritetsinformation för prospektering | Updro', description: 'GDPR-information om Updros begränsade research av offentliga företagswebbplatser.', h1: 'Integritetsinformation för företagsprospektering', priority: 0.3, changefreq: 'yearly' },
 ]
@@ -184,6 +184,8 @@ const serviceRoutes = (): StaticSeoRoute[] => SEO_PAGES.flatMap((page: any) => [
 
 const cityRoutes = (profiles?: PublicProfile[]): StaticSeoRoute[] => CITIES.flatMap(city => {
   const cityDeep = CITY_DEEP[city.slug]
+  const agencies = localAgencies(city.slug, undefined, profiles)
+  const text = cityPageText(city, agencies, profiles)
   const cityPath = '/byraer/' + city.slug
   const services = SERVICE_CATEGORIES.map(service => {
     const agencies = localAgencies(city.slug, service.slug, profiles)
@@ -194,7 +196,7 @@ const cityRoutes = (profiles?: PublicProfile[]): StaticSeoRoute[] => CITIES.flat
       intro: page.intro, sections: page.sections, faq: page.faq, nearbyLinks: page.nearbyLinks,
       directory: { heading: page.directoryHeading, agencies },
       cta: { label: 'Jämför offerter gratis', href: seoLeadPath(service.slug) },
-      priority: noindex ? 0.2 : 0.7, changefreq: 'monthly' as const, noindex,
+      priority: noindex ? 0.2 : 0.7, changefreq: 'monthly' as const, noindex, lastmod: page.updated,
       links: [
         { label: 'Digitala byråer i ' + city.name, href: cityPath },
         { label: categoryAgencyLabel(service.slug, service.name) + ' i Sverige', href: '/byraer/kategori/' + service.slug },
@@ -202,12 +204,10 @@ const cityRoutes = (profiles?: PublicProfile[]): StaticSeoRoute[] => CITIES.flat
     }
   })
   return [{
-    path: cityPath, title: cityDeep?.searchTitle ?? 'Digitala byråer i ' + city.name + ' – jämför offerter | Updro',
-    h1: 'Digitala byråer i ' + city.name,
-    description: cityDeep?.searchDescription ?? trunc(cityDeep?.intro || 'Jämför digitala byråer i ' + city.name + ' och se deras tjänster.'),
-    intro: cityDeep?.intro, directory: { heading: 'Byråer i ' + city.name, agencies: localAgencies(city.slug, undefined, profiles) },
+    path: cityPath, title: text.title, h1: 'Digitala byråer i ' + city.name, description: text.description,
+    intro: [text.summary, cityDeep?.intro].filter(Boolean).join('\n\n'), directory: { heading: 'Byråer i ' + city.name, agencies },
     sections: cityDeep?.sections.map(section => ({ heading: section.heading, content: section.paragraphs.join('\n\n') })),
-    priority: 0.8, changefreq: 'weekly' as const, faq: cityDeep?.faq, lastmod: cityDeep?.reviewedAt,
+    priority: 0.8, changefreq: 'weekly' as const, faq: cityDeep?.faq, lastmod: text.updated,
     cta: cityDeep?.leadLabel ? { label: cityDeep.leadLabel, href: '/publicera' } : undefined,
     links: services.filter(page => !page.noindex).map(page => ({ label: page.h1, href: page.path })),
   }, ...services]
@@ -257,7 +257,7 @@ const hubLinks = (articles: ArticlePage[]): Record<string, { label: string; href
   ],
   '/artiklar': articles.map(article => ({ label: article.h1, href: `/artiklar/${article.slug}` })),
   '/verktyg': TOOLS.map(tool => ({ label: tool.h1, href: `/verktyg/${tool.slug}` })),
-  '/priser': PRICE_GUIDES.map(guide => ({ label: guide.h1, href: `/priser/${guide.slug}` })),
+  '/priser': PRICE_GUIDES.map(guide => ({ label: guide.h1, href: priceGuideHref(guide.slug) })),
   '/integritetspolicy': [{ label: 'Integritetsinformation för prospektering', href: '/integritet/prospektering' }],
 })
 

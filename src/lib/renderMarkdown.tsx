@@ -80,7 +80,9 @@ export function renderMarkdown(text: string): React.ReactNode[] {
 }
 
 /** Convert **bold** markers to <strong> elements */
-export function inlineMarkdown(text: string): React.ReactNode {
+export function inlineMarkdown(source: string): React.ReactNode {
+  // A price such as 15 000 kr stays on one line.
+  const text = source.replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0')
   const parts = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/)
   if (parts.length === 1) return text
 

@@ -1,4 +1,5 @@
 import { CATEGORY_BY_SLUG, categoryLabel } from './constants'
+import { channelPriceTable, channelRange, seoPriceTable } from './priceGuideData'
 export interface SEOSubPage {
   slug: string
   title: string
@@ -29,9 +30,9 @@ export const SEO_PAGES: SEOPillarPage[] = [
     categorySlug: 'webbutveckling',
     categoryName: categoryLabel(CATEGORY_BY_SLUG['webbutveckling'] ?? ''),
     metaTitle: 'Webbutveckling – Hitta rätt webbyrå | Updro',
-    metaDesc: 'Jämför offerter från de bästa webbbyråerna i Sverige. Få skräddarsydd webbutveckling till rätt pris – kostnadsfritt och utan förpliktelser.',
+    metaDesc: 'Så går ett webbprojekt till, vad det kostar och vilka webbyråer som har kontor i din stad. Beskriv uppdraget gratis och jämför upp till tre offerter.',
     h1: 'Webbutveckling – Hitta rätt byrå för ditt projekt',
-    intro: 'Att bygga en professionell webbplats är en av de viktigaste investeringarna för ditt företag. Oavsett om du behöver en enkel företagssida, en avancerad webbapplikation eller en komplett redesign – rätt webbyrå gör hela skillnaden. På Updro jämför du kostnadsfritt offerter från relevanta webbbyråer. Kontrollera byråns företagsuppgifter och be om arbetsprover innan du väljer.',
+    intro: 'Att bygga en professionell webbplats är en av de viktigaste investeringarna för ditt företag. Oavsett om du behöver en enkel företagssida, en avancerad webbapplikation eller en komplett redesign – rätt webbyrå gör hela skillnaden. På Updro jämför du kostnadsfritt offerter från relevanta webbyråer. Kontrollera byråns företagsuppgifter och be om arbetsprover innan du väljer.',
     sections: [
       {
         heading: 'Vad är webbutveckling?',
@@ -79,8 +80,8 @@ export const SEO_PAGES: SEOPillarPage[] = [
         ],
         relatedLinks: [
           { label: 'Webbutveckling Göteborg', href: '/byraer/goteborg/webbutveckling' },
-          { label: 'Webbutveckling pris', href: '/webbutveckling/pris' },
-          { label: 'SEO Stockholm', href: '/seo/stockholm' },
+          { label: 'Webbutveckling pris', href: '/priser/hemsida' },
+          { label: 'SEO Stockholm', href: '/byraer/stockholm/seo' },
         ]
       },
       {
@@ -100,7 +101,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
         relatedLinks: [
           { label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' },
           { label: 'E-handel Göteborg', href: '/byraer/goteborg/ehandel' },
-          { label: 'SEO Göteborg', href: '/seo/goteborg' },
+          { label: 'SEO Göteborg', href: '/byraer/goteborg/seo' },
         ]
       },
       {
@@ -122,7 +123,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
         relatedLinks: [
           { label: 'Hjälp med hemsida – vad ska du beställa?', href: '/hjalp-med-hemsida' },
           { label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' },
-          { label: 'E-handel pris', href: '/ehandel/pris' },
+          { label: 'E-handel pris', href: '/priser/e-handel' },
           { label: 'SEO pris', href: '/seo/pris' },
         ]
       },
@@ -141,7 +142,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
           { q: 'Är WordPress säkert?', a: 'Ja, med rätt underhåll. Regelbundna uppdateringar, säkerhetsplugins och stark hosting gör WordPress mycket säkert.' },
         ],
         relatedLinks: [
-          { label: 'Webbutveckling pris', href: '/webbutveckling/pris' },
+          { label: 'Webbutveckling pris', href: '/priser/hemsida' },
           { label: 'E-handel WooCommerce', href: '/ehandel/woocommerce' },
           { label: 'SEO', href: '/seo' },
         ]
@@ -160,7 +161,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
           { q: 'Behöver mitt företag en hemsida?', a: 'Ja. Över 80% av konsumenter söker online innan de köper. Utan en professionell webbplats förlorar du potentiella kunder till konkurrenter.' },
         ],
         relatedLinks: [
-          { label: 'Webbutveckling pris', href: '/webbutveckling/pris' },
+          { label: 'Webbutveckling pris', href: '/priser/hemsida' },
           { label: 'Digital marknadsföring', href: '/digital-marknadsforing' },
           { label: 'SEO', href: '/seo' },
         ]
@@ -203,7 +204,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
         faq: [
           { q: 'Är Shopify bra för svenska butiker?', a: 'Ja! Shopify stödjer Klarna, Swish och har bra svenskt stöd. Många av Sveriges snabbast växande e-handlare använder Shopify.' },
         ],
-        relatedLinks: [{ label: 'E-handel WooCommerce', href: '/ehandel/woocommerce' }, { label: 'E-handel pris', href: '/ehandel/pris' }]
+        relatedLinks: [{ label: 'E-handel WooCommerce', href: '/ehandel/woocommerce' }, { label: 'E-handel pris', href: '/priser/e-handel' }]
       },
       {
         slug: 'woocommerce', title: 'WooCommerce-utveckling – WordPress e-handel | Updro', h1: 'WooCommerce-utveckling', metaDesc: 'Hitta WooCommerce-byråer i Sverige. Jämför offerter för WooCommerce-butiker och WordPress e-handel.',
@@ -221,16 +222,16 @@ export const SEO_PAGES: SEOPillarPage[] = [
           { heading: 'Kostnadsöversikt', content: '| Typ | Pris |\n|---|---|\n| Enkel Shopify-butik | 15 000 – 40 000 kr |\n| WooCommerce-butik | 20 000 – 80 000 kr |\n| Avancerad e-handel | 50 000 – 200 000 kr |\n| Enterprise (Magento/Centra) | 200 000 – 1 000 000+ kr |' },
         ],
         faq: [{ q: 'Vad kostar det per månad?', a: 'Räkna med 1 000–5 000 kr/månad för hosting, underhåll och betalningslösning. Shopify tar dessutom en transaktionsavgift om du inte använder Shopify Payments.' }],
-        relatedLinks: [{ label: 'Webbutveckling pris', href: '/webbutveckling/pris' }, { label: 'SEO pris', href: '/seo/pris' }]
+        relatedLinks: [{ label: 'Webbutveckling pris', href: '/priser/hemsida' }, { label: 'SEO pris', href: '/seo/pris' }]
       },
       {
         slug: 'stockholm', title: 'E-handel Stockholm – Hitta e-handelsbyrå | Updro', h1: 'E-handel i Stockholm', metaDesc: 'Hitta e-handelsbyråer i Stockholm. Jämför offerter för webbutiker och e-handelslösningar.',
-        intro: 'Stockholm är hem för många av Sveriges ledande e-handelsbyråer. Jämför offerter och hitta rätt byrå för din webbutik.',
+        intro: 'I Stockholm finns många e-handelsbyråer. Jämför offerter och hitta rätt byrå för din webbutik.',
         sections: [
           { heading: 'E-handelsbyråer i Stockholm', content: 'Stockholm har ett brett utbud av e-handelsspecialister – från Shopify-experter till enterprise-konsulter. Priserna är högre än rikssnittet men kvaliteten är konsekvent hög.' },
         ],
         faq: [{ q: 'Hur väljer jag e-handelsbyrå i Stockholm?', a: 'Jämför upp till tre offerter via Updro, granska portfolios och be om kundrekommendationer.' }],
-        relatedLinks: [{ label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' }, { label: 'SEO Stockholm', href: '/seo/stockholm' }]
+        relatedLinks: [{ label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' }, { label: 'SEO Stockholm', href: '/byraer/stockholm/seo' }]
       },
       {
         slug: 'utveckling', title: 'E-handelsutveckling – Bygg webbutik | Updro', h1: 'E-handelsutveckling – Guide till din webbutik', metaDesc: 'Allt du behöver veta om e-handelsutveckling. Från val av plattform till lansering och optimering.',
@@ -254,7 +255,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
     categorySlug: 'digital-marknadsforing',
     categoryName: categoryLabel(CATEGORY_BY_SLUG['digital-marknadsforing'] ?? ''),
     metaTitle: 'Digital marknadsföring – Hitta byrå | Updro',
-    metaDesc: 'Jämför offerter från de bästa marknadsföringsbyråerna i Sverige. Google Ads, sociala medier, content – hitta rätt byrå.',
+    metaDesc: 'Vad digital marknadsföring är, vad den kostar och vilka byråer som har kontor i din stad. Google Ads, sociala medier och innehåll.',
     h1: 'Digital marknadsföring – Nå rätt kunder online',
     intro: 'Digital marknadsföring är nyckeln till tillväxt i dagens konkurrensutsatta marknad. Genom att kombinera SEO, annonsering, sociala medier och content marketing kan du nå rätt kunder vid rätt tidpunkt. Via Updro kan du jämföra offerter från relevanta marknadsföringsbyråer. Kontrollera byråns företagsuppgifter och be om referenser.',
     sections: [
@@ -278,17 +279,17 @@ export const SEO_PAGES: SEOPillarPage[] = [
         intro: 'Stockholm har Sveriges bredaste utbud av marknadsföringsbyråer. Jämför offerter och hitta rätt partner.',
         sections: [{ heading: 'Marknadsföringsbyråer i Stockholm', content: 'Från små nischade specialister till stora fullservice-byråer – Stockholm har allt. De vanligaste tjänsterna inkluderar SEO, Google Ads, sociala medier och content marketing.' }],
         faq: [{ q: 'Vad kostar en marknadsföringsbyrå i Stockholm?', a: 'Räkna med 10 000–40 000 kr/månad beroende på tjänsteomfattning.' }],
-        relatedLinks: [{ label: 'SEO Stockholm', href: '/seo/stockholm' }, { label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' }]
+        relatedLinks: [{ label: 'SEO Stockholm', href: '/byraer/stockholm/seo' }, { label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' }]
       },
       {
         "slug": "pris",
-        "title": "Digital marknadsföring: pris, budget och offert | Updro",
+        "title": "Vad kostar digital marknadsföring? Pris per kanal och månad",
         "h1": "Vad kostar digital marknadsföring?",
-        "metaDesc": "Jämför pris på digital marknadsföring. Skilj byråarvode, annonsbudget och produktion åt och räkna på första månaden och hela avtalsperioden.",
-        "intro": "Priset beror på vilka leveranser du köper och hur mycket annonsering som ingår. Be om separata belopp för byråns arbete, annonsbudget, innehåll, verktyg och uppstart. Då kan du jämföra både månadskostnaden och vad hela avtalet kostar.",
-        "sections": [{"heading": "Räkneexempel: månadsbudget och startkostnad", "content": "Det här är ett påhittat budgetexempel som visar hur du räknar. Beloppen är inte marknadsstatistik eller en offert från Updro. Byt ut varje rad mot uppgifterna i din offert. Alla belopp är exklusive moms.\n\n| Kostnadspost | Exempelbelopp | Debitering |\n|---|---|---|\n| Byråns planering, optimering och uppföljning | 8 000 kr | Per månad |\n| Annonsbudget hos annonsplattformarna | 10 000 kr | Per månad |\n| Text, bild och annonsmaterial | 3 000 kr | Per månad |\n| Verktyg och licenser | 1 000 kr | Per månad |\n| Uppstart och uppsättning | 6 000 kr | En gång |\n\nDe fyra löpande posterna blir **22 000 kr per månad**. Första månaden kostar **28 000 kr** med uppstart. Tre månader med oförändrad omfattning kostar **72 000 kr**: 22 000 × 3 + 6 000. Räkna bara en gång på sådant som redan ingår i byråarvodet."}],
-        "faq": [{"q": "Vad bör jag lägga i annonsbudget?", "a": "Utgå från målet, målgruppen och vad en ny kund får kosta. Bestäm en testbudget och när utfallet ska utvärderas. Annonsbudgeten behöver inte vara lika stor som byråarvodet; be byrån förklara hur båda beloppen har räknats fram."}, {"q": "Är priserna på sidan faktiska byråpriser?", "a": "Nej. Beloppen är ett påhittat räkneexempel, exklusive moms. En faktisk offert behöver ange leveranser, period, startkostnad och vad som tillkommer. Jämför samma omfattning hos flera leverantörer."}],
-        "relatedLinks": [{"label": "Beskriv ditt marknadsföringsuppdrag", "href": "/publicera/digital-marknadsforing"}, {"label": "SEO pris", "href": "/seo/pris"}, {"label": "Webbutveckling pris", "href": "/webbutveckling/pris"}],
+        "metaDesc": "Pris på digital marknadsföring per månad: SEO, Google Ads och sociala medier i tre nivåer. Se vad som tillkommer och räkna på hela avtalet.",
+        "intro": `Räkna med ${channelRange} i månaden till byrån för en kanal på enkel eller vanlig nivå. Annonsbudgeten kommer utöver det. Priset beror på vilka leveranser du köper, så be om separata belopp för byråns arbete, annonser, innehåll, verktyg och uppstart.`,
+        "sections": [{ heading: "Pris per kanal och månad", content: channelPriceTable }, { heading: "Vad kostar content marketing?", content: "Innehåll köps ofta som en del av SEO eller sociala medier. Updros riktvärde för standardnivån, där löpande innehåll ingår, är 15 000–30 000 kr i månaden för SEO och 15 000–35 000 kr för sociala medier.\n\nKöper du bara texter? Be om pris per text och fråga om sökordsanalys, bilder, korrektur och publicering ingår. Läs mer om [content marketing](/digital-marknadsforing/content-marketing)." }, {"heading": "Räkneexempel: månadsbudget och startkostnad", "content": "Det här är ett påhittat budgetexempel som visar hur du räknar. Beloppen är inte marknadsstatistik eller en offert från Updro. Byt ut varje rad mot uppgifterna i din offert. Alla belopp är exklusive moms.\n\n| Kostnadspost | Exempelbelopp | Debitering |\n|---|---|---|\n| Byråns planering, optimering och uppföljning | 8 000 kr | Per månad |\n| Annonsbudget hos annonsplattformarna | 10 000 kr | Per månad |\n| Text, bild och annonsmaterial | 3 000 kr | Per månad |\n| Verktyg och licenser | 1 000 kr | Per månad |\n| Uppstart och uppsättning | 6 000 kr | En gång |\n\nDe fyra löpande posterna blir **22 000 kr per månad**. Första månaden kostar **28 000 kr** med uppstart. Tre månader med oförändrad omfattning kostar **72 000 kr**: 22 000 × 3 + 6 000. Räkna bara en gång på sådant som redan ingår i byråarvodet."}],
+        "faq": [{"q": "Vad kostar en konsult inom digital marknadsföring?", "a": "En konsult tar ofta betalt per timme. Multiplicera timpriset med antalet timmar: tio timmar i månaden för 1 000 kr blir 10 000 kr. Be om ett tak för antalet timmar och fråga vad du får utöver rådgivning."}, {"q": "Lönar sig ett paket för digital marknadsföring?", "a": "Ett paket är ett fast månadspris för bestämda leveranser, så kostnaden är lätt att förutse. Räkna ut vad du betalar för varje del och jämför med separata uppdrag. Fråga också vad som händer med timmar du inte använder."}, {"q": "Vad bör jag lägga i annonsbudget?", "a": "Utgå från målet, målgruppen och vad en ny kund får kosta. Bestäm en testbudget och när utfallet ska utvärderas. Annonsbudgeten behöver inte vara lika stor som byråarvodet; be byrån förklara hur båda beloppen har räknats fram."}, {"q": "Är priserna på sidan faktiska byråpriser?", "a": "Nej. Tabellen per kanal visar Updros riktvärden och månadsbudgeten är ett påhittat räkneexempel. En faktisk offert behöver ange leveranser, period, startkostnad och vad som tillkommer. Jämför samma omfattning hos flera leverantörer."}],
+        "relatedLinks": [{"label": "Beskriv ditt marknadsföringsuppdrag", "href": "/publicera/digital-marknadsforing"}, {"label": "SEO pris", "href": "/seo/pris"}, {"label": "Webbutveckling pris", "href": "/priser/hemsida"}],
       },
       {
         slug: 'byra', title: 'Marknadsföringsbyrå – Hitta rätt byrå | Updro', h1: 'Hitta rätt marknadsföringsbyrå', metaDesc: 'Guide till att hitta rätt marknadsföringsbyrå. Jämför offerter och hitta din perfekta matchning.',
@@ -309,13 +310,13 @@ export const SEO_PAGES: SEOPillarPage[] = [
   {
     categorySlug: 'seo',
     categoryName: categoryLabel(CATEGORY_BY_SLUG['seo'] ?? ''),
-    metaTitle: 'SEO – Sökmotoroptimering | Hitta SEO-byrå | Updro',
+    metaTitle: 'SEO för företag – så fungerar sökmotoroptimering | Updro',
     metaDesc: 'Jämför offerter från SEO-byråer i Sverige. Teknisk SEO, innehållsoptimering, länkbyggande – hitta rätt SEO-partner.',
     h1: 'SEO – Sökmotoroptimering som ger resultat',
     intro: 'Sökmotoroptimering (SEO) är den mest kostnadseffektiva kanalen för att driva relevant trafik till din webbplats. Till skillnad från betald annonsering ger SEO långsiktig tillväxt som inte försvinner när budgeten tar slut. Via Updro hittar du rätt SEO-byrå för ditt företag.',
     sections: [
       { heading: 'Vad är SEO?', content: 'SEO (Search Engine Optimization) handlar om att optimera din webbplats för att ranka högre i Googles sökresultat. Det omfattar tre huvudområden:\n\n- **Teknisk SEO** – Sajthastighet, mobilanpassning, crawlbarhet, strukturerad data\n- **On-page SEO** – Sökordsoptimering, meta-taggar, rubriker, innehållskvalitet\n- **Off-page SEO** – Länkbyggande, PR, omnämnanden\n\nEn effektiv SEO-strategi kombinerar alla tre för bästa resultat.' },
-      { heading: 'Vad kostar SEO?', content: '- **SEO-audit**: 5 000 – 15 000 kr (engångskostnad)\n- **Grundpaket**: 5 000 – 15 000 kr/månad\n- **Standardpaket**: 10 000 – 25 000 kr/månad\n- **Premiumpaket**: 20 000 – 50 000+ kr/månad\n\nJämför kostnaden med täckningsbidraget från de extra kunder som arbetet ger under samma period.' },
+      { heading: 'Vad kostar SEO?', content: seoPriceTable + '\n\nBeloppen är Updros riktvärden. Jämför kostnaden med täckningsbidraget från de extra kunder som arbetet ger under samma period.' },
       { heading: 'Hur lång tid tar SEO?', content: 'SEO är en långsiktig investering. Typiska tidshorisonter:\n\n- **1–3 månader**: Tekniska förbättringar, initial optimering\n- **3–6 månader**: Synliga förbättringar i ranking\n- **6–12 månader**: Signifikant trafikökning\n- **12+ månader**: Etablerad position, stabil tillväxt' },
     ],
     faq: [
@@ -329,21 +330,21 @@ export const SEO_PAGES: SEOPillarPage[] = [
         intro: 'Stockholm har Sveriges största utbud av SEO-byråer. Jämför offerter och hitta rätt partner för din sökmotoroptimering.',
         sections: [{ heading: 'SEO-byråer i Stockholm', content: 'Stockholms SEO-marknad erbjuder allt från freelancers till enterprise-byråer. Priserna ligger på 8 000–40 000 kr/månad beroende på omfattning.' }],
         faq: [{ q: 'Vad kostar SEO i Stockholm?', a: 'SEO-byråer i Stockholm tar vanligtvis 8 000–30 000 kr/månad.' }],
-        relatedLinks: [{ label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' }, { label: 'Digital marknadsföring Stockholm', href: '/digital-marknadsforing/stockholm' }]
+        relatedLinks: [{ label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' }, { label: 'Digital marknadsföring Stockholm', href: '/byraer/stockholm/digital-marknadsforing' }]
       },
       {
         slug: 'goteborg', title: 'SEO Göteborg – Hitta SEO-byrå | Updro', h1: 'SEO i Göteborg', metaDesc: 'Hitta SEO-byråer i Göteborg. Jämför offerter för sökmotoroptimering i Göteborg.',
         intro: 'Göteborg har ett växande utbud av SEO-specialister. Jämför offerter via Updro och hitta rätt byrå.',
         sections: [{ heading: 'SEO i Göteborg', content: 'SEO-byråer i Göteborg erbjuder ofta bra pris-kvalitet. Priserna ligger vanligtvis 5 000–25 000 kr/månad.' }],
         faq: [{ q: 'Finns det bra SEO-byråer i Göteborg?', a: 'Ja, Göteborg har flera duktiga SEO-specialister med starka resultat.' }],
-        relatedLinks: [{ label: 'SEO Stockholm', href: '/seo/stockholm' }, { label: 'Webbutveckling Göteborg', href: '/byraer/goteborg/webbutveckling' }]
+        relatedLinks: [{ label: 'SEO Stockholm', href: '/byraer/stockholm/seo' }, { label: 'Webbutveckling Göteborg', href: '/byraer/goteborg/webbutveckling' }]
       },
       {
         slug: 'pris', title: 'SEO pris 2026 – Vad kostar SEO? | Updro', h1: 'Vad kostar SEO 2026?', metaDesc: 'Komplett prisguide för SEO i Sverige 2026. Se kostnader för sökmotoroptimering.',
-        intro: 'Som budgetexempel kan en avgränsad SEO-analys kosta 5 000–15 000 kr en gång. För löpande arbete jämför du månadspriset, leveranserna och avtalsperioden. Räkna nedan på hur många nya kunder som behöver tillkomma för att din offert ska löna sig.',
-        sections: [{ heading: 'Prisöversikt', content: 'Riktvärden för budgetering, exklusive moms. Be byrån specificera vad som ingår i varje pris.\n\n| Uppdrag | Exempelpris | Debitering |\n|---|---|---|\n| Avgränsad SEO-analys | 5 000–15 000 kr | En gång |\n| Grundpaket | 5 000–15 000 kr | Per månad |\n| Standard | 10 000–25 000 kr | Per månad |\n| Premium | Från 20 000 kr | Per månad |' }],
+        intro: 'Löpande SEO kostar 8 000–60 000 kr i månaden enligt Updros riktvärden. En vanlig nivå är 15 000–30 000 kr. En avgränsad analys kan kosta 5 000–15 000 kr en gång. Räkna nedan på hur många nya kunder som behöver tillkomma för att din offert ska löna sig.',
+        sections: [{ heading: 'Prisöversikt', content: 'Riktvärden för budgetering, exklusive moms. Be byrån specificera vad som ingår i varje pris.\n\n' + seoPriceTable }],
         faq: [{ q: 'Hur många nya kunder behöver SEO ge?', a: 'Dela periodens totala SEO-kostnad med täckningsbidraget per extra kund och avrunda uppåt. Om tre månaders SEO kostar 30 000 kr och du har 4 000 kr kvar per ny kund efter rörliga kostnader behöver du åtta extra kunder för att täcka kostnaden.' }],
-        relatedLinks: [{ label: 'Webbutveckling pris', href: '/webbutveckling/pris' }, { label: 'Digital marknadsföring pris', href: '/digital-marknadsforing/pris' }]
+        relatedLinks: [{ label: 'Webbutveckling pris', href: '/priser/hemsida' }, { label: 'Digital marknadsföring pris', href: '/digital-marknadsforing/pris' }]
       },
       {
         slug: 'analys', title: 'SEO-analys – Gratis granskning | Updro', h1: 'SEO-analys – Så bra presterar din sajt', metaDesc: 'Få en SEO-analys av din webbplats. Identifiera förbättringsområden och jämför offerter.',
@@ -380,7 +381,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
       { slug: 'ux', title: 'UX-design – Hitta UX-byrå | Updro', h1: 'UX-design', metaDesc: 'Hitta UX-designbyråer i Sverige. Jämför offerter för användarupplevelse och gränssnittsdesign.', intro: 'UX-design handlar om att skapa digitala upplevelser som är intuitiva, effektiva och engagerande.', sections: [{ heading: 'Vad är UX-design?', content: 'UX (User Experience) fokuserar på användarens hela upplevelse med en produkt. Det inkluderar research, prototyper, användartester och iterativ design.' }], faq: [{ q: 'Vad kostar UX-design?', a: '20 000–100 000 kr beroende på projektets omfattning.' }], relatedLinks: [{ label: 'Webbdesign', href: '/webbdesign' }, { label: 'Webbutveckling', href: '/webbutveckling' }] },
       { slug: 'logotyp', title: 'Logotypdesign – Hitta designer | Updro', h1: 'Logotypdesign', metaDesc: 'Hitta logotypdesigners i Sverige. Jämför offerter för professionell logotypdesign.', intro: 'En stark logotyp är grunden för ditt varumärke. Jämför offerter och hitta rätt designer.', sections: [{ heading: 'Så skapar du en bra logotyp', content: 'En bra logotyp är:\n- Enkel och minnesvärd\n- Skalbar (fungerar i alla storlekar)\n- Tidlös\n- Relevant för ditt varumärke' }], faq: [{ q: 'Hur lång tid tar det?', a: 'Vanligtvis 2–4 veckor inklusive revideringsrundor.' }], relatedLinks: [{ label: 'Grafisk profil', href: '/grafisk-design' }, { label: 'Varumärke & PR', href: '/varumarke-pr' }] },
       { slug: 'stockholm', title: 'Grafisk design Stockholm | Updro', h1: 'Grafisk design i Stockholm', metaDesc: 'Hitta designbyråer i Stockholm. Jämför offerter för grafisk design.', intro: 'Stockholm har ett rikt utbud av designbyråer. Jämför offerter och hitta din matchning.', sections: [{ heading: 'Designbyråer i Stockholm', content: 'Stockholms designscen är en av Nordens mest kreativa med allt från boutique-studios till prisbelönta fullservice-byråer.' }], faq: [{ q: 'Vad kostar design i Stockholm?', a: 'Priserna ligger vanligtvis 10–20% över rikssnittet.' }], relatedLinks: [{ label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' }] },
-      { slug: 'pris', title: 'Grafisk design pris 2026 | Updro', h1: 'Vad kostar grafisk design?', metaDesc: 'Prisguide för grafisk design i Sverige 2026.', intro: 'Priserna för grafisk design varierar. Här ger vi dig en översikt.', sections: [{ heading: 'Prisöversikt', content: '| Tjänst | Pris |\n|---|---|\n| Logotyp | 5 000 – 30 000 kr |\n| Grafisk profil | 15 000 – 60 000 kr |\n| Visitkort | 1 000 – 3 000 kr |\n| Broschyr | 3 000 – 10 000 kr |' }], faq: [{ q: 'Kan jag designa själv?', a: 'Med verktyg som Canva kan du göra enklare material, men professionell design ger ett helt annat resultat.' }], relatedLinks: [{ label: 'Webbutveckling pris', href: '/webbutveckling/pris' }] },
+      { slug: 'pris', title: 'Grafisk design pris 2026 | Updro', h1: 'Vad kostar grafisk design?', metaDesc: 'Prisguide för grafisk design i Sverige 2026.', intro: 'Priserna för grafisk design varierar. Här ger vi dig en översikt.', sections: [{ heading: 'Prisöversikt', content: '| Tjänst | Pris |\n|---|---|\n| Logotyp | 5 000 – 30 000 kr |\n| Grafisk profil | 15 000 – 60 000 kr |\n| Visitkort | 1 000 – 3 000 kr |\n| Broschyr | 3 000 – 10 000 kr |' }], faq: [{ q: 'Kan jag designa själv?', a: 'Med verktyg som Canva kan du göra enklare material, men professionell design ger ett helt annat resultat.' }], relatedLinks: [{ label: 'Webbutveckling pris', href: '/priser/hemsida' }] },
     ],
     relatedCategories: [
       { label: categoryLabel(CATEGORY_BY_SLUG['webbdesign'] ?? ''), href: '/webbdesign' },
@@ -406,7 +407,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
     ],
     subPages: [
       { slug: 'stockholm', title: 'Webbdesign Stockholm | Updro', h1: 'Webbdesign i Stockholm', metaDesc: 'Hitta webbdesigners i Stockholm.', intro: 'Jämför offerter från Stockholms bästa webbdesigners.', sections: [{ heading: 'Webbdesigners i Stockholm', content: 'Stockholm har ett brett utbud av webbdesigners med olika specialiteter och prisnivåer.' }], faq: [], relatedLinks: [{ label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' }] },
-      { slug: 'pris', title: 'Webbdesign pris 2026 | Updro', h1: 'Vad kostar webbdesign?', metaDesc: 'Prisguide för webbdesign i Sverige 2026.', intro: 'Priserna varierar beroende på komplexitet och byrå.', sections: [{ heading: 'Prisöversikt', content: 'Enkel webbdesign: 10 000–30 000 kr. Avancerad UX/UI-design: 30 000–100 000 kr.' }], faq: [], relatedLinks: [{ label: 'Webbutveckling pris', href: '/webbutveckling/pris' }] },
+      { slug: 'pris', title: 'Webbdesign pris 2026 | Updro', h1: 'Vad kostar webbdesign?', metaDesc: 'Prisguide för webbdesign i Sverige 2026.', intro: 'Priserna varierar beroende på komplexitet och byrå.', sections: [{ heading: 'Prisöversikt', content: 'Enkel webbdesign: 10 000–30 000 kr. Avancerad UX/UI-design: 30 000–100 000 kr.' }], faq: [], relatedLinks: [{ label: 'Webbutveckling pris', href: '/priser/hemsida' }] },
       { slug: 'ui-ux', title: 'UI/UX-design | Updro', h1: 'UI/UX-design', metaDesc: 'Hitta UI/UX-designers i Sverige.', intro: 'UI/UX-design skapar digitala produkter som användare älskar.', sections: [{ heading: 'UI vs UX', content: 'UI (User Interface) handlar om det visuella gränssnittet. UX (User Experience) handlar om hela användarupplevelsen. Tillsammans skapar de produkter som är både vackra och funktionella.' }], faq: [], relatedLinks: [{ label: 'Grafisk design', href: '/grafisk-design' }] },
       { slug: 'foretag', title: 'Webbdesign för företag | Updro', h1: 'Webbdesign för företag', metaDesc: 'Professionell webbdesign för företag.', intro: 'En professionell webbdesign stärker ditt varumärke och konverterar besökare.', sections: [{ heading: 'Krav för företagsdesign', content: 'En företagswebbplats bör ha konsekvent branding, tydliga CTA:er, responsiv design och snabb laddtid.' }], faq: [], relatedLinks: [{ label: 'Webbutveckling för företag', href: '/webbutveckling/foretag' }] },
     ],
@@ -436,7 +437,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
     subPages: [
       { slug: 'ios', title: 'iOS-utveckling | Updro', h1: 'iOS-apputveckling', metaDesc: 'Hitta iOS-utvecklare i Sverige.', intro: 'Bygg en native iOS-app med Swift för bästa upplevelse på iPhone och iPad.', sections: [{ heading: 'iOS-utveckling', content: 'iOS-appar byggs med Swift och Xcode. Apple har stränga kvalitetskrav som säkerställer hög standard.' }], faq: [], relatedLinks: [{ label: 'Android-utveckling', href: '/app-utveckling/android' }] },
       { slug: 'android', title: 'Android-utveckling | Updro', h1: 'Android-apputveckling', metaDesc: 'Hitta Android-utvecklare i Sverige.', intro: 'Android dominerar den globala marknaden. Bygg din Android-app med Kotlin.', sections: [{ heading: 'Android-utveckling', content: 'Android-appar byggs med Kotlin och Android Studio. Google Play Store har lägre inträdesbarriärer än App Store.' }], faq: [], relatedLinks: [{ label: 'iOS-utveckling', href: '/app-utveckling/ios' }] },
-      { slug: 'pris', title: 'App-utveckling pris 2026 | Updro', h1: 'Vad kostar apputveckling?', metaDesc: 'Prisguide för apputveckling 2026.', intro: 'Apputveckling varierar kraftigt i pris. Här ger vi dig en realistisk bild.', sections: [{ heading: 'Prisöversikt', content: '| Typ | Pris |\n|---|---|\n| MVP / Enkel app | 50 000 – 150 000 kr |\n| Medelstor | 150 000 – 500 000 kr |\n| Enterprise | 500 000 – 2 000 000+ kr |' }], faq: [], relatedLinks: [{ label: 'Webbutveckling pris', href: '/webbutveckling/pris' }] },
+      { slug: 'pris', title: 'App-utveckling pris 2026 | Updro', h1: 'Vad kostar apputveckling?', metaDesc: 'Prisguide för apputveckling 2026.', intro: 'Apputveckling varierar kraftigt i pris. Här ger vi dig en realistisk bild.', sections: [{ heading: 'Prisöversikt', content: '| Typ | Pris |\n|---|---|\n| MVP / Enkel app | 50 000 – 150 000 kr |\n| Medelstor | 150 000 – 500 000 kr |\n| Enterprise | 500 000 – 2 000 000+ kr |' }], faq: [], relatedLinks: [{ label: 'Webbutveckling pris', href: '/priser/hemsida' }] },
       { slug: 'stockholm', title: 'App-utveckling Stockholm | Updro', h1: 'App-utveckling i Stockholm', metaDesc: 'Hitta apputvecklare i Stockholm.', intro: 'Stockholm är Nordens ledande hub för apputveckling med många duktiga byråer.', sections: [{ heading: 'Apputvecklare i Stockholm', content: 'Från startups till enterprise – Stockholms apputvecklare levererar i världsklass.' }], faq: [], relatedLinks: [{ label: 'Webbutveckling Stockholm', href: '/byraer/stockholm/webbutveckling' }] },
     ],
     relatedCategories: [
@@ -464,7 +465,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
     subPages: [
       { slug: 'foretag', title: 'Mjukvaruutveckling för företag | Updro', h1: 'Mjukvaruutveckling för företag', metaDesc: 'Skräddarsydd mjukvara för företag.', intro: 'Företagsanpassad mjukvara som löser era unika utmaningar.', sections: [{ heading: 'Företagslösningar', content: 'CRM, ERP, projekthantering, workflow-automation – bygg det ni behöver.' }], faq: [], relatedLinks: [{ label: 'IT-konsult', href: '/it-konsult' }] },
       { slug: 'saas', title: 'SaaS-utveckling | Updro', h1: 'SaaS-utveckling', metaDesc: 'Bygg din SaaS-plattform med rätt partner.', intro: 'SaaS-utveckling kräver expertis inom skalbarhet, säkerhet och användarupplevelse.', sections: [{ heading: 'Bygga SaaS', content: 'En framgångsrik SaaS kräver MVP-approach, iterativ utveckling och noggrann validering.' }], faq: [], relatedLinks: [{ label: 'App-utveckling', href: '/app-utveckling' }] },
-      { slug: 'pris', title: 'Mjukvaruutveckling pris 2026 | Updro', h1: 'Vad kostar mjukvaruutveckling?', metaDesc: 'Prisguide för mjukvaruutveckling.', intro: 'Mjukvaruutveckling är en större investering. Här är priserna.', sections: [{ heading: 'Prisöversikt', content: 'Enklare system: 100 000–300 000 kr. SaaS MVP: 200 000–800 000 kr. Enterprise: 500 000–5 000 000+ kr.' }], faq: [], relatedLinks: [{ label: 'App-utveckling pris', href: '/app-utveckling/pris' }] },
+      { slug: 'pris', title: 'Mjukvaruutveckling pris 2026 | Updro', h1: 'Vad kostar mjukvaruutveckling?', metaDesc: 'Prisguide för mjukvaruutveckling.', intro: 'Mjukvaruutveckling är en större investering. Här är priserna.', sections: [{ heading: 'Prisöversikt', content: 'Enklare system: 100 000–300 000 kr. SaaS MVP: 200 000–800 000 kr. Enterprise: 500 000–5 000 000+ kr.' }], faq: [], relatedLinks: [{ label: 'App-utveckling pris', href: '/priser/apputveckling' }] },
     ],
     relatedCategories: [
       { label: 'App-utveckling', href: '/app-utveckling' },
@@ -572,7 +573,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
     subPages: [
       { slug: 'annonsering', title: 'Social media-annonsering | Updro', h1: 'Social media-annonsering', metaDesc: 'Annonsering på sociala medier.', intro: 'Nå din målgrupp exakt med annonsering på Facebook, Instagram och LinkedIn.', sections: [{ heading: 'Annonsformat', content: 'Feed-annonser, stories, reels, carousel, lead ads – varje format har sina styrkor.' }], faq: [], relatedLinks: [{ label: 'Digital marknadsföring', href: '/digital-marknadsforing' }] },
       { slug: 'strategi', title: 'Social media-strategi | Updro', h1: 'Social media-strategi', metaDesc: 'Bygg en social media-strategi.', intro: 'En tydlig strategi gör skillnaden mellan att bara publicera och att faktiskt nå resultat.', sections: [{ heading: 'Strategiramverk', content: '1. Definiera mål\n2. Identifiera målgrupp\n3. Välj kanaler\n4. Skapa innehållsplan\n5. Mät och optimera' }], faq: [], relatedLinks: [{ label: 'Digital marknadsföring strategi', href: '/digital-marknadsforing/strategi' }] },
-      { slug: 'byra', title: 'Sociala medier-byrå | Updro', h1: 'Hitta en sociala medier-byrå', metaDesc: 'Jämför sociala medier-byråer.', intro: 'En dedikerad byrå tar hand om allt – från strategi till publicering och analys.', sections: [{ heading: 'Vad gör en SoMe-byrå?', content: 'Strategi, innehållsproduktion, schemaläggning, community management, annonsering och rapportering.' }], faq: [], relatedLinks: [{ label: 'Digital marknadsföring byrå', href: '/digital-marknadsforing/byra' }] },
+      { slug: 'byra', title: 'Sociala medier-byrå | Updro', h1: 'Hitta en sociala medier-byrå', metaDesc: 'Jämför sociala medier-byråer.', intro: 'En dedikerad byrå tar hand om allt – från strategi till publicering och analys.', sections: [{ heading: 'Vad gör en SoMe-byrå?', content: 'Strategi, innehållsproduktion, schemaläggning, community management, annonsering och rapportering.' }], faq: [], relatedLinks: [{ label: 'Digital marknadsföring byrå', href: '/basta-marknadsforingsbyra' }] },
     ],
     relatedCategories: [
       { label: 'Digital marknadsföring', href: '/digital-marknadsforing' },
@@ -664,10 +665,10 @@ export const SEO_PAGES: SEOPillarPage[] = [
   {
     categorySlug: 'google-ads',
     categoryName: categoryLabel(CATEGORY_BY_SLUG['google-ads'] ?? ''),
-    metaTitle: 'Google Ads-byrå – Hitta rätt byrå för Google Ads | Updro',
-    metaDesc: 'Jämför offerter från certifierade Google Ads-byråer i Sverige. Sök-, display- och Shopping-annonser – hitta rätt partner gratis.',
-    h1: 'Google Ads – Hitta rätt byrå för din annonsering',
-    intro: 'Google Ads är den snabbaste vägen till synlighet i Googles sökresultat. Men utan rätt byrå kan annonsbudgeten försvinna snabbt. På Updro jämför du kostnadsfritt offerter från certifierade Google Ads-byråer och hittar den partner som maximerar din avkastning.',
+    metaTitle: 'Google Ads för företag – så fungerar annonseringen | Updro',
+    metaDesc: 'Så fungerar Google Ads: kampanjtyper, kostnad och mätning. Se vilka Google Ads-byråer som har kontor i din stad och vad du bör fråga dem.',
+    h1: 'Google Ads för företag',
+    intro: 'Med Google Ads betalar du för att synas när någon söker efter det du säljer. Du betalar per klick och bestämmer budgeten själv. Här ser du hur kampanjerna fungerar, vad de kostar och vad en byrå gör.',
     sections: [
       {
         heading: 'Vad är Google Ads?',
@@ -717,15 +718,15 @@ export const SEO_PAGES: SEOPillarPage[] = [
         slug: 'stockholm',
         title: 'Google Ads-byrå Stockholm | Updro',
         h1: 'Google Ads-byrå i Stockholm',
-        metaDesc: 'Hitta certifierade Google Ads-byråer i Stockholm. Jämför offerter och maximera din annonsavkastning.',
+        metaDesc: 'Google Ads-byråer i Stockholm. Jämför offerter och villkor.',
         intro: 'Stockholm har det bredaste utbudet av Google Ads-byråer i Sverige – från nischade PPC-specialister till fullservice-byråer.',
         sections: [
-          { heading: 'Google Ads i Stockholm', content: 'Stockholm har flest Google Partner-certifierade byråer i Sverige. Priserna ligger generellt 10–15% högre än rikssnittet, men kompetensen och erfarenheten matchar.' },
+          { heading: 'Google Ads i Stockholm', content: 'Be varje byrå skilja på arvode och annonsbudget, och be om ett konto som liknar ditt.' },
         ],
         faq: [],
         relatedLinks: [
-          { label: 'SEO Stockholm', href: '/seo/stockholm' },
-          { label: 'Digital marknadsföring Stockholm', href: '/digital-marknadsforing/stockholm' },
+          { label: 'SEO Stockholm', href: '/byraer/stockholm/seo' },
+          { label: 'Digital marknadsföring Stockholm', href: '/byraer/stockholm/digital-marknadsforing' },
         ],
       },
       {
@@ -739,8 +740,8 @@ export const SEO_PAGES: SEOPillarPage[] = [
         ],
         faq: [],
         relatedLinks: [
-          { label: 'Google Ads Stockholm', href: '/google-ads/stockholm' },
-          { label: 'SEO Göteborg', href: '/seo/goteborg' },
+          { label: 'Google Ads Stockholm', href: '/byraer/stockholm/google-ads' },
+          { label: 'SEO Göteborg', href: '/byraer/goteborg/seo' },
         ],
       },
     ],

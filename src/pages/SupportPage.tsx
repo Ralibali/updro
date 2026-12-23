@@ -4,6 +4,7 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { Button } from '@/components/ui/button'
 import { setSEOMeta } from '@/lib/seoHelpers'
+import { PAGE_META } from '@/lib/pageMeta'
 
 const questions = [
   ['Jag kan inte logga in', 'Kontrollera e-postadressen och lösenordet. Om kontot inte är bekräftat kan du skicka bekräftelsemejlet igen på inloggningssidan. Kontrollera även skräpposten.', '/logga-in', 'Till inloggningen'],
@@ -14,7 +15,7 @@ const questions = [
 
 export default function SupportPage() {
   useEffect(() => {
-    setSEOMeta({ title: 'Support | Updro', description: 'Få hjälp med konto, bekräftelsemejl, uppdrag, offerter och betalningar på Updro.', canonical: 'https://updro.se/support' })
+    setSEOMeta({ title: PAGE_META.support.title, description: PAGE_META.support.description, canonical: 'https://updro.se/support' })
   }, [])
   return (
     <div className="updro-content-page min-h-screen flex flex-col">

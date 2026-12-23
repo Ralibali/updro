@@ -13,6 +13,10 @@ describe('renderMarkdown tables', () => {
   })
 })
 
+it('keeps the digits of a price on one line', () => {
+  expect(renderToStaticMarkup(<>{renderMarkdown('Räkna med 15 000–30 000 kr i 12 månader.')}</>)).toContain('15\u00a0000–30\u00a0000 kr i 12 månader')
+})
+
 describe('article source links', () => {
   it('renders the original article source as a clickable link', () => {
     const html = renderToStaticMarkup(<>{renderMarkdown('Läs [W3C WAI](https://www.w3.org/WAI/test-evaluate/easy-checks/) och **kontrollera** resultatet.')}</>)

@@ -117,7 +117,7 @@ describe('renderStaticHtml head-metadata', () => {
     }
   })
   it('ger exakt en title, description, canonical, robots, H1 och JSON-LD', () => {
-    for (const path of ['/', '/seo', '/byraer', '/priser/seo', '/byraer/stockholm/webbutveckling']) {
+    for (const path of ['/', '/seo', '/byraer', '/priser/google-ads', '/byraer/stockholm/webbutveckling']) {
       const html = render(path)
       expect(countMatches(html, /<title>/gi), path).toBe(1)
       expect(countMatches(html, /<meta\s+name="description"/gi), path).toBe(1)

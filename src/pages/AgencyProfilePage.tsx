@@ -1,3 +1,4 @@
+import { priceGuideHref } from '@/lib/priceGuideData'
 import { categoryLabel } from '@/lib/constants'
 import { useEffect, useState } from 'react'
 import { useParams, Link } from '@/lib/router-compat'
@@ -14,21 +15,30 @@ import { seoLeadPath } from '@/lib/seoLeadPath'
 import NotFound from '@/pages/NotFound'
 import { publicWebUrl } from '@/lib/publicUrl'
 import { shouldIndexPublicAgency } from '@/lib/seoAgencyProfile'
-import { isExcludedPublicAgency, isUpdroOperatorAgency, UPDRO_OPERATOR_DISCLOSURE } from '@/lib/agencyPublicTrust'
+import { isExcludedPublicAgency, isUpdroOperatorAgency, UPDRO_OPERATOR_DISCLOSURE, type PublicAgency } from '@/lib/agencyPublicTrust'
 import './agencyPresentation.css'
 
-const AgencyProfilePage = () => {
+/** `initial` comes from the route loader, so the first HTML response has the profile. */
+const AgencyProfilePage = ({ initial }: { initial?: PublicAgency | undefined }) => {
   const { slug } = useParams()
-  const [agency, setAgency] = useState<any>(null)
-  const [profile, setProfile] = useState<any>(null)
+  const fromServer = initial?.slug === slug ? initial : undefined
+  const [agency, setAgency] = useState<any>(fromServer ?? null)
+  const [profile, setProfile] = useState<any>(fromServer ?? null)
   const [error, setError] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!fromServer)
 
   useEffect(() => {
     if (!slug || isExcludedPublicAgency({ slug })) {
       setAgency(null)
       setProfile(null)
+      setError(false)
+      setLoading(false)
+      return
+    }
+    if (fromServer) {
+      setAgency(fromServer)
+      setProfile(fromServer)
       setError(false)
       setLoading(false)
       return
@@ -54,7 +64,7 @@ const AgencyProfilePage = () => {
     }
     fetchAgency()
     return () => { cancelled = true }
-  }, [slug, attempt])
+  }, [slug, attempt, fromServer])
 
   useEffect(() => {
     if (agency && profile && !isExcludedPublicAgency({ slug }) && !isExcludedPublicAgency(agency)) {
@@ -192,7 +202,7 @@ const AgencyProfilePage = () => {
               <h2 className="workspace-subheading">Vad kostar det?</h2>
               <p className="text-sm text-muted-foreground mb-4">Se marknadspriser innan du beskriver ditt projekt.</p>
               <ul className="space-y-3">{(agency.categories || []).filter((category: string) => CATEGORY_PRICE_MAP[category]).slice(0, 3).map((category: string) => <li key={category}>
-                <Link to={`/priser/${CATEGORY_PRICE_MAP[category]!.guideSlug}`} className="inline-flex items-center gap-2 text-sm underline underline-offset-4">{CATEGORY_PRICE_MAP[category]!.guideLabel}<ArrowRight aria-hidden="true" className="h-3.5 w-3.5" /></Link>
+                <Link to={priceGuideHref(CATEGORY_PRICE_MAP[category]!.guideSlug)} className="inline-flex items-center gap-2 text-sm underline underline-offset-4">{CATEGORY_PRICE_MAP[category]!.guideLabel}<ArrowRight aria-hidden="true" className="h-3.5 w-3.5" /></Link>
               </li>)}</ul>
             </section>}
           </aside>

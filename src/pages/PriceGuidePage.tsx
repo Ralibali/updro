@@ -5,7 +5,7 @@ import { ArrowRight, Calculator, ChevronRight, AlertTriangle, Check } from 'luci
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { setSEOMeta, setJsonLd, setBreadcrumb } from '@/lib/seoHelpers'
-import { PRICE_GUIDES, PRICE_MATRIX, findPriceGuide } from '@/lib/priceGuideData'
+import { PRICE_GUIDES, PRICE_MATRIX, findPriceGuide, priceGuideHref } from '@/lib/priceGuideData'
 import { ARTICLES } from '@/lib/seoArticles'
 
 const SITE = 'https://updro.se'
@@ -40,6 +40,7 @@ const PriceGuidePage = () => {
 
   // Every guide's matrixKey names an entry in the static PRICE_MATRIX.
   const matrix = PRICE_MATRIX[guide.matrixKey]!
+  const perProject = !matrix.standard.range.includes('/')
   const relatedArticles = guide.relatedArticleSlugs
     .map(articleSlug => ARTICLES.find(article => article.slug === articleSlug))
     .filter(Boolean) as typeof ARTICLES
@@ -50,7 +51,7 @@ const PriceGuidePage = () => {
       <Navbar />
 
       <div className="container pt-6">
-        <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
           <Link to="/" className="hover:text-foreground">Hem</Link>
           <ChevronRight className="h-3 w-3" />
           <Link to="/priser" className="hover:text-foreground">Priser</Link>
@@ -79,8 +80,8 @@ const PriceGuidePage = () => {
             <thead className="bg-secondary/70">
               <tr className="text-left">
                 <th className="px-4 py-3 font-display font-semibold">Nivå</th>
+                <th className="px-4 py-3 font-display font-semibold">{perProject ? 'Pris per projekt' : 'Pris'}</th>
                 <th className="px-4 py-3 font-display font-semibold">Vad ingår</th>
-                <th className="px-4 py-3 font-display font-semibold">Prisintervall</th>
                 <th className="px-4 py-3 font-display font-semibold">Leveranstid</th>
               </tr>
             </thead>
@@ -90,8 +91,8 @@ const PriceGuidePage = () => {
                 return (
                   <tr key={row.level} className="border-t">
                     <td className="px-4 py-4 font-semibold text-foreground align-top">{row.label}</td>
+                    <td className="px-4 py-4 font-mono text-foreground align-top whitespace-nowrap">{cell.range}</td>
                     <td className="px-4 py-4 text-foreground/80 align-top">{row.includes}</td>
-                    <td className="px-4 py-4 font-mono text-foreground align-top whitespace-nowrap">{cell.range}{!cell.range.includes('/') && ' per projekt'}</td>
                     <td className="px-4 py-4 text-foreground/80 align-top whitespace-nowrap">{cell.time}</td>
                   </tr>
                 )
@@ -190,7 +191,7 @@ const PriceGuidePage = () => {
             <ul className="space-y-2">
               {otherGuides.map(otherGuide => (
                 <li key={otherGuide.slug}>
-                  <Link to={`/priser/${otherGuide.slug}`} className="text-foreground hover:text-accent inline-flex items-center gap-1">
+                  <Link to={priceGuideHref(otherGuide.slug)} className="text-foreground hover:text-accent inline-flex items-center gap-1">
                     <ArrowRight className="w-3 h-3" /> {otherGuide.h1}
                   </Link>
                 </li>

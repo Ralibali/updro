@@ -16,4 +16,11 @@ describe('SEO entry points', () => {
     expect(seoLeadPath('seo')).toBe('/publicera?kategori=SEO')
     expect(seoLeadPath('digitala tjänster i Uppsala')).toBe('/publicera')
   })
+  it('tells the agency which city the buyer looked at', () => {
+    const local = new URL(seoLeadPath('google-ads', 'Linköping'), 'https://updro.se')
+    expect(local.pathname).toBe('/publicera')
+    expect(local.searchParams.get('kategori')).toBe('Google Ads')
+    expect(local.searchParams.get('beskrivning')).toBe('Vi söker en byrå i Linköping.')
+    expect(new URL(seoLeadPath(undefined, 'Malmö'), 'https://updro.se').searchParams.get('beskrivning')).toBe('Vi söker en byrå i Malmö.')
+  })
 })

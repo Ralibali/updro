@@ -10,10 +10,12 @@ import SEOLeadCTA from './SEOLeadCTA'
 import NotFound from '@/pages/NotFound'
 import WebsitePriceCalculator from './WebsitePriceCalculator'
 import QuoteComparison from './QuoteComparison'
+import BriefGenerator from './BriefGenerator'
 
 const toolComponents = {
   'hemsida-pris-kalkylator': WebsitePriceCalculator,
   'jamfor-byraofferter': QuoteComparison,
+  'kravspecifikation-mall': BriefGenerator,
 }
 
 const ToolPage = () => {
@@ -35,7 +37,7 @@ const ToolPage = () => {
       <Navbar />
 
       <div className="container pt-6">
-        <nav className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
           <Link to="/" className="hover:text-foreground">Hem</Link>
           <ChevronRight className="h-3 w-3" />
           <Link to="/verktyg" className="hover:text-foreground">Verktyg</Link>

@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { setBreadcrumb, setJsonLd, setSEOMeta } from '@/lib/seoHelpers'
+import { PAGE_META } from '@/lib/pageMeta'
 import { STRIPE_PRODUCTS, TRIAL_LEADS, TRIAL_DAYS } from '@/lib/constants'
 import { numWord } from '@/lib/numberWords'
 import { trackClick } from '@/hooks/usePageTracking'
@@ -95,10 +96,10 @@ const SupplierLandingPage = () => {
   useEffect(() => {
     setSEOMeta({
       title: isOrganicPage
-        ? 'Få fler kunder som webbyrå – digitala leads utan provision | Updro'
+        ? PAGE_META.suppliers.title
         : 'Få digitala uppdrag med mindre konkurrens | Updro',
       description: isOrganicPage
-        ? `Få digitala leads till din webbyrå eller digitalbyrå. ${TRIAL_LEADS} gratis leads, max tre byråer per uppdrag, brief före köp och 0 % provision på vunna projekt.`
+        ? PAGE_META.suppliers.description
         : `Registrera din byrå och få ${TRIAL_LEADS} gratis leads. Se briefen före upplåsning, max tre byråer per uppdrag och ingen bindningstid.`,
       canonical,
       noindex: !isOrganicPage,

@@ -19,6 +19,7 @@ import { trackCategorySelected, trackLeadStarted, trackLeadSubmitted, trackOnceI
 import { attributionPayload, getStoredAttribution } from '@/lib/attribution'
 import { sanitizePrefill } from '@/lib/prefill'
 import { setSEOMeta } from '@/lib/seoHelpers'
+import { PAGE_META } from '@/lib/pageMeta'
 import { ROLE_HOME } from '@/lib/authRedirect'
 import { readBrowserStorage, writeBrowserStorage } from '@/lib/browserStorage'
 import { clearProjectDraft, readProjectDraft, saveProjectDraft } from '@/lib/projectDrafts'
@@ -117,10 +118,14 @@ const ProjectWizardV2 = () => {
   })
 
   useEffect(() => {
+    const page = pathname === '/publicera/webbutveckling' ? PAGE_META.publishWebsite : PAGE_META.publish
     setSEOMeta({
-      title: 'Publicera uppdrag – få offerter från digitala byråer | Updro',
-      description: 'Beskriv ditt digitala projekt. Updro granskar briefen före matchning med högst tre relevanta byråer. Du väljer själv om du vill gå vidare.',
+      title: page.title,
+      description: page.description,
       canonical: `https://updro.se${pathname}`,
+      // The same form with another category chosen. Search visitors should reach the service page instead.
+      noindex: pathname !== '/publicera' && pathname !== '/publicera/webbutveckling',
+      follow: true,
     })
   }, [pathname])
 
