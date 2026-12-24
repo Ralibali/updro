@@ -492,7 +492,23 @@ export const SEO_PAGES: SEOPillarPage[] = [
     subPages: [
       { slug: 'chatbots', title: 'AI-chatbots | Updro', h1: 'AI-chatbots', metaDesc: 'Bygg en AI-chatbot för kundtjänst.', intro: 'AI-chatbots hanterar kundförfrågningar dygnet runt med hög precision.', sections: [{ heading: 'Chatbots för företag', content: 'Moderna AI-chatbots kan hantera upp till 80% av kundförfrågningar automatiskt.' }], faq: [], relatedLinks: [{ label: 'AI automation', href: '/ai-utveckling/automation' }] },
       { slug: 'automation', title: 'AI-automation | Updro', h1: 'AI-automation', metaDesc: 'Automatisera processer med AI.', intro: 'AI-automation frigör tid och minskar fel genom att automatisera repetitiva uppgifter.', sections: [{ heading: 'Automatisering med AI', content: 'Från fakturering till kundhantering – AI kan automatisera processer som idag tar hundratals timmar.' }], faq: [], relatedLinks: [{ label: 'AI-chatbots', href: '/ai-utveckling/chatbots' }] },
-      { slug: 'foretag', title: 'AI för företag | Updro', h1: 'AI-lösningar för företag', metaDesc: 'AI-lösningar anpassade för företag.', intro: 'Implementera AI i ditt företag för att öka effektivitet och konkurrenskraft.', sections: [{ heading: 'AI i praktiken', content: 'AI är inte bara för techbolag. Tillverkningsföretag, fastighetsbolag, e-handel och tjänsteföretag – alla kan dra nytta av AI.' }], faq: [], relatedLinks: [{ label: 'Mjukvaruutveckling', href: '/mjukvaruutveckling' }] },
+      {
+        slug: 'foretag',
+        title: 'AI för svenska företag – jämför uppdrag och offerter | Updro',
+        h1: 'AI för svenska företag',
+        metaDesc: 'Utgå från sex branschexempel, skriv ett underlag och jämför AI-offerter. Se hur ni kan testa produkttexter, offertuppföljning och andra arbetsmoment.',
+        intro: 'Vad vill ni få gjort? Utgå från ett av sex exempel och be byråerna räkna på samma uppgift.',
+        sections: [{
+          heading: 'Behöver ni en leverans eller ett system?',
+          content: 'Om ni vill ha produkttexter till ett nytt sortiment kan ni be om ett fast pris per leverans. Ange antal artiklar, språk och filformat. Be om ett prov innan ni beställer hela arbetet.\n\nOm sortimentet ändras varje dag kan en koppling till produktregistret vara värd att pröva. Be då om en separat offert för installation, löpande användning och underhåll. [Prisguiden för AI-utveckling](/priser/ai-utveckling) gäller systembyggen.',
+        }],
+        faq: [],
+        relatedLinks: [
+          { label: 'Prisguide för AI-utveckling', href: '/priser/ai-utveckling' },
+          { label: 'Jämför byråofferter', href: '/verktyg/jamfor-byraofferter' },
+          { label: 'AI-automation', href: '/ai-utveckling/automation' },
+        ],
+      },
     ],
     relatedCategories: [
       { label: 'Mjukvaruutveckling', href: '/mjukvaruutveckling' },

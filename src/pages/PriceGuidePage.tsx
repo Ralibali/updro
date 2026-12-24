@@ -201,6 +201,13 @@ const PriceGuidePage = () => {
           <div>
             <h2 className="font-display text-lg font-bold text-foreground mb-4">Läs vidare</h2>
             <ul className="space-y-2">
+              {guide.slug === 'ai-utveckling' && (
+                <li>
+                  <Link to="/ai-utveckling/foretag" className="inline-flex items-center gap-1 hover:underline">
+                    <ArrowRight className="w-4 h-4" /> AI för svenska företag
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link
                   to={`/byraer/kategori/${guide.categorySlug}`}

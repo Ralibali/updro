@@ -11,6 +11,7 @@ interface InlineBriefFormProps {
   /** Används i analytics för att se vilka sidor som genererar leads. */
   source: string
   submitLabel?: string | undefined
+  rows?: number
   className?: string | undefined
   /** Förifylld text, t.ex. från annonsens sökord. */
   initialDescription?: string | undefined
@@ -27,6 +28,7 @@ const InlineBriefForm = ({
   placeholder = 'Beskriv kort vad du behöver hjälp med – t.ex. mål, bransch och ungefärlig budget…',
   source,
   submitLabel = 'Få offerter gratis',
+  rows = 3,
   className = '',
   initialDescription = '',
   description: controlledDescription,
@@ -61,7 +63,7 @@ const InlineBriefForm = ({
       <label htmlFor={id} className="sr-only">Beskriv ditt projekt</label>
       <textarea
         id={id}
-        rows={3}
+        rows={rows}
         maxLength={5000}
         value={description}
         onChange={e => {

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { ArrowRight, ChevronRight } from 'lucide-react'
 import SchemaMarkup from './SchemaMarkup'
 import SeoBreakEven from './SeoBreakEven'
+import AiProjectBrief from './AiProjectBrief'
 import SEOLeadCTA from './SEOLeadCTA'
 import InlineBriefForm from '@/components/shared/InlineBriefForm'
 import { resolveWizardCategory } from '@/lib/wizardPrefill'
@@ -113,6 +114,7 @@ const SubPage = ({ enrichment }: EditorialProps) => {
 
 
   if (!pillar || !page) return <NotFound />
+  const isAiGuide = pillar.categorySlug === 'ai-utveckling' && page.slug === 'foretag'
   const topic = /^[A-ZÅÄÖ]{2}/.test(pillar.categoryName) ? pillar.categoryName : pillar.categoryName.charAt(0).toLowerCase() + pillar.categoryName.slice(1)
 
   return (
@@ -134,12 +136,14 @@ const SubPage = ({ enrichment }: EditorialProps) => {
         <div className="max-w-3xl">
           <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight">{page.h1}</h1>
           <p className="mt-4 text-lg text-muted-foreground leading-relaxed">{page.intro}</p>
-          <InlineBriefForm
-            className="mt-8"
-            category={resolveWizardCategory(pillar.categorySlug) || undefined}
-            source={`sub_hero:${pillar.categorySlug}/${page.slug}`}
-            placeholder={`Beskriv ditt projekt inom ${topic} – mål, bransch och ungefärlig budget…`}
-          />
+          {isAiGuide ? <AiProjectBrief /> : (
+            <InlineBriefForm
+              className="mt-8"
+              category={resolveWizardCategory(pillar.categorySlug) || undefined}
+              source={`sub_hero:${pillar.categorySlug}/${page.slug}`}
+              placeholder={`Beskriv ditt projekt inom ${topic} – mål, bransch och ungefärlig budget…`}
+            />
+          )}
         </div>
       </section>
 
@@ -157,7 +161,11 @@ const SubPage = ({ enrichment }: EditorialProps) => {
         </div>
       </div>
 
-      <SEOLeadCTA categoryName={pillar.categoryName} />
+      {isAiGuide ? (
+        <div className="container pb-10">
+          <a href="#ai-uppdrag" className="font-semibold underline underline-offset-4">Tillbaka till ert underlag</a>
+        </div>
+      ) : <SEOLeadCTA categoryName={pillar.categoryName} />}
 
       {page.faq.length > 0 && (
         <section className="container py-12">
