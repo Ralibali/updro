@@ -6,6 +6,9 @@ import { trackClick } from '@/hooks/usePageTracking'
 import { trackLeadStarted } from '@/lib/analytics'
 import SubPage from './SubPage'
 
+// Optional long-form articles are checked in the delivered-pages build.
+// Exercise the core page and its real router without waiting for a lazy article import.
+vi.mock('virtual:updro-editorial-loaders', () => ({ default: {} }))
 vi.mock('@/components/Navbar', () => ({ default: () => null }))
 vi.mock('@/components/Footer', () => ({ default: () => null }))
 vi.mock('@/hooks/usePageTracking', () => ({ trackClick: vi.fn() }))
