@@ -162,11 +162,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [claimGuestProjects, createPendingProject])
 
+  // Depends on whether a profile is loaded, not on the profile object: a refresh
+  // stores a new object, and effects that call this function would run forever.
+  const userId = user?.id ?? null
+  const hasProfile = profile !== null
   const refreshProfile = useCallback(async () => {
-    if (!user || user.id !== activeUserId.current) return
-    if (!profile) setLoading(true)
-    await fetchProfile(user.id)
-  }, [user, profile, fetchProfile])
+    if (!userId || userId !== activeUserId.current) return
+    if (!hasProfile) setLoading(true)
+    await fetchProfile(userId)
+  }, [userId, hasProfile, fetchProfile])
 
   useEffect(() => {
     let mounted = true
