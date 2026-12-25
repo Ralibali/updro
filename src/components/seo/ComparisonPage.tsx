@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { ArrowRight, ChevronRight, Trophy } from 'lucide-react'
 import SEOLeadCTA from './SEOLeadCTA'
 import ServiceByCity from './ServiceByCity'
+import { categoryLabel } from '@/lib/constants'
 import { seoLeadPath } from '@/lib/seoLeadPath'
 import NotFound from '@/pages/NotFound'
 import { editorialPage, useEditorialContent, type EditorialProps } from './editorialPage'
@@ -111,7 +112,7 @@ const ComparisonPage = ({ enrichment }: EditorialProps) => {
         </div>
       </div>
 
-      <SEOLeadCTA category={page.category} categoryName={page.category || "digitala tjänster"} />
+      <SEOLeadCTA category={page.category} categoryName={page.category ? categoryLabel(page.category) : "digitala tjänster"} />
 
       {page.faq.length > 0 && (
         <section className="container py-12">
