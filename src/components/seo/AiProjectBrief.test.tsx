@@ -97,6 +97,28 @@ it('återställer hotellval, redigeringar och fri text vid Bakåt från uppdrage
   expect(trackClick).toHaveBeenCalledTimes(1)
 })
 
+it('flyttar fokus till underlaget och behåller texten genom Fortsätt och Bakåt', async () => {
+  visit()
+  const select = await screen.findByLabelText('Välj ett branschexempel')
+  const draft = 'Granska hotellets svar om sen incheckning.'
+  fireEvent.change(select, { target: { value: 'hotell' } })
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: draft } })
+  select.scrollIntoView = vi.fn()
+  const shortcut = screen.getByText('Tillbaka till ert underlag')
+  shortcut.focus()
+  fireEvent.click(shortcut)
+  expect(select).toHaveFocus()
+  expect(select.scrollIntoView).toHaveBeenCalledWith({ block: 'center' })
+  expect(shortcut).toHaveAttribute('type', 'button')
+  expect(select).toHaveValue('hotell')
+  expect(screen.getByRole('textbox')).toHaveValue(draft)
+  fireEvent.click(screen.getByRole('button', { name: 'Fortsätt till uppdraget' }))
+  expect(await screen.findByText(draft)).toHaveAttribute('data-url', '/publicera?kategori=AI-utveckling')
+  fireEvent.click(screen.getByRole('button', { name: 'Bakåt' }))
+  expect(await screen.findByLabelText('Välj ett branschexempel')).toHaveValue('hotell')
+  expect(screen.getByRole('textbox')).toHaveValue(draft)
+})
+
 it('börjar tomt på en ny historikpost och i en annan router med samma nyckel', async () => {
   const first = visit()
   fireEvent.change(await screen.findByLabelText('Välj ett branschexempel'), { target: { value: 'hotell' } })

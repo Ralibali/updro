@@ -163,7 +163,17 @@ const SubPage = ({ enrichment }: EditorialProps) => {
 
       {isAiGuide ? (
         <div className="container pb-10">
-          <a href="#ai-uppdrag" className="font-semibold underline underline-offset-4">Tillbaka till ert underlag</a>
+          <button
+            type="button"
+            className="font-semibold underline underline-offset-4"
+            onClick={() => {
+              const select = document.getElementById('ai-example')
+              select?.focus({ preventScroll: true })
+              select?.scrollIntoView({ block: 'center' })
+            }}
+          >
+            Tillbaka till ert underlag
+          </button>
         </div>
       ) : <SEOLeadCTA categoryName={pillar.categoryName} />}
 
