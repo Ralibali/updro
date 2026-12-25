@@ -3467,38 +3467,34 @@ export const DEEP_ENRICHMENT: Record<string, DeepBlock> = {
  "/ai-utveckling/foretag": {
   "sections": [
    {
-    "heading": "Kravställning och databeredskap inför en AI-satsning",
-    "content": "Att framgångsrikt implementera AI i en företagsverksamhet handlar sällan om själva tekniken i första hand, utan om datakvalitet och tydligt definierade affärsmål. Innan en extern utvecklingspartner kontaktas behöver företaget kartlägga vilken data som finns tillgänglig, hur den är strukturerad och var den lagras. Saknas en stabil datainfrastruktur blir det svårt att träna eller finjustera AI-modeller med gott resultat.\n\nVidare krävs en tydlig avgränsning av problemet som ska lösas. En vanlig fallgrop är att vilja \"implementera AI\" generellt utan en specifik mätbar effektsiffra eller arbetsprocess i åtanke. Genom att fokusera på konkreta användningsområden – som automatisering av kundtjänstärenden, prediktivt underhåll eller intern sökinfrastruktur – blir kravställningen gentemot byråer betydligt lättare och risken för felaktiga investeringar minskar."
+    "heading": "Sex sätt att pröva en leverantör",
+    "content": "Välj ett litet prov som visar vad som händer när underlaget är ofullständigt. Ge alla byråer samma exempel och låt den som gör jobbet i dag bedöma resultatet.\n\n- **E-handel.** Lämna två liknande artiklar där den ena saknar mått. Kontrollera att produkttexten lämnar luckan öppen och att artikelnumren följer med.\n- **Bygg.** Testa offertuppföljning med ett ja, ett nej och en obesvarad offert. Säljaren ska bara få förslag på en påminnelse för den sista.\n- **Fastigheter.** Blanda två felanmälningar där bara den ena har en tydlig adress. Den andra ska gå till förvaltaren för kontroll.\n- **Industri.** Ge byrån två versioner av en manual. Låt teknikern slå upp det föreslagna reservdelsnumret på den sida som svaret hänvisar till.\n- **Transport.** Ta bort en ankomsttid i en provfil. En lucka i rapporten får inte räknas som en försening.\n- **Hotell.** Prova en avbokning som faller utanför villkoren. Utkastet ska hänvisa frågan till receptionen utan att lova återbetalning."
    },
    {
-    "heading": "Så utvärderar ni rätt AI-byrå för er verksamhet",
-    "content": "När ni jämför AI-byråer och utvecklingspartners bör utvärderingen täcka både teknisk spetskompetens och förståelse för regulatoriska krav. Fråga efter tidigare genomförda projekt som påminner om er tänkta lösning, samt hur leverantören arbetar med datasäkerhet, sekretess och källkodsrättigheter.\n\nViktiga punkter att granska vid utvärdering av leverantörer:\n* **Datasäkerhet och efterlevnad:** Hur hanteras känslig företagsdata, och följer lösningen kraven i GDPR samt EU AI Act?\n* **Teknikstack och skalbarhet:** Nyttjar leverantören etablerade ramverk och molntjänster (som Azure, AWS eller GCP) som går att skala upp över tid?\n* **Långsiktig förvaltning:** Hur ser planen ut för modellunderhåll, vidareutveckling och övervakning av AI-modellens prestanda i produktion?"
+    "heading": "Så jämför ni offerterna",
+    "content": "Be varje byrå ange vad ni får, när ni kan se första provet och hur många rättningar som ingår. Bestäm vem som godkänner resultatet och vad som händer om det underkänns.\n\nBe om separata belopp för start, drift och användning vid er normala volym. Fråga vad det kostar om volymen fördubblas. Räkna också med den tid ni själva lägger på kontroll och rättningar. Ni kan [jämföra två eller tre offerter för det första året](/verktyg/jamfor-byraofferter) med samma momsunderlag och period."
    },
    {
-    "heading": "Uppskattade kostnader och investeringsnivåer för företags-AI",
-    "content": "Kostnaden för att utveckla och implementera AI-lösningar varierar kraftigt beroende på komplexitet, datamängder och integrationsgrad. För enklare integrationer av befintliga språkmodeller via API med ett grundläggande gränssnitt ligger en initial utvecklingskostnad ofta i intervallet 100 000 till 300 000 kronor.\n\nFör mer avancerade företagsanpassade lösningar – exempelvis RAG-system (Retrieval-Augmented Generation) som kopplas mot interna databaser, eller anpassade AI-agenter – brukar investeringen ligga mellan 300 000 och 1 000 000 kronor. Komplexa enterprise-projekt med träning av egna specialmodeller och djup integration i befintliga affärssystem kan överstiga denna nivå. Därtill tillkommer löpande licens-, API- och förvaltningskostnader."
+    "heading": "Vem får se materialet?",
+    "content": "Börja med påhittade exempel. Be byrån redovisa vilka tjänster som tar emot materialet, vilka som har åtkomst och när kopior raderas. Fråga om materialet kan användas för träning och hur ni får ut resultatet om samarbetet upphör.\n\nBestäm vad som alltid kräver godkännande. En säljare kan exempelvis granska ett mejlutkast innan det skickas. Låt byrån visa hur ni stänger av funktionen och arbetar vidare manuellt om den gör fel."
    },
    {
-    "heading": "Tidsplan och process: Från pilotprojekt till produktion",
-    "content": "Ett strukturerat AI-projekt genomförs i iterativa faser för att minimera den ekonomiska risken. Det första steget är nästan alltid en förstudie och utveckling av en **Proof of Concept (PoC)**. En PoC tar normalt mellan 4 och 8 veckor att färdigställa och syftar till att validera att AI-modellen ger önskat resultat på er egen företagsdata.\n\nOm pilotprojektet faller väl ut påbörjas den fullskaliga integrationen i IT-miljön. Denna fas tar vanligtvis mellan 3 och 6 månader, beroende på befintliga legacy-system och säkerhetskrav. Parallellt med den tekniska utvecklingen krävs en plan för förändringsledning och utbildning av personalen för att säkerställa att AI-verktyget faktiskt tas i bruk i den dagliga operationaliseringen."
+    "heading": "När är det värt att gå vidare?",
+    "content": "Ta tid på några vanliga uppgifter med dagens arbetssätt. Gör om provet med byråns lösning och räkna in granskningen. Anteckna vilka fel ni hittar och hur lång tid de tar att rätta. Om en enkel mall eller påminnelse i ert befintliga system ger samma resultat kan ni stanna där."
    }
   ],
   "faq": [
    {
-    "q": "Vad kostar det att utveckla en AI-lösning för ett företag?",
-    "a": "Priset beror på projektets omfattning och integrationsbehov. Enklare API-integrationer och pilotprojekt brukar kosta från cirka 100 000 kronor, medan mer omfattande skräddarsydda AI-system för enterprise-verksamheter ofta ligger mellan 300 000 och 1 000 000 kronor."
+    "q": "Behöver vi ha en färdig budget?",
+    "a": "Ni kan välja att ni inte vet budgeten när ni går vidare. Ange i stället en tydlig omfattning, till exempel antal texter per månad, så att byråerna kan lämna jämförbara prisförslag."
    },
    {
-    "q": "Hur lång tid tar det att implementera AI i en befintlig verksamhet?",
-    "a": "En inledande förstudie och Proof of Concept (PoC) tar vanligtvis 4 till 8 veckor. En fullskalig integration i företagets befintliga IT-infrastruktur tar oftast mellan 3 och 6 månader från projektstart till lansering."
+    "q": "Kan vi be om hjälp utan att lämna ut kunduppgifter?",
+    "a": "Ja. Beskriv arbetsmomentet med egna ord och använd fiktiva exempel. Vänta med originalfiler tills ni har bestämt med leverantören hur materialet får användas och delas."
    },
    {
-    "q": "Hur hanteras datasäkerhet och GDPR vid AI-utveckling?",
-    "a": "Genom att använda säkra molnmiljöer, anonymisering av känslig data och privata instanser av AI-modeller säkerställs att er data inte läcker ut eller används för att träna publika modeller. En seriös AI-byrå utformar arkitekturen i enlighet med GDPR och EU AI Act."
-   },
-   {
-    "q": "Vad är skillnaden mellan att integrera en befintlig LLM och att träna en egen AI-modell?",
-    "a": "Att integrera en befintlig språkmodell via API är betydligt snabbare och mer kostnadseffektivt än att träna en modell från grunden. Egen träning krävs främst vid mycket specifika nischbehov, extrema sekretesskrav eller när unika proprietära datamängder utgör kärnan i lösningen."
+    "q": "Hur går matchningen till?",
+    "a": "Ni redigerar uppdraget och väljer själva när ni vill skicka det. Updro granskar underlaget och högst tre relevanta byråer kan lämna offert. Ni bestämmer om ni vill gå vidare med någon av dem."
    }
   ]
  },
