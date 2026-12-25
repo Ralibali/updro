@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { useRouter, type AnyRouter } from '@tanstack/react-router'
 import InlineBriefForm from '@/components/shared/InlineBriefForm'
+import { useLocation } from '@/lib/router-compat'
 
 const examples = [
   {
@@ -28,9 +30,28 @@ const examples = [
   },
 ]
 
+type Brief = { selected: string; drafts: Record<string, string> }
+
+// Keep only the last edited entry per router. A new visit or reload starts blank.
+const lastEdit = new WeakMap<AnyRouter, { entryKey: string; brief: Brief }>()
+
 export default function AiProjectBrief() {
-  const [selected, setSelected] = useState('')
-  const [drafts, setDrafts] = useState<Record<string, string>>({})
+  const { key } = useLocation()
+  return <BriefEditor key={key} entryKey={key} />
+}
+
+function BriefEditor({ entryKey }: { entryKey: string }) {
+  const router = useRouter()
+  const [{ selected, drafts }, setBrief] = useState<Brief>(() => {
+    const saved = lastEdit.get(router)
+    return saved?.entryKey === entryKey ? saved.brief : { selected: '', drafts: {} }
+  })
+
+  function edit(brief: Brief) {
+    lastEdit.set(router, { entryKey, brief })
+    setBrief(brief)
+  }
+
   const example = examples.find(item => item.id === selected)
 
   return (
@@ -40,7 +61,7 @@ export default function AiProjectBrief() {
         id="ai-example"
         className="updro-select mt-2 h-12 w-full rounded-xl border border-input bg-card pl-4 pr-9"
         value={selected}
-        onChange={event => setSelected(event.target.value)}
+        onChange={event => edit({ selected: event.target.value, drafts })}
       >
         <option value="">Skriv en egen beskrivning</option>
         {examples.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
@@ -52,7 +73,7 @@ export default function AiProjectBrief() {
         category="AI-utveckling"
         source="sub_hero:ai-utveckling/foretag"
         description={drafts[selected] ?? example?.brief ?? ''}
-        onDescriptionChange={text => setDrafts(current => ({ ...current, [selected]: text }))}
+        onDescriptionChange={text => edit({ selected, drafts: { ...drafts, [selected]: text } })}
         placeholder="Vad gör ni i dag, hur ofta och vem ska granska resultatet?"
         rows={6}
         submitLabel="Fortsätt till uppdraget"

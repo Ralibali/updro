@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter, Route, Routes, useLocation } from '@/test/router'
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from '@/test/router'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { trackClick } from '@/hooks/usePageTracking'
 import { trackLeadStarted } from '@/lib/analytics'
@@ -16,12 +16,17 @@ vi.mock('@/lib/analytics', () => ({ trackLeadStarted: vi.fn() }))
 
 function Destination() {
   const { pathname, search, state } = useLocation()
-  return <p data-url={pathname + search}>{(state as { projectBrief?: string } | null)?.projectBrief}</p>
+  const navigate = useNavigate()
+  return <>
+    <p data-url={pathname + search}>{(state as { projectBrief?: string } | null)?.projectBrief}</p>
+    <button onClick={() => navigate(-1)}>Bakåt</button>
+    <button onClick={() => navigate('/ai-utveckling/foretag')}>Öppna guiden igen</button>
+  </>
 }
 
 function visit(path = '/ai-utveckling/foretag') {
-  render(
-    <MemoryRouter initialEntries={[path]}>
+  return render(
+    <MemoryRouter initialEntries={[{ pathname: path, key: 'guide-entry' }]}>
       <Routes>
         <Route path="/:category/:sub" element={<Suspense><SubPage /></Suspense>} />
         <Route path="/publicera" element={<Destination />} />
@@ -68,6 +73,42 @@ it('behåller egna ändringar vid branschbyte och skickar bara kategorin i adres
   expect(trackLeadStarted).toHaveBeenCalledWith('sub_hero:ai-utveckling/foretag')
   expect(trackClick).toHaveBeenCalledTimes(1)
   expect(JSON.stringify(vi.mocked(trackClick).mock.calls)).not.toContain(draft)
+})
+
+it('återställer hotellval, redigeringar och fri text vid Bakåt från uppdraget', async () => {
+  visit()
+  const select = await screen.findByLabelText('Välj ett branschexempel')
+  const field = () => screen.getByRole('textbox', { name: 'Beskriv ditt projekt' })
+  const drafts = { '': 'Eget projekt', bygg: 'Följ upp tre offerter', hotell: 'Granska svar om våra bokningsvillkor' }
+  for (const [value, text] of Object.entries(drafts)) {
+    fireEvent.change(select, { target: { value } })
+    fireEvent.change(field(), { target: { value: text } })
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Fortsätt till uppdraget' }))
+  expect(await screen.findByText(drafts.hotell)).toHaveAttribute('data-url', '/publicera?kategori=AI-utveckling')
+  fireEvent.click(screen.getByRole('button', { name: 'Bakåt' }))
+  const restored = await screen.findByLabelText('Välj ett branschexempel')
+  expect(restored).toHaveValue('hotell')
+  expect(field()).toHaveValue(drafts.hotell)
+  fireEvent.change(restored, { target: { value: 'bygg' } })
+  expect(field()).toHaveValue(drafts.bygg)
+  fireEvent.change(restored, { target: { value: '' } })
+  expect(field()).toHaveValue(drafts[''])
+  expect(trackClick).toHaveBeenCalledTimes(1)
+})
+
+it('börjar tomt på en ny historikpost och i en annan router med samma nyckel', async () => {
+  const first = visit()
+  fireEvent.change(await screen.findByLabelText('Välj ett branschexempel'), { target: { value: 'hotell' } })
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Mitt hotellutkast' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Fortsätt till uppdraget' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Öppna guiden igen' }))
+  expect(await screen.findByLabelText('Välj ett branschexempel')).toHaveValue('')
+  expect(screen.getByRole('textbox')).toHaveValue('')
+  first.unmount()
+  visit()
+  expect(await screen.findByLabelText('Välj ett branschexempel')).toHaveValue('')
+  expect(screen.getByRole('textbox')).toHaveValue('')
 })
 
 it('ändrar inte projektformuläret på andra AI-sidor', async () => {
