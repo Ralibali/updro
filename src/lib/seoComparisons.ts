@@ -91,6 +91,7 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
 },
   {
     slug: 'basta-webbyran',
+    category: 'Webbutveckling',
     directory: { service: 'webbutveckling', heading: 'Webbyråer per stad' },
     metaTitle: 'Bästa webbyrån för ditt projekt – jämför webbyråer',
     metaDesc: 'Se webbyråer med kontor i svenska städer, vad en webbplats kostar och vad du bör fråga. Vi rangordnar inte byråerna, för rätt val beror på uppdraget.',
@@ -113,6 +114,7 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-ehandel-byran',
+    category: 'E-handel',
     directory: { service: 'ehandel', heading: 'E-handelsbyråer per stad' },
     metaTitle: 'E-handelsbyrå: jämför byråer, plattformar och priser',
     metaDesc: 'Jämför e-handelsbyråer utifrån kassa, lagerkopplingar och löpande drift. Be om ett referensprojekt med samma behov som din butik.',
@@ -133,6 +135,7 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-apputvecklare',
+    category: 'App-utveckling',
     metaTitle: 'Välja apputvecklare för iOS och Android | Updro',
     metaDesc: 'Jämför utvecklare utifrån appens viktigaste användarflöde, plattformsval, publicering och underhåll. Be om en app som går att prova.',
     h1: 'Vilken apputvecklare passar din produkt?',
@@ -152,6 +155,7 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-marknadsforingsbyra',
+    category: 'Digital marknadsföring',
     directory: { service: 'digital-marknadsforing', heading: 'Marknadsföringsbyråer per stad' },
     metaTitle: 'Digital marknadsföringsbyrå: jämför byråer och priser',
     metaDesc: 'Jämför vad marknadsföringsbyrån tar betalt för, vem som producerar materialet och hur ni följer upp resultatet i era egna konton.',
@@ -172,6 +176,7 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-designbyran',
+    category: 'Grafisk design/UX',
     directory: { service: 'grafisk-design', heading: 'Designbyråer per stad' },
     metaTitle: 'Designbyrå: jämför arbetsprover, leverans och pris',
     metaDesc: 'Jämför designbyråers process, arbetsprover, originalfiler och användningsrättigheter innan du beställer en ny visuell identitet.',
@@ -191,6 +196,7 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-it-konsulten',
+    category: 'IT-konsult',
     metaTitle: 'Välja IT-konsult – jämför kompetens och ansvar | Updro',
     metaDesc: 'Beskriv din IT-miljö och jämför hur konsulterna skulle lösa samma uppgift. Kontrollera vem som dokumenterar arbetet och tar över vid avslut.',
     h1: 'Hur väljer du IT-konsult för ett uppdrag?',
@@ -209,6 +215,7 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-sociala-medier-byran',
+    category: 'Sociala medier',
     metaTitle: 'Välja byrå för sociala medier – innehåll och annonser | Updro',
     metaDesc: 'Jämför produktion, publicering, moderering och annonsering när du tar in offerter från byråer för sociala medier.',
     h1: 'Hur väljer du byrå för sociala medier?',
@@ -227,6 +234,7 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-ai-byran',
+    category: 'AI-utveckling',
     metaTitle: 'Välja AI-byrå – jämför pilotprojekt och drift | Updro',
     metaDesc: 'Be AI-byrån beskriva hur en pilot ska utvärderas, vem som kontrollerar svaren och vad löpande användning kostar.',
     h1: 'Hur väljer du AI-byrå för ett pilotprojekt?',
@@ -245,6 +253,7 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-google-ads-byran',
+    category: 'Google Ads',
     directory: { service: 'google-ads', heading: 'Google Ads-byråer per stad' },
     metaTitle: 'Google Ads-byrå: jämför byråer, arvode och konto',
     metaDesc: 'Jämför Google Ads-byråer genom att skilja arvode från annonsbudget. Stäm av vem som äger kontot och vilka resultat ni ska mäta.',
@@ -272,6 +281,7 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
   },
   {
     slug: 'basta-ux-byran',
+    category: 'Grafisk design/UX',
     directory: { service: 'ux-ui-design', heading: 'UX- och UI-byråer per stad' },
     metaTitle: 'UX-byrå och UI-byrå: jämför byråer, metod och pris',
     metaDesc: 'Jämför UX-byråer utifrån vilka användare de testar med och hur insikterna omsätts i förbättringar som ditt team kan genomföra.',
