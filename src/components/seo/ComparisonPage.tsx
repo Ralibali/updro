@@ -3,7 +3,7 @@ import { canonicalInternalHref } from '@/lib/seoRedirects'
 import { setSEOMeta, getOgImage } from '@/lib/seoHelpers'
 import { useEffect } from 'react'
 import { renderMarkdown } from '@/lib/renderMarkdown'
-import { Link, useLocation } from '@/lib/router-compat'
+import { Link, useMatchedPathname } from '@/lib/router-compat'
 import { findComparisonPage, COMPARISON_PAGES } from '@/lib/seoComparisons'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
@@ -17,8 +17,7 @@ import NotFound from '@/pages/NotFound'
 import { editorialPage, useEditorialContent, type EditorialProps } from './editorialPage'
 
 const ComparisonPage = ({ enrichment }: EditorialProps) => {
-  const location = useLocation()
-  const slug = location.pathname.replace(/^\//, '').replace(/\/$/, '')
+  const slug = useMatchedPathname().replace(/^\//, '').replace(/\/$/, '')
   const source = findComparisonPage(slug)
   const page = useEditorialContent(source, source?.reviewedAt ? undefined : enrichment)
 

@@ -5,6 +5,7 @@
 import {
   useNavigate as tsNavigate,
   useLocation as tsLocation,
+  useMatch,
   useParams as tsParams,
   useSearch as tsSearch,
   useRouter,
@@ -92,6 +93,11 @@ export function useLocation() {
     }),
     [loc.pathname, query, loc.hash, loc.state],
   );
+}
+
+// The URL can already point at the next page while this route is still on screen.
+export function useMatchedPathname() {
+  return useMatch({ strict: false, select: match => match.pathname });
 }
 
 // ---------- useParams ----------
