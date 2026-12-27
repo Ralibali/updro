@@ -35,12 +35,15 @@ const SubPage = ({ enrichment }: EditorialProps) => {
         canonical: `https://updro.se/${pillar.categorySlug}/${page.slug}`,
         ogImage: getOgImage(pillar.categorySlug),
       })
-    } else if (cityPage) {
+    } else if (cityPage && pillar) {
       setSEOMeta({
         title: cityPage.metaTitle,
         description: completeMetaDescription(cityPage.metaDesc),
         canonical: `https://updro.se/${cityPage.serviceSlug}/${cityPage.citySlug}`,
         ogImage: getOgImage(cityPage.serviceSlug),
+        // Legacy city templates are outside the server's search catalogue.
+        noindex: true,
+        follow: true,
       })
     }
     window.scrollTo(0, 0)
