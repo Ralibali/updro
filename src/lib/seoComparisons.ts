@@ -1,3 +1,5 @@
+import { PRICE_GUIDES, PRICE_MATRIX } from './priceGuideData'
+
 export interface ComparisonPage {
   slug: string
   category?: string
@@ -14,14 +16,22 @@ export interface ComparisonPage {
   directory?: { service: string; heading: string }
 }
 
+/** The same guide prices as /seo/pris. */
+const seoMonthlyPrices = [
+  '| Nivå | Pris per månad | Vad ingår |',
+  '|---|---|---|',
+  ...PRICE_GUIDES.find(guide => guide.slug === 'seo')!.levels.map(row =>
+    '| ' + [row.label, PRICE_MATRIX['seo']![row.level].range.replace('/mån', ''), row.includes].join(' | ') + ' |'),
+].join('\n')
+
 export const COMPARISON_PAGES: ComparisonPage[] = [
 {
   "slug": "basta-seo-byran",
   "directory": { "service": "seo", "heading": "SEO-byråer per stad" },
   "category": "SEO",
-  "reviewedAt": "2026-09-06",
+  "reviewedAt": "2026-12-28",
   "metaTitle": "Bästa SEO-byrån för ditt företag – jämför rätt saker | Updro",
-  "metaDesc": "Välj SEO-byrå utifrån relevanta case, arbetsplan och affärsmål. Använd vår checklista och jämför upp till tre offerter gratis via Updro.",
+  "metaDesc": "Se vad en SEO-byrå kostar per månad och vilka sex frågor som gör offerterna jämförbara. Ta in upp till tre offerter gratis via Updro.",
   "h1": "Vilken SEO-byrå är bäst för ditt företag?",
   "intro": "Rätt SEO-byrå ska kunna förklara vad som behöver göras på din webbplats, vem som gör arbetet och hur ni följer upp affärsnyttan. Här får du ett underlag för att jämföra kandidater. Updro publicerar ingen verifierad topplista över Sveriges SEO-byråer.",
   "sections": [
@@ -36,6 +46,10 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
     {
       "heading": "Bedöm ett case utan att fastna vid procenttal",
       "content": "Be om utgångsvärdet bakom en redovisad ökning. En stor procentuell förändring kan utgå från mycket liten trafik. Fråga också om resultatet gäller varumärkessökningar, andra sökord eller faktisk försäljning.\n\nJämför hur lik kundens situation är din egen: affärsmodell, konkurrens, webbplatsens storlek och tillgängliga resurser. Ett bra case är ett underlag för samtal, ingen garanti för ditt resultat."
+    },
+    {
+      "heading": "Vad kostar en SEO-byrå per månad?",
+      "content": seoMonthlyPrices + "\n\nBeloppen är Updros riktvärden, inte en offert. Priset beror på konkurrensen, webbplatsens skick och hur mycket innehåll byrån ska skriva.\n\n[Beskriv SEO-uppdraget och få offerter](/publicera?kategori=SEO). Det är gratis och högst tre byråer kan svara."
     },
     {
       "heading": "Jämför total arbetskostnad, inte bara månadspriset",

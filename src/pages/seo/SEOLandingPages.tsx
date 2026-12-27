@@ -12,6 +12,7 @@ const SEOLandingPage = ({
   metaDescription,
   canonical,
   h1,
+  eyebrow,
   serviceType,
   category,
   wizardDescription,
@@ -50,7 +51,7 @@ const SEOLandingPage = ({
       <Navbar />
       <main className="flex-1">
         <article className="container max-w-4xl py-10 md:py-20">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">{copy.eyebrow}</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">{eyebrow ?? copy.eyebrow}</p>
           <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-6xl">{h1}</h1>
           <p className="mt-6 max-w-3xl text-lg leading-relaxed text-muted-foreground">{intro}</p>
 

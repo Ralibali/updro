@@ -16,11 +16,13 @@ describe('Jämförelse av byråofferter', () => {
     }
   })
 
-  it('förklarar hur småföretag får jämförbara webbofferter utan att lova tre svar', () => {
+  it('hjälper köparen att välja webbyrå utan att lova tre svar', () => {
     const page = WEB_AGENCY_FINDER
     const content = agencyFinderStaticContent(page)
     expect(content.intro).toBe(page.intro)
-    expect(page.intro).toMatch(/småföretag.*jämföra offerter från svenska webbyråer/i)
+    // /publicera answers searches for quotes; this page answers how to choose.
+    expect(page.h1).toMatch(/bra webbyrå/i)
+    expect(page.title + page.h1).not.toMatch(/offert/i)
     expect(page.intro).toMatch(/gratis.*börja utan konto/i)
     expect(page.intro).toMatch(/granskar.*högst tre byråer kan lämna offert.*väljer själv/i)
     const enquiry = new URL(content.cta.href, page.canonical)

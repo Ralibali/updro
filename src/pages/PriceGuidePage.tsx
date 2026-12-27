@@ -7,7 +7,7 @@ import Footer from '@/components/Footer'
 import InlineBriefForm from '@/components/shared/InlineBriefForm'
 import { resolveWizardCategory } from '@/lib/wizardPrefill'
 import { setSEOMeta, setJsonLd, setBreadcrumb } from '@/lib/seoHelpers'
-import { PRICE_GUIDES, PRICE_MATRIX, findPriceGuide, priceGuideHref } from '@/lib/priceGuideData'
+import { DIGITAL_MARKETING_PRICE_LINK, PRICE_GUIDES, PRICE_MATRIX, findPriceGuide, priceGuideHref } from '@/lib/priceGuideData'
 import { ARTICLES } from '@/lib/seoArticles'
 
 const SITE = 'https://updro.se'
@@ -196,6 +196,11 @@ const PriceGuidePage = () => {
           <div>
             <h2 className="font-display text-lg font-bold text-foreground mb-4">Andra prisguider</h2>
             <ul className="space-y-2">
+              <li>
+                <Link to={DIGITAL_MARKETING_PRICE_LINK.href} className="text-foreground hover:text-accent inline-flex items-center gap-1">
+                  <ArrowRight className="w-3 h-3" /> {DIGITAL_MARKETING_PRICE_LINK.label}
+                </Link>
+              </li>
               {otherGuides.map(otherGuide => (
                 <li key={otherGuide.slug}>
                   <Link to={priceGuideHref(otherGuide.slug)} className="text-foreground hover:text-accent inline-flex items-center gap-1">

@@ -355,6 +355,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
       },
     ],
     relatedCategories: [
+      { label: 'Jämför SEO-byråer och offerter', href: '/basta-seo-byran' },
       { label: 'Webbutveckling', href: '/webbutveckling' },
       { label: 'Digital marknadsföring', href: '/digital-marknadsforing' },
       { label: categoryLabel(CATEGORY_BY_SLUG['webbdesign'] ?? ''), href: '/webbdesign' },

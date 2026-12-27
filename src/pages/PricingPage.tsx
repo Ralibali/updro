@@ -5,7 +5,7 @@ import Footer from '@/components/Footer'
 import { Button } from '@/components/ui/button'
 import { STRIPE_PRODUCTS, TRIAL_LEADS } from '@/lib/constants'
 import { monthlyComparison, pricingHeading, pricingIntro, pricingQuestions, pricingTitle } from '@/lib/publicPricing'
-import { PRICE_GUIDES, priceGuideHref } from '@/lib/priceGuideData'
+import { DIGITAL_MARKETING_PRICE_LINK, PRICE_GUIDES, priceGuideHref } from '@/lib/priceGuideData'
 import { Check, Gift, ArrowRight, RotateCcw, Eye, UsersRound, HandCoins } from 'lucide-react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { setSEOMeta } from '@/lib/seoHelpers'
@@ -147,26 +147,28 @@ const PricingPage = () => {
               </ul>
               <Button className="bg-accent hover:bg-brand-mint-hover text-accent-foreground rounded-full px-6" asChild><Link to="/publicera">Beskriv ditt projekt <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
             </div>
-
-            <div className="max-w-3xl mx-auto mt-10">
-              <h3 className="font-display text-xl font-bold mb-2">Vad bör projektet kosta?</h3>
-              <p className="text-sm text-muted-foreground mb-5">Se uppskattade prisintervall och vad som påverkar kostnaden för ditt projekt.</p>
-              <div className="grid sm:grid-cols-2 gap-3 text-left">
-                {(allGuides ? PRICE_GUIDES : PRICE_GUIDES.slice(0, 6)).map(guide => (
-                  <Link
-                    key={guide.slug}
-                    to={priceGuideHref(guide.slug)}
-                    className="group flex items-center justify-between gap-2 bg-card rounded-xl border px-5 py-6 text-base font-medium hover:border-accent transition-colors"
-                  >
-                    <span>{guide.h1}</span>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-accent transition-colors" />
-                  </Link>
-                ))}
-              </div>
-              <Button variant="outline" className="mt-5" aria-expanded={allGuides} onClick={() => setAllGuides(!allGuides)}>{allGuides ? 'Visa färre prisguider' : 'Se alla prisguider'}</Button>
-            </div>
           </section>
         )}
+
+        <section aria-labelledby="project-prices" className="container mb-16">
+          <div className="max-w-3xl mx-auto">
+            <h2 id="project-prices" className="font-display text-2xl font-bold mb-2">Vad kostar projektet?</h2>
+            <p className="text-sm text-muted-foreground mb-5">Se riktpriser och vad som påverkar kostnaden.</p>
+            <div className="grid sm:grid-cols-2 gap-3 text-left">
+              {[DIGITAL_MARKETING_PRICE_LINK, ...(allGuides ? PRICE_GUIDES : PRICE_GUIDES.slice(0, 5)).map(guide => ({ label: guide.h1, href: priceGuideHref(guide.slug) }))].map(link => (
+                <Link
+                  key={link.href}
+                  to={link.href}
+                  className="group flex items-center justify-between gap-2 bg-card rounded-xl border px-5 py-6 text-base font-medium hover:border-accent transition-colors"
+                >
+                  <span>{link.label}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-accent transition-colors" />
+                </Link>
+              ))}
+            </div>
+            <Button variant="outline" className="mt-5" aria-expanded={allGuides} onClick={() => setAllGuides(!allGuides)}>{allGuides ? 'Visa färre prisguider' : 'Se alla prisguider'}</Button>
+          </div>
+        </section>
       </main>
       <Footer />
     </div>

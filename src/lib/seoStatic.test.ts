@@ -70,6 +70,8 @@ describe('substantive crawlable content', () => {
     expect(html).toContain('https://developers.google.com/search/docs/fundamentals/do-i-need-seo')
     expect(html).not.toContain('Topp 10')
     expect(html).toContain('/publicera?kategori=SEO')
+    expect(html).toContain('15 000 – 30 000 kr')
+    expect(render('/priser')).toContain('href="/digital-marknadsforing/pris"')
   })
   it('includes actual service and local guide sections', () => {
     for (const path of ['/digital-marknadsforing', '/byraer/stockholm/ehandel']) {
@@ -85,7 +87,7 @@ describe('substantive crawlable content', () => {
     const sitemap = generateSitemapXml()
     const homeEntry = sitemap.split('<url><loc>https://updro.se/</loc>')[1]!.split('</url>')[0]
     expect(homeEntry).not.toContain('<lastmod>')
-    expect(sitemap).toContain('<lastmod>2026-09-06</lastmod>')
+    expect(sitemap).toContain('<lastmod>2026-12-28</lastmod>')
   })
 })
 

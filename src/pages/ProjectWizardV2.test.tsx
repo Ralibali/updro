@@ -121,7 +121,7 @@ describe('ProjectWizardV2 page metadata', () => {
 
     renderWizard(path)
 
-    expect(document.title).toBe('Publicera uppdrag – få offerter från digitala byråer | Updro')
+    expect(document.title).toBe('Få offerter från webbyråer och digitala byråer | Updro')
     expect(document.head.querySelectorAll('link[rel="canonical"]')).toHaveLength(1)
     expect(document.head.querySelector('link[rel="canonical"]')).toHaveAttribute('href', `https://updro.se${path}`)
     expect(document.head.querySelector('meta[property="og:type"]')).toHaveAttribute('content', 'website')
@@ -442,7 +442,7 @@ describe('ProjectWizardV2 recovery and mobile navigation', () => {
     fireEvent.click(screen.getByRole('button', { name: /Nästa/ }))
     expect(screen.getByRole('heading', { name: 'Budget och kontakt' })).toHaveFocus()
     fireEvent.click(screen.getByRole('button', { name: /Tillbaka/ }))
-    expect(screen.getByRole('heading', { name: 'Vad behöver du hjälp med?' })).toHaveFocus()
+    expect(screen.getByRole('heading', { name: 'Få offerter från webbyråer' })).toHaveFocus()
     expect(screen.getByLabelText(/Beskriv uppdraget/)).toHaveValue('  Ny hemsida  ')
   })
 

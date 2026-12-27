@@ -706,6 +706,9 @@ export const PRICE_GUIDES: PriceGuide[] = [
 ]
 
 /** The SEO price question is answered on /seo/pris, where the quote calculator is. */
+/** The monthly budget guide lives under its service, not under /priser. */
+export const DIGITAL_MARKETING_PRICE_LINK = { label: 'Digital marknadsföring pris', href: '/digital-marknadsforing/pris' }
+
 export const priceGuideHref = (slug: string) => slug === 'seo' ? '/seo/pris' : `/priser/${slug}`
 
 export const findPriceGuide = (slug: string) => PRICE_GUIDES.find((g) => g.slug === slug)
