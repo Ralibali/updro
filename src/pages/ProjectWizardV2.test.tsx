@@ -675,3 +675,30 @@ describe('ProjectWizardV2 unsent draft', () => {
     expect(localStorage.getItem('updro:project-draft:v1')).toBeNull()
   })
 })
+
+describe('price guide and agency tip', () => {
+  const submitAsGuest = async (path: string) => {
+    invokeMock.mockReset().mockResolvedValue({ data: { project_id: 'p1', email_sent: true }, error: null })
+    renderWizard(path)
+    goToStep2()
+    fireEvent.click(screen.getByRole('button', { name: /Standard.*45 000 – 90 000 kr/ }))
+    expect(screen.getByRole('button', { name: '50 000 – 150 000 kr' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.change(screen.getByLabelText('E-post *'), { target: { value: 'kund@example.com' } })
+    fireEvent.click(screen.getByRole('button', { name: /Granska uppdraget/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Skicka uppdrag gratis/ }))
+    await waitFor(() => expect(invokeMock).toHaveBeenCalled())
+    return invokeMock.mock.calls[0]![1].body
+  }
+
+  it('fills in the budget from the price level and credits the agency without cookie consent', async () => {
+    const body = await submitAsGuest('/publicera?tips=a1b2c3d4')
+    expect(body.budget_range).toBe('50k_150k')
+    expect(body.latest_touch).toMatchObject({ source: 'byratips', campaign: 'a1b2c3d4' })
+  })
+
+  it('saves no source for a buyer without a tip or consent', async () => {
+    const body = await submitAsGuest('/publicera')
+    expect(body.latest_touch).toBeNull()
+    expect(screen.queryByText(/En byrå har tipsat dig/)).not.toBeInTheDocument()
+  })
+})

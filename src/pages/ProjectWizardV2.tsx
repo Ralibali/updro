@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import BuyerConfidence from '@/components/BuyerConfidence'
+import BriefPriceGuide from '@/components/project/BriefPriceGuide'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -17,6 +18,7 @@ import { trackClick } from '@/hooks/usePageTracking'
 import { supabase } from '@/integrations/supabase/client'
 import { trackCategorySelected, trackLeadStarted, trackLeadSubmitted, trackOnceInSession, trackUppdragDetailsCompleted } from '@/lib/analytics'
 import { attributionPayload, getStoredAttribution } from '@/lib/attribution'
+import { clientTipTouch, parseClientTipCode } from '@/lib/clientTip'
 import { sanitizePrefill } from '@/lib/prefill'
 import { setSEOMeta } from '@/lib/seoHelpers'
 import { PAGE_META } from '@/lib/pageMeta'
@@ -67,6 +69,7 @@ const ProjectWizardV2 = () => {
   // Sanitera förifyllnadstexten – annonslänkar kan innehålla olösta platshållare ({keyword} m.m.)
   const prefill = sanitizePrefill(searchParams.get('beskrivning'))
   const heroBrief = typeof state?.projectBrief === 'string' ? state.projectBrief.slice(0, 5000) : ''
+  const tipCode = parseClientTipCode(searchParams.get('tips'))
   const initialDescription = heroBrief || prefill.text.slice(0, 5000)
   const initialCategory = resolveWizardCategory(pathKategori, searchParams.get('kategori'))
   // A price tool may send the budget its estimate points to. Without one the buyer starts on "Vet ej".
@@ -278,6 +281,7 @@ const ProjectWizardV2 = () => {
 
     try {
       const attribution = getStoredAttribution()
+      const tip = clientTipTouch(tipCode)
       if (isAuthenticated && user?.id) {
         const { data: inserted, error } = await supabase.from('projects').insert({
           buyer_id: user.id,
@@ -294,10 +298,10 @@ const ProjectWizardV2 = () => {
         const newProjectId = inserted.id
         confirmSubmission(newProjectId, false, 'buyer')
         const extras = await Promise.allSettled([
-          attribution.first || attribution.latest ? supabase.rpc('save_project_attribution', {
+          attribution.first || attribution.latest || tip ? supabase.rpc('save_project_attribution', {
             p_project_id: newProjectId,
             p_first: (attribution.first ?? null) as unknown as Json,
-            p_latest: (attribution.latest ?? null) as unknown as Json,
+            p_latest: (tip ?? attribution.latest ?? null) as unknown as Json,
           }) : null,
           form.newsletter_opt_in && user.email ? supabase.from('newsletter_subscribers')
             .insert({ email: user.email.toLowerCase(), source: 'publicera' }) : null,
@@ -328,6 +332,7 @@ const ProjectWizardV2 = () => {
           is_company: form.is_company,
           newsletter_opt_in: form.newsletter_opt_in,
           ...attributionPayload(attribution),
+          ...(tip ? { latest_touch: tip } : {}),
         },
       })
       if (error || data?.error) {
@@ -400,6 +405,8 @@ const ProjectWizardV2 = () => {
               <div>
                 <h1 ref={stepHeading} tabIndex={-1} className="scroll-mt-24 font-display text-3xl font-bold leading-tight outline-hidden">Vad behöver du hjälp med?</h1>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{initialCategory === 'Webbutveckling' ? 'Beskriv ditt webbprojekt och jämför upp till tre offerter.' : 'Beskriv behovet med egna ord och jämför upp till tre offerter.'} Gratis för dig som beställare. Ingen registrering krävs.</p>
+                <p className="mt-2 text-sm font-medium">I nästa steg ser du vad liknande projekt brukar kosta.</p>
+                {tipCode && <p className="mt-3 rounded-xl border bg-muted/30 p-3 text-sm">En byrå har tipsat dig om Updro. När du skickar uppdraget sparar vi vilken byrå det var. Byrån får ett gratis lead om uppdraget godkänns.</p>}
                 <a href="#forfragan-hjalp" className="mt-2 inline-block text-sm text-primary underline underline-offset-4 lg:hidden">Så fungerar det och kontakt</a>
               </div>
               {restoredDraft && (
@@ -476,6 +483,8 @@ const ProjectWizardV2 = () => {
 
               <p className="text-xs text-muted-foreground">AI-hjälpen är valfri och gratis. Du granskar förslaget innan det sparas i din beskrivning.</p>
               {aiSuggestion && <div className="rounded-xl border p-4 space-y-3"><Label htmlFor="ai-suggestion">Granska AI-förslaget</Label><Textarea id="ai-suggestion" value={aiSuggestion} onChange={e => setAiSuggestion(e.target.value)} maxLength={5000} className="min-h-40" /><div className="flex flex-wrap gap-2"><Button type="button" onClick={() => { setForm(previous => ({ ...previous, description: aiSuggestion })); setAiSuggestion('') }}>Använd förslaget</Button><Button type="button" variant="outline" onClick={() => setAiSuggestion('')}>Behåll min text</Button></div></div>}
+
+              <BriefPriceGuide key={form.category} category={form.category} budget={form.budget_range} onBudget={budget => setForm(previous => ({ ...previous, budget_range: budget }))} />
 
               <ChoiceGrid
                 label="Budget *"

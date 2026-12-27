@@ -43,7 +43,7 @@ const PrivacyPolicyPage = () => {
                 <li><strong>Kommunikation:</strong> meddelanden, supportärenden, kreditgranskningsärenden och annan kontakt.</li>
                 <li><strong>Betalning:</strong> betalstatus, abonnemang, köp, Stripe-referenser och fakturaunderlag. Fullständiga kortuppgifter lagras inte av Updro.</li>
                 <li><strong>Teknik och säkerhet:</strong> IP-adress, enhet, webbläsare, sessionsuppgifter, loggar, felhändelser, säkerhetshändelser och cookieval.</li>
-                <li><strong>Analys och attribution:</strong> sidvisningar, interaktioner, landningssida, hänvisande sida och kampanjparametrar. Icke-nödvändig analys och annonsmätning används endast efter relevant samtycke.</li>
+                <li><strong>Analys och attribution:</strong> sidvisningar, interaktioner, landningssida, hänvisande sida och kampanjparametrar. Icke-nödvändig analys och annonsmätning används endast efter relevant samtycke. Kommer du via en byrås tipslänk sparar vi vilken byrå som tipsade när du skickar ditt uppdrag, så att byrån kan få sin ersättning.</li>
                 <li><strong>Företagsresearch:</strong> företagsnamn, domän, webbadress, offentlig beskrivning, bransch/ort när det framgår, publik kontaktsida, observerbara webbplatssignaler, fit score och intern kontaktstatus.</li>
               </ul>
               <p className="mt-2">Lämna inte känsliga personuppgifter, sekretessbelagd information eller mer information än vad som behövs.</p>
