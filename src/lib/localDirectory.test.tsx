@@ -47,7 +47,7 @@ describe('local directory in static HTML and the app', () => {
     render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/byraer/:stad/:kategori" element={<AgencyCityCategoryPage />} /></Routes></MemoryRouter>)
     expect(document.title).toBe(route.title)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(h1)
-    expect(screen.getByRole('table')).toBeVisible()
+    expect(screen.getAllByRole('table')[0]).toBeVisible()
     for (const entry of route.directory!.agencies) {
       expect([...doc.querySelectorAll('main a')].some(a => a.getAttribute('href') === entry.href)).toBe(true)
       expect(screen.getByRole('link', { name: entry.name + ', byråns webbplats' })).toHaveAttribute('href', entry.href)

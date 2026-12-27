@@ -67,6 +67,13 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
         'Utgå från var ni faktiskt kan leverera. Ett företag som gör hembesök kan börja med Västerås och de postorter som ryms i arbetsdagen. En leverantör som redan skickar varor eller gör installationer i hela Mälardalen kan behöva separata kampanjer för exempelvis Västerås och Eskilstuna. Be byrån beskriva hur ni kan följa kostnaden och antalet kunder för varje område.',
         'Be att få se vilka geografiska inställningar byrån tänker använda. Någon som befinner sig i Västerås kan behöva boka en tjänst i dag, medan en person i en annan stad kan planera en framtida flytt. Båda sökningarna kan innehålla samma ortsnamn men kräva olika annonser och olika landningssidor. Er bokningshistorik hjälper er att välja vilken kundgrupp ni vill börja med.',
       ] },
+      { heading: 'Vad skriver Google Ads-byråerna i Västerås själva?', paragraphs: [
+        '| Byrå | Certifiering | Avtalstid | Kontor |\n|---|---|---|---|\n| Digiwise | Certifierad av Google, enligt byrån | Anges inte | Kopparbergsvägen 6 |\n| QuickNet | Google Partner, enligt byrån | Skriver att kampanjer kan avslutas när som helst | Badhusgatan 8 |\n| Werklig | Anges inte | Anges inte | Krangatan 1 |',
+        'Vi läste byråernas egna sidor den 28 december 2026. Där anger ingen av dem arvode, startavgift eller vem som äger annonskontot. Fråga om det först, så kan ni jämföra svaren.',
+      ] },
+      { heading: 'Google Ads-konsult eller byrå i Västerås?', paragraphs: [
+        'En konsult kan räcka när ni redan har ett konto och vill att en person sköter det. En byrå kan passa bättre när ni också behöver annonstexter, bilder eller landningssidor. Fråga båda vem som gör arbetet, hur många timmar som ingår och vem som tar över vid semester eller sjukdom.',
+      ] },
       { heading: 'Räkna från affär till annonsbudget', paragraphs: [
         'Sätt ett tak för vad en affär får kosta att vinna. Om ni kan lägga 2 000 kronor på att vinna en kund och var fjärde relevant förfrågan leder till affär är utrymmet 500 kronor per förfrågan. Ska arvodet rymmas inom samma tak behöver ni dra av det innan ni bestämmer annonsbudgeten. Räkna med er egen marginal och andel vunna affärer.',
         'Be varje byrå räkna på samma exempel. Om 10 000 kronor går till annonser och arvodet är 6 000 kronor blir månadens kostnad 16 000 kronor före eventuella engångsposter. Med åtta relevanta förfrågningar blir kostnaden 2 000 kronor per förfrågan när arvodet räknas med. Det gör det lättare att jämföra en fast månadsavgift med en offert där en andel av annonsbudgeten går till byrån.',

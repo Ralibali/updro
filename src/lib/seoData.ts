@@ -344,7 +344,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
         intro: 'Löpande SEO kostar 8 000–60 000 kr i månaden enligt Updros riktvärden. En vanlig nivå är 15 000–30 000 kr. En avgränsad analys kan kosta 5 000–15 000 kr en gång. Räkna nedan på hur många nya kunder som behöver tillkomma för att din offert ska löna sig.',
         sections: [{ heading: 'Prisöversikt', content: 'Riktvärden för budgetering, exklusive moms. Be byrån specificera vad som ingår i varje pris.\n\n' + seoPriceTable }],
         faq: [{ q: 'Hur många nya kunder behöver SEO ge?', a: 'Dela periodens totala SEO-kostnad med täckningsbidraget per extra kund och avrunda uppåt. Om tre månaders SEO kostar 30 000 kr och du har 4 000 kr kvar per ny kund efter rörliga kostnader behöver du åtta extra kunder för att täcka kostnaden.' }],
-        relatedLinks: [{ label: 'Webbutveckling pris', href: '/priser/hemsida' }, { label: 'Digital marknadsföring pris', href: '/digital-marknadsforing/pris' }]
+        relatedLinks: [{ label: 'Webbutveckling pris', href: '/priser/hemsida' }, { label: 'Digital marknadsföring pris', href: '/digital-marknadsforing/pris' }, { label: 'Se vad Updro kostar', href: '/priser' }]
       },
       {
         slug: 'analys', title: 'SEO-analys – Gratis granskning | Updro', h1: 'SEO-analys – Så bra presterar din sajt', metaDesc: 'Få en SEO-analys av din webbplats. Identifiera förbättringsområden och jämför offerter.',
@@ -701,7 +701,7 @@ export const SEO_PAGES: SEOPillarPage[] = [
       },
       {
         heading: 'Så väljer du rätt Google Ads-byrå',
-        content: '1. **Kontrollera certifieringar** – Google Partner eller Premier Partner\n2. **Be om resultat** – ROAS, CPA, konverteringsdata\n3. **Fråga om transparens** – Har du full tillgång till kontot?\n4. **Undvik långa bindningstider** – Max 3 månader initialt\n5. **Jämför offerter** – Använd Updro för att jämföra svar från högst tre byråer\n6. **Kontrollera avtalet** – Vem äger kontot? Vad händer vid uppsägning?'
+        content: '1. **Kontrollera certifieringar** – Google Partner eller Premier Partner\n2. **Be om resultat** – ROAS, CPA, konverteringsdata\n3. **Fråga om transparens** – Har du full tillgång till kontot?\n4. **Undvik långa bindningstider** – Max 3 månader initialt\n5. **Jämför offerter** – Använd Updro för att jämföra svar från högst tre byråer\n6. **Kontrollera avtalet** – Vem äger kontot? Vad händer vid uppsägning?\n\nPlanerar du [annonsering på Google i Västerås](/byraer/vasteras/google-ads)? Börja med ett tydligt mål, rätt sökord och en budget som du kan följa upp.'
       },
     ],
     faq: [
