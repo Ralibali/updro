@@ -1,5 +1,5 @@
 import { AdminLayout } from './AdminDashboard'
-import { TRIAL_LEADS, TRIAL_DAYS, MAX_OFFERS_PER_PROJECT, PLANS } from '@/lib/constants'
+import { TRIAL_LEADS, MAX_OFFERS_PER_PROJECT, PLANS } from '@/lib/constants'
 
 const AdminSettings = () => {
   return (
@@ -11,8 +11,8 @@ const AdminSettings = () => {
           <h2 className="font-display font-semibold text-lg mb-4">Aktuella systemvärden</h2>
           <div className="space-y-3">
             <div className="flex justify-between p-3 rounded-lg bg-muted/50">
-              <span className="text-sm">Trial-dagar</span>
-              <span className="font-semibold">{TRIAL_DAYS} dagar</span>
+              <span className="text-sm">Slutdatum för gratis leads</span>
+              <span className="font-semibold">Inget</span>
             </div>
             <div className="flex justify-between p-3 rounded-lg bg-muted/50">
               <span className="text-sm">Trial-leads</span>

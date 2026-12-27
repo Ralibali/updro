@@ -21,7 +21,6 @@ vi.mock('@/hooks/useAuth', () => ({
     isAdmin: false,
     isOnTrial: false,
     trialLeadsLeft: 0,
-    trialDaysLeft: 0,
     trialExpired: false,
     hasActiveSubscription: false,
     canUnlockLeads: false,

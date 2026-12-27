@@ -49,7 +49,6 @@ const authBase = {
   supplierProfile: { lead_credits: 2 },
   isOnTrial: false,
   trialLeadsLeft: 0,
-  trialDaysLeft: 0,
   hasActiveSubscription: false,
 }
 
@@ -106,9 +105,9 @@ describe('ActivationChecklist', () => {
   })
 
   it('shows trial status with correct singular form', () => {
-    mocks.auth.current = { ...authBase, isOnTrial: true, trialLeadsLeft: 1, trialDaysLeft: 3 }
+    mocks.auth.current = { ...authBase, isOnTrial: true, trialLeadsLeft: 1 }
     mocks.activation.current = stateFor([step('categories', false)])
     render(<MemoryRouter><ActivationChecklist /></MemoryRouter>)
-    expect(screen.getByText((_, el) => el?.tagName === 'P' && Boolean(el.textContent?.includes('1 gratis lead kvar, 3 dagar kvar')))).toBeInTheDocument()
+    expect(screen.getByText((_, el) => el?.tagName === 'P' && Boolean(el.textContent?.includes('1 gratis lead kvar, utan slutdatum')))).toBeInTheDocument()
   })
 })

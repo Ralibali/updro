@@ -16,7 +16,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/integrations/supabase/client'
 import { trackAgencySignupStarted, trackSignUp, trackCampaignCodeApplied } from '@/lib/analytics'
 import { normalizeCampaignCode, normalizeReferralCode } from '@/lib/campaign'
-import { CATEGORIES, TRIAL_DAYS, TRIAL_LEADS } from '@/lib/constants'
+import { CATEGORIES, TRIAL_LEADS } from '@/lib/constants'
 import { setSEOMeta } from '@/lib/seoHelpers'
 
 const RegisterSupplierPage = () => {
@@ -136,7 +136,7 @@ const RegisterSupplierPage = () => {
         <div className="updro-auth-layout lg:items-start">
           <div className="updro-auth-panel lg:col-start-2 lg:row-start-1">
             <h1 className="font-display text-3xl font-semibold">Skapa byråkonto</h1>
-            <p className="mt-2 mb-6 text-muted-foreground">Fyll i företagsuppgifterna och välj vad ni arbetar med. Under provperioden på {TRIAL_DAYS} dagar kan ni låsa upp {TRIAL_LEADS} uppdrag gratis.</p>
+            <p className="mt-2 mb-6 text-muted-foreground">Fyll i företagsuppgifterna och välj vad ni arbetar med. Ni kan låsa upp {TRIAL_LEADS} uppdrag gratis, när ni vill.</p>
 
             {presetCampaignCode && (
               <div className="mb-6 rounded-xl border-2 border-accent bg-accent/10 p-4 flex items-start gap-3">

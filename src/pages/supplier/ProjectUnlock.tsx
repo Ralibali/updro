@@ -337,7 +337,7 @@ const ProjectUnlock = () => {
 
   const leadScore = scoreProject(project)
   const creditsLeft = supplierProfile?.lead_credits || 0
-  const canUnlock = hasActiveSubscription || (creditsLeft > 0 && !trialExpired)
+  const canUnlock = hasActiveSubscription || creditsLeft > 0
   const maxOffers = slots?.maxOffers ?? (project.max_offers || MAX_OFFERS_PER_PROJECT)
   const offerCount = slots?.offerCount ?? (project.offer_count || 0)
   const freeSlots = openSlots(project, slots, MAX_OFFERS_PER_PROJECT)
@@ -492,7 +492,7 @@ const ProjectUnlock = () => {
             }} className="bg-primary hover:bg-primary/90">🔓 Lås upp ({hasActiveSubscription ? 'obegränsat' : `${numWord(creditsLeft)} krediter kvar`})</Button>
           ) : (
             <div className="space-y-3">
-              <p className="rounded-xl bg-muted/60 px-4 py-3 text-sm text-muted-foreground">{trialExpired ? 'Provperioden är slut. Välj en plan för att låsa upp en ny kontakt.' : 'Du har inga krediter kvar.'}</p>
+              <p className="rounded-xl bg-muted/60 px-4 py-3 text-sm text-muted-foreground">{trialExpired ? 'Era gratis leads är slut. Välj en plan för att låsa upp en ny kontakt.' : 'Du har inga krediter kvar.'}</p>
               <Link to="/dashboard/supplier/fakturering"><Button className="gap-2"><CreditCard className="h-4 w-4" />Köp lead eller månadskort</Button></Link>
             </div>
           )}

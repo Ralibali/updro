@@ -118,7 +118,7 @@ const baseRoutes = (): StaticSeoRoute[] => [
       { q: 'Vad kostar ett lead på Updro?', a: 'Ett enskilt valt lead kostar 99 kronor exklusive moms. Ni ser brief, kategori, budget och tidsram innan ni väljer att låsa upp kontakten.' },
       { q: 'Hur många byråer konkurrerar om samma uppdrag?', a: 'Högst tre byråer kan lämna offert på samma uppdrag.' },
       { q: 'Måste vi teckna abonnemang?', a: 'Nej. Ni kan använda pay-per-lead. För högre volym finns även månadskort med obegränsade upplåsningar under aktiv period.' },
-      { q: 'Kan vi testa Updro innan vi betalar?', a: 'Ja. Nya byråkonton får 5 gratis leads under den inledande provperioden utan krav på kortuppgifter vid registrering.' },
+      { q: 'Kan vi testa Updro innan vi betalar?', a: 'Ja. Nya byråkonton får 5 gratis leads utan slutdatum. Ni lämnar inga kortuppgifter när ni registrerar er.' },
     ],
   },
   { path: '/om-oss', ...PAGE_META.about, priority: 0.6, changefreq: 'monthly' },
