@@ -9,6 +9,7 @@ import TrialBanner from '@/components/TrialBanner'
 import SupplierNotificationsList from '@/components/supplier/SupplierNotificationsList'
 import PushNotificationCard from '@/components/shared/PushNotificationCard'
 import ActivationChecklist from '@/components/supplier/ActivationChecklist'
+import ClientTipCard from '@/components/supplier/ClientTipCard'
 import DueFollowUpsCard from '@/components/supplier/DueFollowUpsCard'
 import { Button } from '@/components/ui/button'
 import { BUDGET_LABELS } from '@/lib/constants'
@@ -214,6 +215,7 @@ const SupplierDashboard = () => {
               </div>
             )}
           </section>
+          <ClientTipCard />
         </div>
         <div className="min-w-0 space-y-6">
           <section className="workspace-card" aria-labelledby="supplier-shortcuts">

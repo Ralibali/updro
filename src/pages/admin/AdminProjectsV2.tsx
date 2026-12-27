@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { Building2, CheckCircle, ChevronDown, ChevronUp, Download, Mail, Phone, Search, Trash2, User, XCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { AdminLayout } from './AdminDashboard'
+import ProjectTipSource from '@/components/admin/ProjectTipSource'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -208,6 +209,7 @@ const AdminProjectsV2 = () => {
                   <td className="p-3" onClick={event => event.stopPropagation()}><div className="flex gap-1">{project.status === 'pending' && <><Button size="sm" variant="outline" onClick={() => changeStatus(project.id, 'active')}><CheckCircle className="h-3 w-3 mr-1" />Godkänn</Button><Button size="sm" variant="outline" onClick={() => changeStatus(project.id, 'rejected')}><XCircle className="h-3 w-3 mr-1" />Avvisa</Button></>}<Button size="icon" variant="ghost" onClick={() => setDeleteTarget(project)}><Trash2 className="h-4 w-4" /></Button></div></td>
                 </tr>
                 {expanded === project.id && <tr className="border-b bg-muted/20"><td colSpan={8} className="p-5"><div className="space-y-4">
+                  <ProjectTipSource projectId={project.id} />
                   <div className="rounded-lg border bg-background p-4"><p className="text-xs font-semibold text-muted-foreground mb-2">Beskrivning</p><p className="whitespace-pre-wrap">{project.description || 'Ingen beskrivning angiven.'}</p></div>
                   <div className="grid sm:grid-cols-3 gap-3 text-sm"><div className="rounded-lg border bg-background p-3"><p className="text-xs text-muted-foreground">Budget</p><p className="font-medium">{BUDGET_LABELS[project.budget_range] || '–'}</p></div><div className="rounded-lg border bg-background p-3"><p className="text-xs text-muted-foreground">Önskad start</p><p className="font-medium">{START_TIME_LABELS[project.start_time] || '–'}</p></div><div className="rounded-lg border bg-background p-3"><p className="text-xs text-muted-foreground">Kundtyp</p><p className="font-medium flex items-center gap-1">{project.is_company ? <Building2 className="h-4 w-4" /> : <User className="h-4 w-4" />}{project.is_company ? 'Företag' : 'Privatperson'}</p></div></div>
                   <div className="rounded-lg border bg-background p-4"><p className="text-xs font-semibold text-muted-foreground mb-2">Beställarens uppgifter {project.guest_lead_id ? '(gästlead)' : ''}</p><div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3"><span>{buyer?.full_name || '–'}</span><span>{buyer?.company_name || '–'}</span><span className="flex gap-1 items-center"><Mail className="h-4 w-4" />{buyer?.email ? <a className="text-primary hover:underline" href={`mailto:${buyer.email}`}>{buyer.email}</a> : '–'}</span><span className="flex gap-1 items-center"><Phone className="h-4 w-4" />{buyer?.phone ? <a className="text-primary hover:underline" href={`tel:${buyer.phone}`}>{buyer.phone}</a> : '–'}</span></div></div>
