@@ -403,8 +403,13 @@ const ProjectWizardV2 = () => {
           {step === 1 && (
             <div className="space-y-6">
               <div>
-                <h1 ref={stepHeading} tabIndex={-1} className="scroll-mt-24 font-display text-3xl font-bold leading-tight outline-hidden">Vad behöver du hjälp med?</h1>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{initialCategory === 'Webbutveckling' ? 'Beskriv ditt webbprojekt och jämför upp till tre offerter.' : 'Beskriv behovet med egna ord och jämför upp till tre offerter.'} Gratis för dig som beställare. Ingen registrering krävs.</p>
+                <h1 ref={stepHeading} tabIndex={-1} className="scroll-mt-24 font-display text-3xl font-bold leading-tight outline-hidden">{pathname === '/publicera/webbutveckling' ? PAGE_META.publishWebsite.h1 : PAGE_META.publish.h1}</h1>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{initialCategory === 'Webbutveckling' ? 'Beskriv ditt webbprojekt.' : 'Beskriv vad du behöver hjälp med.'} Egna ord räcker.</p>
+                <ul className="mt-3 space-y-1.5 text-sm">
+                  {['Högst tre byråer kan lämna offert', 'Vi granskar förfrågan innan byråerna ser den', 'Gratis för dig, och du behöver inget konto'].map(point => (
+                    <li key={point} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />{point}</li>
+                  ))}
+                </ul>
                 <p className="mt-2 text-sm font-medium">I nästa steg ser du vad liknande projekt brukar kosta.</p>
                 {tipCode && <p className="mt-3 rounded-xl border bg-muted/30 p-3 text-sm">En byrå har tipsat dig om Updro. När du skickar uppdraget sparar vi vilken byrå det var. Byrån får ett gratis lead om uppdraget godkänns.</p>}
                 <a href="#forfragan-hjalp" className="mt-2 inline-block text-sm text-primary underline underline-offset-4 lg:hidden">Så fungerar det och kontakt</a>

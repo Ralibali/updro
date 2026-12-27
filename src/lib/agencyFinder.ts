@@ -5,6 +5,8 @@ export interface AgencyFinderPage {
   metaDescription: string
   canonical: string
   h1: string
+  /** Replaces the shared line above the heading. */
+  eyebrow?: string
   serviceType: string
   category: string
   wizardDescription: string
@@ -37,14 +39,15 @@ export const AGENCY_FINDER_COPY = {
 } as const
 
 export const WEB_AGENCY_FINDER: AgencyFinderPage = {
-  title: 'Hitta webbyrå – jämför upp till tre offerter | Updro',
-  metaDescription: 'Jämför offerter från svenska webbyråer. Se hur text och drift påverkar priset på en ny hemsida och skicka en gratis förfrågan via Updro.',
+  title: 'Hitta en bra webbyrå – fyra frågor att ställa | Updro',
+  metaDescription: 'Så hittar du en bra webbyrå. Fyra frågor som visar vad som ingår, vem som äger hemsidan och vad driften kostar, med ett räkneexempel.',
   canonical: 'https://updro.se/hitta-webbyra',
-  h1: 'Hitta rätt webbyrå utan massutskick',
+  h1: 'Så hittar du en bra webbyrå',
+  eyebrow: 'Välj webbyrå',
   serviceType: 'Webbutveckling',
   category: 'Webbutveckling',
   wizardDescription: 'Vi behöver hjälp av en webbyrå med ',
-  intro: 'På Updro kan småföretag jämföra offerter från svenska webbyråer. Det är gratis att skicka en förfrågan och du kan börja utan konto. Updro granskar förfrågan innan högst tre byråer kan lämna offert. Du väljer själv om du vill gå vidare.',
+  intro: 'En bra webbyrå kan visa en liknande hemsida som den har byggt och säga vem som sköter den i dag. Ställ samma frågor till alla byråer, så kan du jämföra svaren. När du vet vad du behöver kan du beskriva projektet på Updro. Det är gratis och du kan börja utan konto. Updro granskar förfrågan innan högst tre byråer kan lämna offert. Du väljer själv om du vill gå vidare.',
   considerations: [
     'Vilka sidor och funktioner ingår i priset? Vad kostar det extra om ni också skriver texterna?',
     'När kan ni lansera hemsidan? Hur många ändringsrundor ingår och vad tar ni per timme därefter?',
@@ -52,6 +55,7 @@ export const WEB_AGENCY_FINDER: AgencyFinderPage = {
     'Vem äger koden och domänen? Vad kostar det att flytta hemsidan om vi byter byrå?',
   ],
   relatedLinks: [
+    { label: 'Begär offert från webbyråer', href: '/publicera' },
     { label: 'Jämför offerternas kostnad första året', href: '/verktyg/jamfor-byraofferter' },
     { label: 'Hjälp med hemsida – vad ska du beställa?', href: '/hjalp-med-hemsida' },
     { label: 'Vad kostar en hemsida?', href: '/priser/hemsida' },
@@ -98,7 +102,7 @@ export function agencyFinderStaticContent(page: AgencyFinderPage) {
     intro: page.intro,
     cta: { label: copy.primaryCta, href: publishUrl },
     sections: [
-      { heading: copy.eyebrow, content: copy.highlights.map(([value, label]) => `- ${value} ${label}`).join('\n') },
+      { heading: page.eyebrow ?? copy.eyebrow, content: copy.highlights.map(([value, label]) => `- ${value} ${label}`).join('\n') },
       { heading: copy.considerationsHeading, content: page.considerations.map(item => `- ${item}`).join('\n') },
       { heading: `Vad kostar ${page.serviceType.toLowerCase()}?`, content: `${page.priceText}\n\n${copy.priceNote}` },
       { heading: copy.stepsHeading, content: copy.steps.map((item, index) => `${index + 1}. ${item}`).join('\n') },

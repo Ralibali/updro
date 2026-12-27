@@ -202,7 +202,7 @@ const AgencyCityPage = () => {
           {nearby.map(c => (
             <Link key={c.slug} to={`/byraer/${c.slug}`}
               className="text-sm px-3 py-1.5 rounded-lg bg-muted hover:bg-primary/10 hover:text-primary transition-colors">
-              Byråer i {c.name}
+              Digitalbyråer i {c.name}
             </Link>
           ))}
           <Link to="/stader" className="text-sm px-3 py-1.5 rounded-lg text-primary hover:underline">

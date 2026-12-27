@@ -28,14 +28,14 @@ export const PAGE_META = {
     h1: 'Om Updro',
   },
   publish: {
-    title: 'Publicera uppdrag – få offerter från digitala byråer | Updro',
+    title: 'Få offerter från webbyråer och digitala byråer | Updro',
     description: 'Beskriv ditt digitala projekt gratis. Updro granskar briefen och högst tre relevanta byråer kan lämna offert. Du väljer själv om du vill gå vidare.',
-    h1: 'Beskriv ditt uppdrag och jämför offerter',
+    h1: 'Få offerter från digitala byråer',
   },
   publishWebsite: {
     title: 'Publicera webbutvecklingsuppdrag – jämför webbyråer | Updro',
     description: 'Beskriv webbutvecklingsuppdraget gratis. Updro granskar briefen och högst tre relevanta webbyråer kan lämna offert.',
-    h1: 'Publicera ett webbuppdrag och jämför byråer',
+    h1: 'Få offerter från webbyråer',
   },
   editorialPolicy: {
     title: 'Redaktionell policy – så jobbar Updro med innehåll',

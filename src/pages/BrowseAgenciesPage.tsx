@@ -39,7 +39,7 @@ const DirectoryLinks = () => {
       <nav aria-labelledby="directory-cities">
         <h2 id="directory-cities" className="workspace-subheading">Byråer per stad</h2>
         <ul className={linkList}>{CITIES.map(city => <li key={city.slug}>
-          <Link className={linkStyle} to={`/byraer/${city.slug}`}>{city.name}</Link>
+          <Link className={linkStyle} to={`/byraer/${city.slug}`}>Digitalbyrå i {city.name}</Link>
         </li>)}</ul>
       </nav>
       {local.length > 0 && <nav aria-labelledby="directory-local">
