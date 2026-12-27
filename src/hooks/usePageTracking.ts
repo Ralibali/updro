@@ -80,6 +80,8 @@ export function usePageTracking() {
 
 /** Track a click event. Call from onClick handlers on important CTAs. */
 export async function trackClick(eventName: string, elementText?: string, metadata?: Record<string, any>) {
+  // Same filter as page views, so crawlers that open the brief form are not counted as visitors.
+  if (isLikelyBot()) return
   try {
     const sessionId = getSessionId()
     const { error } = await supabase.from('click_events').insert({
