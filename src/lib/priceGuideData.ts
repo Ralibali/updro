@@ -111,6 +111,8 @@ export interface PriceGuide {
   quickAnswer: string
   intro: string
   levels: LevelCopy[]
+  /** Markdown under the price table, with links to related prices. */
+  note?: string
   drivers: string[]
   warnings: string[]
   faq: { q: string; a: string }[]
@@ -142,6 +144,7 @@ export const PRICE_GUIDES: PriceGuide[] = [
       { level: 'standard', label: 'Standard', includes: 'Unik design, 10–20 sidor, CMS, blogg, konverteringsoptimering' },
       { level: 'avancerad', label: 'Avancerad', includes: 'Skräddarsydd plattform, integrationer, flerspråk, avancerad funktionalitet' },
     ],
+    note: 'En ny hemsida behöver också besökare. Läs [Vad kostar digital marknadsföring?](/digital-marknadsforing/pris) och räkna in den kostnaden från början.',
     drivers: [
       'Unik design vs färdigt tema – ett skräddarsytt gränssnitt kostar 3–5 gånger mer än ett tema.',
       'Antal sidor och språkversioner – varje extra språk lägger normalt 20–40 % på priset.',
@@ -258,6 +261,7 @@ export const PRICE_GUIDES: PriceGuide[] = [
       { level: 'standard', label: 'Standard', includes: 'Löpande optimering, shopping/display, A/B-test av annonser' },
       { level: 'avancerad', label: 'Avancerad', includes: 'Full funnel, YouTube, avancerad spårning, landningssidor' },
     ],
+    note: 'Köper ni fler kanaler? Jämför arvodet med [digital marknadsföring pris per månad](/digital-marknadsforing/pris). Vill ni ha en lokal byrå kan ni läsa [vad Google Ads kostar i Västerås](/byraer/vasteras/google-ads).',
     drivers: [
       'Annonsbudgetens storlek – arvode ligger ofta på 10–20 % av spend, men med golv för mindre konton.',
       'Antal kampanjtyper – sök, shopping, display, YouTube och Performance Max kräver olika kompetenser.',
@@ -452,6 +456,7 @@ export const PRICE_GUIDES: PriceGuide[] = [
       { level: 'standard', label: 'Standard', includes: 'Strategi, innehållsproduktion, 2–3 kanaler, community management och månadsrapport' },
       { level: 'avancerad', label: 'Avancerad', includes: 'Always-on, kreativa koncept, video i volym, annonsoptimering och influerarsamarbeten' },
     ],
+    note: 'Läs [Vad kostar digital marknadsföring?](/digital-marknadsforing/pris) innan ni godkänner en fast månadskostnad. Där står byråarbete, annonser och innehåll som egna poster.',
     drivers: [
       'Antal kanaler och publiceringstakt – varje kanal kräver anpassat material, inte bara kopierat innehåll.',
       'Innehållsproduktion – foto och video på plats kostar mer än grafiska mallar och stockmaterial.',

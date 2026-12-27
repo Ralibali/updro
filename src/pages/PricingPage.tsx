@@ -153,7 +153,7 @@ const PricingPage = () => {
         <section aria-labelledby="project-prices" className="container mb-16">
           <div className="max-w-3xl mx-auto">
             <h2 id="project-prices" className="font-display text-2xl font-bold mb-2">Vad kostar projektet?</h2>
-            <p className="text-sm text-muted-foreground mb-5">Se riktpriser och vad som påverkar kostnaden.</p>
+            <p className="text-sm text-muted-foreground mb-5">Se riktpriser och vad som påverkar kostnaden. Vet du redan vad du behöver kan du <Link to="/publicera" className="text-primary underline underline-offset-4">publicera ett uppdrag gratis</Link>.</p>
             <div className="grid sm:grid-cols-2 gap-3 text-left">
               {[DIGITAL_MARKETING_PRICE_LINK, ...(allGuides ? PRICE_GUIDES : PRICE_GUIDES.slice(0, 5)).map(guide => ({ label: guide.h1, href: priceGuideHref(guide.slug) }))].map(link => (
                 <Link

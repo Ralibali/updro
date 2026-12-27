@@ -100,7 +100,7 @@ const baseRoutes = (): StaticSeoRoute[] => [
     changefreq: 'weekly',
     faq: pricingQuestions,
     cta: { label: 'Skapa byråkonto', href: '/registrera/byra' },
-    links: [{ label: 'Beskriv ett projekt gratis', href: '/publicera' }],
+    links: [{ label: 'Publicera ett uppdrag gratis', href: '/publicera' }],
   },
   {
     path: '/for-byraer',
@@ -239,7 +239,7 @@ const contentRoutes = (articles: ArticlePage[]): StaticSeoRoute[] => [
     h1: tool.h1, intro: tool.intro, sections: tool.sections, priority: 0.7, changefreq: 'monthly' as const,
     links: [{ label: 'Alla verktyg', href: '/verktyg' }, ...tool.relatedLinks],
   })),
-  ...PRICE_GUIDES.map(guide => ({ path: `/priser/${guide.slug}`, title: guide.title, description: trunc(guide.metaDescription), h1: guide.h1, intro: guide.quickAnswer, sections: [{ heading: 'Prisintervall per nivå', content: guidePriceTable(guide) }, { heading: 'Vad påverkar priset?', content: guide.drivers.map(driver => '- ' + driver).join('\n') }], priority: 0.8, changefreq: 'monthly' as const, links: [{ label: 'Alla prisguider', href: '/priser' }, DIGITAL_MARKETING_PRICE_LINK, ...PRICE_GUIDES.filter(other => other.slug !== guide.slug).map(other => ({ label: other.h1, href: `/priser/${other.slug}` }))], faq: guide.faq })),
+  ...PRICE_GUIDES.map(guide => ({ path: `/priser/${guide.slug}`, title: guide.title, description: trunc(guide.metaDescription), h1: guide.h1, intro: guide.quickAnswer, sections: [{ heading: 'Prisintervall per nivå', content: guidePriceTable(guide) + (guide.note ? '\n\n' + guide.note : '') }, { heading: 'Vad påverkar priset?', content: guide.drivers.map(driver => '- ' + driver).join('\n') }], priority: 0.8, changefreq: 'monthly' as const, links: [{ label: 'Alla prisguider', href: '/priser' }, DIGITAL_MARKETING_PRICE_LINK, ...PRICE_GUIDES.filter(other => other.slug !== guide.slug).map(other => ({ label: other.h1, href: `/priser/${other.slug}` }))], faq: guide.faq })),
 ]
 
 // Hubs expose every child, including pages outside the main navigation.

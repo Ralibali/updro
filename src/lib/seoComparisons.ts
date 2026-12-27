@@ -49,7 +49,7 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
     },
     {
       "heading": "Vad kostar en SEO-byrå per månad?",
-      "content": seoMonthlyPrices + "\n\nBeloppen är Updros riktvärden, inte en offert. Priset beror på konkurrensen, webbplatsens skick och hur mycket innehåll byrån ska skriva.\n\n[Beskriv SEO-uppdraget och få offerter](/publicera?kategori=SEO). Det är gratis och högst tre byråer kan svara."
+      "content": seoMonthlyPrices + "\n\nBeloppen är Updros riktvärden, inte en offert. Priset beror på konkurrensen, webbplatsens skick och hur mycket innehåll byrån ska skriva. Köper du fler kanaler? Se [vad digital marknadsföring kostar](/digital-marknadsforing/pris) och jämför arvodena.\n\n[Beskriv SEO-uppdraget och få offerter](/publicera?kategori=SEO). Det är gratis och högst tre byråer kan svara."
     },
     {
       "heading": "Jämför total arbetskostnad, inte bara månadspriset",
@@ -274,7 +274,7 @@ export const COMPARISON_PAGES: ComparisonPage[] = [
     h1: 'Hur väljer du Google Ads-byrå?',
     intro: 'Be byrån beskriva hur den följer ett köp eller en förfrågan från annons till resultat. Jämför arvode, annonsbudget och vilka ändringar byrån gör i ett konto som ditt företag har tillgång till.',
     sections: [
-      { heading: 'Det här kan du jämföra', content: '- Hur byrån mäter förfrågningar och köp, inte bara klick.\n- Om kontot står på ditt företag.\n- Vad arvodet omfattar och vad annonsbudgeten är.\n- Vilka ändringar byrån gjorde i ett konto som liknar ditt den senaste månaden.\n- Om byrån har arbetat med en budget i din storlek.' },
+      { heading: 'Det här kan du jämföra', content: '- Hur byrån mäter förfrågningar och köp, inte bara klick.\n- Om kontot står på ditt företag.\n- Vad arvodet omfattar och vad annonsbudgeten är.\n- Vilka ändringar byrån gjorde i ett konto som liknar ditt den senaste månaden.\n- Om byrån har arbetat med en budget i din storlek.\n\nVill du ha en lokal byrå? Se till exempel [Google Ads-byråer i Västerås](/byraer/vasteras/google-ads).' },
       { heading: 'Priser för Google Ads-hantering', content: '| Servicenivå | Byråavgift/mån | Typisk annonsbudget |\n|---|---|---|\n| Basic | 3 000 – 8 000 kr | 5 000 – 15 000 kr |\n| Standard | 8 000 – 15 000 kr | 15 000 – 50 000 kr |\n| Premium | 15 000 – 30 000 kr | 50 000 – 200 000 kr |\n| Enterprise | 25 000+ kr | 200 000+ kr |\n\nVissa byråer tar procent av annonsbudgeten (10–20%) istället för fast pris.' },
       { heading: 'Vanliga kampanjtyper', content: '- **Sökkampanjer** – Mest vanligt, visas vid relevanta sökningar\n- **Shopping** – Produktannonser med bild, pris och butik\n- **Display** – Bannerannonser på webbplatser\n- **YouTube** – Videoannonser innan och under klipp\n- **Performance Max** – AI-optimerade kampanjer som använder alla kanaler\n- **Remarketing** – Nå tillbaka besökare som inte konverterade' },
       { heading: 'Röda flaggor att undvika', content: '- Byrån vill inte ge dig tillgång till kontot\n- Långa bindningstider (12+ månader)\n- Ingen konverteringsspårning\n- Rapporter som bara visar klick, inte konverteringar\n- "Garanterade" placeringar\n- Extremt låga priser (under 3 000 kr/mån)' },

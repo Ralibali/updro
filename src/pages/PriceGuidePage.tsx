@@ -9,6 +9,7 @@ import { resolveWizardCategory } from '@/lib/wizardPrefill'
 import { setSEOMeta, setJsonLd, setBreadcrumb } from '@/lib/seoHelpers'
 import { DIGITAL_MARKETING_PRICE_LINK, PRICE_GUIDES, PRICE_MATRIX, findPriceGuide, priceGuideHref } from '@/lib/priceGuideData'
 import { ARTICLES } from '@/lib/seoArticles'
+import { renderMarkdown } from '@/lib/renderMarkdown'
 
 const SITE = 'https://updro.se'
 
@@ -110,6 +111,7 @@ const PriceGuidePage = () => {
         <p className="mt-3 text-xs text-muted-foreground">
           Updros riktvärden för svenska uppdrag. Be om en offert för ert projekt.
         </p>
+        {guide.note && <div className="mt-5 max-w-3xl leading-relaxed text-foreground/85">{renderMarkdown(guide.note)}</div>}
       </section>
 
       <section className="container pb-12">
@@ -151,7 +153,7 @@ const PriceGuidePage = () => {
             Få exakta priser för just ditt projekt
           </h2>
           <p className="mt-3 text-background/80 max-w-2xl">
-            Beskriv projektet på tre minuter och få upp till tre relevanta offerter från svenska byråer. Gratis.
+            Beskriv projektet på tre minuter och få upp till tre relevanta offerter från svenska byråer. <Link to="/priser" className="underline underline-offset-4">Updro är gratis för beställare</Link>.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
