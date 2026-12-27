@@ -17,7 +17,7 @@ import {
  * obligatoriska stegen ska gå i mål.
  */
 const ActivationChecklist = () => {
-  const { supplierProfile, isOnTrial, trialLeadsLeft, trialDaysLeft, hasActiveSubscription } = useAuth()
+  const { supplierProfile, isOnTrial, trialLeadsLeft, hasActiveSubscription } = useAuth()
   const { steps, completedRequired, requiredTotal, nextStep, allRequiredDone, allDone, loading } = useSupplierActivation()
   const trackedSteps = useRef<Set<string>>(new Set())
 
@@ -41,7 +41,7 @@ const ActivationChecklist = () => {
   const planLine = hasActiveSubscription
     ? 'Månadskort aktivt – obegränsade upplåsningar ingår.'
     : isOnTrial
-      ? `Provperiod: ${trialLeadsLeft} ${trialLeadsLeft === 1 ? 'gratis lead' : 'gratis leads'} kvar, ${trialDaysLeft} ${trialDaysLeft === 1 ? 'dag' : 'dagar'} kvar.`
+      ? `${trialLeadsLeft} ${trialLeadsLeft === 1 ? 'gratis lead' : 'gratis leads'} kvar, utan slutdatum.`
       : `${supplierProfile.lead_credits ?? 0} ${(supplierProfile.lead_credits ?? 0) === 1 ? 'upplåsningskredit' : 'upplåsningskrediter'} kvar.`
 
   return (

@@ -1,4 +1,4 @@
-import { STRIPE_PRODUCTS, TRIAL_DAYS, TRIAL_LEADS } from './constants'
+import { STRIPE_PRODUCTS, TRIAL_LEADS } from './constants'
 
 const leadPrice = STRIPE_PRODUCTS.lead.price
 const monthlyPrice = STRIPE_PRODUCTS.monthly.price
@@ -15,7 +15,7 @@ const pricingQuestionRows: [string, string][] = [
   ['Vad kostar årskortet?', `Årskortet kostar ${STRIPE_PRODUCTS.yearly.price.toLocaleString('sv-SE')} kr per år exkl. moms. Ni hittar det bland betalningsalternativen på byråkontot.`],
   ['Hur fungerar pay per lead?', `Ni betalar ${leadPrice} kr exkl. moms för varje lead ni själva väljer att låsa upp. Brief, kategori, budget och tidsram visas innan beslutet.`],
   ['Vad händer om kontaktuppgifterna är fel?', 'Ni kan skicka in en begäran om kreditprövning vid ogiltig kontakt, falsk förfrågan, dubblett eller tydligt felaktigt scope. Updro granskar ärendet innan krediten återförs.'],
-  ['Hur fungerar de kostnadsfria krediterna?', `I standarderbjudandet får ett nytt byråkonto ${TRIAL_LEADS} lead-krediter som kan användas under den ${TRIAL_DAYS} dagar långa provperioden.`],
+  ['Hur fungerar de kostnadsfria krediterna?', `I standarderbjudandet får ett nytt byråkonto ${TRIAL_LEADS} lead-krediter. De har inget slutdatum.`],
   ['Kan abonnemanget avslutas?', 'Ja. Månadskortet kan hanteras och avslutas via Stripe Billing Portal och har ingen uppsägningstid.'],
   ['När blir månadskortet billigare?', monthlyComparison],
 ]

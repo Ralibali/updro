@@ -17,7 +17,6 @@ interface AuthContextType {
   isAdmin: boolean
   isOnTrial: boolean
   trialLeadsLeft: number
-  trialDaysLeft: number
   trialExpired: boolean
   hasActiveSubscription: boolean
   canUnlockLeads: boolean
@@ -254,16 +253,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (error) toast.error('Utloggningen misslyckades. Försök igen.')
   }
 
+  // Free leads have no end date: an agency keeps them until it uses them.
   const isOnTrial = supplierProfile?.plan === 'trial' &&
-    !!supplierProfile.trial_ends_at &&
-    new Date(supplierProfile.trial_ends_at) > new Date() &&
     (supplierProfile.lead_credits ?? 0) > 0
 
   const trialLeadsLeft = supplierProfile?.lead_credits ?? 0
-
-  const trialDaysLeft = supplierProfile?.trial_ends_at
-    ? Math.max(0, Math.ceil((new Date(supplierProfile.trial_ends_at).getTime() - Date.now()) / 86400000))
-    : 0
 
   const trialExpired = supplierProfile?.plan === 'trial' && !isOnTrial
   const hasActiveSubscription = supplierProfile?.plan === 'monthly'
@@ -281,7 +275,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     isAdmin: profile?.role === 'admin',
     isOnTrial,
     trialLeadsLeft,
-    trialDaysLeft,
     trialExpired,
     hasActiveSubscription,
     canUnlockLeads,

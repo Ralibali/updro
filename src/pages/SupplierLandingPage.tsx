@@ -19,7 +19,7 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { setBreadcrumb, setJsonLd, setSEOMeta } from '@/lib/seoHelpers'
 import { PAGE_META } from '@/lib/pageMeta'
-import { STRIPE_PRODUCTS, TRIAL_LEADS, TRIAL_DAYS } from '@/lib/constants'
+import { STRIPE_PRODUCTS, TRIAL_LEADS } from '@/lib/constants'
 import { numWord } from '@/lib/numberWords'
 import { trackClick } from '@/hooks/usePageTracking'
 import AgencyCostCalculator from '@/components/supplier/AgencyCostCalculator'
@@ -28,7 +28,7 @@ const benefits = [
   {
     icon: Gift,
     title: `${TRIAL_LEADS} gratis leads`,
-    description: `Testa plattformen under de första ${TRIAL_DAYS} dagarna utan kortuppgifter eller bindningstid.`,
+    description: 'Använd dem när ni vill. De har inget slutdatum, och ni lämnar inga kortuppgifter.',
   },
   {
     icon: UsersRound,
@@ -282,11 +282,11 @@ const SupplierLandingPage = () => {
           <div className="container max-w-3xl text-center">
             <h2 className="font-display text-3xl md:text-5xl font-bold leading-tight [text-wrap:balance]">Testa med riktiga leads innan ni bestämmer er.</h2>
             <p className="mt-4 text-background/70 text-lg">
-              Börja med {TRIAL_LEADS} kostnadsfria krediter under {TRIAL_DAYS} dagar. Inget kreditkort krävs för att skapa kontot.
+              Börja med {TRIAL_LEADS} gratis leads utan slutdatum. Inget kreditkort krävs för att skapa kontot.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-background/70">
               <span className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-accent" /> {TRIAL_LEADS} kostnadsfria krediter</span>
-              <span className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-accent" /> {TRIAL_DAYS} dagars provperiod</span>
+              <span className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-accent" /> Inget slutdatum</span>
               <span className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-accent" /> 0 % projektprovision</span>
             </div>
             <Button size="lg" className="mt-8 min-h-14 bg-accent hover:bg-accent/90 text-accent-foreground rounded-xl border border-transparent px-10 text-base font-bold" asChild><Link to="/registrera/byra" onClick={() => trackSignup('supplier_bottom_cta')}>

@@ -27,7 +27,7 @@ const Navbar = ({ projectHref = '/publicera', workspaceNav }: { projectHref?: st
   const profileLabel = profile?.role === 'admin' ? 'Inställningar' : 'Min profil'
   const accountLabel = profile?.role === 'admin' ? 'Administration' : 'Min arbetsyta'
   const initials = (profile?.full_name || 'U').trim().slice(0, 2).toUpperCase()
-  const trial = profile?.role === 'supplier' && isOnTrial ? `Provperiod · ${trialLeadsLeft} upplåsningar kvar` : null
+  const trial = profile?.role === 'supplier' && isOnTrial ? `${trialLeadsLeft} gratis ${trialLeadsLeft === 1 ? 'lead' : 'leads'} kvar` : null
 
   useEffect(() => {
     if (!mobileOpen) return

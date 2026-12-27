@@ -4,7 +4,7 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { setSEOMeta } from '@/lib/seoHelpers'
 import { PAGE_META } from '@/lib/pageMeta'
-import { MAX_OFFERS_PER_PROJECT, STRIPE_PRODUCTS, TRIAL_DAYS, TRIAL_LEADS } from '@/lib/constants'
+import { MAX_OFFERS_PER_PROJECT, STRIPE_PRODUCTS, TRIAL_LEADS } from '@/lib/constants'
 
 const sek = (value: number) => new Intl.NumberFormat('sv-SE').format(value)
 
@@ -37,7 +37,7 @@ const TermsPage = () => {
 
             <div><h2 className="font-display text-lg font-semibold text-foreground mb-2">6. Matchning och rangordning</h2><p>Updro försöker matcha varje förfrågan med relevanta Leverantörer. Högst <strong>{MAX_OFFERS_PER_PROJECT}</strong> Leverantörer kan normalt lämna offert på samma uppdrag.</p><p className="mt-2">Matchning och visningsordning kan påverkas av kategori, tjänst, ort, budget, tidsram, profilens fullständighet, verifieringsstatus, aktivitet, tillgänglighet och kvalitets- eller säkerhetssignaler. Betalning ger inte i sig rätt till viss placering, leadvolym eller affär.</p><p className="mt-2">Updro garanterar inte godkännande, matchning, svar, offert eller ingånget projektavtal.</p></div>
 
-            <div><h2 className="font-display text-lg font-semibold text-foreground mb-2">7. Provperiod och priser</h2><p>Nya Leverantörer kan erbjudas <strong>{TRIAL_DAYS} dagars</strong> provperiod med <strong>{TRIAL_LEADS} lead-krediter</strong>.</p><ul className="list-disc pl-5 mt-2 space-y-1"><li><strong>Enskilt lead:</strong> {sek(STRIPE_PRODUCTS.lead.price)} kr per upplåsning.</li><li><strong>Månadskort:</strong> {sek(STRIPE_PRODUCTS.monthly.price)} kr per månad.</li><li><strong>Årskort:</strong> {sek(STRIPE_PRODUCTS.yearly.price)} kr per år.</li></ul><p className="mt-2">Samtliga priser är exklusive moms. Pris och omfattning som visas i checkout gäller för köpet.</p></div>
+            <div><h2 className="font-display text-lg font-semibold text-foreground mb-2">7. Gratis leads och priser</h2><p>Nya Leverantörer kan erbjudas <strong>{TRIAL_LEADS} lead-krediter</strong> gratis. Krediterna har inget slutdatum.</p><ul className="list-disc pl-5 mt-2 space-y-1"><li><strong>Enskilt lead:</strong> {sek(STRIPE_PRODUCTS.lead.price)} kr per upplåsning.</li><li><strong>Månadskort:</strong> {sek(STRIPE_PRODUCTS.monthly.price)} kr per månad.</li><li><strong>Årskort:</strong> {sek(STRIPE_PRODUCTS.yearly.price)} kr per år.</li></ul><p className="mt-2">Samtliga priser är exklusive moms. Pris och omfattning som visas i checkout gäller för köpet.</p></div>
 
             <div><h2 className="font-display text-lg font-semibold text-foreground mb-2">8. Betalning, förnyelse och uppsägning</h2><ul className="list-disc pl-5 space-y-1"><li>Stripe hanterar betalningar. Leverantören ansvarar för giltig betalningsmetod och fakturainformation.</li><li>Enskilda leads debiteras vid köp. Månads- och årsabonnemang förnyas automatiskt tills de sägs upp.</li><li>Uppsägning görs via faktureringssidan och gäller från nästa förnyelsedatum. Tillgången fortsätter normalt till slutet av betald period.</li><li>Påbörjad betalperiod och korrekt levererad upplåsning återbetalas normalt inte, om inte lag eller uttryckligt erbjudande säger annat.</li><li>Vid utebliven betalning får Updro pausa abonnemang, krediter eller kontofunktioner.</li></ul></div>
 

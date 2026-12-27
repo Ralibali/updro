@@ -5,7 +5,7 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { Button } from '@/components/ui/button'
 import { setSEOMeta, setJsonLd, setBreadcrumb } from '@/lib/seoHelpers'
-import { STRIPE_PRODUCTS, TRIAL_LEADS, TRIAL_DAYS } from '@/lib/constants'
+import { STRIPE_PRODUCTS, TRIAL_LEADS } from '@/lib/constants'
 
 const partna = {
   payg: 490,
@@ -24,7 +24,7 @@ const faqs = [
   },
   {
     q: 'Hur bör vi testa Updro?',
-    a: `Använd de ${TRIAL_LEADS} kostnadsfria krediterna under ${TRIAL_DAYS} dagar. Mät svar, möten, offerter och vunna affärer innan ni väljer betalningsmodell.`,
+    a: `Använd de ${TRIAL_LEADS} kostnadsfria krediterna i er egen takt. De har inget slutdatum. Mät svar, möten, offerter och vunna affärer innan ni väljer betalningsmodell.`,
   },
   {
     q: 'Kan vi använda båda tjänsterna parallellt?',
@@ -116,7 +116,7 @@ const BytFranPartnaPage = () => {
               ['Högst tre byråer', 'Färre konkurrenter per uppdrag ger varje offert mer utrymme, men garanterar inte en affär.'],
               ['Brief före köp', 'Ni ser kategori, budget, tidsram och beskrivning innan en kredit används.'],
               ['Kreditprövning', 'Ogiltig kontakt, falskt lead, dubblett eller tydligt fel scope kan skickas till Updro för manuell granskning.'],
-              ['Transparent start', `Börja med ${TRIAL_LEADS} krediter under ${TRIAL_DAYS} dagar utan att lämna kortuppgifter.`],
+              ['Transparent start', `Börja med ${TRIAL_LEADS} krediter utan slutdatum. Ni lämnar inga kortuppgifter.`],
             ].map(([title, text]) => (
               <article key={title} className="rounded-2xl border bg-card p-6">
                 <CheckCircle2 className="h-5 w-5 text-primary" />

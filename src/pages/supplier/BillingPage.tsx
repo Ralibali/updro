@@ -26,7 +26,7 @@ type SwitchPreview = {
 
 
 const BillingPage = () => {
-  const { isOnTrial, trialLeadsLeft, trialDaysLeft, refreshProfile } = useAuth()
+  const { isOnTrial, trialLeadsLeft, refreshProfile } = useAuth()
   const [searchParams] = useSearchParams()
   const [loading, setLoading] = useState<string | null>(null)
   const [subscription, setSubscription] = useState<{
@@ -427,9 +427,9 @@ const BillingPage = () => {
         <div className="bg-accent/10 border border-accent/20 rounded-xl p-5 mb-8">
           <div className="flex items-center gap-2 mb-2">
             <Sparkles className="h-5 w-5 text-accent" />
-            <h2 className="font-display font-semibold">Provperiod aktiv</h2>
+            <h2 className="font-display font-semibold">Era gratis leads</h2>
           </div>
-          <p className="text-sm text-muted-foreground">{numWord(trialLeadsLeft)} av {numWord(TRIAL_LEADS)} gratis leads kvar · {numWord(trialDaysLeft)} dagar kvar</p>
+          <p className="text-sm text-muted-foreground">{numWord(trialLeadsLeft)} gratis {trialLeadsLeft === 1 ? 'lead' : 'leads'} kvar, utan slutdatum</p>
           <div className="flex gap-1 mt-3" aria-label={`${trialLeadsLeft} lead-krediter kvar`}>
             {Array.from({ length: TRIAL_LEADS }).map((_, index) => (
               <div key={index} className={`h-2 flex-1 rounded-full ${index < (TRIAL_LEADS - trialLeadsLeft) ? 'bg-accent' : 'bg-muted'}`} />
