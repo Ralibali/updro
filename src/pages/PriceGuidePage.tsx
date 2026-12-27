@@ -4,6 +4,8 @@ import { Link, useParams, Navigate } from '@/lib/router-compat'
 import { ArrowRight, Calculator, ChevronRight, AlertTriangle, Check } from 'lucide-react'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
+import InlineBriefForm from '@/components/shared/InlineBriefForm'
+import { resolveWizardCategory } from '@/lib/wizardPrefill'
 import { setSEOMeta, setJsonLd, setBreadcrumb } from '@/lib/seoHelpers'
 import { PRICE_GUIDES, PRICE_MATRIX, findPriceGuide, priceGuideHref } from '@/lib/priceGuideData'
 import { ARTICLES } from '@/lib/seoArticles'
@@ -66,8 +68,13 @@ const PriceGuidePage = () => {
             {guide.h1}
           </h1>
           <p className="mt-4 text-lg text-foreground/80 leading-relaxed">{guide.quickAnswer}</p>
-
-
+          <InlineBriefForm
+            key={guide.slug}
+            className="mt-8"
+            category={resolveWizardCategory(guide.wizardCategoryQuery) || undefined}
+            source={`price_guide_hero:${guide.slug}`}
+            placeholder="Beskriv ditt projekt – mål, bransch och ungefärlig budget…"
+          />
         </div>
       </section>
 
