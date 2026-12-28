@@ -46,6 +46,13 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
         'För en engångsanalys kan ni begära fast pris på en genomgång av de sidor som säljer era tjänster. Be om en prioriterad åtgärdslista, uppskattad arbetsinsats och en genomgång med den som ska göra ändringarna. Ett månadspris går först att jämföra när ni vet vem som utför arbetet efter analysen.',
         'Ett publicerat exempel för Norrköping är från 4 995 kr per månad för arbete med lokal synlighet och från 7 995 kr per månad för ett bredare SEO-uppdrag. Leverantören använder samma priser nationellt. [Se paketen hos Seowebbyrån](https://seowebbyran.se/seo-byra/norrkoping).',
       ] },
+      { heading: 'Sökmotoroptimering i Norrköping: de första 90 dagarna', paragraphs: [
+        '- Dag 1–30: byrån går igenom tekniken och väljer sökord. Ni får en lista över vad som ska göras först.\n- Dag 31–60: de viktigaste sidorna skrivs om och tekniska fel rättas.\n- Dag 61–90: nya sidor och länkar tillkommer. Ni jämför klick och förfrågningar med läget före start.',
+        'Tre månader räcker för att se om arbetet blir gjort. Placeringarna kan ta längre tid, så avtala om vad byrån ska leverera varje månad.',
+      ] },
+      { heading: 'Rapport, konton och ägarskap', paragraphs: [
+        'Search Console och Analytics ska ligga på ert eget konto, där byrån får tillgång. Skriv i avtalet att texter, bilder och sidor är era även när uppdraget slutar. Be om en rapport varje månad som visar vad som gjordes, vilka sidor som fick klick och hur många som hörde av sig.',
+      ] },
       { heading: 'Vilka sökningar i Östergötland ger kunder?', paragraphs: [
         'Om ni tar uppdrag både i Norrköping och Linköping, följ upp orterna var för sig. Ett företag som gör installationer kan mäta offertförfrågningar inom sitt serviceområde. För en butik kan butiksbesök och samtal om lagersaldo ge en bättre bild av efterfrågan.',
       ] },
@@ -133,8 +140,10 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
   },
 
   'norrkoping/digital-marknadsforing': {
-    h1: 'Digital marknadsföringsbyrå i Norrköping',
-    intro: 'Norrköping har på tjugo år förvandlats från industristad till kunskapsstad, med Campus Norrköping och ett starkt kluster inom visualisering och medieteknik. För dig som köpare betyder det en byråmarknad med hög kompetens men prisnivåer tydligt under storstädernas – ofta 20–30 procent lägre än Stockholm för samma arbete.',
+    title: 'Digital marknadsföring i Norrköping – jämför byråer',
+    h1: 'Digital marknadsföring i Norrköping',
+    metaDesc: 'Jämför byråer för digital marknadsföring i Norrköping. Se pris för SEO, Google Ads och sociala medier och vad du bör fråga före offert.',
+    intro: 'Norrköping har på tjugo år förvandlats från industristad till kunskapsstad, med Campus Norrköping och ett starkt kluster inom visualisering och medieteknik. Här ser du vad varje kanal kostar, vad som bör ingå och vilka byråer som finns i stan.',
     sections: [
       {
         heading: 'Marknaden för digital marknadsföring i Norrköping',
@@ -144,10 +153,17 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
         ],
       },
       {
-        heading: 'Vad kostar det i Norrköping?',
+        heading: 'Pris per kanal: byråarvode och annonsbudget',
         paragraphs: [
-          'Prisnivån är en av Norrköpings starkaste fördelar. Löpande SEO-arbete ligger typiskt på 7 000–15 000 kr i månaden, Google Ads-förvaltning på 3 000–6 000 kr i månaden utöver annonsbudgeten, och timpriserna för seniora specialister rör sig kring 800–1 100 kr – märkbart lägre än i Stockholm eller Göteborg.',
-          'Många Norrköpingsbyråer tar även uppdrag åt kunder i Linköping, Stockholm och hela Östergötland, så konkurrensen om uppdragen är på riktigt. Det gör att du som köpare har ett starkt förhandlingsläge – använd det.',
+          '| Kanal | Byråarvode per månad | Annonsbudget |\n|---|---|---|\n| SEO | 8 000–30 000 kr | Ingen |\n| Google Ads | 6 000–25 000 kr | Tillkommer |\n| Sociala medier | 8 000–35 000 kr | Tillkommer om ni annonserar |',
+          'Beloppen gäller små till medelstora svenska uppdrag och kommer från Updros prisguider för [SEO](/seo/pris), [Google Ads](/priser/google-ads) och [sociala medier](/priser/sociala-medier). Be varje byrå skriva arvode och annonsbudget på var sin rad. Annars går det inte att jämföra offerterna.',
+        ],
+      },
+      {
+        heading: 'Vad ingår i digital marknadsföring i Norrköping?',
+        paragraphs: [
+          '- SEO: teknisk genomgång, texter till de sidor som säljer och uppföljning i Search Console.\n- Google Ads: konto i ert namn, sökord, annonser, negativa sökord och mätning av förfrågningar.\n- Sociala medier: plan för inlägg, bild och text, och annonser om ni vill nå fler.\n- Rapport: en gång i månaden, med antal förfrågningar och vad varje förfrågan kostade.',
+          'Ni behöver sällan allt på en gång. Välj den kanal där era kunder redan letar och lägg till nästa när den första ger förfrågningar.',
         ],
       },
       {
@@ -159,20 +175,26 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
       },
     ],
     faq: [
-      { q: 'Vad kostar digital marknadsföring i Norrköping?', a: 'Räkna med 7 000–18 000 kr i månaden för ett löpande upplägg med SEO och annonsering, beroende på omfattning. Norrköping ligger ofta 20–30 procent under Stockholmspriserna. Enskilda projekt som en teknisk SEO-genomlysning kostar typiskt 10 000–25 000 kr.' },
-      { q: 'Finns det bra marknadsföringsbyråer i Norrköping?', a: 'Ja. Staden har ett ovanligt starkt kluster inom visualisering, medieteknik och data tack vare Campus Norrköping och stadens teknikhistoria. Utbudet är mindre än i storstäderna men kompetensen per byrå är hög – och priserna lägre.' },
+      { q: 'Vad kostar digital marknadsföring i Norrköping?', a: 'Räkna med 6 000–12 000 kr i månaden i arvode för ett litet uppdrag i en kanal. Sköter byrån flera kanaler är Updros budgetexempel 12 000–60 000 kr i månaden. Annonsbudgeten tillkommer.' },
+      { q: 'Finns det bra marknadsföringsbyråer i Norrköping?', a: 'Ja. Staden har ett ovanligt starkt kluster inom visualisering, medieteknik och data tack vare Campus Norrköping och stadens teknikhistoria. Utbudet är mindre än i storstäderna men kompetensen per byrå är hög.' },
       { q: 'Bör jag välja en byrå i Norrköping eller Linköping?', a: 'Städerna ligger en halvtimme från varandra och byråerna konkurrerar om samma kunder, så öppna gärna upp för båda. Det ger dig fler offerter att jämföra och ett bättre prisläge. Via Updro kan du få offerter från byråer i hela Östergötland.' },
       { q: 'Hur lång uppstartssträcka ska jag räkna med?', a: 'En seriös byrå behöver två till fyra veckor på att sätta strategi, spårning och kampanjstruktur innan det löpande arbetet drar igång. Betald annonsering kan ge kunder från dag ett, medan SEO tar tre till sex månader att visa effekt.' },
     ],
   },
 
   'orebro/digital-marknadsforing': {
-    title: 'Digital marknadsföringsbyrå i Örebro – SEM och SEO',
-    h1: 'Digital marknadsföringsbyrå i Örebro',
-    metaDesc: 'Jämför byråer i Örebro inom SEM, SEO och digital marknadsföring. Se vilka som har kontor i stan, exempel på månadsbudget och frågor inför offert.',
+    title: 'SEM-byrå i Örebro – Google Ads, SEO och priser',
+    h1: 'SEM-byrå och digital marknadsföring i Örebro',
+    metaDesc: 'Jämför SEM-byråer i Örebro. Se vilka som sköter annonser på Google och Bing, vad arvodet kostar per månad och vad du bör fråga före offert.',
     intro: 'Välj utifrån det arbete som ska göras. Sökannonsering, webbanalys och produktion av budskap kräver olika kompetenser.',
     sections: [
-      { heading: 'När ska du anlita en SEM-byrå i Örebro?', paragraphs: ['Om kunderna redan söker efter er tjänst kan en SEM-byrå testa annonser på ett avgränsat område. Be om separata budgetar för annonsköp och optimering. Följ upp vilka söktermer som faktiskt ger offertförfrågningar och vad varje ny kund kostar.'] },
+      { heading: 'SEM-byrå i Örebro: vad ingår och vad kostar det?', paragraphs: [
+        'En SEM-byrå sköter era annonser i sökmotorer, oftast Google Ads och ibland Microsoft Ads, som visar annonser i Bing. I ett löpande uppdrag bör det här ingå:',
+        '- Konto i ert namn, så att ni kan byta byrå utan att börja om.\n- Sökord, annonstexter och negativa sökord som stoppar fel besökare.\n- Bud och budget, och råd om sidan som annonsen leder till.\n- Mätning av samtal och förfrågningar, med rapport varje månad.',
+        '| Kostnad | Vad ni betalar för | Budgetexempel |\n|---|---|---|\n| Byråarvode | Byråns arbete | 6 000–25 000 kr/mån |\n| Annonsbudget | Klicken, betalas till Google eller Microsoft | Ni bestämmer |',
+        'Arvodet kommer från [Updros prisguide för Google Ads](/priser/google-ads). Bland byråerna med kontor i Örebro sköter Avantime annonser på både Google och Bing. Se alla under [Google Ads-byrå i Örebro](/byraer/orebro/google-ads).',
+      ] },
+      { heading: 'När ska du anlita en SEM-byrå?', paragraphs: ['Om kunderna redan söker efter er tjänst kan en SEM-byrå testa annonser på ett avgränsat område. Be om separata budgetar för annonsköp och optimering. Följ upp vilka söktermer som faktiskt ger offertförfrågningar och vad varje ny kund kostar.'] },
       { heading: 'Vad gör en kommunikationsbyrå i Örebro?', paragraphs: ['En kommunikationsbyrå kan hjälpa er formulera erbjudandet och ta fram text, bild och kampanjmaterial. Be att få se ett exempel där samma budskap har fungerat både på en landningssida och i annonser. Fråga vilka originalfiler ni får och vem som ansvarar för nästa kampanj.'] },
     ],
     faq: [
@@ -625,6 +647,26 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
     ],
   },
 
+  'kalmar/webbutveckling': {
+    title: 'Webbyrå i Kalmar – jämför byråer och priser',
+    metaDesc: 'Jämför webbyråer i Kalmar. Se vad en hemsida kostar, hur lång tid bygget tar, hur ett webbprojekt går till och vad du bör fråga före offert.',
+    h1: 'Webbyrå i Kalmar',
+    intro: 'MVSolutions bygger hemsidor och AI-lösningar. Webready bygger även interna system och appar. Wilson Creative arbetar med UX, webb och e-handel. Börja därför med vad ni ska köpa: en hemsida, en butik eller ett system.',
+    sections: [
+      { heading: 'Vilken webbyrå i Kalmar passar uppdraget?', paragraphs: ['Be varje byrå visa ett arbete som liknar ert och fråga vem som gjorde det. Fråga också vem ni ringer när något slutar fungera ett halvår efter lanseringen.'] },
+      { heading: 'Så går ett webbprojekt till', paragraphs: [
+        '- Krav: ni skriver ned vad besökaren ska kunna göra och vilka sidor som behövs.\n- Design: byrån visar hur startsidan och en undersida ser ut i mobilen.\n- Bygge: sidorna byggs och ni lägger in text och bild.\n- Test: ni provar formulär, telefonlänkar och sidor i mobil och dator.\n- Lansering: gamla adresser leds om till de nya.\n- Drift: någon uppdaterar, tar säkerhetskopior och svarar på frågor.',
+        'En enkel hemsida tar ofta 2–3 veckor att bygga och en större 4–6 veckor. Det som brukar dra ut på tiden är texter och bilder, så börja med dem.',
+      ] },
+    ],
+    faq: [
+      { q: 'Vad kostar en hemsida i Kalmar?', a: 'Updros budgetexempel är 25 000–45 000 kr för en enkel hemsida och 45 000–90 000 kr för en med egen design och 10–20 sidor. Be om en offert där bygge och löpande kostnader står var för sig.' },
+      { q: 'Vad kostar hemsidan efter lansering?', a: 'Fråga efter årskostnaden för domän, webbhotell, licenser, uppdateringar och support. Be också om timpriset för ändringar.' },
+      { q: 'Måste webbyrån ligga i Kalmar?', a: 'Nej. En byrå på plats är bra om ni vill ses under arbetet. Annars kan ni ta in offerter från hela landet och hålla mötena på distans.' },
+      { q: 'Hur får vi offerter från flera webbyråer?', a: 'Beskriv uppdraget gratis på Updro. Vi granskar förfrågan och högst tre byråer kan lämna offert. Du väljer själv om du vill gå vidare.' },
+    ],
+  },
+
   'goteborg/webbutveckling': {
     title: 'Webbyrå Göteborg – jämför offerter gratis | Updro',
     metaDesc: 'Jämför webbyråer i Göteborg. Se lokala byråer, läs om pris för en webbplats och jämför offerter för design, webbutveckling och förvaltning.',
@@ -744,11 +786,19 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
   },
 
   'stockholm/ehandel': {
-    title: 'E-handelsbyrå i Stockholm – jämför byråer och priser',
+    title: 'E-handelsbyrå i Stockholm – Shopify och WooCommerce',
     h1: 'E-handelsbyrå i Stockholm',
-    metaDesc: 'Jämför e-handelsbyråer i Stockholm. Se vilka som bygger webbutiker, vad olika projekt kostar och vad du bör fråga om drift, integrationer och support.',
+    metaDesc: 'Jämför e-handelsbyråer i Stockholm. Se vilken byrå som bygger i Shopify eller WooCommerce, vad en webbutik kostar och hur lång tid den tar.',
     intro: 'Ta med antal produkter, affärssystem och vilken plattform ni använder i dag när ni ber om offert.',
     sections: [
+      { heading: 'Vilken byrå bygger vad?', paragraphs: [
+        '| Byrå | Plattform som byrån nämner | Drift eller förvaltning |\n|---|---|---|\n| Awave | Nämns inte på startsidan | Ja |\n| Camido | WooCommerce | Ja |\n| Grebban | Shopify, Centra och Norce | Nämns inte |\n| Mild | Nämns inte på startsidan | Ja |\n| Oxys | Shopify | Ja |\n| Wilson Creative | Norce | Hosting och support |',
+        'Uppgifterna kommer från byråernas egna webbplatser. För Wilson Creative kommer plattformen från [Norces partnerlista](https://www.norce.io/partners/solution-partners/wilsoncreative). Vi läste sidorna den 27 och 28 december 2026. En byrå kan bygga i fler system än den skriver om, så fråga innan ni väljer bort någon.',
+      ] },
+      { heading: 'Så går ett e-handelsprojekt till', paragraphs: [
+        '- Krav: ni listar produkter, betalsätt, frakt och de system som butiken ska kopplas till.\n- Design och bygge: byrån visar en testbutik med era egna produkter.\n- Kopplingar och test: ni lägger order, gör returer och kontrollerar att lagret stämmer.\n- Lansering: gamla adresser leds om och byrån följer de första orderna med er.',
+        'Räkna med 4–6 veckor för en enkel butik, 6–10 veckor för en anpassad och 10–16 veckor när den ska kopplas till affärssystem eller säljas i flera länder. Priserna för samma tre nivåer står i tabellen högre upp.',
+      ] },
       { heading: 'Shopify', paragraphs: ['Be byrån visa hur ert sortiment ser ut i en testbutik. Gå igenom vad som går att ändra i temat, vilka appar som krävs och vilka månadsavgifter som följer med. Testa en vanlig order och en retur tillsammans.'] },
       { heading: 'WooCommerce', paragraphs: ['Har ni redan en WordPress-webbplats kan WooCommerce låta butik och innehåll dela samma redaktörsmiljö. Be om en plan för drift, säkerhetskopior och test av tillägg före uppdateringar.'] },
       { heading: 'Magento och Adobe Commerce', paragraphs: ['Har ni flera butiker, separata prislistor eller företagskunder med egna avtal? Be om en demonstration med ert eget orderflöde. Jämför kostnaderna för licens, integrationer och löpande förvaltning innan ni väljer plattform.'] },

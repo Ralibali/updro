@@ -23,7 +23,7 @@ describe('local directory in static HTML and the app', () => {
   it.each([
     ['vasteras/google-ads', 'Google Ads-byrå i Västerås'],
     ['goteborg/webbutveckling', 'Webbyrå i Göteborg'],
-    ['orebro/digital-marknadsforing', 'Digital marknadsföringsbyrå i Örebro'],
+    ['orebro/digital-marknadsforing', 'SEM-byrå och digital marknadsföring i Örebro'],
     ['orebro/seo', 'SEO-byrå i Örebro'],
     ['malmo/webbutveckling', 'Webbyrå i Malmö'],
     ['uppsala/webbutveckling', 'Webbyrå i Uppsala'],
