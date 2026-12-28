@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DIGITAL_AGENCY_FINDER, WEB_AGENCY_FINDER, agencyFinderStaticContent } from './agencyFinder'
-import { findPriceGuide } from './priceGuideData'
+import { PRICE_MATRIX, findPriceGuide } from './priceGuideData'
 import { findTool } from './seoTools'
 
 describe('Jämförelse av byråofferter', () => {
@@ -25,9 +25,19 @@ describe('Jämförelse av byråofferter', () => {
     expect(page.title + page.h1).not.toMatch(/offert/i)
     expect(page.intro).toMatch(/gratis.*börja utan konto/i)
     expect(page.intro).toMatch(/granskar.*högst tre byråer kan lämna offert.*väljer själv/i)
+    // Search engines and AI answers quote the first sentence.
+    expect(page.intro).toMatch(/^På Updro kan du jämföra offerter från webbyråer gratis\./)
     const enquiry = new URL(content.cta.href, page.canonical)
     expect(enquiry.searchParams.get('kategori')).toBe('Webbutveckling')
     expect(enquiry.searchParams.get('beskrivning')).toBe(page.wizardDescription)
+  })
+
+  it('svarar på småföretagets prisfråga med samma belopp som pristabellen', () => {
+    const answer = findPriceGuide('hemsida')!.quickAnswer
+    for (const level of ['enkel', 'standard'] as const) {
+      expect(answer).toContain(PRICE_MATRIX['hemsida']![level].range.replace(' – ', '–'))
+    }
+    expect(answer).toMatch(/litet företag.*riktvärden/i)
   })
 
   it('räknar med tolv månaders drift och lägger bara till textkostnaden där den saknas', () => {
