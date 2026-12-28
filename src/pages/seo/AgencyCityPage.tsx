@@ -64,7 +64,7 @@ const AgencyCityPage = () => {
     if (!city) return
     setJsonLd('city-page-jsonld', localDirectorySchema({
       url: `https://updro.se/byraer/${city.slug}`,
-      name: `Digitala byråer i ${city.name}`,
+      name: cityPageText(city, listings).h1,
       description: cityPageText(city, listings).description,
       agencies: listings,
     }))
@@ -102,7 +102,7 @@ const AgencyCityPage = () => {
             </span>
           </div>
           <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight">
-            Digitala byråer i {city.name}
+            {text.h1}
           </h1>
           <p className="mt-4 text-lg text-muted-foreground leading-relaxed">{text.summary}</p>
 
