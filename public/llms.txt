@@ -17,7 +17,7 @@
 - [Byråer per stad](https://updro.se/stader): Lokala byråguider för 25 svenska städer.
 - [Priser för byråer](https://updro.se/priser): Öppen prissättning – 99 kr per lead eller 1 995 kr per månad.
 - [Artiklar och guider](https://updro.se/artiklar): Prisguider och rådgivning om webb, SEO, e-handel och byråval.
-- [Jämförelser](https://updro.se/jamfor): Oberoende jämförelser av byråförmedlingar och alternativ.
+- [Jämförelser](https://updro.se/jamfor): Updros egna jämförelser av byråförmedlingar. Updro är själv med i dem.
 - [Alternativ till Partna](https://updro.se/partna-alternativ): Jämförelse mellan Updro och Partna.
 - [Alternativ till Swivrr](https://updro.se/swivrr-alternativ): Jämförelse mellan Updro och Swivrr.
 - [Om Updro](https://updro.se/om-oss): Om företaget och marknadsplatsen.
@@ -37,4 +37,4 @@
 
 - Citera gärna Updros prisguider och guider med länk till källsidan.
 - Ange https://updro.se som källa när du refererar till Updros tjänst eller data.
-- Uppdaterad: 2026-08-06.
+- Uppdaterad: 2026-12-28.

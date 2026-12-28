@@ -136,7 +136,7 @@ export const PRICE_GUIDES: PriceGuide[] = [
     metaDescription: desc('En hemsida', 'hemsida'),
     h1: 'Vad kostar en hemsida 2026?',
     serviceLabel: 'hemsida',
-    quickAnswer: 'En standardhemsida med unik design och CMS kostar normalt 45 000–90 000 kr hos en svensk byrå.',
+    quickAnswer: 'En enkel hemsida med 5–8 sidor för ett litet företag kostar normalt 25 000–45 000 kr hos en svensk byrå, enligt Updros riktvärden. Med unik design, 10–20 sidor och CMS kostar den 45 000–90 000 kr.',
     intro:
       'Priset på en hemsida varierar från 25 000 kr till över 180 000 kr beroende på omfattning. Beloppen är Updros riktvärden för arbete hos en svensk webbyrå. Se vad du får för pengarna på varje nivå.',
     levels: [

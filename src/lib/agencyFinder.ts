@@ -47,7 +47,7 @@ export const WEB_AGENCY_FINDER: AgencyFinderPage = {
   serviceType: 'Webbutveckling',
   category: 'Webbutveckling',
   wizardDescription: 'Vi behöver hjälp av en webbyrå med ',
-  intro: 'En bra webbyrå kan visa en liknande hemsida som den har byggt och säga vem som sköter den i dag. Ställ samma frågor till alla byråer, så kan du jämföra svaren. När du vet vad du behöver kan du beskriva projektet på Updro. Det är gratis och du kan börja utan konto. Updro granskar förfrågan innan högst tre byråer kan lämna offert. Du väljer själv om du vill gå vidare.',
+  intro: 'På Updro kan du jämföra offerter från webbyråer gratis. Du beskriver projektet en gång och kan börja utan konto. Updro granskar förfrågan innan högst tre byråer kan lämna offert. Du väljer själv om du vill gå vidare. En bra webbyrå kan visa en liknande hemsida som den har byggt och säga vem som sköter den i dag. Ställ samma frågor till alla byråer, så kan du jämföra svaren.',
   considerations: [
     'Vilka sidor och funktioner ingår i priset? Vad kostar det extra om ni också skriver texterna?',
     'När kan ni lansera hemsidan? Hur många ändringsrundor ingår och vad tar ni per timme därefter?',
