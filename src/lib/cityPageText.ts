@@ -22,6 +22,7 @@ export function cityPageText(city: { slug: string; name: string }, agencies = lo
   const both = 'Digital byrå och webbyrå i ' + city.name
   const plainTitle = both + ' – beskriv uppdraget gratis'
   return {
+    h1: deep?.h1 ?? 'Digitala byråer i ' + city.name,
     title: deep?.searchTitle ?? (compare
       ? 'Digital byrå i ' + city.name + ' – jämför lokala digitalbyråer'
       : plainTitle.length <= 60 ? plainTitle : both + ' | Updro'),

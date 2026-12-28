@@ -82,7 +82,7 @@ export default function AgencyCityCategoryPage() {
           <ul className="flex flex-wrap gap-x-5 gap-y-2">{page.nearbyLinks.map(link => <li key={link.href}><Link className="underline" to={link.href}>{link.label}</Link></li>)}</ul>
         </nav>
         <nav aria-label={'Fler byråer i ' + city.name} className="pb-8 flex flex-wrap gap-4">
-          <Link className="underline" to={'/byraer/' + stad}>Alla byråer i {city.name}</Link>
+          <Link className="underline" to={'/byraer/' + stad}>Alla digitalbyråer i {city.name}</Link>
           {otherServices.map(item => <Link key={item.slug} className="underline" to={'/byraer/' + stad + '/' + item.slug}>{agencyTerm(item)} i {city.name}</Link>)}
         </nav>
       </div>

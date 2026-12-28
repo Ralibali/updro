@@ -3,6 +3,8 @@
 
 export interface CityDeepContent {
   searchTitle?: string
+  /** Replaces "Digitala byråer i <stad>" when the page owns the singular search. */
+  h1?: string
   searchDescription?: string
   reviewedAt?: string
   leadLabel?: string
@@ -41,6 +43,8 @@ export const CITY_DEEP: Record<string, CityDeepContent> = {
     ],
   },
   'goteborg': {
+    searchTitle: 'Digitalbyrå Göteborg – jämför lokala byråer gratis | Updro',
+    h1: 'Digitalbyrå i Göteborg',
     intro: 'Göteborgs näringsliv kombinerar tung industri med en snabbt växande tech- och e-handelssektor. När du letar efter en digital byrå i Göteborg möter du en marknad präglad av stark designkänsla, teknisk spets från Chalmers och praktisk affärsnytta. Här finns allt från nischade specialistbyråer till helhetspartners med bred erfarenhet inom både B2B och B2C. Genom Updro kan du kostnadsfritt jämföra upp till tre relevanta byråer i Göteborg och hitta rätt partner för ditt nästa projekt.',
     sections: [
       { heading: 'Byrålandskapet i Göteborg: Från Lindholmen till industriell spets', paragraphs: [

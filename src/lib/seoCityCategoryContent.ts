@@ -626,12 +626,13 @@ export const CITY_CATEGORY_DEEP: Record<string, CityCategoryDeepContent> = {
   },
 
   'goteborg/webbutveckling': {
-    title: 'Webbyrå i Göteborg – jämför offerter gratis',
+    title: 'Webbyrå Göteborg – jämför offerter gratis | Updro',
     metaDesc: 'Jämför webbyråer i Göteborg. Se lokala byråer, läs om pris för en webbplats och jämför offerter för design, webbutveckling och förvaltning.',
     h1: 'Webbyrå i Göteborg',
     intro: 'I Göteborg arbetar exempelvis AV Group med produktdata och konfiguratorer, medan Solvd fokuserar på WooCommerce. Ska en besökare läsa om en tjänst, beräkna ett pris eller slutföra ett köp? Svaret avgör vilka tidigare arbeten som är relevanta att titta på.',
     sections: [
       { heading: 'Vilken webbyrå passar en företagssajt med produktkatalog?', paragraphs: ['Ta med en produkt som finns i flera utföranden och visa var priser, lagerstatus och bilder lagras. Be byrån skissa hur en ändring i affärssystemet når webbplatsen. En sådan genomgång ger ett bättre offertunderlag än en uppräkning av önskade sidor.'] },
+      { heading: 'Behöver ni webbdesign eller webbutveckling i Göteborg?', paragraphs: ['Webbdesign gäller hur sidan ser ut och hur besökaren hittar rätt. Webbutveckling är själva bygget. Många byråer säljer båda, så be om ett pris för varje del. Då kan ni köpa ny design till en sajt som redan fungerar, eller låta en annan byrå bygga.', 'Grebban arbetar med design och utveckling av webbutiker. Mild arbetar med både webb och design. Be dem visa skisserna till ett tidigare uppdrag och berätta vad kunden ändrade innan bygget började.'] },
       { heading: 'Vad ska ni kunna göra själva efter lansering?', paragraphs: ['Be en redaktör hos er prova att lägga till en tjänst, ersätta en bild och publicera en ny språkversion. Ta med de momenten i leveranstestet. Fråga vilken hjälp som ingår första månaden och vad som händer om formuläret eller orderflödet slutar fungera.'] },
     ],
     faq: [

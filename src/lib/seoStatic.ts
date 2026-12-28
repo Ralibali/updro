@@ -198,13 +198,13 @@ const cityRoutes = (profiles?: PublicProfile[]): StaticSeoRoute[] => CITIES.flat
       cta: { label: 'Jämför offerter gratis', href: seoLeadPath(service.slug) },
       priority: noindex ? 0.2 : 0.7, changefreq: 'monthly' as const, noindex, lastmod: page.updated,
       links: [
-        { label: 'Digitala byråer i ' + city.name, href: cityPath },
+        { label: 'Alla digitalbyråer i ' + city.name, href: cityPath },
         { label: categoryAgencyLabel(service.slug, service.name) + ' i Sverige', href: '/byraer/kategori/' + service.slug },
       ],
     }
   })
   return [{
-    path: cityPath, title: text.title, h1: 'Digitala byråer i ' + city.name, description: text.description,
+    path: cityPath, title: text.title, h1: text.h1, description: text.description,
     intro: [text.summary, cityDeep?.intro].filter(Boolean).join('\n\n'), directory: { heading: 'Byråer i ' + city.name, agencies },
     sections: cityDeep?.sections.map(section => ({ heading: section.heading, content: section.paragraphs.join('\n\n') })),
     priority: 0.8, changefreq: 'weekly' as const, faq: cityDeep?.faq, lastmod: text.updated,
