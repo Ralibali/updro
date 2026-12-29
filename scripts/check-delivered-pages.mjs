@@ -45,9 +45,14 @@ for (const [target, sources] of linkedFrom) {
   const { status, location } = await read(target)
   if (status >= 300) problems.push(`${target}: HTTP ${status}${location ? ' till ' + location : ''}, länkad från ${[...sources].slice(0, 3).join(', ')}`)
 }
-for (const path of ['/finns-inte', '/artiklar/finns-inte', '/byra/finns-inte', '/byraer/finns-inte', '/seo/finns-inte']) {
+for (const path of ['/finns-inte', '/artiklar/finns-inte', '/byra/finns-inte', '/byraer/finns-inte', '/seo/finns-inte', '/analys-data/linkoping']) {
   const { status } = await read(path)
   if (status !== 404) problems.push(`${path}: HTTP ${status}, väntade 404`)
+}
+const legacy = await read('/seo/linkoping')
+const robots = new JSDOM(legacy.body).window.document.querySelector('meta[name="robots"]')?.getAttribute('content')
+if (legacy.status !== 200 || robots !== 'noindex, follow') {
+  problems.push(`/seo/linkoping: HTTP ${legacy.status}, robots ${robots}, väntade 200 med noindex, follow`)
 }
 
 if (unavailable.length) console.warn(`Databasen svarade inte för ${unavailable.length} sidor: ${unavailable.slice(0, 5).join(', ')}`)
