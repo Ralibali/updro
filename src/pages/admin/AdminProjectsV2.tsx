@@ -8,6 +8,7 @@ import ProjectTipSource from '@/components/admin/ProjectTipSource'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { supabase } from '@/integrations/supabase/client'
 import { BUDGET_LABELS, CATEGORY_STYLES, START_TIME_LABELS } from '@/lib/constants'
 import { getProjectBuyerContact } from '@/lib/buyerContact'
@@ -33,8 +34,18 @@ const AdminProjectsV2 = () => {
   const [search, setSearch] = useState('')
   const [params, setParams] = useSearchParams()
   const selectedId = params.get('uppdrag')
+  const view = !selectedId && params.get('vy') === 'gastleads' ? 'gastleads' : 'uppdrag'
+  const changeView = (value: string) => {
+    setParams(previous => {
+      const next = new URLSearchParams(previous)
+      if (value === 'gastleads') next.set('vy', 'gastleads')
+      else next.delete('vy')
+      return next
+    })
+  }
   const [status, setStatus] = useState(() => statuses.includes(params.get('status') || '') ? params.get('status')! : 'all')
   const [loadError, setLoadError] = useState(false)
+  const [orphanLoadError, setOrphanLoadError] = useState(false)
   const [expanded, setExpanded] = useState<string | null>(selectedId)
   useEffect(() => { setExpanded(selectedId) }, [selectedId])
   const [deleteTarget, setDeleteTarget] = useState<any>(null)
@@ -46,12 +57,14 @@ const AdminProjectsV2 = () => {
     const request = ++requestId.current
     setLoading(true)
     setLoadError(false)
+    setOrphanLoadError(false)
     try {
       const result = await loadAdminUppdrag(supabase, selectedId)
       if (request !== requestId.current) return
       setProjects(result.projects)
       setOrphans(result.orphanGuestLeads)
       if (result.orphanError) {
+        setOrphanLoadError(true)
         console.error(result.orphanError)
         toast.error('Kunde inte hämta gästleads utan uppdrag.')
       }
@@ -143,30 +156,36 @@ const AdminProjectsV2 = () => {
 
   return (
     <AdminLayout>
+      <Tabs value={view} onValueChange={changeView}>
       <div className="flex items-center justify-between gap-3 mb-6 flex-wrap">
         <div className="flex items-center gap-3">
           <h1 className="font-display text-2xl font-bold">Uppdrag</h1>
           {pending > 0 && <span className="bg-yellow-100 text-yellow-800 text-xs font-semibold px-2.5 py-1 rounded-full">{pending} väntar</span>}
-          {orphans.length > 0 && <span className="bg-orange-100 text-orange-800 text-xs font-semibold px-2.5 py-1 rounded-full">{orphans.length} gästleads utan uppdrag</span>}
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          {statuses.map(item => <Button key={item} size="sm" variant={status === item ? 'default' : 'outline'} onClick={() => setStatus(item)}>{({ all: 'Alla', pending: 'Väntar', active: 'Aktiva', closed: 'Stängda', rejected: 'Avvisade', completed: 'Slutförda', draft: 'Utkast' } as Record<string, string>)[item]}</Button>)}
+          {view === 'uppdrag' && statuses.map(item => <Button key={item} size="sm" variant={status === item ? 'default' : 'outline'} onClick={() => setStatus(item)}>{({ all: 'Alla', pending: 'Väntar', active: 'Aktiva', closed: 'Stängda', rejected: 'Avvisade', completed: 'Slutförda', draft: 'Utkast' } as Record<string, string>)[item]}</Button>)}
           <div className="relative w-60"><Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /><Input className="pl-10" aria-label="Sök uppdrag eller kontakt" placeholder="Sök uppdrag eller kontakt..." value={search} onChange={event => setSearch(event.target.value)} /></div>
-          <Button size="sm" variant="outline" onClick={download}><Download className="h-4 w-4 mr-1" />CSV</Button>
+          {view === 'uppdrag' && <Button size="sm" variant="outline" onClick={download}><Download className="h-4 w-4 mr-1" />CSV</Button>}
         </div>
       </div>
 
+      {!selectedId && <TabsList aria-label="Typ av förfrågan" className="h-auto flex flex-wrap justify-start gap-1 mb-4 w-fit max-w-full">
+        <TabsTrigger value="uppdrag">Uppdrag ({loading || loadError ? '–' : projects.length})</TabsTrigger>
+        <TabsTrigger value="gastleads">Gästleads utan uppdrag ({loading || loadError || orphanLoadError ? '–' : orphans.length})</TabsTrigger>
+      </TabsList>}
+
       {selectedId && <Button variant="outline" size="sm" className="mb-4" onClick={() => {
-        setParams(previous => { const next = new URLSearchParams(previous); next.delete('uppdrag'); next.delete('status'); return next })
+        setParams(previous => { const next = new URLSearchParams(previous); next.delete('uppdrag'); next.delete('status'); next.delete('vy'); return next })
         setStatus('all')
         setSearch('')
       }}>Visa alla uppdrag</Button>}
 
+      <TabsContent value="gastleads">
       {filteredOrphans.length > 0 && (
         <div className="bg-card rounded-xl border overflow-x-auto mb-6">
           <div className="px-4 py-3 border-b bg-orange-50/70">
             <h2 className="font-semibold text-sm">Gästleads utan uppdrag</h2>
-            <p className="text-xs text-muted-foreground mt-0.5">Dessa rader finns kvar i guest_leads men saknar projekt, så de syns inte i listan nedan.</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Dessa sparade gästförfrågningar saknar ett kopplat uppdrag och visas därför inte bland uppdragen.</p>
           </div>
           <table className="w-full min-w-[720px] text-sm">
             <thead><tr className="border-b bg-muted/50"><th className="text-left p-3">Titel</th><th className="text-left p-3">Kategori</th><th className="text-left p-3">Beställare</th><th className="text-left p-3">Källa</th><th className="text-left p-3">Skapad</th></tr></thead>
@@ -192,6 +211,12 @@ const AdminProjectsV2 = () => {
         </div>
       )}
 
+      {(loadError || orphanLoadError) && <div role="alert" className="p-6"><p>Kunde inte hämta gästleads. Listan kan vara ofullständig.</p><Button className="mt-3" variant="outline" onClick={load}>Försök igen</Button></div>}
+      {loading && <p className="p-6 text-center text-muted-foreground">Hämtar gästleads…</p>}
+      {!loading && !loadError && !orphanLoadError && filteredOrphans.length === 0 && <p className="p-6 text-center text-muted-foreground">Inga gästleads utan uppdrag hittades.</p>}
+      </TabsContent>
+
+      <TabsContent value="uppdrag">
       <div className="bg-card rounded-xl border overflow-x-auto">
         <table className="w-full min-w-[920px] text-sm">
           <thead><tr className="border-b bg-muted/50"><th className="p-3 w-8" /><th className="text-left p-3">Titel</th><th className="text-left p-3">Kategori</th><th className="text-left p-3">Beställare</th><th className="text-left p-3">Status</th><th className="text-left p-3">Offerter</th><th className="text-left p-3">Skapad</th><th className="text-left p-3">Åtgärd</th></tr></thead>
@@ -222,6 +247,9 @@ const AdminProjectsV2 = () => {
         {loading && <p className="p-6 text-center text-muted-foreground">Hämtar uppdrag…</p>}
         {!loading && !loadError && filtered.length === 0 && <p className="p-6 text-center text-muted-foreground">Inga uppdrag hittades.</p>}
       </div>
+
+      </TabsContent>
+      </Tabs>
 
       <Dialog open={!!deleteTarget} onOpenChange={() => setDeleteTarget(null)}><DialogContent><DialogHeader><DialogTitle>Ta bort uppdrag?</DialogTitle><DialogDescription>Vill du verkligen ta bort ”{deleteTarget?.title}”? Åtgärden kan inte ångras.</DialogDescription></DialogHeader><div className="flex gap-3 mt-4"><Button variant="outline" onClick={() => setDeleteTarget(null)}>Avbryt</Button><Button variant="destructive" onClick={remove} disabled={deleting}>{deleting ? 'Tar bort…' : 'Ta bort'}</Button></div></DialogContent></Dialog>
     </AdminLayout>
