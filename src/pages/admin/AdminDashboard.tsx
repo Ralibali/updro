@@ -98,7 +98,7 @@ const AdminDashboard = () => {
               <h2 id="admin-next-step" className="workspace-subheading">Att ta hand om</h2>
               {[
                 { title: 'Uppdrag att granska', count: data.pendingProjects, text: 'Kontrollera briefen innan uppdraget öppnas.', href: '/admin/uppdrag?status=pending' },
-                { title: 'Gästleads utan uppdrag', count: data.orphanLeads, text: 'Kontrollera varför förfrågan saknar ett kopplat uppdrag.', href: '/admin/uppdrag' },
+                { title: 'Gästleads utan uppdrag', count: data.orphanLeads, text: 'Kontrollera varför förfrågan saknar ett kopplat uppdrag.', href: '/admin/uppdrag?vy=gastleads' },
                 { title: 'Byråer att verifiera', count: data.unverifiedSuppliers, text: 'Granska företagsuppgifter och profilens innehåll.', href: '/admin/byraer?verifiering=vantar' },
               ].map(item => <Link key={item.title} to={item.href} className="workspace-next-step admin-queue-row">
                 <div><h3>{item.title}</h3><p>{item.text}</p></div>
